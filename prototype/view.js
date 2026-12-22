@@ -17,18 +17,18 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky);
   const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0);
-  c.drawImage(terr,0,0,W,H);
+  drawSkillSky(t); c.drawImage(terr,0,0,W,H);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); gd(b.x,BOSS[b.id].shadow(b),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
-  if(b.state==='tele'&&BOSS[b.id].warn){ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[b.id].warn(b,t); c.globalAlpha=1; }
+  drawSkillFar(t); if(b.state==='tele'&&BOSS[b.id].warn){ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[b.id].warn(b,t); c.globalAlpha=1; }
   at(b.x,b.y,()=>drawBoss(b,t)); drawMarks(t); const top=b.y+BOSS[b.id].top; drawMarkRow(b.x,top,t);
   if(g.c==='over'&&g.goo>.2){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
   if(BOSS[b.id].over)BOSS[b.id].over(b,t); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
-  if(p.ghost>0&&p.ko<=0)G.globalAlpha=.55; if(!(p.inv>0&&p.ko<=0&&(t*16|0)%2))at(p.x,p.y,()=>{ if(p.power>0){G.globalAlpha=.4;paint1('#ffd23f',oval(0,-40,50+Math.sin(t*20)*4));G.globalAlpha=1;} drawHero({...p,hero:me().id,look:Math.sin(p.aim),weapon:g.w.id,dash:p.dash>0,mood:p.ko>0?'ko':0},t); },0,1.12); G.globalAlpha=1; // see-through while nothing can hit you
+  drawFighter(p,t);
   if(p.ko<=0&&state!=='menu'){ const q=charge(me()); shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
   for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(g.w.id)-6; // a shot shows once it has left the barrel
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-GUNY)>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,Math.min(4,s.nb),s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); }
-  drawMuzzle(p,t); drawSkillFront(t); if(g.shield>0){ const y=p.y-54,r=74+Math.sin(t*9)*2; G.globalAlpha=.75; shape('rgba(200,190,255,.4)',oval(p.x,y,r),4); paint1('#fff',oval(p.x-r*.42,y-r*.5,9,5,-.6)); G.globalAlpha=1; }
+  drawMuzzle(p,t); drawSkillFront(t);
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
   for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1;
   if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,LK.pal):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); main.drawImage(img,0,0,low.width*px*scale,low.height*px*scale); c=main; G=main; c.setTransform(scale,0,0,scale,(sx-cam)*scale,(sy+oy)*scale); }

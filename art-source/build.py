@@ -31,7 +31,7 @@ def run(style,name):
             if not h: continue
             Image.fromarray(a[8:-8,i*w+12:(i+1)*w-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/portrait-{h}.webp',quality=84,method=5)
         return
-    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','fx','arsenal'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
+    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','fx','skillfx','arsenal'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
     if hero:
         cols=set()
         for i,q in items:   # a part belongs to the cell its middle is in, so a part may consist of several pieces
@@ -39,6 +39,6 @@ def run(style,name):
         assert len(cols)==10,(style,name,cols)
     else:
         for i,s in items: m=l[s]==i; b[s][m]=a[s][m]
-    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal') else 3 if name=='fx' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal') else .6 if name in('crab','gulp','monolith') else .5),p)
+    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal') else 3 if name in('fx','skillfx') else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal') else .6 if name in('crab','gulp','monolith') else .75 if name=='skillfx' else .5),p)
 if __name__=='__main__':
-    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi arsenal crab gulp monolith fx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith'.split()]: run(*q.split('/'))
+    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi arsenal crab gulp monolith skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith'.split()]: run(*q.split('/'))

@@ -206,6 +206,8 @@ Image cost in total after round 9: $4.29 of $10.
 | Prism Halo | beam of light, 10 hits per second, through platforms | none | crystal ring that places the crystal |
 
 - **The Monolith** (`boss-monolith.js`): floating obsidian blocks round a core. The fists are its guard. Fists fall one after the other, a beam sweeps the floor (platforms give shade), walls of blocks with one gap, homing shards. After the walls it lies open. Last 20 seconds: magenta, more of everything.
+- **Entrances** (.26 s, she can act at once): Ilvara steps out of a rift between two banners, Nyra drops from a silver crescent, Lumi unfolds out of violet smoke. The leaving hero stays as a coloured afterimage. Skills and ultimates have a cast pose.
+- **Skill effects** (`skillfx.js`): turning gold and crimson arcs and three blades aim at the boss (Crown's Verdict), crystal shield, star clock. Ultimates: sword out of a gate in the sky, rising moon with a shaft of light, darkness that closes like an eyelid.
 - **Hero buttons:** the hero on the field is small and grey, the two you can call are bright.
 - Project on GitHub, checks in `checks/run.sh`.
 
