@@ -1,23 +1,23 @@
 // Everything worth tuning lives here: weapons, marks, heroes, bosses, cores. Speeds are world units per second; the arena is 1760 x 640.
-// every: each n-th shot is the charged one. ch: what changes on the charged shot. mark: what a hit leaves on the boss.
-const r1=v=>Math.round(v*10)/10;
+// every: each n-th shot is the charged one. aoe: radius of the blast, splash: its share of the damage. beam: reach of a beam. ch: what changes on the charged shot. mark: what a hit leaves on the boss.
+const pc=v=>Math.round(v*100)+'%', r1=v=>Math.round(v*10)/10;
 const WEAPONS=[
-  {id:'world',name:'Worldender',kind:'DPS',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',fits:'It cashes in every mark the supports leave.',
-    tech:w=>[`Each bounce: DMG x${w.bounceMul}, up to ${w.bounce} bounces (max x8).`,`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of all marks.`],
-    sum:'Slow, heavy plasma that bounces off walls.',shot:'Each bounce adds 60% damage. Drag Fire to aim and plan the angle.',big:['Supernova','Every 4th shot','Sets off all marks on the boss. This is a Burst. Two kinds of marks at once make it a Double Burst: 50% stronger.'],
-    dmg:44,rate:1.6,n:1,speed:1150,spread:0,r:11,life:2.4,bounce:4,bounceMul:1.6,kick:120,every:4,ch:{dmg:1.4,r:16}},
-  {id:'tide',name:'Tidepiercer',kind:'Support',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',fits:'The whole team hits harder while the wounds are open.',
-    tech:w=>['Every 5th hit: 1 Wound.',`Every ${w.every}th shot: Tide Serpent, 3 bites of ${r1(w.dmg*w.ch.dmg)} DMG, each opens 1 Wound.`],
-    sum:'Fast, steady water spears.',shot:'Every fifth hit opens a wound.',big:['Tide Serpent','Every 14th shot','A water dragon that bites three times. Each bite opens a wound.'],
-    dmg:7.5,rate:8,n:1,speed:1050,spread:.05,r:8,life:1.6,kick:36,every:14,ch:{dmg:3.2,r:26,thru:2,home:3,speed:.62,life:3}},
-  {id:'lantern',name:'Wraith Lantern',kind:'Support',col:'#9a3df0',lite:'#ecc8ff',best:'lumi',mark:'haunt',fits:'You can keep dodging: the ghosts aim for themselves.',
-    tech:w=>['Every ghost that hits: 1 Haunt. It passes through once, second hit 70% DMG.',`At 6 Haunt: Great Wraith, ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of the flames only.`],
-    sum:'Ghosts that hunt the boss by themselves.',shot:'Each ghost flies through the boss, turns back once and lights a flame on it.',big:['Great Wraith','At 6 flames','A horned wraith sets off all the flames by itself, even without a damage hero.'],
-    dmg:6.5,rate:2.6,n:2,speed:430,spread:.9,r:8,life:3.2,home:7,thru:1,kick:20,ch:{dmg:6,r:28,thru:0,n:1,speed:1.15}},
-  {id:'prism',name:'Prism Halo',kind:'Support',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',fits:'Best against bosses that hide their weak spot.',
-    tech:w=>[`Every ${w.every}th shot: Halo, 2 hits of ${r1(w.dmg*w.ch.dmg)} DMG.`,`Plants 1 Crystal: hits on it count as weak spot (x${WEAK}), even on armour.`],
-    sum:'Crystal arrows, and a ring that comes back.',shot:'Straight, sharp arrows. Medium speed, medium damage.',big:['Halo','Every 5th shot','A ring that flies out and returns, hits twice and plants a crystal: a new weak point, even on armour.'],
-    dmg:16,rate:2.7,n:1,speed:1000,spread:.02,r:10,life:1.6,kick:60,every:5,ch:{dmg:1.5,r:24,ret:.5,speed:.9}},
+  {id:'world',name:'Worldender',kind:'DPS',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',fits:'It cashes in every mark the supports leave.',
+    tech:w=>[`Blast hits within ${w.aoe} for ${pc(w.splash)} and wipes out enemy shots. Each bounce: DMG x${w.bounceMul}, up to ${w.bounce}.`,`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG, blast ${w.ch.aoe}, Burst of all marks.`],
+    sum:'A giant, slow ball of plasma with a big blast.',shot:'The blast also wipes out enemy shots. It bounces off walls and gets stronger each time.',big:['Supernova','Every 4th shot','A huge ball. Its blast sets off all marks on the boss: a Burst. Two kinds of marks at once: Double Burst, 50% stronger.'],
+    dmg:56,rate:1.25,n:1,speed:640,spread:0,r:34,life:3.4,bounce:3,bounceMul:1.5,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.5,r:54,aoe:230}},
+  {id:'tide',name:'Tidepiercer',kind:'Support',type:'Rapid stream',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',fits:'The whole team hits harder while the wounds are open.',
+    tech:w=>['Every 7th hit: 1 Wound.',`Every ${w.every}th shot: Riptide goes through the boss, 3 hits of ${r1(w.dmg*w.ch.dmg)} DMG, each opens 1 Wound.`],
+    sum:'A stream of twisting water needles, very fast.',shot:'Hits one spot only, no blast. Every seventh hit opens a wound.',big:['Riptide','Every 20th shot','A drill of water that goes through the boss and hits three times. Each hit opens a wound.'],
+    dmg:5,rate:12,n:1,speed:1180,spread:.035,r:8,life:1.6,kick:26,every:20,ch:{dmg:4.8,r:26,thru:2,home:3,speed:.6,life:3}},
+  {id:'lantern',name:'Wraith Lantern',kind:'Support',type:'Homing flames',col:'#9a3df0',lite:'#ecc8ff',best:'lumi',mark:'haunt',fits:'You can keep dodging: the flames find the boss themselves.',
+    tech:w=>['Every flame that hits: 1 Haunt. It passes through once, second hit 70% DMG.',`At 6 Haunt: Soul Vortex, ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of the flames only.`],
+    sum:'Soul flames that hunt the boss by themselves.',shot:'Each flame flies through the boss, turns back once and leaves a burning mark.',big:['Soul Vortex','At 6 flames','A dark vortex sets off all the flames by itself, even without a damage hero.'],
+    dmg:6.5,rate:2.6,n:2,speed:430,spread:.9,r:9,life:3.2,home:7,thru:1,kick:20,ch:{dmg:6,r:28,thru:0,n:1,speed:1.15}},
+  {id:'prism',name:'Prism Halo',kind:'Support',type:'Beam of light',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',fits:'Best against bosses that hide their weak spot.',
+    tech:w=>[`${w.rate} hits per second as long as you hold Fire. Reach ${w.beam}, goes through platforms.`,`Every ${w.every}th hit: Halo, 2 hits of ${r1(w.dmg*w.ch.dmg)} DMG. Plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
+    sum:'A steady beam: blinding in the middle, fading at the edge.',shot:'Hits at once, wherever you point. No blast.',big:['Halo','Every 2 seconds','A ring that flies out and returns, hits twice and plants a crystal: a new weak point, even on armour.'],
+    dmg:4.4,rate:10,n:1,speed:1000,spread:0,r:10,life:1.6,beam:900,kick:9,every:20,ch:{dmg:5.4,r:28,ret:.5,speed:.95}},
 ];
 // Marks: visible states on the boss. burst: damage per mark when it is set off.
 const MARKS={
@@ -30,7 +30,6 @@ const WEAK=1.7, ARMOR=.5, DIZZY=1.35, OVER_DMG=110, CHOKE=230, RAGE=.4;
 const N={ verdict:5,verdictDmg:.5,decree:560,mercy:.3,tax:10,lastOne:.2,toll:.25,
   shield:3,moon:7,moonDmg:.2,fullHeal:40,full:8,fullDmg:.4,regen:.8,veil:70,veilHit:180,dawn:50,tideHeal:6,
   dream:4,slow:.6,sleep:4.5,sleepDmg:.6,lull:.25,night:2,shift:8 };
-const pc=v=>Math.round(v*100)+'%';
 // Texts come in two versions: [name, simple words, exact numbers]
 const HEROES={
   ilvara:{name:'Ilvara',title:'Crimson Empress',role:'DPS',job:'Finisher',col:'#d8323c',hp:100,cd:12,voice:.95,sig:'world',
@@ -44,13 +43,13 @@ const HEROES={
     skill:['Moon Veil','A shield blocks one hit. The whole team hits harder for a while.',`Shield blocks 1 hit within ${N.shield}s. Team DMG +${pc(N.moonDmg)} for ${N.moon}s, also after a swap. CD 12s.`],
     ult:['Full Moon','Heals every hero. The team hits much harder for a while.',`All heroes +${N.fullHeal} HP. Team DMG +${pc(N.fullDmg)} for ${N.full}s. Multiplies with Moon Veil: x${((1+N.fullDmg)*(1+N.moonDmg)).toFixed(2)}.`],
     talents:[['Moonlight','While she lives, the hero who fights heals slowly.',`Active hero +${N.regen} HP per second.`],['Broken Veil','When the shield ends it strikes the boss. Much harder if it blocked a hit.',`Shield end: ${N.veil} DMG nearby. If it blocked a hit: ${N.veilHit} DMG, longer reach.`],['Second Dawn','Once per fight, Full Moon brings a fallen hero back.',`Full Moon revives 1 hero with ${N.dawn} HP, once per fight.`]],
-    pair:['High Tide','With Tidepiercer, each Tide Serpent heals the team.',`With Tidepiercer: each Tide Serpent that hits gives all heroes +${N.tideHeal} HP.`]},
+    pair:['High Tide','With Tidepiercer, each Riptide heals the team.',`With Tidepiercer: each Riptide hit: all heroes +${N.tideHeal} HP.`]},
   lumi:{name:'Lumi',title:'Dream Witch',role:'Support',job:'Hexer',col:'#7c4a9e',hp:90,cd:13,voice:1.4,sig:'lantern',
     line:'Slows the boss and stacks marks twice as fast.',how:'Use her skill, then cover the boss in marks while it is slow.',
     skill:['Dream Hour','The boss and its shots are slowed.',`Boss and its shots ${pc(N.slow)} slower for ${N.dream}s. CD 13s.`],
     ult:['Endless Night','The boss falls asleep and takes much more damage.',`Boss asleep for ${N.sleep}s and takes +${pc(N.sleepDmg)} DMG from everyone.`],
     talents:[['Lullaby','While she lives, all skills come back faster.',`Skill cooldowns of the team run ${pc(N.lull)} faster.`],['Nightmare','A slowed or sleeping boss gets twice as many marks.',`During Dream Hour and Endless Night: every Wound or Haunt counts x${N.night}.`],['Sweet Escape','Dash through an attack with her: her skill is ready again at once.','A dodge while dashing resets the cooldown of Dream Hour.']],
-    pair:['Night Shift',"With Wraith Lantern, each Great Wraith charges everyone's ultimate.",`With Wraith Lantern: each Great Wraith gives all heroes +${N.shift} energy.`]} };
+    pair:['Night Shift',"With Wraith Lantern, each Soul Vortex charges everyone's ultimate.",`With Wraith Lantern: each Soul Vortex gives all heroes +${N.shift} energy.`]} };
 const CREW=Object.keys(HEROES);
 const CORES=[
   {id:'echo',name:'Echo',desc:'Every 4th shot fires a second, stronger copy.'},
