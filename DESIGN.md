@@ -232,11 +232,45 @@ Run, get locked into an arena by gates of light, beat the waves, run on. Four ar
 - Until `BOSS.bell` exists, Sir Pinchalot with 6,600 health waits in the Belfry.
 - Checks: `checks/stage.py <out> bot | mobs | arenas`; the bot is in `checks/stagebot.js` and is not part of the game.
 
+## Starters: Rhea, Oren and Tali
+
+Three simple heroes for the first evening (`docs/council/decision.md`). New players start with them; saves from before keep Ilvara, Nyra and Lumi.
+
+| | Rhea, damage, 105 HP | Oren, support, 110 HP | Tali, support, 120 HP |
+|---|---|---|---|
+| Weapon | Daybreak: 17 DMG, 6/s. Every 10th shot 80 DMG and a Burst | Facet: 42 DMG, 2.3/s. Every 3rd hit plants a Crystal | Reed: 12 DMG, 8/s, goes through one enemy |
+| Skill | Sunstroke: ray, 200 DMG, Burst, 8 s | Cut Glass: plants a Crystal, 8 s | Mend: +50 HP for the most hurt hero, 8 s. That portrait glows beforehand |
+| Ultimate | High Noon: 500 DMG within 220 | Rose Window: team fires 40% faster for 8 s | Sanctuary: team takes 70% less DMG for 10 s |
+| Talents | +15% DMG while the enemy is below half health; Bursts +20% | Crystals +2 s; team DMG on Crystals +25% | Hero swapping in for her +30 HP every 6 s; all heroes +50% health |
+
+**Changed from the council's numbers**, because with them the starters reached only 28 to 31% of the advanced team on the three bosses and fell more often:
+
+| | Council | Now | | Council | Now |
+|---|---|---|---|---|---|
+| Daybreak / 10th shot | 13 / 40 | 17 / 80 | Mend | 18 HP, 11 s | 50 HP, 8 s |
+| Sunstroke | 140 | 200 | Warm Welcome | 8 HP, 8 s | 30 HP, 6 s |
+| High Noon | 480 | 500 | Sturdy | +10% | +50% |
+| Facet | 22 | 42 | Sanctuary | -40%, 7 s | -70%, 10 s |
+| Reed | 7 | 12 | Clear View | +15% | +25% |
+
+Bot, Normal, 60 s (`checks/balance.py`, 30 runs starters, 20 runs advanced):
+
+| | Starters | Advanced | Share | Fallen heroes per fight |
+|---|---|---|---|---|
+| Crab | 13,817 | 20,881 | 66% | .1 against .2 |
+| Baron Gulp | 11,053 | 16,158 | 68% | 0 against .3 |
+| Monolith | 16,039 | 19,616 | 82% | .4 against .2 |
+
+- **Team picker:** a hero's page has "Put in team", then tap one of three places. Any mix of the six works, and any hero can carry any weapon. The gold diamond marks the weapon made for a hero.
+- **Coach:** the Training Dummy names the heroes of the team in play. With one kind of mark it teaches a Burst, with two a Double Burst.
+- **Code:** `starterfx.js` draws all their effects. Rules are in `weapons.js`, `marks.js` and `skills.js`, numbers in `data.js`. New sounds `day`, `facet`, `reed`, `big_day` borrow an older sound until they exist.
+- **Drawings:** 8 pictures, about $0.55. Contact sheets: `docs/starters-ultimates.png`, `docs/starters-skills.png`, `docs/starters-menu.png`.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
 
 ## Files
 
-- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `sound.js`, `looks.js`, `art.js` helpers.
+- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `sound.js`, `looks.js`, `art.js` helpers.
 - `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.

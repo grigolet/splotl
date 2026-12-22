@@ -50,16 +50,16 @@ function drawBeam(x,y,a,len,w,k,t,hit){ if(k<.03||len<4)return; at(x,y,()=>{ con
 function haloRing(r,t){ glow('prism',0,0,r*2,r*2,.7); line1(oval(0,0,r*.95),r*.3,INK); line1(oval(0,0,r*.95),r*.18,GILT); for(let i=0;i<10;i++){ const a=i*TAU/10+t*13; at(Math.cos(a)*r*1.12,Math.sin(a)*r*1.12,()=>shape(i%2?'#ff8fe8':'#7fe9ff',()=>{G.moveTo(r*.52,r*.12);G.lineTo(0,-r*.2);G.lineTo(-r*.24,0);G.lineTo(0,r*.2);G.closePath()},1.8),a+.7); } line1(()=>G.arc(0,0,r*.6,-t*9,-t*9+3.6),r*.13,'#ffffff'); }
 
 // One flying shot, tip to the right. nb: bounces so far
-function drawShot(id,ch,t,nb=0,r){ if(id==='world')plasmaOrb((r||(ch?54:34))*(1+nb*.08),t,nb+(ch?1:0),ch); else if(id==='tide')ch?riptide(t):tideNeedle(t); else if(id==='lantern')ch?soulVortex(r||28,t):soulFlame(t); else haloRing(r||28,t); }
+function drawShot(id,ch,t,nb=0,r){ if(id==='world')plasmaOrb((r||(ch?54:34))*(1+nb*.08),t,nb+(ch?1:0),ch); else if(id==='tide')ch?riptide(t):tideNeedle(t); else if(id==='lantern')ch?soulVortex(r||28,t):soulFlame(t); else if(id!=='prism')starterShot(id,ch,t); else haloRing(r||28,t); }
 
 /* ---------- trails: a ribbon that narrows to nothing ---------- */
-const TRAIL={tide:12,lantern:20,world:9,prism:12}; // how many past positions each weapon remembers
+const TRAIL={tide:12,lantern:20,world:9,prism:12,day:5,facet:5,reed:3}; // how many past positions each weapon remembers
 function ribbon(t,w,c,wave=0,ph=0){ const n=t.length/2; if(n<3)return; const L=[],Rr=[]; for(let i=0;i<n;i++){ const j=Math.min(n-2,i),dx=t[j*2+2]-t[j*2],dy=t[j*2+3]-t[j*2+1],l=Math.hypot(dx,dy)||1,k=i/(n-1),o=Math.sin(i*.8+ph)*wave*(1-k),z=w*k; L.push([t[i*2]-dy/l*(z+o),t[i*2+1]+dx/l*(z+o)]); Rr.push([t[i*2]+dy/l*(z-o),t[i*2+1]-dx/l*(z-o)]); } paint1(c,()=>{ L.forEach((q,i)=>i?G.lineTo(...q):G.moveTo(...q)); for(let i=Rr.length;i--;)G.lineTo(...Rr[i]); G.closePath(); }); }
 function drawTrail(s){ const id=s.w.id,t=s.tr; if(!t||t.length<6)return; const a=s.age;
   if(id==='world'){ G.globalAlpha=.4; ribbon(t,s.r*.9,PLASMA[0],9,a*20); G.globalAlpha=.6; ribbon(t,s.r*.5,PLASMA[2],7,a*26+2); if(!sim&&Math.random()<.35)bit(s.x+rnd(s.r,-s.r),s.y+rnd(s.r,-s.r),-s.vx*.12,-s.vy*.12+40,PLASMA[1+(Math.random()*3|0)]||'#19e0ff',rnd(7,3),.4); }
   else if(id==='tide'){ G.globalAlpha=.55; ribbon(t,s.ch?28:10,'#1c9fb8',s.ch?14:9,a*40); G.globalAlpha=.8; ribbon(t,s.ch?12:4,'#c8fbff',s.ch?8:8,a*40+3); }
   else if(id==='lantern'){ G.globalAlpha=.5; ribbon(t,s.ch?22:9,SOUL[1],9,a*12); G.globalAlpha=.8; ribbon(t,s.ch?12:5,SOUL[2],7,a*15+1); ribbon(t,s.ch?5:2,SOUL[3],5,a*15+2); }
-  else { G.globalAlpha=.6; ribbon(t,15,'#ff8fe8',5,a*20); ribbon(t,7,'#7fe9ff',5,a*20+2); } G.globalAlpha=1; }
+  else if(id!=='prism')starterTrail(s); else { G.globalAlpha=.6; ribbon(t,15,'#ff8fe8',5,a*20); ribbon(t,7,'#7fe9ff',5,a*20+2); } G.globalAlpha=1; }
 
 /* ---------- impacts. R: the radius the player should read as "this was hit". k: 0 to 1 over its life ---------- */
 function drawImpact(id,kind,R,k,seed=0){ const q=RAMP[id], e=1-(1-k)**3, out=k>.55?(1-k)/.45:1;
@@ -74,7 +74,7 @@ function drawImpact(id,kind,R,k,seed=0){ const q=RAMP[id], e=1-(1-k)**3, out=k>.
   if(id==='tide'){ glow('tide',0,0,R*1.2,R*1.2,(1-k)*.8); line1(oval(0,0,R*(.25+.75*e)),R*.2*(1-k)+.6,'#c8fbff'); const n=kind==='big'?12:5; for(let i=0;i<n;i++){ const a=i*TAU/n+seed,d=R*(.2+e*1.05),l=R*.42*(1-k); line1(()=>{G.moveTo(Math.cos(a)*d,Math.sin(a)*d);G.lineTo(Math.cos(a)*(d+l),Math.sin(a)*(d+l))},R*.1*(1-k)+.8,i%2?'#ffffff':'#3fe0ee'); } if(k<.3)paint1('#ffffff',star4(0,0,R*(.8-k*2),seed,.25)); return; }
   if(id==='lantern'){ // pulled together first, then flung out
     if(k<.25){ const z=1-k*4; line1(oval(0,0,R*z+2),3,SOUL[3]); glow('lantern',0,0,R*(.6+z),R*(.6+z),.8); return; } const j=(k-.25)/.75,E=1-(1-j)**3; glow('lantern',0,0,R*1.3,R*1.3,(1-j)*.8); const n=kind==='big'?9:5; for(let i=0;i<n;i++){ const a=i*TAU/n+seed+j*1.3,d=R*(.2+E*.85); at(Math.cos(a)*d,Math.sin(a)*d,()=>{ const z=R*.2*(1-j)+.5; paint1(i%2?SOUL[2]:SOUL[3],()=>{G.moveTo(z*1.6,0);G.quadraticCurveTo(0,-z*1.4,-z*2.6,0);G.quadraticCurveTo(0,z*1.4,z*1.6,0);G.closePath()}); },a+1.1); } line1(oval(0,0,R*(.2+.8*E)),R*.1*(1-j)+.6,'#ecc8ff'); return; }
-  glow('prism',0,0,R*1.2,R*1.2,(1-k)*.8); for(let i=0;i<8;i++){ const a=i*TAU/8+seed,d=R*(.15+e*.9); at(Math.cos(a)*d,Math.sin(a)*d,()=>paint1(i%2?'#ff8fe8':'#7fe9ff',()=>{ const z=R*.26*(1-k)+.5; G.moveTo(z*2,0);G.lineTo(0,-z*.6);G.lineTo(-z,0);G.lineTo(0,z*.6);G.closePath(); }),a); } if(k<.4)paint1('#ffffff',star4(0,0,R*(1-k*2),seed,.2)); }
+  if(id!=='prism')return starterHit(id,kind,R,k,seed); glow('prism',0,0,R*1.2,R*1.2,(1-k)*.8); for(let i=0;i<8;i++){ const a=i*TAU/8+seed,d=R*(.15+e*.9); at(Math.cos(a)*d,Math.sin(a)*d,()=>paint1(i%2?'#ff8fe8':'#7fe9ff',()=>{ const z=R*.26*(1-k)+.5; G.moveTo(z*2,0);G.lineTo(0,-z*.6);G.lineTo(-z,0);G.lineTo(0,z*.6);G.closePath(); }),a); } if(k<.4)paint1('#ffffff',star4(0,0,R*(1-k*2),seed,.2)); }
 // Old name used by skills: rings around a point in plasma colours
 function plasmaRing(q){ const k=1-q.life/q.max; at(q.x,q.y,()=>{ if(q.kind==='rift'){ const n=Math.min(4,q.n||0),e=1-(1-k)**3; line1(oval(0,0,q.r*(.4+e)),7*(1-k)+.6,PLASMA[4]); paint1('#ffffff',star4(0,0,q.r*(1.1-k),q.y,.18)); line1(oval(0,0,q.r*(.2+e*1.4)),3*(1-k)+.4,PLASMA[n]); } else drawImpact('world','hit',q.r,k,q.x); }); }
 function drawRing(q){ if(q.n!==undefined)return plasmaRing(q); const k=1-q.life/q.max; if(q.kind==='spr'){ at(q.x,q.y,()=>drawImpact(q.w,q.k,q.s,k,q.a*9)); return; }
@@ -89,6 +89,6 @@ function drawFlash(id,load,kick,big,t){ const z=big?1.7:1;
     if(load>.05){ const r=3+(big?36:24)*load**1.5; at(r*.8,0,()=>{ plasmaOrb(r,t,big?1:0,0); for(let i=0;i<7;i++){ const q=(t*2.3+i/7)%1,b=i*2.4+t,d=(1-q)*(34+r); paint1(i%2?'#19a8ff':'#c9a8ff',gem(Math.cos(b)*d,Math.sin(b)*d,1+q*2.2,b)); } }); } return; }
   if(kick<.08)return; if(id==='tide'){ glow('tide',4,0,22*z,16*z,kick); for(let i=0;i<3;i++){ const a=(i-1)*.5+Math.sin(t*60+i)*.12; line1(()=>{G.moveTo(3,0);G.lineTo(3+Math.cos(a)*30*z*kick,Math.sin(a)*24*z*kick)},4*kick+.5,i===1?'#ffffff':'#3fe0ee'); } line1(oval(6,0,4,13*z*kick+2),2.4,'#c8fbff'); }
   else if(id==='lantern'){ glow('lantern',2,0,30*z*kick,30*z*kick); for(let i=0;i<4;i++){ const a=i*TAU/4+t*9; paint1(i%2?SOUL[2]:SOUL[3],gem(Math.cos(a)*17*z*(1.2-kick),Math.sin(a)*17*z*(1.2-kick),5*kick,a)); } }
-  else if(big){ glow('prism',4,0,44*kick,44*kick); paint1('#ffffff',star4(4,0,34*kick,t*4,.2)); } }
+  else if(id!=='prism')starterFlash(id,kick,big); else if(big){ glow('prism',4,0,44*kick,44*kick); paint1('#ffffff',star4(4,0,34*kick,t*4,.2)); } }
 function drawMuzzle(p,t){ if(p.ko>0)return; const id=g.w.id,m=me(),M=muzzle(id),x=p.x+Math.cos(p.aim)*M,y=p.y-gunH(p)+Math.sin(p.aim)*M; if(g.beam)drawBeam(x,y,p.aim,Math.max(0,g.beam.len-M),g.beam.w,g.bw,t,g.beam.hit);
   const wait=1/(g.w.rate*(g.c==='heavy'?.5:1)), load=id==='world'&&input.fire&&state==='play'?clamp(1-p.cd/wait,0,1):0; at(x,y,()=>{ drawFlash(id,load,p.kick,p.kick>.12&&load<.5?p.big:loaded(m),t); if(loaded(m)&&p.kick<.3&&id!=='world'){ const r=15+Math.sin(t*16)*4; paint1(g.w.col,star4(0,0,r*1.7,t*3,.3)); paint1('#ffffff',star4(0,0,r,t*3,.3)); } },p.aim); }

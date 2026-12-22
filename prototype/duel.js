@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.17,help:.3,hit:28,ult:45,heal:.5,swap:2,sleep:2,sleepDmg:.2,slow:.25,range:620,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.17,help:.3,haven:.35,hit:28,ult:45,heal:.5,swap:2,sleep:2,sleepDmg:.2,slow:.25,range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 const inView=(v,fn)=>{ const was=g; g=v; try{ return fn(); } finally{ g=was; } };
 const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,fire:false,aim:null});
@@ -15,14 +15,14 @@ const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 
 function newMatch(sels,opt={}){ const L=LEVELS.breakwater, m={me:opt.me||0,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
   sels.forEach((s,i)=>{ newGame({team:s.team,core:'none',boss:'rival',level:'breakwater',hard:0}); g.pvp=m; g.i=i; g.side=i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=L.start[g.side]; g.p.face=g.side?-1:1; m.views.push(g); m.ins.push(freshInput()); });
-  for(const v of m.views){ v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); g=m.views[opt.me||0]; return m; }
+  for(const v of m.views){ for(const q of v.team)q.hp=q.max=HEROES[q.id].hp; v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
 function pvpDamage(e,d,base,kind){ d*=PVP.dmg*(kind==='help'&&base<300?PVP.help:1); const cap=base>=300?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
     d=softer(d); q.hp-=d; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.relay)p.ko=RELAY.back; else if(!alive().length)p.ko=999; } return d; }); }
-const softer=d=>d*(g.calm>0?1-(N.calm||0):1); // Sanctuary
+const softer=d=>d*(g.haven>0?1-PVP.haven:1); // Tali's Sanctuary, weaker between people
 
 function stepMatch(m,dt){ const keep=g, held={...input}; m.tick++; if(m.ready>0)m.ready-=dt; else if(!m.over)m.t+=dt;
   if(m.relay)stepRelay(m,dt); else if(m.t>PVP.close){ const L=LEVELS.breakwater.w,k=Math.min(1,(m.t-PVP.close)/PVP.closing),in2=(L-1420)/2*k; m.walls=[in2,L-in2]; }
@@ -47,7 +47,7 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<900&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */
-const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT','verdict','nextBurst','moon','full','dream','sleep','shield','calm','hits'], r2=v=>Math.round(v*100)/100;
+const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT','verdict','nextBurst','moon','full','dream','sleep','shield','rose','haven','hits','casts','ults'], r2=v=>Math.round(v*100)/100;
 function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.relay?{c:[r2(m.c.x),r2(m.c.y),r2(m.c.vx),r2(m.c.vy),m.c.by,m.c.side,r2(m.c.idle),r2(m.c.wait)],cn:m.c.notes,sc:m.score,go:m.goal}:{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0}))}; }
 // Brings the local copy in line with the server. me: which view is mine; past: where I thought I was when the server's last known input was made
 function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w; if(s.c)relaySnap(m,s); s.v.forEach((q,i)=>{ const v=m.views[i],p=v.p,o={}; PKEYS.forEach((k,j)=>o[k]=q.p[j]); v.name=q.n; v.bot=!!q.b; v.ready=s.r;
@@ -57,5 +57,6 @@ function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w;
     if(o.ko>0&&p.ko<=0)sfx('fall'); p.ko=o.ko; p.inv=o.inv;
     if(i===me_){ if(past){ const ex=o.x-past.x,ey=o.y-past.y; if(Math.hypot(ex,ey)>140||o.ko>0){ p.x+=ex; p.y+=ey; p.vx=o.vx; p.vy=o.vy; } else { p.x+=ex*.12; if(p.ground)p.y+=Math.abs(ey)>30?ey:0; else p.y+=ey*.1; } } }
     else { const ex=o.x-p.x,ey=o.y-p.y,far=Math.hypot(ex,ey)>150; p.x+=far?ex:ex*.35; p.y+=far?ey:ey*.35; p.vx=o.vx; p.vy=o.vy; p.face=o.face; p.low=o.low; if(o.dash>0&&p.dash<=0)p.dash=o.dash; p.ghost=o.ghost; const n=m.ins[i]; n.x=q.i.x; n.fire=!!q.i.f; n.aim=q.i.a===null?null:o.aim; n.down=!!q.i.d; }
-    GKEYS.forEach((k,j)=>{ if(k==='a')return; const x=q.g[j]; if(i===me_&&k==='swapT'){ return; } if(x>0&&!(v[k]>0)){ v[k]=x; if(k==='shield'||k==='verdict'||k==='dream')inView(v,()=>i!==me_&&castFx('skill')); if((k==='full'||k==='sleep')&&i!==me_)inView(v,()=>castFx('ult')); } else if(Math.abs((v[k]||0)-x)>.35)v[k]=x; });
+    if(i!==me_)inView(v,()=>{ const c=q.g[GKEYS.indexOf('casts')],u=q.g[GKEYS.indexOf('ults')],h=me(); if(c>(g.casts||0)){ h.cd=0; useSkill(); } if(u>g.ults){ h.en=ENERGY; useUlt(); } g.casts=c; g.ults=u; }); // the others' skills are played here too, so they are seen
+    GKEYS.forEach((k,j)=>{ if(k==='a'||k==='casts'||k==='ults')return; const x=q.g[j]; if(i===me_&&k==='swapT'){ return; } if(x>0&&!(v[k]>0)){ v[k]=x; } else if(Math.abs((v[k]||0)-x)>.35)v[k]=x; });
     q.k.forEach((mk,j)=>{ const e=v.mobs[j]; Object.keys(e.mk).forEach((k,z)=>{ const x=mk[z]; if(!x){ if(e.mk[k]&&e.mk[k].t<e.mk[k].max-.5)e.mk[k]=null; return; } if(!e.mk[k])inView(v,()=>onto(e,()=>addMark(k,x[2],e.x,e.y))); if(e.mk[k]){ e.mk[k].t=x[1]; } }); }); }); }

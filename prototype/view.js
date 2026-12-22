@@ -26,7 +26,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
   drawFighter(p,t);
-  if(p.ko<=0&&state!=='menu'){ const q=charge(me()); shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
+  if(p.ko<=0&&state!=='menu'){ const q=charge(me()); if(me().w.every||me().w.hits||countsUp(me().w))shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
   drawShots(t);
   drawMuzzle(p,t); drawSkillFront(t);
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);

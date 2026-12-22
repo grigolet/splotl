@@ -2,18 +2,19 @@
 function damage(base,x,y,kind,s,by){ // kind: weapon | core | help (skills, by a hero) | mark. Each extra is credited to whatever caused it.
   const own=s?s.own:by, add=(k,v)=>{g.src[k]=(g.src[k]||0)+v;}; let d=base, weak=false; add(kind==='core'?'core':(kind==='help'?'h:':kind==='mark'?'m:':'w:')+own,base); const mul=(m,k)=>{const e=d*(m-1);add(k,e);d+=e;};
   if(s){ if(s.bmul>1)mul(s.bmul,'w:'+own); if(g.c==='close'&&g.p.power>0)mul(1.8,'core'); let k=s.part; const gd=BOSS[g.b.id].guard, left=gd?gd(g.b,s):0; if(left)mul(left,'spot'); else if(g.b.state==='dizzy'&&k!=='weak'){k=0;mul(DIZZY,'spot');} if(left); else if(k==='weak'){ weak=true; mul(WEAK,s.cry?'m:'+s.cry:'spot'); } else if(k==='armor'&&!gd)mul(ARMOR,'spot'); }
-  boosts(mul,own,weak); if(g.pvp){ d=pvpDamage(g.b,d,base,kind); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b);
+  boosts(mul,own,weak,weak&&s.cry); if(g.pvp){ d=pvpDamage(g.b,d,base,kind); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b);
   g.score+=d; g.line[Math.min(19,g.t/3|0)]+=d; const large=d>90; const n=sim?0:g.nums.find(n=>n.k===kind&&n.age<.12&&g.t-n.born<.6&&!large); if(n){n.v+=d;n.age=0;} else if(!sim)g.nums.push({x:x+[0,-34,32,-16,50][(g.lane=(g.lane|0)+1)%5],y:y-[0,14,6,26,18][g.lane%5],v:d,age:0,born:g.t,k:kind,big:large,part:s&&s.part});
   if(large&&!still)g.b.flash=.05; g.b.squash=Math.min(.5,g.b.squash+(large?.3:.05)); return d; }
 // Every weapon fills the ultimates at the same speed, however fast it shoots.
-const effort=s=>2.1/(s.w.rate*s.w.n)*(s.big?2:1)*(s.w.thru||s.ch&&s.w.ch.thru?.6:1)*(s.ret?.5:1);
+const effort=s=>2.1/(s.w.rate*s.w.n)*(s.big?2:1)*(s.after?.3:1)*(s.w.thru||s.ch&&s.w.ch.thru?.6:1)*(s.ret?.5:1);
 function gain(s){ const e=effort(s); energize(e); if(g.c==='over'&&(g.goo+=e*.55)>=10){ g.goo=0; const m=bossMid(); damage(OVER_DMG,m.x,m.y-50,'core'); burst(m.x,m.y,'#ff9d2e',34,620); burst(m.x,m.y,'#fff2c9',12,460); ring(m.x,m.y,120,'#ffb52e',.35,'blast'); sfx('pop'); shake(9); hitstop=.05; } }
 // A blast: hurts every enemy it reaches and wipes out enemy shots. hit: the enemy that was already hit directly.
 function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); let any=false;
   for(const e of g.mobs){ if(e.gone||e===hit||shut(e))continue; const q=parts(e).find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q)onto(e,()=>{ const m=bossMid(); s.part=q.k==='weak'?0:q.k; s.cry=0; s.area=1; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); any=true; }); } return any; }
 // Is the next shot the charged one?
-const charge=m=>m.w.every?Math.min(1,(m.n+1)/m.w.every):g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0;
-const loaded=m=>m.w.every?m.n+1>=m.w.every:!!g.mk.haunt&&g.mk.haunt.n>=MARKS.haunt.max&&!g.shots.some(s=>s.ch&&s.w===m.w);
+const countsUp=w=>!w.through; // Reed has nothing to charge
+const charge=m=>m.w.every?Math.min(1,(m.n+1)/m.w.every):m.w.hits?((m.cut||0)+1)/m.w.hits:!countsUp(m.w)?0:g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0;
+const loaded=m=>m.w.every?m.n+1>=m.w.every:m.w.id==='lantern'&&!!g.mk.haunt&&g.mk.haunt.n>=MARKS.haunt.max&&!g.shots.some(s=>s.ch&&s.w===m.w);
 // The beam: from the barrel to the first thing it touches. Platforms do not stop light.
 function beamLine(){ const p=g.p,a=p.aim,cx=Math.cos(a),sy=Math.sin(a),x0=p.x,y0=p.y-gunH(p),ps=targets(); for(let d=20;d<g.w.beam;d+=7){ const x=x0+cx*d,y=y0+sy*d, h=ps.find(q=>dist(q.x,q.y,x,y)<q.r); if(h)return{x,y,len:d+14,hit:h,cry:h.cry}; if(y>FLOOR||x<0||x>W||at1(solid,x,y)===3)return{x,y,len:d,floor:1}; } return{len:g.w.beam}; }
 function beamTick(m,w,hv,echo){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>{ for(let e=0;e<(echo?2:1);e++){ const s={w,own:m.id,part:L.hit.k,cry:L.cry,bmul:1,big:hv,x:L.x,y:L.y}; damage(w.dmg*(hv?2.4:1)*(e?1.3:1),L.x+rnd(8,-8),L.y-14,e?'core':'weapon',s); if(e)continue; gain(s); if(g.p.n%3===0)hitSound(L.hit.k); if(g.nextBurst&&m.id==='ilvara'&&burstMarks(m.id))g.nextBurst=0; } }); }
@@ -24,22 +25,23 @@ function fire(){ const p=g.p,w=g.w,m=me(),hv=g.c==='heavy',a=p.aim; p.n++; const
 // Moves a shot. Returns what it meets: ground, platform or cover. Shots that leave the arena are simply gone.
 function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; return at1(solid,s.x,s.y+s.r*.4); }
 // What a hit looks like, and what the charged shot does
-function impact(s,w){ const id=w.id, sets=((id==='world'&&s.ch)||(s.own==='ilvara'&&g.nextBurst))&&(g.mk.wound||g.mk.haunt||g.mk.crystal), R=id==='world'?(s.ch?w.ch.aoe:w.aoe):0; if(R)blast(s,w,R,g.b); if(!sets)fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.22:.36); if(sets); else if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt');
+function impact(s,w){ const id=w.id, sets=(((id==='world'||id==='day')&&s.ch)||(s.own==='ilvara'&&g.nextBurst))&&(g.mk.wound||g.mk.haunt||g.mk.crystal), R=id==='world'?(s.ch?w.ch.aoe:w.aoe):0; if(R)blast(s,w,R,g.b); if(!sets)fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.22:.36); if(sets); else if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt');
   if(id==='tide'){ const m=g.team.find(q=>q.id===s.own); if(s.ch)addMark('wound',s.own,s.x,s.y,1); else if((m.drip=(m.drip||0)+1)>=7){ m.drip=0; addMark('wound',s.own,s.x,s.y); } if(s.ch&&!s.fed){ s.fed=1; if(s.own==='nyra')for(const q of g.team)heal(q,N.tideHeal); } }
   if(id==='lantern'&&!s.ch)addMark('haunt',s.own,s.x,s.y); if(id==='lantern'&&s.ch){ burstMarks(s.own,['haunt']); if(s.own==='lumi')for(const q of g.team)if(!q.dead)q.en=Math.min(ENERGY,q.en+N.shift); }
+  if(id==='facet'){ const m=g.team.find(q=>q.id===s.own); if((m.cut=(m.cut||0)+1)>=w.hits){ m.cut=0; addMark('crystal',s.own,s.x,s.y); } } // counts hits, not shots
   if(id==='prism'&&s.ch&&!s.fed){ s.fed=1; addMark('crystal',s.own,s.x,s.y); }
   if(sets&&burstMarks(s.own))g.nextBurst=0; }
 // The end of a shot that hit no one: plasma explodes, the rest just splashes
 function burstOpen(s,w){ if(w.aoe){ const R=s.ch?w.ch.aoe:w.aoe; blast(s,w,R); if(s.ch)for(const e of g.mobs)if(!e.gone&&dist(e.x,e.y,s.x,s.y)<R+60)onto(e,()=>burstMarks(s.own)); fx(w.id,s.ch?'big':'hit',s.x,s.y,R,.55); shake(5); sfx('pop'); } else fx(w.id,'hit',s.x,s.y,HIT[w.id]*.6,.2); s.dead=1; }
 function hitSound(part){ if(part==='armor'&&!sim&&!g.tip&&++g.blocked>12){ g.tip=1; g.msg={t:2,s:BOSS[g.b.id].tip}; } if(part==='weak')sfx('weak'); else sfx(part==='armor'?'clink':'hit'); }
-const HIT={tide:30,lantern:40,prism:52}; // how large a hit looks
+const HIT={tide:30,lantern:40,prism:52,day:34,facet:36,reed:24}; // how large a hit looks
 function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim){ const on=g.w.beam&&input.fire&&g.p.ko<=0&&g.ready<=0&&g.over===null; g.bw=(g.bw||0)+((on?1:0)-(g.bw||0))*Math.min(1,dt*(on?16:22)); if(on)g.beam={...beamLine(),w:g.c==='heavy'?15:10}; else if(g.bw<.03||!g.w.beam)g.beam=null; } for(const s of g.shots){ const w=s.w; s.age+=dt; if(s.age<0)continue; s.hitT-=dt; if(!sim){ s.tr=s.tr||[]; s.tt=(s.tt||0)-dt; if(s.tt<=0){ s.tt=.016; s.tr.push(s.x,s.y); if(s.tr.length>TRAIL[w.id]*2)s.tr.splice(0,2); } }
     if(s.home&&!(s.pass&&s.hitT>0)){ const to=cr?{x:cr[0],y:cr[1]}:mid, a=Math.atan2(to.y-s.y,to.x-s.x), v=Math.atan2(s.vy,s.vx), sp=Math.hypot(s.vx,s.vy), d=((a-v+Math.PI*3)%TAU)-Math.PI, n=v+clamp(d,-1,1)*Math.min(1,s.home*dt*(1+s.age)); s.vx=Math.cos(n)*sp; s.vy=Math.sin(n)*sp; }
     if(s.ret){ if(s.age>s.ret){ if(!s.back){s.back=1;s.hitT=0;} const dx=g.p.x-s.x,dy=g.p.y-26-s.y,l=Math.hypot(dx,dy); if(l<34||s.age>3){s.dead=1;continue;} const sp=Math.min(1050,(s.age-s.ret)*2600); s.vx=dx/l*sp; s.vy=dy/l*sp; } else { s.vx*=1-dt*1.1; s.vy*=1-dt*1.1; } s.x+=s.vx*dt; s.y+=s.vy*dt; }
     else { const n=moveShot(s,dt); if(s.dead)continue; if(n&&!(s.home&&n===1)||w.aoe&&s.age>s.life){ burstOpen(s,w); continue; } } // flames and the drill squeeze past platforms
-    if(s.hitT<=0){ const h=ps.find(q=>!q.e.gone&&dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(h)onto(h.e,()=>{ s.part=h.k; s.cry=h.cry||0;
+    if(s.hitT<=0){ const h=ps.find(q=>!q.e.gone&&!(s.met&&s.met.includes(q.e))&&dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(h)onto(h.e,()=>{ s.part=h.k; s.cry=h.cry||0;
         damage(s.dmg,s.x,s.y-14,s.src,s); gain(s); hitSound(h.k); impact(s,w);
-        if(s.ret)s.hitT=9; else if(s.pass<s.thru){ s.pass++; s.hitT=.36; if(!s.ch)s.dmg*=.7; s.life=Math.max(s.life,s.age+1.6); } else s.dead=1; }); }
+        if(s.ret)s.hitT=9; else if(w.through&&(s.met=s.met||[]).push(h.e)<=w.through)s.after=1; else if(s.pass<s.thru){ s.pass++; s.hitT=.36; if(!s.ch)s.dmg*=.7; s.life=Math.max(s.life,s.age+1.6); } else s.dead=1; }); }
     if(s.age>s.life&&!s.ret)s.dead=1; if(s.y<-300||s.y>H+50)s.dead=1; }
   g.shots=g.shots.filter(s=>!s.dead); }
 function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; return c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; }

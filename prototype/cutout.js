@@ -1,11 +1,12 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi'], KS={arsenal:.4,crab:.6,gulp:.6,monolith:.6,mobs:.45,skillfx:.75,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,mobs:.45,skillfx:.75,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 function half(c){ const n=document.createElement('canvas'); n.width=Math.max(1,c.width>>1); n.height=Math.max(1,c.height>>1); const k=n.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(c,0,0,n.width,n.height); return n; }
 function loadArt(done){ const mip=c=>[c,half(c),half(half(c))]; Promise.all(FILES.map(n=>new Promise((ok,no)=>{ const i=new Image(), kind=n.slice(6); i.onload=()=>{ const c=document.createElement('canvas'); c.width=i.width; c.height=i.height; c.getContext('2d').drawImage(i,0,0); let far=null; if(CAST.includes(kind)||kind==='crab'||kind==='gulp'||kind==='monolith'||kind==='mobs'){ far=document.createElement('canvas'); far.width=c.width; far.height=c.height; const k=far.getContext('2d'); k.drawImage(c,0,0); k.globalCompositeOperation='source-atop'; k.fillStyle='rgba(34,24,66,.34)'; k.fillRect(0,0,c.width,c.height); far=mip(far); } ART[n]={k:KS[kind]||.3,near:kind[2]==='-'?[c]:mip(c),far}; ok(); }; i.onerror=()=>no(Error('Could not load '+n)); i.src='img/'+n+'.webp'; }))).then(()=>{ART.ready=true;done();}).catch(e=>{ART.error=e.message;console.warn(e.message);done();}); }
 // Icons: one drawn sheet, 4 columns x 5 rows. size: how large it is drawn, in the units of the caller.
 const ICONS={}; [['ilvara','nyra','lumi','fire'],['s_ilvara','s_nyra','s_lumi','jump'],['u_ilvara','u_nyra','u_lumi','dash'],['wound','haunt','crystal','burst'],['echo','over','heavy','close']].forEach((r,j)=>r.forEach((n,i)=>{ const[a,b]=[[2,282],[304,554],[557,814],[816,1042],[1058,1280]][j]; ICONS[n]=[i*512,a*2,i*512+512,b*2]; }));
-function icon(n,size){ const b=ICONS[n]; if(ART.ready)part('icons',b,(b[0]+b[2])/2,(b[1]+b[3])/2,size/540); }
+[['rhea','oren','tali'],['s_rhea','s_oren','s_tali'],['u_rhea','u_oren','u_tali']].forEach((r,j)=>r.forEach((n,i)=>ICONS[n]=[i*512,j*512,i*512+512,j*512+512,'icons2'])); // the starters' own sheet, 3 x 3
+function icon(n,size){ const b=ICONS[n]; if(ART.ready)part(b[4]||'icons',b,(b[0]+b[2])/2,(b[1]+b[3])/2,size/540); }
 const sheetOf=n=>ART['anime-'+n];
 // Draw box [x0,y0,x1,y1] of a sheet so that its point (px,py) lands on the origin. s = world units per sheet pixel.
 function part(sheet,b,px,py,s,far){ const A=sheetOf(sheet),set=(far&&A.far)||A.near,m=G.getTransform(),e=s/A.k*Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)), j=e<.3?2:e<.6?1:0, c=set[j], q=A.k/(1<<j); G.imageSmoothingQuality='high'; G.drawImage(c,b[0]*q,b[1]*q,(b[2]-b[0])*q,(b[3]-b[1])*q,(b[0]-px)*s,(b[1]-py)*s,(b[2]-b[0])*s,(b[3]-b[1])*s); }
@@ -26,6 +27,19 @@ const DRAWN=[
   head:[[27,143,559,620],300,585,.067], yell:[1487,836,2018,1314], out:[2035,835,2559,1314], torso:[[594,101,1003,690],784,165,510,.058], near:[730,245], far:[910,250],
   ua:[[1119,189,1428,608],1274,280,1276,550,10.5], fa:[[1612,166,1881,673],1776,235,1788,565,12.5,1.15], th:[[136,821,396,1336],266,950,256,1260,10,1.35], sh:[[598,793,902,1375],732,880,728,1240,11.5,1.3],
   hair:[[2032,124,2539,684],2310,170,.055,-3,-14], tail:[[1008,821,1451,1382],1325,840,.05,-1,-4] },
+// The starters. hair: whatever hangs behind the back (Rhea's half-cape, the ends of Oren's apron and of Tali's sash)
+{ id:'rhea',sheet:'rhea',T:20,sole:4.1,
+  head:[[35,164,502,663],262,618,.062], yell:[1531,886,2004,1384], out:[2062,886,2536,1384], torso:[[598,112,976,698],790,205,610,.053], near:[668,300], far:[940,275],
+  ua:[[1146,157,1375,664],1278,250,1256,580,10.5,1.25], fa:[[1617,157,1950,692],1758,232,1842,588,12.5,1.15], th:[[135,863,368,1376],262,965,248,1282,10,1.45], sh:[[589,844,888,1389],704,915,684,1262,11.5,1.35],
+  hair:[[2094,127,2472,692],2366,165,.062,-7,2,.34], tail:[[959,858,1471,1359],1272,885,.04,-1,-3] },
+{ id:'oren',sheet:'oren',T:20.5,sole:4.1,
+  head:[[92,145,469,667],246,612,.062], yell:[1580,832,1961,1348], out:[2100,833,2481,1355], torso:[[591,106,1017,710],822,200,612,.055], near:[664,285], far:[968,265],
+  ua:[[1131,147,1397,646],1278,240,1256,565,10.5,1.2], fa:[[1582,152,1935,697],1738,228,1826,590,12.5,1.15], th:[[125,818,386,1366],262,915,246,1262,10,1.45], sh:[[599,814,901,1390],738,890,704,1262,11.5,1.35],
+  hair:[[2087,126,2452,698],2296,170,.03,-9,19], tail:[[1011,825,1474,1370],1276,855,.047,-1,-4] },
+{ id:'tali',sheet:'tali',T:20,sole:4.1,
+  head:[[42,140,522,680],292,632,.06], yell:[1528,849,2008,1387], out:[2054,850,2537,1387], torso:[[618,124,979,698],800,200,610,.053], near:[684,290], far:[936,272],
+  ua:[[1153,156,1384,666],1280,245,1272,580,10.5,1.25], fa:[[1609,156,1945,692],1756,232,1856,585,12.5,1.15], th:[[132,856,375,1374],260,955,244,1282,10,1.4], sh:[[594,837,879,1382],714,905,690,1262,11.5,1.35],
+  hair:[[2128,140,2417,695],2264,180,.036,-8,18], tail:[[983,849,1470,1378],1250,880,.046,-1,-4] },
 ];
 { const P=22, SHIFT=60, mv=(b,c)=>[b[0]-P+SHIFT*c,b[1]-P,b[2]+P+SHIFT*c,b[3]+P]; for(const h of DRAWN){ const[hb,hx,hy,hs]=h.head,face=(b,c)=>[mv(b,c),b[0]+hx-hb[0]+SHIFT*c,b[1]+hy-hb[1],hs]; h.faces=[face(hb,0),face(h.yell,3),face(h.out,4)]; const t=h.torso; h.torso=[mv(t[0],1),t[1]+SHIFT,...t.slice(2)]; h.near[0]+=SHIFT; h.far[0]+=SHIFT;
   const limb=(k,c)=>{ const l=h[k]; h[k]=[mv(l[0],c),l[1]+SHIFT*c,l[2],l[3]+SHIFT*c,...l.slice(4)]; }, loose=(k,c)=>{ const l=h[k]; if(l)h[k]=[mv(l[0],c),l[1]+SHIFT*c,...l.slice(2)]; }; limb('ua',2); limb('fa',3); limb('th',0); limb('sh',1); loose('hair',4); loose('tail',2); 
@@ -34,9 +48,10 @@ const DRAWN=[
 // art: [box, grip x,y, front handle x,y, muzzle x,y]. core: middle x,y and radius of the glowing chamber.
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
 const ARMS={ tide:{art:[pad(32,136,1258,650),275,560,790,560,1256,403]}, lantern:{art:[pad(1299,138,2540,650),1549,560,2082,563,2539,397]}, prism:{art:[pad(1292,786,2548,1274),1560,1192,2085,1184,2547,989]},
+  day:{sheet:'arsenal2',art:[pad(28,230,1242,656),360,540,734,540,1200,379]}, facet:{sheet:'arsenal2',art:[pad(1309,163,2535,656),1640,540,2014,540,2530,379]}, reed:{sheet:'arsenal2',art:[pad(28,964,1257,1336),360,1218,734,1218,1250,1024]},
   world:{s:.056,art:[pad(22,870,1258,1378),275,1280,816,1291,1256,1128],core:[648,1128,88]} };
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3)*HZ*1.12; };
-function weaponArt(id,s=.0425){ const b=ARMS[id].art[0]; if(ART.ready)part('arsenal',b,(b[0]+b[2])/2,(b[1]+b[3])/2,s); }
+function weaponArt(id,s=.0425){ const b=ARMS[id].art[0]; if(ART.ready)part(ARMS[id].sheet||'arsenal',b,(b[0]+b[2])/2,(b[1]+b[3])/2,s); }
 function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*dir, run=s.ground&&Math.abs(s.vx)>30, br=Math.sin(t*2.6);
   if(s.mood==='ko')return{hip:-8,lean:-.3,feet:[[21,-1,-.9],[27,0,-1.1]],br:br*1.6};
   if(s.dash)return{hip:-L+9,lean:.5,feet:[[-23,-5,.9],[21,-1,-.15]],br:0};
@@ -48,20 +63,22 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
 const blend=(a,b,k)=>{ const m=(x,y)=>x+(y-x)*k; return{hip:m(a.hip,b.hip),lean:m(a.lean,b.lean),br:m(a.br,b.br),feet:a.feet.map((f,i)=>f.map((v,j)=>m(v,b.feet[i][j])))}; };
 // Casting: lean, how far the hips rise, and where the free hand goes [x,y] over the ultimate or skill. q: 0 to 1 over the pose.
 const swing=(q,a,b)=>{ const k=clamp((q-a)/(b-a),0,1); return k*k*(3-2*k); }; // from the wind-up to the strike
-const CASTS={ ilvara:{skill:q=>{ const w=swing(q,.3,.5); return[-.26+.62*w,-3+7*w,[-4+42*w+10*Math.sin(w*3.14),-52+22*w-8*Math.sin(w*3.14)]]; },ult:q=>{ const w=swing(q,.42,.56); return[-.28+.66*w,-6+11*w,[18+22*w,-54+44*w]]; }}, nyra:{skill:q=>{ const w=swing(q,.05,.6); return[.16-.42*w,3-8*w,[34-14*w+12*Math.sin(w*3.14),-8-46*w]]; },ult:q=>{ const w=swing(q,.05,.45); return[.2-.46*w,4-14*w,[36-14*w+12*Math.sin(w*3.14),-6-50*w]]; }}, lumi:{skill:q=>[Math.sin(q*9)*.16-.08,-3-2*Math.sin(q*9),[30+Math.cos(q*11-1.5)*11,-36+Math.sin(q*11-1.5)*14]],ult:q=>[Math.sin(q*10)*.2-.12,-8,[28+Math.cos(q*12-1.5)*13,-38+Math.sin(q*12-1.5)*17]]} };
-const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff'};
+const CASTS={ ilvara:{skill:q=>{ const w=swing(q,.3,.5); return[-.26+.62*w,-3+7*w,[-4+42*w+10*Math.sin(w*3.14),-52+22*w-8*Math.sin(w*3.14)]]; },ult:q=>{ const w=swing(q,.42,.56); return[-.28+.66*w,-6+11*w,[18+22*w,-54+44*w]]; }}, nyra:{skill:q=>{ const w=swing(q,.05,.6); return[.16-.42*w,3-8*w,[34-14*w+12*Math.sin(w*3.14),-8-46*w]]; },ult:q=>{ const w=swing(q,.05,.45); return[.2-.46*w,4-14*w,[36-14*w+12*Math.sin(w*3.14),-6-50*w]]; }}, lumi:{skill:q=>[Math.sin(q*9)*.16-.08,-3-2*Math.sin(q*9),[30+Math.cos(q*11-1.5)*11,-36+Math.sin(q*11-1.5)*14]],ult:q=>[Math.sin(q*10)*.2-.12,-8,[28+Math.cos(q*12-1.5)*13,-38+Math.sin(q*12-1.5)*17]]},
+  // the starters move simply: point ahead, press something into place, open the hand upwards
+  rhea:{skill:q=>{ const w=swing(q,.05,.3); return[-.14+.36*w,-2+3*w,[4+38*w,-26-6*w]]; },ult:q=>{ const w=swing(q,.08,.45); return[.1-.28*w,-3*w,[24-4*w,-10-46*w]]; }}, oren:{skill:q=>{ const w=swing(q,.1,.4); return[-.08+.26*w,1,[8+32*w,-40+18*w]]; },ult:q=>{ const w=swing(q,.1,.5); return[.06-.2*w,-2*w,[30-8*w,-14-38*w]]; }}, tali:{skill:q=>{ const w=swing(q,.05,.55); return[.1-.16*w,1-2*w,[32-4*w,-8-28*w]]; },ult:q=>{ const w=swing(q,.05,.5); return[.12-.24*w,-3*w,[34-10*w,-6-46*w]]; }} };
+const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff',rhea:'#ffc12e',oren:'#dff4ff',tali:'#7fe0b0'};
 const castOf=(h,c)=>c&&CASTS[h.id][c.ult?'ult':'skill'](c.q);
 function drawnPose(h,s,t){ const dk=s.dk??(s.dash?1:0), c=s.cast; let P=pose(h,{...s,dash:false},t); const L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; const idle=s.ground&&Math.abs(s.vx)<=30; if(idle){ P.feet=[[9,0,0],[-2,0,0]]; P.hip-=.9; }
   if(dk>0)P=blend(P,{hip:-L+5,lean:.4,feet:[[-18,-7,1],[17,-5,-.25]],br:0},dk);
   if(s.duck>0){ const r=Math.abs(s.vx)>20; P=blend(P,{hip:P.hip+16.5,lean:P.lean+.26,feet:r?P.feet.map(([x,y,a])=>[x*.8+2,y*.6,a]):[[13,0,0],[-10,0,.35]],br:P.br},s.duck*(s.ground?1:0)); }
   if(c){ const[lean,up]=castOf(h,c); P=blend(P,{...P,lean:P.lean*.4+lean,hip:P.hip+up+(idle?1.5:0),feet:!idle?P.feet:up<-4?[[4,up*1.1,.55],[-6,up*.7,.85]]:[[15,0,0],[-10,0,0]]},c.k); } return P; }
 function drawCutout(h,s,t){ const z=HZ, P=drawnPose(h,s,t), T=h.T, C=s.cast, ck=C?C.k:0, trail=clamp(s.vx*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0))+ck*(C&&C.ult?.75:.5), lift=clamp((s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), ko=s.mood==='ko', br=P.br;
-  const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), wa=la-P.lean, k=(s.kick||0)*6, ry=ARMS[s.weapon], gs=ry.s||RS, sh='arsenal', w=ry.art, gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3, gy=-T+22-Math.sin(wa)*k-br*.4, R=(x,y)=>[gx+Math.cos(wa)*x-Math.sin(wa)*y,gy+Math.sin(wa)*x+Math.cos(wa)*y];
+  const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), wa=la-P.lean, k=(s.kick||0)*6, ry=ARMS[s.weapon], gs=ry.s||RS, sh=ry.sheet||'arsenal', w=ry.art, gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3, gy=-T+22-Math.sin(wa)*k-br*.4, R=(x,y)=>[gx+Math.cos(wa)*x-Math.sin(wa)*y,gy+Math.sin(wa)*x+Math.cos(wa)*y];
   const [tb,nx,ny,hy,ts]=h.torso, sp=([x,y])=>[(x-nx)*ts,-T+(y-ny)*ts-br*.35], ns=sp(h.near), fs=sp(h.far), upper=fn=>at(0,P.hip,fn,P.lean), torsoY=T/((hy-ny)*ts);
   const arm=(from,to,far,z=1)=>{ const[ex,ey,hx,hy2]=joint(from[0],from[1],to[0],to[1],h.ua[5]*z,h.fa[5]*z,1); bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); bone(h.sheet,h.fa,ex,ey,hx,hy2,far); };
   const leg=(hx,f,far)=>{ const[fx,fy,r]=f,[kx,ky,ax,ay]=joint(hx,P.hip,fx-3-Math.sin(r)*3,fy-h.sole,h.th[5],h.sh[5],-1); bone(h.sheet,h.th,hx,P.hip-1,kx,ky,far); bone(h.sheet,h.sh,kx,ky,ax,ay,far); };
   G.save(); G.scale(s.face*z,z);
-  const loose=(o,a,y)=>at(o[4],o[5]+y,()=>part(h.sheet,o[0],o[1],o[2],o[3]),a);
+  const loose=(o,a,y)=>at(o[4],o[5]+y,()=>part(h.sheet,o[0],o[1],o[2],o[3]),a+(o[6]||0));
   upper(()=>{ if(h.hair)loose(h.hair,.05+trail*1.25+lift*1.6+sway*1.6-P.lean,-T); });
   const grip=R((w[3]-w[1])*gs,(w[4]-w[2])*gs), aimed=C&&castOf(h,C)[2], free=C?grip.map((v,i)=>v+(aimed[i]-v)*ck):grip; // the free hand leaves the gun to cast
   if(!C||ko)upper(()=>arm(fs,ko?[13,-1]:free,1));

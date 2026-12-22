@@ -1,5 +1,5 @@
 // Everything worth tuning lives here: weapons, marks, heroes, bosses, cores. Speeds are world units per second; the arena is 1760 x 640.
-// every: each n-th shot is the charged one. aoe: radius of the blast, splash: its share of the damage. beam: reach of a beam. ch: what changes on the charged shot. mark: what a hit leaves on the boss.
+// every: each n-th shot is the charged one. hits: each n-th HIT does it instead. through: how many more enemies a shot goes on to after the first. aoe: radius of the blast, splash: its share of the damage. beam: reach of a beam. ch: what changes on the charged shot. mark: what a hit leaves on the boss.
 const pc=v=>Math.round(v*100)+'%', r1=v=>Math.round(v*10)/10;
 const WEAPONS=[
   {id:'world',name:'Worldender',kind:'DPS',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',fits:'It cashes in every mark the supports leave.',
@@ -18,6 +18,19 @@ const WEAPONS=[
     tech:w=>[`${w.rate} hits per second as long as you hold Fire. Reach ${w.beam}, goes through platforms.`,`Every ${w.every}th hit: Halo, 2 hits of ${r1(w.dmg*w.ch.dmg)} DMG. Plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
     sum:'A steady beam: blinding in the middle, fading at the edge.',shot:'Hits at once, wherever you point. No blast.',big:['Halo','Every 2 seconds','A ring that flies out and returns, hits twice and plants a crystal: a new weak point, even on armour.'],
     dmg:4.4,rate:10,n:1,speed:1000,spread:0,r:10,life:1.6,beam:900,kick:9,every:20,ch:{dmg:5.4,r:28,ret:.5,speed:.95}},
+  // the three weapons of the starters: one simple idea each
+  {id:'day',name:'Daybreak',kind:'DPS',type:'Straight shots',col:'#e0a020',lite:'#fff0b8',best:'rhea',fits:'Easy to aim, and it sets off marks by itself.',
+    tech:w=>['One target, no blast.',`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of all marks.`],
+    sum:'A rifle with straight golden shots.',shot:'Fast and simple. Every shot hits one spot.',big:['Sun Round','Every 10th shot','A small sun. It hits hard and sets off all marks: a Burst.'],
+    dmg:17,rate:6,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:80/17,r:18}},
+  {id:'facet',name:'Facet',kind:'Support',type:'Glass bolts',col:'#a878d8',lite:'#dff4ff',best:'oren',mark:'crystal',fits:'It makes a weak spot anywhere, even on armour.',
+    tech:w=>['One target, no blast.',`Every ${w.hits}rd hit plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
+    sum:'A crossbow with bolts of glass.',shot:'Slow, but each bolt counts.',big:['Crystal','Every 3rd hit','The bolt stays in the target as a Crystal: a new weak spot for the whole team.'],
+    dmg:42,rate:2.3,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3},
+  {id:'reed',name:'Reed',kind:'Support',type:'Small rings',col:'#2f9e78',lite:'#d2ffe6',best:'tali',fits:'Good against groups. It has no charged shot to wait for.',
+    tech:w=>[`Each shot goes through ${w.through} enemy and hits the next one too, both for ${w.dmg} DMG.`,'No charged shot, no marks.'],
+    sum:'A quick carbine that shoots small rings.',shot:'A ring flies through the first enemy and hits the one behind.',big:['Steady','Always','No charged shot and nothing to count. Just hold Fire.'],
+    dmg:12,rate:8,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1},
 ];
 // Marks: visible states on the boss. burst: damage per mark when it is set off.
 const MARKS={
@@ -29,7 +42,9 @@ const WEAK=1.7, ARMOR=.5, DIZZY=1.35, OVER_DMG=110, CHOKE=230, RAGE=.4;
 // Every number of the skills. The rules (skills.js, marks.js) and the descriptions below both read them, so they always agree.
 const N={ verdict:5,verdictDmg:.5,decree:560,mercy:.3,tax:10,lastOne:.2,toll:.25,
   shield:3,moon:7,moonDmg:.2,fullHeal:40,full:8,fullDmg:.4,regen:.8,veil:70,veilHit:180,dawn:50,tideHeal:6,
-  dream:4,slow:.6,sleep:4.5,sleepDmg:.6,lull:.25,night:2,shift:8 };
+  dream:4,slow:.6,sleep:4.5,sleepDmg:.6,lull:.25,night:2,shift:8,
+  // starters. The council's first numbers gave 30% of the advanced team's score and twice as many falls; these give about 75% (checks/balance.py)
+  ray:200,rayW:30,rayL:1700,half:.15,dawnBurst:.2, longer:2,glass:.25,rose:8,roseRate:.4, noon:500,noonR:220,noonAt:.55, mend:50,relay:30,relayCd:6,sturdy:.5,haven:10,havenCut:.7 };
 // Texts come in two versions: [name, simple words, exact numbers]
 const HEROES={
   ilvara:{name:'Ilvara',title:'Crimson Empress',role:'DPS',job:'Finisher',col:'#d8323c',hp:100,cd:12,voice:.95,sig:'world',
@@ -49,8 +64,25 @@ const HEROES={
     skill:['Dream Hour','The boss and its shots are slowed.',`Boss and its shots ${pc(N.slow)} slower for ${N.dream}s. CD 13s.`],
     ult:['Endless Night','The boss falls asleep and takes much more damage.',`Boss asleep for ${N.sleep}s and takes +${pc(N.sleepDmg)} DMG from everyone.`],
     talents:[['Lullaby','While she lives, all skills come back faster.',`Skill cooldowns of the team run ${pc(N.lull)} faster.`],['Nightmare','A slowed or sleeping boss gets twice as many marks.',`During Dream Hour and Endless Night: every Wound or Haunt counts x${N.night}.`],['Sweet Escape','Dash through an attack with her: her skill is ready again at once.','A dodge while dashing resets the cooldown of Dream Hour.']],
-    pair:['Night Shift',"With Wraith Lantern, each Soul Vortex charges everyone's ultimate.",`With Wraith Lantern: each Soul Vortex gives all heroes +${N.shift} energy.`]} };
-const CREW=Object.keys(HEROES);
+    pair:['Night Shift',"With Wraith Lantern, each Soul Vortex charges everyone's ultimate.",`With Wraith Lantern: each Soul Vortex gives all heroes +${N.shift} energy.`]},
+  /* The starters: one idea each. They have no bonus with a weapon (pair). */
+  rhea:{name:'Rhea',title:'Dawn Cadet',role:'DPS',job:'Striker',col:'#d9952a',hp:105,cd:8,voice:1.05,sig:'day',
+    line:'Shoots straight and sets off marks.',how:'Hold Fire. When there is a Crystal on the enemy, use her skill: that is a Burst.',
+    skill:['Sunstroke','A line of light goes through everything in front of her and sets off all marks.',`Straight line, goes through all enemies and walls: Burst of all marks, then ${N.ray} DMG each. CD 8s.`],
+    ult:['High Noon','A small sun opens on the enemy and burns everything around it.',`${N.noon} DMG to every enemy within ${N.noonR}. Needs 100 energy.`],
+    talents:[['Long Shadow','She hits harder when an enemy is half beaten.',`Her DMG +${pc(N.half)} on enemies below half health. In a 60 second fight: in the last 30 seconds.`],['Sunburst','Her Bursts are stronger.',`Her Bursts: DMG +${pc(N.dawnBurst)}.`]]},
+  oren:{name:'Oren',title:'Palace Glazier',role:'Support',job:'Spotter',col:'#8a4f96',hp:110,cd:8,voice:.72,sig:'facet',
+    line:'Makes weak spots for the others.',how:'Use his skill, then swap to Rhea and set the Crystal off.',
+    skill:['Cut Glass','Puts a Crystal on the enemy at once.',`Plants 1 Crystal on the target: a weak spot (x${WEAK}) for ${r1(MARKS.crystal.last*SUPPORT_LAST+N.longer)}s. CD 8s.`],
+    ult:['Rose Window','The whole team shoots faster for a while.',`Team fires ${pc(N.roseRate)} faster for ${N.rose}s, also after a swap. Needs 100 energy.`],
+    talents:[['Good Glass','His Crystals last longer.',`His Crystals last ${N.longer}s longer.`],['Clear View','The team hits Crystals harder while he lives.',`Team DMG on Crystals +${pc(N.glass)}, on top of the weak spot bonus (x${WEAK}).`]]},
+  tali:{name:'Tali',title:'Shrine Keeper',role:'Support',job:'Healer',col:'#2f9e78',hp:120,cd:8,voice:1.25,sig:'reed',
+    line:'Heals and protects the team.',how:'Swap to her when someone is hurt. The glowing portrait shows who will be healed.',
+    skill:['Mend','Heals the weakest hero. Their portrait glows before you use it.',`The living hero with the lowest share of health: +${N.mend} HP. CD 8s.`],
+    ult:['Sanctuary','The whole team takes much less damage for a while.',`Team takes ${pc(N.havenCut)} less DMG for ${N.haven}s, also after a swap. Needs 100 energy.`],
+    talents:[['Warm Welcome','Whoever swaps in for her is healed a little.',`A hero who swaps in for her: +${N.relay} HP, every ${N.relayCd}s.`],['Sturdy','With her in the team everyone has more health.',`All heroes: health +${pc(N.sturdy)}.`]]} };
+const STARTERS=['rhea','oren','tali'], ADVANCED=['ilvara','nyra','lumi'];
+const CREW=[...STARTERS,...ADVANCED];
 const CORES=[
   {id:'echo',name:'Echo',desc:'Every 4th shot fires a second, stronger copy.'},
   {id:'over',name:'Overload',desc:'Hits fill a bar over the boss. Full: 110 extra damage.'},

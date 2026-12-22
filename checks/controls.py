@@ -7,7 +7,7 @@ with P() as p:
     def page(w,h,touch):
         c=b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch); g=c.new_page()
         g.on('pageerror',lambda e:errs.append(str(e))); g.goto(U); g.wait_for_timeout(500); return c,g
-    c,g=page(844,390,True); g.screenshot(path=O+'/a_menu.png')
+    c,g=page(844,390,True); g.evaluate("()=>{save.team=[...ADVANCED];store();menu()}"); g.screenshot(path=O+'/a_menu.png')
     g.click('#go'); g.wait_for_timeout(1500)
     g.evaluate("nextLook('anime')")
     k=c.new_cdp_session(g); T=lambda t,pts:k.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in pts]})
