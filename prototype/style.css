@@ -32,6 +32,8 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 .gun{position:absolute;z-index:1;inset:auto 6px 6px;height:54px;padding:0 8px;display:flex;align-items:center;gap:8px;background:rgba(21,19,31,.93);border-top:3px solid var(--c)}.gun canvas{width:46%;flex:none}.gun em{font-style:normal;font-size:20px;line-height:1}
 .side{display:flex;flex-direction:column;gap:11px}.side p{padding:6px 11px;background:rgba(21,19,31,.86);box-shadow:0 0 0 3px var(--ink);line-height:1.12}
 .bosses{flex:1 1 120px;min-height:84px;display:flex;gap:12px}.boss{position:relative;flex:1;height:100%;padding:0;overflow:hidden;display:grid;place-items:center;background:#23232a}.boss::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--r),inset 0 0 0 6px var(--ink)}.boss canvas:not(.photo){height:100%;max-width:100%}.boss[aria-pressed=true]{flex:1.9}.boss:not([aria-pressed=true])>*{opacity:.6}
+/* stage or boss fight */
+.modes{display:flex;gap:12px}.modes button{flex:1;min-height:42px;font-size:22px;padding:2px 8px}.modes button:not([aria-pressed=true]){opacity:.75}.quay>*{opacity:1!important}.stars{width:108px;height:34px;display:inline-block!important;vertical-align:-3px;margin-left:14px}
 .cores{display:flex;gap:12px}.cores button{flex:1;padding:0;height:50px;display:grid;place-items:center}.cores canvas{height:38px}
 #go{flex:none;height:56px;font-size:34px}
 
@@ -67,6 +69,7 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 
 /* phone on its side */
 @media(max-height:480px){#hint{font-size:15px}.page header{gap:9px}.page header button{padding:2px 11px;font-size:18px}.page header .face{padding:3px;width:46px;height:44px}.page header .big{font-size:24px}#heronav{gap:10px}body{font-size:16.5px;line-height:1.1}.sheet{padding-top:9px;padding-bottom:9px;gap:9px}h1{font-size:30px}h2{font-size:21px;margin-bottom:2px}#board{gap:12px;min-height:270px}.bosses{min-height:64px;flex-basis:64px}.who{bottom:58px}.who b{font-size:31px}.who i{font-size:18px}.gun{height:46px;padding:0 5px;gap:5px}.gun canvas{width:42%}.gun em{font-size:17px}.side{gap:9px}.side p{padding:4px 9px;line-height:1.05}#go{height:46px;font-size:29px}.cores button{height:44px}.cores canvas{height:32px}
+  .modes button{min-height:36px;font-size:20px}.modes+.bosses{min-height:50px;flex-basis:50px}.side{gap:8px}.side .cores button{height:40px}.side p{line-height:1}#done header button{padding:2px 14px;font-size:18px}#done header .big{font-size:23px;padding:2px 18px}
   #hero{gap:16px}.poster{flex-basis:22%}#demo{width:33%;margin:2px 4px 5px 14px}.gunbtn{padding:4px 6px 5px}.gunbtn canvas{max-width:118px}.gunbtn b{font-size:17px;line-height:1}.gunbtn i{font-size:15.5px}#hero[data-tab=gun] #herotext>*{margin-bottom:4px}.pair{padding:4px 9px}.page{gap:6px}#herotext{padding:5px 9px}#herotext>*{margin-bottom:5px}#herotext small{font-size:16.5px}.stats{padding:6px 11px;gap:1px 14px}#time{height:46px}
   .step{padding:8px 12px}.row2{height:44px;margin-bottom:3px}.gi{width:42px;height:42px}.gi.large{width:48px;height:48px}#guidebody{gap:10px}#guidebody .cols{padding:7px 12px;gap:20px}#guidebody .cols p{margin-bottom:3px}}
 /* phone upright */

@@ -14,14 +14,17 @@ const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
 const accent=()=>HEROES[me().id].col;
 
 /* ---------- ground and platforms: a grid for collisions plus a painted canvas ---------- */
-let solid=new Uint8Array(CW*CH), TS=1.5; // solid: 1 platform, 2 ground
-const terr=document.createElement('canvas'), tg=terr.getContext('2d');
+let solid=new Uint8Array(CW*CH); // 1 platform, 2 ground
 function setWorld(w){ if(w!==W||solid.length!==w/CELL*CH){ W=w; CW=w/CELL; solid=new Uint8Array(CW*CH); } }
 const at1=(arr,x,y)=>{ const i=x/CELL|0,j=y/CELL|0; return i<0||j<0||i>=CW||j>=CH?0:arr[j*CW+i]; };
 // Places. A boss brings its own platforms (BOSS[id].layout, one screen); stages and online maps add themselves to LEVELS: {w, layout:[[x,y,w,h],...]}
 const LEVELS={}, levelOf=id=>LEVELS[id]||{w:1760,layout:BOSS[id].layout}, placeOf=sel=>sel.level||sel.boss;
 function buildTerrain(id){ const L=levelOf(id); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=1; if(!sim)drawTerrain(id); }
-function drawTerrain(id){ const L=levelOf(id); TS=L.w>2000?1:1.5; if(terr.width!==L.w*TS){ terr.width=L.w*TS; terr.height=H*TS; } tg.setTransform(TS,0,0,TS,0,0); tg.clearRect(0,0,W,H); G=tg; LK.ground(tg,W,FLOOR,H); for(const[x,y,w,h]of L.layout){G=tg;LK.platform(x,y,w,h);} }
+// The painted ground is kept in tiles, so a place may be as wide as it likes: a phone cannot hold one canvas of 8,000 units. Only what is in view is painted, and the farthest tile is used again.
+const TILE=880, LAP=3, TS=1.5; let tiles=[], tileOf=null;
+function drawTerrain(id){ tileOf=levelOf(id); for(const q of tiles)q.i=-1; }
+function paintTile(q,i){ if(!q.c){ q.c=document.createElement('canvas'); q.c.width=(TILE+LAP*2)*TS; q.c.height=H*TS; } q.i=i; q.art=ART.ready; const k=q.c.getContext('2d'),o=G,x0=i*TILE-LAP,x1=x0+TILE+LAP*2; G=k; k.setTransform(1,0,0,1,0,0); k.clearRect(0,0,q.c.width,q.c.height); k.setTransform(TS,0,0,TS,-x0*TS,0); if(typeof drawProps==='function')drawProps(tileOf,x0,x1); LK.ground(k,W,FLOOR,H,x0,x1); for(const[x,y,w,h]of tileOf.layout)if(x<x1+20&&x+w>x0-20)LK.platform(x,y,w,h); G=o; }
+function drawGround(c,x0,x1){ const a=Math.max(0,Math.floor(x0/TILE)),b=Math.min(Math.ceil(W/TILE)-1,Math.floor(x1/TILE)),mid=(a+b)/2; for(let i=a;i<=b;i++){ let q=tiles.find(q=>q.i===i); if(!q||q.art!==ART.ready){ if(!q){ if(tiles.length<b-a+2)tiles.push(q={i:-1}); else q=tiles.reduce((m,n)=>n.i<0||m.i>=0&&Math.abs(n.i-mid)>Math.abs(m.i-mid)?n:m); } paintTile(q,i); } c.drawImage(q.c,i*TILE-LAP,0,TILE+LAP*2,H); } }
 
 /* ---------- game state ---------- */
 let state='menu', sim=false, hitstop=0, slow=0;

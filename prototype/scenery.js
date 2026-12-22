@@ -8,7 +8,7 @@ const DAY={ id:'anime',name:'Anime',font:'"Jersey 25"',ink:'#1c1420',sand:'#1d1a
     if(need>1500){ L.push([130,650],[905,1655],[1910,2430]); k=need/(E*2+750); } else if(need>1130){ const m=need-E*2; L.push([130,650],[1280-m/2,1280+m/2],[1910,2430]); } else { L.push([130,650],[1910,2430]); k=need/(E*2); }
     at(x-4,y-3,()=>{ let q=0; for(const[a,b]of L){ part('stage',[a,145+o,b+2,470+o],a-q,145+o,s); q+=b-a; } },0,k,1); },
   // The quay is cut in the middle of two pillars and mirrored, so the joins never show.
-  ground(g,w,y,h){ g.fillStyle=this.sand; g.fillRect(0,y,w,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let x=0,i=0;x<w;x+=L-1,i++)i%2?at(x+L,y-3,()=>part('stage',b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part('stage',b,b[0],b[1],s)); } };
+  ground(g,w,y,h,from=0,to=w){ g.fillStyle=this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.max(0,Math.floor(from/(L-1))),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part('stage',b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part('stage',b,b[0],b[1],s)); } };
 /* ---------- scenery: four painted layers. The further away, the paler, and the less it moves ---------- */
 const LAYERS=[['bg-sky',.05,0],['bg-far',.14,.004],['bg-mid',.3,.012],['bg-near',.55,.03]]; // name, how much it follows, up and down
 let lookX=880, lookY=0;
@@ -16,7 +16,8 @@ let lookX=880, lookY=0;
 const sized={}; function layerOf(n){ const z=px?1/px:scale, q=sized[n]; if(q&&q.z===z)return q.c; const c=q?q.c:document.createElement('canvas'); c.width=Math.round(BW*z); c.height=Math.round(BH*z); const k=c.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(ART['anime-'+n].near[0],0,0,c.width,c.height); sized[n]={z,c}; return c; }
 function drawScenery(c,t,w,top){ // c works in world units, x=0 is the left edge of the screen
   if(!ART.ready){ c.fillStyle='#8fbfdc'; c.fillRect(0,-SKY,w,BH); return; }
-  LAYERS.forEach(([n,k,v],i)=>{ const im=layerOf(n), sn=q=>{ const z=px||1/scale; return Math.round(q/z)*z; }, x=sn((w-BW)/2-(lookX-W/2)*k*.34), y=sn(-SKY+lookY*v); c.drawImage(im,x,y,BW,BH); if(x>0){ c.save(); c.scale(-1,1); c.drawImage(im,-x,y,BW,BH); c.restore(); } if(x+BW<w){ c.save(); c.translate(x+BW,0); c.scale(-1,1); c.drawImage(im,-BW,y,BW,BH); c.restore(); }
+  LAYERS.forEach(([n,k,v],i)=>{ const im=layerOf(n), sn=q=>{ const z=px||1/scale; return Math.round(q/z)*z; }, x=sn((w-BW)/2-(lookX-Math.min(W,1760)/2)*k*(W>1760?.62:.34)), y=sn(-SKY+lookY*v), bw=Math.floor(BW/(px||1/scale))*(px||1/scale); for(let j=Math.floor(-x/bw);x+j*bw<w;j++)if(j%2){ c.save(); c.translate(x+(j+1)*bw,0); c.scale(-1,1); c.drawImage(im,0,y,BW,BH); c.restore(); } else c.drawImage(im,x+j*bw,y,BW,BH); // every second copy is mirrored, so the joins never show
+
     if(still)return; const o=G; G=c;
     if(i===1)for(let j=0;j<7;j++){ const bx=((j*173+t*(16+j*2))%(w+160))-80,by=90+(j*67)%150+Math.sin(t*.8+j)*9,f=Math.sin(t*(6+j%3)+j)*4; line1(()=>{G.moveTo(bx-9,by-f);G.quadraticCurveTo(bx-4,by-3,bx,by);G.quadraticCurveTo(bx+4,by-3,bx+9,by-f)},2.6,j%3?'#7f8fb4':'#f9f3f4'); }
     if(i>1)for(let j=0;j<(i===3?9:12);j++){ const z=i===3?6:4,lx=w+60-((j*211+i*90+t*(26+i*14+j%4*6))%(w+140)),ly=((j*137+t*(17+j%5*4))%560)-40; at(lx,ly+Math.sin(t*1.3+j)*16,()=>paint1(['#ffc12e','#d8323c','#f8cbb4'][j%3],oval(0,0,z,z*.45)),t*1.4+j); } G=o; }); }

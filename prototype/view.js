@@ -13,15 +13,15 @@ function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko
 function drawBit(q){ const k=q.r*(.4+.6*q.life/q.max); if(px){ const z=Math.max(2,k*1.6); G.fillStyle=q.c; G.fillRect(q.x-z/2,q.y-z/2,z,z); } else paint1(q.c,oval(q.x,q.y,k)); }
 const under=(x,y)=>{ for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
 function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx.setTransform(1,0,0,1,0,0);
-  const want=vw>=W?(W-vw)/2:clamp((p.x*.62+b.x*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); camF+=(clamp(g.stage?stageCam(want):want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
+  const want=vw>=W?(W-vw)/2:clamp((p.x*.62+b.x*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); if(g.stage)camF=stageCam(want); else camF+=(clamp(want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky);
-  const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0);
-  drawSkillSky(t); c.drawImage(terr,0,0,W,H);
+  const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
+  drawSkillSky(t); drawGround(c,cam,cam+vw);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
   for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); drawMarkRow(e.x,e.y+BOSS[e.id].top,t); drawHp(e); }); const top=b.y+BOSS[b.id].top;
-  if(g.c==='over'&&g.goo>.2){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
+  if(g.stage)drawStage(t); if(g.c==='over'&&g.goo>.2&&b.id!=='none'){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   drawFighter(p,t);
@@ -30,7 +30,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); }
   drawMuzzle(p,t); drawSkillFront(t);
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
-  for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1;
+  for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
   if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,LK.pal):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); main.drawImage(img,0,0,low.width*px*scale,low.height*px*scale); c=main; G=main; c.setTransform(scale,0,0,scale,(sx-cam)*scale,(sy+oy)*scale); }
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
