@@ -35,13 +35,13 @@ function needTrack(k){ if(AU.buf['m_'+k]||AU.loading[k]||!AU.ready||!AU.ix.music
 /* ---------- effects ---------- */
 // Online there are several fighters: what the others do sounds from where they are, and softer
 const mine=()=>typeof match==='undefined'||!match||!match.views||!match.views.includes(g)||g===match.views[match.me];
-function place(){ if(mine())return[1,0]; const d=g.p.x-match.views[match.me].p.x; return[clamp(.75-Math.abs(d)/1900,0,.75),clamp(d/1100,-.8,.8)]; }
+function hearAt(){ if(mine())return[1,0]; const d=g.p.x-match.views[match.me].p.x; return[clamp(.75-Math.abs(d)/1900,0,.75),clamp(d/1100,-.8,.8)]; }
 function playClip(kind,clip,o){ const[v=1,pan=0]=o.at||[], t=ac.currentTime+(o.wait||0), s=ac.createBufferSource(), n=ac.createGain(); s.buffer=AU.buf[kind]; s.playbackRate.value=o.rate||1; n.gain.value=v*(o.v??1); s.connect(n); let e=n; if(pan&&ac.createStereoPanner){ e=ac.createStereoPanner(); e.pan.value=pan; n.connect(e); } e.connect(AU.bus[kind]); s.start(t,Math.max(0,clip[0]+AU.shift[kind]),clip[1]);
   const q={s,n,name:o.name,end:t+clip[1]/(o.rate||1)}; AU.live.push(q); s.onended=()=>{ const i=AU.live.indexOf(q); if(i>=0)AU.live.splice(i,1); e.disconnect(); }; return q; }
 const hush=(q,t=.05)=>{ if(!q)return; const now=ac.currentTime; const i=AU.live.indexOf(q); if(i>=0)AU.live.splice(i,1); q.n.gain.cancelScheduledValues(now); q.n.gain.setTargetAtTime(0,now,t/3); try{ q.s.stop(now+t*2); }catch(e){} };
 function sfx(name,arg){ if(!ac||sim)return; let rate=1, o=SFX[name]||{}; if(PICK[name]){ let r=PICK[name](arg); if(Array.isArray(r))[r,rate]=r; if(!r)return; name=r; o=SFX[name]||{}; }
   if(!AU.buf.fx||ac.state!=='running')return; if(o.rate)rate=o.rate; let L=AU.ix.fx[o.is||name]; if(!L){ name=name.replace(/^(big|skill|ult)_.*/,(m,k)=>k==='big'?m.slice(4):'pop'); o=SFX[name]||{}; L=AU.ix.fx[name]; if(!L)return; }
-  const now=ac.currentTime; if(now-(AU.last[name]??-9)<(o.gap||.03))return; const at=place(); if(at[0]<=0)return; const same=AU.live.filter(q=>q.name===name); if(same.length>=(o.max||3))hush(same[0]); if(AU.live.length>30)hush(AU.live[0]);
+  const now=ac.currentTime; if(now-(AU.last[name]??-9)<(o.gap||.03))return; const at=hearAt(); if(at[0]<=0)return; const same=AU.live.filter(q=>q.name===name); if(same.length>=(o.max||3))hush(same[0]); if(AU.live.length>30)hush(AU.live[0]);
   AU.last[name]=now; let i=Math.random()*L.length|0; if(L.length>1&&i===AU.turn[name])i=(i+1)%L.length; AU.turn[name]=i; const w=o.vary??.04; playClip('fx',L[i],{name,at,v:o.v,rate:rate*(1+(Math.random()*2-1)*w)});
   if(name.startsWith('ult_')&&at[0]===1)duck(.4,1.7); else if(o.duck&&at[0]===1)duck(...o.duck); if(name==='win'||name==='lose')AU.sting=now+(name==='win'?3.6:3); }
 function duck(to,len){ const a=AU.duck.gain,t=ac.currentTime; a.cancelScheduledValues(t); a.setTargetAtTime(to,t,.05); a.setTargetAtTime(1,t+len,.35); }
@@ -54,7 +54,7 @@ let beamOn=null; function beamSound(on){ if(!ac||!AU.buf.fx||!AU.ix.beam||!!on==
 const TALK={ go:['enter',1,11,1], skill:['skill',2,6,1], ult:['ult',4,0,1], ouch:['hurt',1,6,.7], hah:['dodge',1,10,.6], oops:['fall',3,0,1], yay:['win',3,0,1] };
 function say(word,id){ if(!g||sim)return; const T=TALK[word]; if(!T)return; const own=mine(); if(!ac||!AU.buf.voice||ac.state!=='running'){ g.p.talk=.45; return; }
   const h=id||me().id, L=AU.ix.voice[h+'.'+T[0]], now=ac.currentTime, busy=AU.voice&&AU.voice.end>now-.25?AU.voice:null, key=word+(own?'':g.i); if(!L)return; if(!own&&T[1]<4)return; if(busy&&busy.rank>=T[1]||now-(AU.words[key]??-99)<T[2]||T[1]===1&&now-(AU.spoke??-99)<4||Math.random()>T[3])return;
-  const at=place(); if(at[0]<=0)return; if(busy)hush(busy); AU.words[key]=AU.spoke=now; const k=h+word, i=((AU.turn[k]??(Math.random()*L.length|0))+1)%L.length; AU.turn[k]=i; const q=playClip('voice',L[i],{name:'voice',at,wait:word==='yay'?.7:word==='ult'?.12:.04,rate:1}); q.rank=T[1]; AU.voice=q; g.p.talk=L[i][1]; if(own&&T[1]>1)duck(.55,L[i][1]); }
+  const at=hearAt(); if(at[0]<=0)return; if(busy)hush(busy); AU.words[key]=AU.spoke=now; const k=h+word, i=((AU.turn[k]??(Math.random()*L.length|0))+1)%L.length; AU.turn[k]=i; const q=playClip('voice',L[i],{name:'voice',at,wait:word==='yay'?.7:word==='ult'?.12:.04,rate:1}); q.rank=T[1]; AU.voice=q; g.p.talk=L[i][1]; if(own&&T[1]>1)duck(.55,L[i][1]); }
 
 /* ---------- music ---------- */
 // Which track fits. A stage has its own until a boss stands in it. g.track ('stage', 'fight', 'rage', 'menu') overrides all of this.
