@@ -5,3 +5,4 @@ art-source/painted-round4/
 art-source/cartoon/
 art-source/lineup-*
 __pycache__/
+node_modules/

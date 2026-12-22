@@ -2,20 +2,20 @@
 const SWAP=.8, ENERGY=100, LAST={verdict:N.verdict,moon:N.moon,full:N.full,dream:N.dream,sleep:N.sleep};
 const gunOf=id=>save.guns[id]||HEROES[id].sig, loadout=()=>({boss:save.boss,core:save.core,team:save.team.map(id=>[id,gunOf(id)])});
 const me=()=>g.team[g.a], has=id=>g.team.some(m=>m.id===id&&!m.dead), alive=()=>g.team.filter(m=>!m.dead), gunNow=id=>{ const m=g.team.find(q=>q.id===id); return m&&m.w.id; };
-const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead)m.hp=Math.min(m.max,m.hp+n); };
+const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead){ m.hp=Math.min(m.max,m.hp+n*(g.pvp?PVP.heal:1)); if(g.pvp&&g.pvp.relay)for(const v of g.pvp.views)if(v!==g&&v.side===g.side&&v.p.ko<=0&&Math.abs(v.p.x-g.p.x)<420)v.team[0].hp=Math.min(v.team[0].max,v.team[0].hp+n*PVP.heal*.7); } };
 
 function useSkill(){ const m=me(),p=g.p,id=m.id; if(m.cd>0||p.ko>0||g.ready>0)return; m.cd=HEROES[id].cd; m.en=Math.min(ENERGY,m.en+8); sfx('skill'); if(!sim)castFx('skill');
   if(id==='ilvara'){ g.verdict=LAST.verdict; g.nextBurst=1; } if(id==='nyra'){ g.shield=N.shield; g.moon=LAST.moon; } if(id==='lumi')g.dream=LAST.dream; }
 function useUlt(){ const m=me(),p=g.p,id=m.id,H=HEROES[id]; if(m.en<ENERGY||p.ko>0||g.ready>0)return; m.en=0; g.ults++; p.inv=Math.max(p.inv,1); if(!sim)castFx('ult');
   if(!sim){ g.cut={t:1.15,id,name:H.ult[0],col:H.col}; hitstop=.12; sfx('ult'); }
-  if(id==='ilvara')g.sword={t:0}; if(id==='lumi')g.sleep=LAST.sleep;
-  if(id==='nyra'){ g.full=LAST.full; for(const q of g.team)heal(q,N.fullHeal); const f=!g.dawn&&g.team.find(q=>q.dead); if(f){ g.dawn=1; f.dead=false; f.hp=N.dawn; g.msg={t:1.4,s:HEROES[f.id].name+' is back!'}; } } }
-function swapTo(i,forced){ const p=g.p,m=g.team[i]; if(i===g.a||!m||m.dead||(!forced&&(g.swapT>0||p.ko>0||g.ready>0)))return; if(!sim)enterFx(i); g.a=i; g.swapT=SWAP; g.w=m.w; p.cd=Math.max(p.cd,.12); p.inv=Math.max(p.inv,.3); p.squash=-.3; g.swaps++; burst(p.x,p.y-45,HEROES[m.id].col,8,340); sfx('swap'); }
+  if(id==='ilvara')g.sword={t:0}; if(id==='lumi')g.sleep=g.pvp?PVP.sleep:LAST.sleep;
+  if(id==='nyra'){ g.full=LAST.full; for(const q of g.team)heal(q,N.fullHeal); const f=!g.dawn&&!g.pvp&&g.team.find(q=>q.dead); if(f){ g.dawn=1; f.dead=false; f.hp=N.dawn; g.msg={t:1.4,s:HEROES[f.id].name+' is back!'}; } } }
+function swapTo(i,forced){ const p=g.p,m=g.team[i]; if(i===g.a||!m||m.dead||(!forced&&(g.swapT>0||p.ko>0||g.ready>0)))return; if(!sim)enterFx(i); g.a=i; g.swapT=g.pvp?PVP.swap:SWAP; g.w=m.w; p.cd=Math.max(p.cd,.12); p.inv=Math.max(p.inv,g.pvp?.2:.3); p.squash=-.3; g.swaps++; burst(p.x,p.y-45,HEROES[m.id].col,8,340); sfx('swap'); }
 // Energy for ultimates: a little with time, more with hits. The bench gets 70%.
 function energize(n){ g.team.forEach((m,i)=>{ if(!m.dead)m.en=Math.min(ENERGY,m.en+n*(i===g.a?1:.7)); }); }
 // Every extra point of damage is credited to the hero who caused it.
 function boosts(mul,own,weak){ if(own==='ilvara'){ if(weak)mul(1+N.mercy,'h:ilvara'); if(g.verdict>0)mul(1+N.verdictDmg,'h:ilvara'); const f=g.team.filter(m=>m.dead).length; if(f)mul(1+N.lastOne*f,'h:ilvara'); }
-  if(g.moon>0)mul(1+N.moonDmg,'h:nyra'); if(g.full>0)mul(1+N.fullDmg,'h:nyra'); if(g.sleep>0)mul(1+N.sleepDmg,'h:lumi'); const w=g.mk.wound; if(w)mul(1+MARKS.wound.each*w.n,'m:'+w.by); }
+  if(g.moon>0)mul(1+N.moonDmg,'h:nyra'); if(g.full>0)mul(1+N.fullDmg,'h:nyra'); if(g.sleep>0)mul(1+(g.pvp?PVP.sleepDmg:N.sleepDmg),'h:lumi'); const w=g.mk.wound; if(w)mul(1+MARKS.wound.each*w.n,'m:'+w.by); }
 function updateSkills(dt){ const p=g.p,m=bossMid(),rate=has('lumi')?1+N.lull:1; for(const k in LAST)g[k]=Math.max(0,g[k]-dt); if(g.verdict<=0)g.nextBurst=0; g.swapT=Math.max(0,g.swapT-dt);
   if(g.ready<=0){ for(const q of g.team)q.cd=Math.max(0,q.cd-dt*rate); energize(dt*1.4); if(has('nyra')&&p.ko<=0)heal(me(),dt*N.regen); }
   if(g.shield>0){ g.shield-=dt; if(g.shield<=0)bubPop(); }

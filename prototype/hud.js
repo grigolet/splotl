@@ -3,11 +3,11 @@
 function drawHud(t){ const u=css*scale/wcss, main=cx; G=main; main.setTransform(u,0,0,u,0,0); if(!px){ hud(t); drawCut(t); return; } const n=px*scale; if(!hudLow)hudLow=document.createElement('canvas'); const w=Math.ceil(cv.width/n),h=Math.ceil(cv.height/n); if(hudLow.width!==w||hudLow.height!==h){hudLow.width=w;hudLow.height=h;} const c=hudLow.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,w,h); c.setTransform(u/n,0,0,u/n,0,0); G=c; later=[]; hud(t); drawCut(t); const L=later; later=null; G=main; main.setTransform(1,0,0,1,0,0); main.imageSmoothingEnabled=false; main.drawImage(hudLow,0,0,w*n,h*n);
   for(const[a,m,o]of L){ main.setTransform(m.a*n,m.b*n,m.c*n,m.d*n,m.e*n,m.f*n); main.globalAlpha=o; text(...a); } main.globalAlpha=1; }
 let btns=[];
-function hud(t){ const p=g.p,cur=me(),sa=26; plate(hw/2-66,10,132,82); text(Math.max(0,Math.ceil(DUR-g.t)),hw/2,52,46,g.t>50?'#ff8a7a':'#fff'); text(Math.round(g.score).toLocaleString('en'),hw/2,82,28,'#ffd23f');
+function hud(t){ const p=g.p,cur=me(),sa=26; if(g.pvp)duelHud(t); else { plate(hw/2-66,10,132,82); text(Math.max(0,Math.ceil(DUR-g.t)),hw/2,52,46,g.t>50?'#ff8a7a':'#fff'); text(Math.round(g.score).toLocaleString('en'),hw/2,82,28,'#ffd23f'); }
   hpBar(sa,18,230,28,cur); text(HEROES[cur.id].name,sa+12,39,20,'#fff','left'); text(Math.ceil(cur.hp)+'/'+cur.max,sa+218,39,20,'#fff','right'); coach();
   if(g.msg)text(g.msg.s,hw/2,g.cut?296:(g.b.id==='dummy'&&!save.coached)?210:170,Math.min(46,hw*.6/g.msg.s.length*2),'#fff'); if(g.ready>0)text('Ready',hw/2,190,60,'#fff');
-  const ox=g.b.x-cam; if(ox<-50||ox>vw+50){ const e=ox<0?-1:1; at(e<0?34:hw-34,300,()=>shape('#ff5c5c',poly(-14,-20,20,0,-14,20),4),0,e*(1+Math.sin(t*8)*.12),1); }
-  if(!touch.on&&state!=='edit'){ g.team.forEach((m,i)=>faceBtn({x:sa+36+i*84,y:98,r:36},i,t,i+1+'')); abilityBtn({x:sa+36,y:196,r:36},0,t,'E'); abilityBtn({x:sa+124,y:196,r:36},1,t,'Q'); chips(sa+204,194,t); return; } chips(sa+20,82,t);
+  const ox=g.b.x-cam; if(!(g.pvp&&g.pvp.relay))if(ox<-50||ox>vw+50){ const e=ox<0?-1:1; at(e<0?34:hw-34,300,()=>shape('#ff5c5c',poly(-14,-20,20,0,-14,20),4),0,e*(1+Math.sin(t*8)*.12),1); }
+  if(!touch.on&&state!=='edit'){ if(g.team.length>1)g.team.forEach((m,i)=>faceBtn({x:sa+36+i*84,y:98,r:36},i,t,i+1+'')); abilityBtn({x:sa+36,y:196,r:36},0,t,'E'); abilityBtn({x:sa+124,y:196,r:36},1,t,'Q'); chips(sa+204,194,t); return; } chips(sa+20,82,t);
   if(!touch.on&&state!=='edit')return; btns=layout();
   for(const q of btns){ q.dn=touch[q.k]!=null; if(q.k==='buddy'||q.k==='ult')abilityBtn(q,q.k==='ult',t); else if(q.k[0]==='h')faceBtn(q,+q.k[1],t); else { const cd=q.k==='dash'?p.dcd/DASHCD:0; G.globalAlpha=q.dn?1:cd>0?.4:.82; disc(q.x,q.y,q.r*(q.dn?.93:1),q.k==='fire'?'#7a1f2c':'#2b2f4a',q.k==='fire'?'#ffc12e':'#8d93b8'); at(q.x,q.y,()=>icon(q.k,q.r*(q.k==='fire'?1.5:1.45))); G.globalAlpha=1; if(cd>0)line1(()=>G.arc(q.x,q.y,q.r-3,-Math.PI/2,-Math.PI/2+TAU*(1-Math.min(1,cd))),6,'#ffffff'); } if(state==='edit'&&edit.k===q.k)line1(oval(q.x,q.y,q.r+9),5,'#ffd23f'); }
   if(touch.fire!=null&&input.aim!==null){ const q=btns[0]; shape('#fff',oval(q.x+Math.cos(input.aim)*q.r*.76,q.y+Math.sin(input.aim)*q.r*.76,16),4); }
@@ -17,7 +17,7 @@ const CTL={fire:[98,102,78,'Fire'],jump:[92,278,62,'Jump'],dash:[238,204,52,'Das
 const BTNS=['fire','jump','dash','buddy','ult','h0','h1','h2'];
 const ctl=k=>{ const d=CTL[k],c=save.ctl[k]||{}; return{x:c.x??d[0],y:c.y??d[1],r:d[2]*(c.s||1),s:d[3]}; };
 const baseY=()=>hh>H+150?H+(hh-H)*.5+90:H;
-function layout(){ return BTNS.map(k=>{ const c=ctl(k); return{k,x:clamp(hw-c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r,s:c.s}; }); }
+function layout(){ return BTNS.filter(k=>k[0]!=='h'||state==='edit'||g.team.length>1).map(k=>{ const c=ctl(k); return{k,x:clamp(hw-c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r,s:c.s}; }); }
 function stickHome(){ const c=ctl('stick'); return{x:clamp(c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r}; }
 const edit={k:'jump',id:null};
 function openEdit(){ state='edit'; $('options').hidden=true; $('editbar').hidden=false; edit.k='jump'; newGame(loadout()); showSize(); }

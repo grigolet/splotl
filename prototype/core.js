@@ -14,14 +14,14 @@ const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
 const accent=()=>HEROES[me().id].col;
 
 /* ---------- ground and platforms: a grid for collisions plus a painted canvas ---------- */
-let solid=new Uint8Array(CW*CH), TS=1.5; // solid: 1 platform, 2 ground
+let solid=new Uint8Array(CW*CH), TS=1.5; // solid: 1 platform, 2 ground, 3 cover: a platform that no shot and no light gets through
 const terr=document.createElement('canvas'), tg=terr.getContext('2d');
 function setWorld(w){ if(w!==W||solid.length!==w/CELL*CH){ W=w; CW=w/CELL; solid=new Uint8Array(CW*CH); } }
 const at1=(arr,x,y)=>{ const i=x/CELL|0,j=y/CELL|0; return i<0||j<0||i>=CW||j>=CH?0:arr[j*CW+i]; };
 // Places. A boss brings its own platforms (BOSS[id].layout, one screen); stages and online maps add themselves to LEVELS: {w, layout:[[x,y,w,h],...]}
 const LEVELS={}, levelOf=id=>LEVELS[id]||{w:1760,layout:BOSS[id].layout}, placeOf=sel=>sel.level||sel.boss;
-function buildTerrain(id){ const L=levelOf(id); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=1; if(!sim)drawTerrain(id); }
-function drawTerrain(id){ const L=levelOf(id); TS=L.w>2000?1:1.5; if(terr.width!==L.w*TS){ terr.width=L.w*TS; terr.height=H*TS; } tg.setTransform(TS,0,0,TS,0,0); tg.clearRect(0,0,W,H); G=tg; LK.ground(tg,W,FLOOR,H); for(const[x,y,w,h]of L.layout){G=tg;LK.platform(x,y,w,h);} }
+function buildTerrain(id){ const L=levelOf(id); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h,kind=1]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=kind; if(!sim)drawTerrain(id); }
+function drawTerrain(id){ const L=levelOf(id); TS=L.w>2000?1:1.5; if(terr.width!==L.w*TS){ terr.width=L.w*TS; terr.height=H*TS; } tg.setTransform(TS,0,0,TS,0,0); tg.clearRect(0,0,W,H); G=tg; LK.ground(tg,W,FLOOR,H); for(const[x,y,w,h,kind]of L.layout){G=tg;(kind===3?drawCover:LK.platform)(x,y,w,h);} }
 
 /* ---------- game state ---------- */
 let state='menu', sim=false, hitstop=0, slow=0;

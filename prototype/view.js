@@ -13,7 +13,7 @@ function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko
 function drawBit(q){ const k=q.r*(.4+.6*q.life/q.max); if(px){ const z=Math.max(2,k*1.6); G.fillStyle=q.c; G.fillRect(q.x-z/2,q.y-z/2,z,z); } else paint1(q.c,oval(q.x,q.y,k)); }
 const under=(x,y)=>{ for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
 function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx.setTransform(1,0,0,1,0,0);
-  const want=vw>=W?(W-vw)/2:clamp((p.x*.62+b.x*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); camF+=(clamp(g.stage?stageCam(want):want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
+  const tx=g.pvp&&g.pvp.relay?g.pvp.c.x:b.x, want=vw>=W?(W-vw)/2:clamp((p.x*.62+tx*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); camF+=(clamp(g.stage?stageCam(want):want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky);
   const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0);
@@ -24,10 +24,10 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx
   if(g.c==='over'&&g.goo>.2){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
+  if(g.pvp)drawOthers(t);
   drawFighter(p,t);
   if(p.ko<=0&&state!=='menu'){ const q=charge(me()); shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
-  for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(g.w.id)-6; // a shot shows once it has left the barrel
-  for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); }
+  drawShots(t);
   drawMuzzle(p,t); drawSkillFront(t);
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
   for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1;
