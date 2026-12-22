@@ -1,0 +1,43 @@
+# Turns the drawn sheets into game images: isolates each part, thickens the outer ink line, shrinks, saves as WebP. Needs pillow, numpy, scipy.
+# Hero sheets are 5 columns x 2 rows; column c is moved right by 60*c so neighbours never touch (cutout.js adds the same shift).
+import numpy as np, os, sys
+from PIL import Image
+from scipy import ndimage as N
+here=os.path.dirname(os.path.abspath(__file__)); out=os.path.join(here,'..','prototype','img'); INK=(28,20,32)
+def parts(a,least):
+    l,_=N.label(N.binary_dilation(a[...,3]>40,iterations=3)); z=np.bincount(l.ravel()); return l,[(i+1,s) for i,s in enumerate(N.find_objects(l)) if z[i+1]>least]
+def ink(a,r):   # extra outline of r sheet pixels around every silhouette
+    al=a[...,3].astype(np.float32)/255; g=np.clip(r+.5-N.distance_transform_edt(al<.5),0,1); g=np.maximum(g,al)
+    o=np.zeros(a.shape,np.float32); o[...,:3]=a[...,:3]*al[...,None]+np.array(INK)*(g-al)[...,None]; o[...,3]=g*255; return o   # premultiplied
+def save(f,k,p):
+    h,w=f.shape[:2]; im=np.stack([np.array(Image.fromarray(f[...,i]).resize((round(w*k),round(h*k)),Image.LANCZOS)) for i in range(4)],-1); al=np.clip(im[...,3:],0,255)
+    im[...,:3]=np.clip(im[...,:3]*255/np.maximum(al,1),0,255); im[...,3:]=al; Image.fromarray(im.astype(np.uint8)).save(p,quality=90,method=5)
+def run(style,name):
+    a=np.array(Image.open(f'{here}/{style}/{name}.webp').convert('RGBA')); p=f'{out}/{style}-{name}.webp'
+    if name.startswith('bg-'):   # background layers. The further away, the more haze: (haze colour, strength, how far it is moved up in sheet pixels)
+        col,k,up=dict(sky=((0,0,0),0,0),far=((214,226,244),.12,0),mid=((186,212,236),.42,64),near=((142,172,206),.42,84))[name[3:]]
+        f=a.astype(np.float32); f[...,:3]=f[...,:3]*(1-k)+np.array(col)*k; al=f[...,3:]/255; al=np.clip((al-.2)/.6,0,1); f[...,3:]=al*255
+        if up: f=np.concatenate([f[up:],np.repeat(f[-1:],up,0)],0)
+        f[...,:3]*=f[...,3:]/255; h,w=f.shape[:2]; return save(f,2145/w,p)
+    if name=='icons': return save(ink(a,5),.375,p)
+    if name=='backdrop': return Image.fromarray(a[...,:3]).resize((1760,640),Image.LANCZOS).save(p,quality=88,method=5)
+    if name=='portrait-ilvara': return Image.fromarray(a[8:-8,12:-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/{name}.webp',quality=84,method=5)
+    if name.startswith('full-'): return Image.fromarray(a[...,:3]).resize((840,1400),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)   # whole-body banner
+    if name.startswith('boss-'): return Image.fromarray(a[...,:3]).resize((720,720),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)
+    if name.startswith('banner'):   # four portraits side by side, thin black gutters between them
+        w=a.shape[1]//4
+        for i,h in enumerate(('saya','vesper','cassia','lumi') if name=='banner2' else ('','auren','','rowan')):
+            if not h: continue
+            Image.fromarray(a[8:-8,i*w+12:(i+1)*w-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/portrait-{h}.webp',quality=84,method=5)
+        return
+    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','fx','arsenal'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
+    if hero:
+        cols=set()
+        for i,q in items:   # a part belongs to the cell its middle is in, so a part may consist of several pieces
+            c=(q[1].start+q[1].stop)//2//512; cols.add((c,q[0].start+q[0].stop>1440)); m=l[q]==i; t=b[q[0],q[1].start+60*c:q[1].stop+60*c]; t[m]=a[q][m]
+        assert len(cols)==10,(style,name,cols)
+    else:
+        for i,s in items: m=l[s]==i; b[s][m]=a[s][m]
+    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal') else 3 if name=='fx' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal') else .6 if name in('crab','gulp') else .5),p)
+if __name__=='__main__':
+    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi arsenal crab gulp fx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp'.split()]: run(*q.split('/'))

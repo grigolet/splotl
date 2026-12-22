@@ -1,0 +1,204 @@
+# Game ideas
+
+Working notes from our interview. Nothing here is final.
+
+## What you enjoy
+
+- **Experimenting with setups**: changing one part, retrying, and seeing the damage change (theorycrafting).
+- **Short stages you replay for hours**: 60-second attempts, matches of a few minutes.
+- **Skill that beats equipment**: the Extreme Championship idea, clever shots, close dodges.
+- **Several ways to help**: painting ground counts, not only good aim.
+- **Cute and readable 2D**: flat, large maps like Worms, with the polish and depth of Metal Slug Awakening.
+- **Playing with friends**: team fights and club identity.
+
+## Rules the game must keep
+
+1. Weapons are unlocked by playing. They are never sold and never random.
+2. No dailies, energy or streaks. Taking a month off costs you nothing.
+3. New weapons add options, not raw power. A starter weapon can still set a record.
+4. Little story, no long cutscenes, quick restart.
+5. It plays well sideways on a phone, with auto-aim by default and drag to aim by choice.
+
+## Three concepts, one shared core
+
+All three use the same movement, weapons, and buddies, so work on one is never wasted.
+
+| | Boss Lab | Trick Shot Raiders | Splat Squad |
+|---|---|---|---|
+| In one line | 60 seconds to find the best setup against a boss | Large maps and clever long-range shots | 3v3 goo battles for control of the ground |
+| Main feeling | "I found a better combination" | "Did you see that shot?" | "We held it with two seconds left" |
+| Closest to | Abyssal Cruise | Worms, in real time | Splatoon, from the side |
+| Alone | Yes | Yes | Against bots |
+| With friends | Shared weekly boss and score table | 2 to 4 player co-op | Teams |
+| Hardest part | Keeping many setups worthwhile | Aiming over long distances on a phone | Good bots, then online play |
+| Build order | First | Second | Third |
+
+**Recommendation:** start with Boss Lab. It needs no online play, it tests the part you liked most, and it proves movement and shooting before anything is built on top.
+
+## What the prototype tests
+
+One arena, six weapons, six cores, four buddies, two bosses and a target that does not fight back: 144 setups.
+
+- **Goo**: only from the Home Turf core and Dribble the snail. It is a trait of a setup, not a rule of the world.
+- **Trick shots**: Pinball Cannon gains damage per bounce, and dragging to aim shows the path.
+- **Close calls**: dashing through an attack briefly slows time.
+- **Results**: where the damage came from, the change since your last run, and a board of your best scores per setup.
+
+Not included yet: online play, unlocking, several stages, minions, final art and music.
+
+## Feedback, round 1 (10 rounds, phone and PC)
+
+- Remove breakable terrain. Keep goo only as a trait of some cores or characters. *Done.*
+- Bosses and bullets a touch slower. *Done: bosses 8%, bullets 12%, hero 4%.*
+- Phone buttons must be movable and resizable, with jump and buddy swapped. *Done.*
+- Keyboard drops keys pressed together. *Done: automatic firing.*
+- Buddy effect not clear while active. *Done: timer and label.*
+- Weapons feel alike and are hard to remember. *First pass done: trails, flashes and impacts. Needs a proper pass once the look is chosen.*
+- Effects need better explanations. *Open. Idea: a short looping demo of each one instead of text.*
+- The look is too simple. *See round 2.*
+
+## Feedback, round 2
+
+- Clay and comic are out. Undecided between pixels (coherent scene) and flat, bold characters that stand out from the map. *One harbour scene now combines both, shown smooth, with fine pixels and with chunky pixels, so pixel size is the only difference.*
+- Backgrounds were not convincing. *Rule from now on: background cool, soft and low-contrast. Characters warm and saturated, with one hard shadow and a light edge.*
+- Phone showed more of the arena than PC. *Was true. Both now show the same width.*
+- Not convinced by axolotls. *Twelve samples in four directions: little people, animals, goofy monsters, helmet crew.*
+- Taste in words: **stylised, exaggerated, goofy, ugly-funny, low menace**. Not sweet or babyish, and not scary.
+
+## Feedback, round 3
+
+- **Rendering: smooth, with glow.** Parts can rotate freely and one skeleton can wear many outfits. Speed does not decide it: at phone resolution both take about the same time per frame (19 to 25 ms on a server without a graphics card). Fine pixels stay available for comparison.
+- **Heroes:** goofy monsters or helmet crew are favourites. Also exploring adult chibi people, 2.5 to 3.5 heads tall as in MSA. *Six samples, three heads tall, plus two odd heads on the same bodies.*
+- **Enemies:** between ugly-funny and menacing. A threat, but never scary.
+- **Scenery:** later.
+
+### How characters are animated
+
+One skeleton (hips, back, two-part arms and legs). Code places the hips and feet, then works out knees and elbows. Hands always follow the weapon, so any hero can hold any weapon. Hair and capes trail behind the movement. A new hero is widths, colours and clothes, not new animations.
+
+If we later use generated art, keep this skeleton and replace the drawn parts with images of the same parts. Avoid generating whole animation frames, because details drift from frame to frame.
+
+## Feedback, round 4
+
+- Flat heroes are too simple and too short compared with MSA. What makes the difference there: 4 to 5 heads tall, painted light and shadow, thin outlines, small eyes, oversized boots, gloves and weapons.
+- Tried: hand-painted heroes about four heads tall. **Rejected in round 5** (too much shadow and detail). Kept in `art-source/painted-round4/`, not in the game.
+
+## Feedback, round 5
+
+- Colours should be flatter, more like cartoon or manga, without generated-looking painted shadow.
+- Bodies should be thicker, more compact and a little shorter.
+- Heroes: real people. Fictional characters (odd heads, helmets, monsters) become mobs and enemies later.
+- Dash looks a bit unnatural. Fix with the later rigging pass.
+- Not decided yet: slight preference for fine pixels so far. Goofy monsters rank above the painted heroes. Keep exploring clearly different styles.
+
+Built: three looks from one skeleton, about three heads tall. **Anime** (one hard shadow per colour), **Cartoon** (almost no shadow), **Anime pixels** (the anime art shown as pixels). New faces for shouting and being knocked out. Four people: Vera, Dozer, Nico, Odette. A brush-ink manga version exists only as a sample (`manga-ink-sample.png`).
+
+### How a drawn hero is made
+
+1. Draw a full-body line-up to settle design and proportions.
+2. Draw a sheet of ten separate parts: three faces, torso, upper arm, forearm with hand, thigh, lower leg, two extras.
+3. Mark two joints on every limb in `prototype/cutout.js`. The skeleton does the rest.
+4. For another style, redraw the same sheet in place. The joints stay valid.
+
+Model used: GPT Image 2.6 Sunburst through fal, about $0.06 to $0.08 per sheet, $3.92 in total so far (the player allowed up to $10). Originals are in `art-source/`; `build.py` there thickens the outline and makes the small game images. MSA screenshots were never sent to the image model.
+
+## Feedback, round 6
+
+- Much closer. Crab design liked. Proportions about right.
+- **Look: Anime pixels by default**, with a switch to plain Anime. Slight preference for pixels, not final. Other looks are out of the menu; their code and sheets stay (`art-source/cartoon/`).
+- Heroes should be less casual: mystics, emperors, empresses, fairy-tale knights. Serious, elegant, good-looking.
+- Weapons should be serious, huge and beautiful, with rare, epic, legendary and mythic identities.
+- Manga ink is for the serious hero banners, not for gameplay.
+- Later: day and sunset versions of maps.
+
+Built: Ilvara (Crimson Empress), Auren (Sun King), Nyra (Moon Oracle), Rowan (Thorn Knight), each with an ink portrait. Weapons: Tidepiercer (rare), Wraith Lantern (epic), Sunlion (legendary), Worldender (mythic). They reuse the toy weapons' numbers and sounds, with simple energy shots as placeholders. Options has a switch back to the toys.
+
+To design next: each royal weapon's own bullets, impact, sound and special behaviour, one at a time.
+
+## Feedback, round 7
+
+- Likes Ilvara and Nyra most, Auren and Rowan less. Wants more manga feeling: creative colours, armour and dresses.
+- Anime pixels works well on the phone. Weapon size is about right, the designs are not convincing yet; perhaps because they resemble animals.
+- Worldender first: blue and purple plasma with mythic details.
+- Dash should protect a little after it ends. Crossing the enemy should not hurt.
+- Proposed replacing buddies with a skill that belongs to each hero.
+
+Built: Saya (storm shrine), Vesper (star sorcerer), Cassia (prism duchess) and Lumi (dream witch), with ink portraits. Auren and Rowan moved to "Earlier heroes". Not built: Juno, Akari, Ren, Cael (`manga-candidates.png`).
+New weapon set without animals, four Worldender designs, and plasma that grows from violet to white with each bounce.
+Dash moves for 0.17 s and protects for 0.45 s in total (0.36 s on goo). Only the charge, slam, dive, waves and shots hurt.
+
+| Hero | Skill | Effect | Recharge |
+|---|---|---|---|
+| Ilvara | Crown's Verdict | Boss takes 40% more damage for 4 s | 12 s |
+| Nyra | Moon Veil | Blocks one hit, then bursts | 10 s |
+| Saya | Thunder Talismans | Six lightning strikes on the boss | 9 s |
+| Vesper | Fixed Stars | Shots home in and count as weak-spot hits for 4 s | 15 s |
+| Cassia | Prism Bloom | Crystal splits shots in two for 6 s | 12 s |
+| Lumi | Dream Hour | Boss and its shots slowed for 3.5 s | 13 s |
+
+**Hero banners** (`banners-full.png`): whole body, no weapon, plain dark neutral background, one characteristic pose per hero. Used on the Heroes page. The older close-ups are kept only for the skill flash in a fight.
+
+Open: skills or buddies (switch in Options), which Worldender design, which heroes stay.
+
+## Feedback, round 8
+
+- No favourite hero yet, still exploring. Keep the Eclipse design for Worldender; the others are inspiration for later weapons.
+- No-animal weapons are the right direction, 2 or 3 more iterations. Wants much bolder, more sophisticated mythic weapons.
+- **Skills are in, buddies are out.** Add ultimates; the big cut-in animation belongs to them. Show the seconds left on the skill button and make it see-through while unusable.
+- Wraith Lantern gets its own shots next.
+- **Teams of three**, one hero in play, DPS and support roles, active and passive skills, quick swap with 1/2/3 or face icons.
+
+Built:
+
+- Team: shared health, each hero has a weapon, recharge and ultimate energy of their own, also on the bench (energy at 70%). Swap at most every 0.8 s.
+- Every weapon charges ultimates at the same speed, about 20 s in play. Supports' own shots are 25% weaker.
+- Weapons: `weapons-bold.png`, eight designs. Six are playable, including Prism Halo in place of Bananarang. Storm gate and dream clock are pictures only. The previous set is in Options.
+- Ghost flames chase, fly through and strike a second time.
+- The result page shows for each hero what their shots did and what their skills and boosts added.
+
+| Hero | Role | Skill | Always on | Ultimate |
+|---|---|---|---|---|
+| Ilvara | DPS | +50% own damage, 5 s | +30% on her weak-spot hits | Golden sword, 620 |
+| Vesper | DPS | Homing weak-spot shots, 4 s | Hits call small stars | 20 stars |
+| Saya | DPS | Six lightning strikes | +25% for 3 s after a dash | 16 bolts |
+| Nyra | Support | Shield, team +20% for 7 s | Team +5%, slow healing | Heal 50, team +40% for 8 s |
+| Cassia | Support | Crystal splits shots, 8 s | Team weak-spot hits +20% | Two extra copies of each shot, 7 s |
+| Lumi | Support | Boss slowed, 4 s | Skills recharge 25% faster | Boss sleeps 4.5 s and takes +60% |
+
+Bot scores against the crab, Vesper and Saya alone about 8,100, Ilvara 7,500, supports 3,500 to 5,300, DPS with two supports 10,000 to 17,800, three supports 8,100, three DPS 12,200. Vesper is probably too strong.
+
+## Feedback round 9: marks, Bursts and a trio
+
+What you said: swapping feels right. Focus on 3 heroes (1 damage, 2 supports) and 4 weapons (1 damage, 3 support). Own health per hero, all three down is game over. Menu in the style of the characters, another boss, better descriptions, better bullets, a wider view, remove what is unused. Button icon colours later.
+
+What was built:
+- Heroes: Ilvara (damage), Nyra and Lumi (support). Each has a job, a skill, an ultimate, three talents and a bonus with one weapon.
+- Weapons: Worldender (damage), Tidepiercer, Wraith Lantern, Prism Halo (support). Each has a charged shot.
+- Marks: supports leave Wound (boss takes more damage), Haunt (burns) or Crystal (a weak point you place). Ilvara's 4th Worldender shot, her skill and her ultimate set them off: a Burst. Two kinds at once: Double Burst.
+- Own health, no reviving except once through Nyra's Full Moon. Hits get 25% harder each time the boss gets angrier.
+- Baron Gulp replaces Duchess Puff. He inhales, spits lights and swoops. Enough damage while he inhales chokes him.
+- View 16% wider. Screen buttons keep their size and saved places.
+- Removed: Saya, Vesper, Cassia, older heroes, old looks, toy weapons, Puff, goo colours, voices, two cores. The old code is in `art-source/old-round8-code`, the drawings in `art-source`.
+
+Open: whether marks are readable in the rush, difficulty for a real player (the bot never lost the full team), medals, HUD icons.
+
+Image cost in total after round 9: $4.29 of $10.
+
+## Round 10: one look for menu and game
+- **Feedback:** marks not clear; wants numbers like MSA; never lost three heroes; ultimate hid the screen; bosses goofier than heroes; icons, font and menu should match the pixel game; background with depth; roadmap with parallel agents.
+- **Texts:** every skill and weapon has simple words and exact numbers (`save.nums`). Numbers come from `N`, `MARKS` and `WEAPONS` in `data.js`, the rules read the same values.
+- **Marks:** page "How it works", step-by-step help in front of the Training Dummy until the first Double Burst, total damage written on every Burst.
+- **Harder:** bosses aim where you run to, repeat moves when angry, hit 26/40/45 instead of 20/30/35, rage +40%, dash every 1.1 s (was .8), less healing. Boss strength Normal, Hard, Brutal in the options, scores kept apart.
+- **Ultimate:** small card at the top left, no freeze, no dark screen, safe for 1 s.
+- **Look:** imperial harbour city in 4 layers (sky, far, middle, near), new platforms and quay, font Jersey 25, one drawn icon sheet, menus over the live scenery. Menu pictures get the same pixel size and a fixed palette (`PALS.ui`).
+- **Bosses:** 6 serious concepts in `boss-concepts.png`, none built yet.
+- Old version in `art-source/old-round9/`. Palettes: `art-source/palette.py`. Plan: `ROADMAP.md`.
+
+## Next, depending on your feedback
+
+Tune marks and difficulty, redesign the HUD icons, more maps with day and sunset, a dash and movement pass, a new game name, then co-op, then PvP.
+
+## Files
+
+- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` rules and drawing, `menu.js` pages and the balance bot, `cutout.js` heroes, bosses, weapons and effects, `sound.js`, `looks.js`, `art.js` helpers.
+- `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.

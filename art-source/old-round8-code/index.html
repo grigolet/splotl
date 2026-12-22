@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Splotl prototype</title>
+<meta name="claude:search" content="A playable prototype of a cute 2D boss-fight shooter for phone and computer. Build a team of three heroes, damage dealers and supports, swap between them in the fight, use skills and ultimates, and deal as much damage as possible in 60 seconds. A harbour with short, heavy-set human heroes on a shared skeleton, drawn as anime or anime pixels: six manga heroes with full-body banners, bold fantasy weapons, plasma shots and chasing ghost flames. A damage breakdown compares each run with the last one.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@600&family=Lilita+One&family=Nunito:wght@600;800&family=Silkscreen:wght@700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="c" aria-label="Game arena"></canvas>
+<section id="menu" class="sheet">
+  <header><h1>Splotl</h1><p class="touch">Left thumb moves. Hold Fire to auto-aim, or drag it to aim. Tap a face to swap hero.</p><p class="keys">A/D move, W or Space jump, Shift dash. E skill, Q ultimate, 1 2 3 swap hero. Hold J to auto-aim, or the mouse button to aim. F fires for you.</p><button id="herobtn">Heroes</button><button id="opt">Options</button><button id="go" class="big">Fight</button></header>
+  <div id="picks"></div>
+</section>
+<section id="done" class="sheet" hidden>
+  <header><div><h1 id="score"></h1><p id="versus"></p></div><button id="again" class="big">Again</button><button id="change">Change setup</button></header>
+  <div class="cols"><div><h2>Where the damage came from</h2><div id="bars"></div></div>
+  <div><h2>Damage every 3 seconds</h2><div id="time"></div><h2 id="gridh"></h2><ol id="grid"></ol></div></div>
+</section>
+<section id="heroes" class="sheet" hidden><header><h1>Heroes</h1><p>Tap a hero to see what they do.</p><button id="heroback">Back</button><button id="herogo" class="big">Fight</button></header><div class="viewer"><button id="portrait" hidden><img alt=""></button><canvas id="stage" width="600" height="380" aria-label="Selected hero, animated"></canvas><div><div id="acts"></div><button id="join" class="big"></button><button id="bones" aria-pressed="false">Show the skeleton</button></div></div><div id="skilltext"></div>
+<div id="hgrid"></div><h2>Enemy scale: aim between ugly-funny and menacing</h2><div id="moods"></div></section>
+<button id="full" aria-label="Close picture" hidden><img id="fullimg" alt=""></button>
+<section id="options" class="sheet" hidden><header><h1>Options</h1><p></p><button id="editbtn">Move and resize buttons</button><button id="optback" class="big">Done</button></header><div id="opts"></div><p>"Always firing" shoots by itself with auto-aim. It helps if your keyboard drops keys pressed together. You can still aim yourself at any time.</p></section>
+<div id="editbar" hidden><b id="which">Jump</b><label>Size <input id="size" type="range" min="0.6" max="2" step="0.05"></label><button id="editreset">Reset all</button><button id="editok" class="big">Done</button><span>Drag any button to move it.</span></div>
+<section id="paused" class="sheet small" hidden><h1>Paused</h1><button id="resume" class="big">Resume</button><button id="quit">Change setup</button></section>
+<div id="corner" hidden><button id="look">Look</button><button id="mute" aria-label="Sound on or off">Sound on</button><button id="pause">Pause</button></div>
+<script src="data.js"></script><script src="looks.js"></script><script src="art.js"></script><script src="heroes.js"></script><script src="adults.js"></script><script src="cutout.js"></script><script src="skills.js"></script><script src="game.js"></script>
+</body></html>
