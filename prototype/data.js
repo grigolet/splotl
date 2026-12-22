@@ -58,6 +58,7 @@ const CORES=[
   {id:'heavy',name:'Big Shot',desc:'Half as many shots, each hits 2.4 times as hard.'},
   {id:'close',name:'Close Call',desc:'Dash through an attack: 80% more damage for 4 seconds.'} ];
 const BOSSES=[
+  {id:'monolith',name:'The Monolith',desc:'Its fists guard the core. Hit the core while they are away, or after the block storm.',medals:[8000,12500,17000]},
   {id:'crab',name:'Sir Pinchalot',desc:'His claws block shots from the front. The sore spot is on the back of his shell.',medals:[9000,14500,21000]},
   {id:'gulp',name:'Baron Gulp',desc:'His back is armoured, his lantern is weak. Shoot him while he inhales and he chokes.',medals:[8000,12500,18000]},
   {id:'dummy',name:'Training Dummy',desc:'Does not fight back. Good for trying marks and Bursts.',medals:[10000,15500,22000]} ];

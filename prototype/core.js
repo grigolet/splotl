@@ -4,7 +4,7 @@ const W=1760, H=640, FLOOR=560, CELL=4, CW=W/CELL, CH=H/CELL, DUR=60, DT=1/120, 
 let g=null;
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=11; // RULES: runs from other rules are not comparable
-let save={boss:'crab',core:'echo',guns:{},view:'ilvara',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},runs:[]};
+let save={boss:'monolith',core:'echo',guns:{},view:'ilvara',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},runs:[]};
 try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,look}=o; save={...save,ctl,mute,auto,look:look==='anime'?'anime':'animepix'}; } else save={...save,...o}; }catch(e){} // older saves keep only buttons and options
 save.round=RULES;
 const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
