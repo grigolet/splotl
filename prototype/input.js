@@ -10,3 +10,6 @@ cv.addEventListener('pointermove',e=>{ const[x,y]=world(e); if(state==='edit'){ 
 const up=e=>{ edit.id=null; if(e.pointerType==='mouse'){mouse.down=false;return;} if(e.pointerId===touch.sid){touch.sid=null;touch.stick=null;input.x=0;input.down=false;} for(const k of BTNS)if(touch[k]===e.pointerId){touch[k]=null;if(k==='fire')input.aim=null;} };
 addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>state==='play'&&pause()); document.addEventListener('visibilitychange',()=>document.hidden&&state==='play'&&pause());
+
+// Phones: any tap on a button of the menu fills the whole screen and turns it sideways. Where the browser refuses (iPhone), "Add to Home Screen" does the same.
+addEventListener('click',e=>{ if(!touch.on||document.fullscreenElement||!e.target.closest('button'))return; const d=document.documentElement; try{ d.requestFullscreen&&d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>0)).catch(()=>0); }catch{} });
