@@ -8,7 +8,7 @@ const parts=(b=g.b)=>BOSS[b.id].parts(b);
 const foe=o=>g.foes.push({age:0,r:14,dmg:26,by:g.b.id,...o});
 const lead=(T,k=1)=>clamp(g.p.x+g.p.vx*T*k,g.lo+40,g.hi-40); // where the player will be if they keep running
 const twice=b=>{ if(g.rage&&!b.again){ b.again=1; return true; } b.again=0; return false; }; // an angry boss does it twice
-function bossState(s,t){ g.b.state=s; g.b.t=t; g.b.k=0; if(s==='tele')sfx('tele'); }
+function bossState(s,t){ g.b.state=s; g.b.t=t; g.b.k=0; const n={tele:'tele',charge:'rush',swoop:'rush',bubbles:'spit'}[s]; if(n)sfx(n); }
 const nextMove=(b,list)=>{ const o=list.filter(a=>a!==b.last); return b.next=b.last=o[Math.random()*o.length|0]; };
 // Everything a shot can hit: planted crystals first, then the bodies. e: whose
 const targets=()=>{ const L=[]; for(const e of g.mobs){ if(e.gone)continue; if(e.mk.crystal)onto(e,()=>{ const c=crystal(); L.push({x:c[0],y:c[1],r:CR,k:'weak',cry:e.mk.crystal.by,e}); }); } for(const e of g.mobs)if(!e.gone)for(const q of parts(e)){ q.e=e; L.push(q); } return L; };

@@ -19,9 +19,9 @@ function boosts(mul,own,weak){ if(own==='ilvara'){ if(weak)mul(1+N.mercy,'h:ilva
 function updateSkills(dt){ const p=g.p,m=bossMid(),rate=has('lumi')?1+N.lull:1; for(const k in LAST)g[k]=Math.max(0,g[k]-dt); if(g.verdict<=0)g.nextBurst=0; g.swapT=Math.max(0,g.swapT-dt);
   if(g.ready<=0){ for(const q of g.team)q.cd=Math.max(0,q.cd-dt*rate); energize(dt*1.4); if(has('nyra')&&p.ko<=0)heal(me(),dt*N.regen); }
   if(g.shield>0){ g.shield-=dt; if(g.shield<=0)bubPop(); }
-  if(g.sword){ const q=g.sword; if(q.t===0)q.x=m.x; const was=q.t; q.t+=dt; if(q.t<.5)q.x=m.x; if(was<.5&&q.t>=.5){ for(const e of near(q.x,240))onto(e,()=>{ const c=bossMid(); burstMarks('ilvara',undefined,1); damage(N.decree,c.x,c.y-60,'help',null,'ilvara'); }); burst(m.x,m.y,'#ffc12e',40,760); burst(m.x,m.y,'#fff6d0',18,560); sfx('slam'); shake(18); if(!sim)hitstop=.09; } if(q.t>1.3)g.sword=null; }
+  if(g.sword){ const q=g.sword; if(q.t===0)q.x=m.x; const was=q.t; q.t+=dt; if(q.t<.5)q.x=m.x; if(was<.5&&q.t>=.5){ for(const e of near(q.x,240))onto(e,()=>{ const c=bossMid(); burstMarks('ilvara',undefined,1); damage(N.decree,c.x,c.y-60,'help',null,'ilvara'); }); burst(m.x,m.y,'#ffc12e',40,760); burst(m.x,m.y,'#fff6d0',18,560); sfx('decree'); shake(18); if(!sim)hitstop=.09; } if(q.t>1.3)g.sword=null; }
   if(!sim)updateSkillFx(dt); }
-function bubPop(){ const p=g.p; if(!sim)veilFx(g.saved); burst(p.x,p.y-30,'#bff0ff',g.saved?16:6,480); sfx('pop'); shake(5); for(const e of near(p.x,g.saved?700:400))onto(e,()=>{ const c=bossMid(); damage(g.saved?N.veilHit:N.veil,c.x,c.y-40,'help',null,'nyra'); burst(c.x,c.y,'#cfd8ff',14,420); }); g.saved=0; }
+function bubPop(){ const p=g.p; if(!sim)veilFx(g.saved); burst(p.x,p.y-30,'#bff0ff',g.saved?16:6,480); sfx('veil'); shake(5); for(const e of near(p.x,g.saved?700:400))onto(e,()=>{ const c=bossMid(); damage(g.saved?N.veilHit:N.veil,c.x,c.y-40,'help',null,'nyra'); burst(c.x,c.y,'#cfd8ff',14,420); }); g.saved=0; }
 
 /* ---------- drawing: icons and the card. What happens in the arena is in skillfx.js ---------- */
 const moon=(r,c)=>shape(c,()=>{G.arc(0,0,r,.6,TAU-.6);G.arc(r*.42,0,r*.68,TAU-.95,.95,true);G.closePath()},2.6);

@@ -1,0 +1,25 @@
+# Does the game play its sounds? Real browser, decoded for real. Loading, names, tracks by state, pause, sliders, limits, and a missing audio folder.
+import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+from playwright.sync_api import sync_playwright as P
+bad=0
+def ok(n,v,want=True):
+    global bad; good=want(v) if callable(want) else v==want; bad+=not good; print('ok  ' if good else 'FAIL',n,v)
+with P() as p:
+    b=p.chromium.launch(); errs=[]; g=b.new_page(viewport={'width':844,'height':390}); g.set_default_timeout(30000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto(URL); g.wait_for_function('ART.ready')
+    ok('silent before the first tap',g.evaluate('ac===null')); g.click('#opt'); g.wait_for_function("AU.ready&&AU.buf.m_menu"); g.wait_for_timeout(300)
+    ok('sound runs',g.evaluate('ac.state'),'running'); ok('files are shifted by',g.evaluate("[AU.shift.fx,AU.shift.voice].map(v=>+v.toFixed(4))"),lambda v:all(abs(q)<.12 for q in v)); ok('menu track',g.evaluate('AU.track&&AU.track.k'),'menu')
+    g.screenshot(path=(os.sys.argv[1] if len(os.sys.argv)>1 else '/tmp')+'/options.png'); ok('three sliders',g.evaluate("document.querySelectorAll('.volume input').length"),3)
+    g.evaluate("$('vol-music').value=20; $('vol-music').oninput(); $('vol-music').onchange()"); g.wait_for_timeout(300); ok('slider is saved and heard',g.evaluate("[JSON.parse(localStorage.splotl).vol.music,+AU.bus.music.gain.value.toFixed(3)]"),lambda v:v[0]==.2 and v[1]<.08)
+    names=g.evaluate("""async()=>{ const S=[...document.scripts].map(s=>s.src).filter(Boolean), T=(await Promise.all(S.map(u=>fetch(u).then(r=>r.text())))).join('\\n'); const N=new Set([...T.matchAll(/sfx\\('(\\w+)'/g)].map(m=>m[1])); for(const w of WEAPONS){N.add(w.id);N.add('big_'+w.id);} for(const h of CREW)for(const k of['skill_','ult_'])N.add(k+h); for(const n of 'boom boom_big day facet reed big_day big_facet mob_warn mob_shot mob_slide mob_shove mob_strike mob_die gate bell0 bell1 bell2 bell3 bell4 toll_low toll_high toll_hammer crack_open'.split(' '))N.add(n); return[...N]; }""")
+    g.click('#optback'); g.evaluate("save.boss='dummy';save.coached=1;start()"); g.wait_for_function("AU.track&&AU.track.k==='fight'"); ok('fight track',True)
+    silent=g.evaluate("""N=>{ const S=[]; for(const n of N){ if(n==='prism')continue; AU.last={}; const k=AU.live.length?AU.live[AU.live.length-1]:null; sfx(n,1); if(AU.live[AU.live.length-1]===k)S.push(n); } return S; }""",names); ok('every name plays (%d)'%len(names),silent,[]); ok('names nobody knows are ignored',g.evaluate("sfx('no_such_sound')===undefined"))
+    lines=g.evaluate("""()=>{ const R=[]; for(const h in AU.ix.voice)R.push(h); return CREW.filter(h=>['enter','skill','ult','hurt','dodge','fall','win'].some(w=>!AU.ix.voice[h+'.'+w])); }"""); ok('every hero has a voice',lines,[])
+    ok('one voice at a time, ultimate goes first',g.evaluate("()=>{ AU.words={}; AU.spoke=-99; if(AU.voice)hush(AU.voice); AU.voice=null; say('go'); const a=AU.voice; say('ouch'); const same=AU.voice===a; say('ult'); return a&&same&&AU.voice!==a&&AU.voice.rank===4; }"))
+    ok('limit for one sound',g.evaluate("()=>{ for(let i=0;i<40;i++){ AU.last={}; sfx('tide'); } return AU.live.filter(q=>q.name==='tide').length; }"),4)
+    pk=g.evaluate("""()=>new Promise(done=>{ const a=ac.createAnalyser(); a.fftSize=8192; out.connect(a); const d=new Float32Array(8192); let m=0,n=0; AU.last={}; for(const q of['boom_big','decree','burst2','world','big_world','slam','ult_rhea'])sfx(q); const t=setInterval(()=>{ a.getFloatTimeDomainData(d); for(const v of d)m=Math.max(m,Math.abs(v)); if(++n>12){ clearInterval(t); done(+m.toFixed(2)); } },90); })"""); ok('loudest moment, seven big sounds at once',pk,lambda v:.1<v<1)
+    g.evaluate("g.rage=2"); g.wait_for_function("AU.track.k==='rage'"); ok('last 20 seconds: other track',True); g.evaluate("g.rage=0;g.track='stage'"); g.wait_for_function("AU.track&&AU.track.k==='stage'"); ok('stage track',True); ok('only the needed tracks stay in memory',g.evaluate("Object.keys(AU.buf).filter(k=>k[1]==='_').sort()"),lambda v:len(v)<=3)
+    g.evaluate("g.track=null; pause()"); g.wait_for_function("ac.state==='suspended'"); ok('pause is silent',True); g.click('#resume'); g.wait_for_function("ac.state==='running'"); ok('and goes on',True)
+    beam=g.evaluate("()=>new Promise(r=>{ g.team[g.a].w=g.w=WEAPONS.find(w=>w.beam); save.auto=1; setTimeout(()=>{ const on=!!beamOn; save.auto=0; setTimeout(()=>r([on,!!beamOn]),500); },900); })"); ok('beam starts and ends',beam,[True,False])
+    g.click('#mute'); g.wait_for_timeout(400); ok('Sound button mutes all',g.evaluate("out.gain.value<.01")); ok('no errors',errs,[])
+    c=b.new_page(); e2=[]; c.on('pageerror',lambda e:e2.append(str(e))); c.route('**/audio/**',lambda r:r.abort()); c.goto(URL); c.wait_for_function('ART.ready'); c.click('#go'); c.wait_for_timeout(1500); ok('without the audio folder the game still runs',[c.evaluate("state==='play'&&ac!==null&&g.t>=0"),e2],[True,[]])
+    b.close()

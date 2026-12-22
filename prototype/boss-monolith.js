@@ -25,15 +25,15 @@ BOSS.monolith={ x:1300,y:290,near:400,mid:0,top:-232,body:[],shadow:b=>b.state==
     else if(st==='beam'){ b.k+=dt; fly(b.f>0?330:W-330,215); const q=beamNow(b); if(q.on){ const dx=p.x-q.x,dy=p.y-26-q.y,along=dx*Math.cos(q.a)+dy*Math.sin(q.a),off=Math.abs(dy*Math.cos(q.a)-dx*Math.sin(q.a)); if(p.ko<=0&&along>0&&along<q.l+30&&off<36)hurt(42,q.x);
         if(!sim&&Math.random()<.5)bit(q.x+Math.cos(q.a)*q.l,q.y+Math.sin(q.a)*q.l,rnd(260,-260),-rnd(320),monoGlow(b)[Math.random()*2|0],rnd(9,4),.4); } if(b.k>q.end)bossState('idle',.7/sp); }
     else if(st==='storm'){ const L=wallsOf(b),was=b.k; b.k+=dt; fly(W/2,290); L.forEach((q,i)=>{ const T=wallAt(i,sp); if(was<T&&b.k>=T){ sfx('stone'); ROWS.forEach((y,j)=>{ if(j<q.gap||j>q.gap+1)foe({k:'block',hard:1,fly:1,x:q.d>0?-34:W+34,y,vx:q.d*430*sp,vy:0,r:30}); }); } });
-      if(b.k>wallAt(L.length,sp)+.3){ b.wall=null; g.b.squash=.4; sfx('choke'); bossState('dizzy',2.6/sp); } }
-    else if(st==='shards'){ b.f=side; fly(b.x,hover); const n=shardN(),was=b.k; b.k+=dt; for(let i=0;i<n;i++){ const T=.5+i*.19/sp; if(was<T&&b.k>=T){ const[x,y]=shardAt(b,i,n),D=dist(x,y,p.x,p.y-30),v=700*sp,tx=i%2?p.x:lead(D/v),a=Math.atan2(p.y-30-y,tx-x); foe({k:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:13}); sfx('prism'); } } if(b.k>.6+n*.19/sp)bossState('idle',.8/sp); }
+      if(b.k>wallAt(L.length,sp)+.3){ b.wall=null; g.b.squash=.4; sfx('crumble'); bossState('dizzy',2.6/sp); } }
+    else if(st==='shards'){ b.f=side; fly(b.x,hover); const n=shardN(),was=b.k; b.k+=dt; for(let i=0;i<n;i++){ const T=.5+i*.19/sp; if(was<T&&b.k>=T){ const[x,y]=shardAt(b,i,n),D=dist(x,y,p.x,p.y-30),v=700*sp,tx=i%2?p.x:lead(D/v),a=Math.atan2(p.y-30-y,tx-x); foe({k:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:13}); sfx('shard'); } } if(b.k>.6+n*.19/sp)bossState('idle',.8/sp); }
     else { if(st==='dizzy')fly(b.x,320); if(b.t<=0)bossState('idle',.5/sp); }
     // The guard follows the player a little late, so a quick jump finds a way past it
     const want=Math.atan2(clamp(p.y-40-b.y,-60,200),p.x-b.x), d=((want-(b.guard??want)+Math.PI*3)%TAU)-Math.PI; b.guard=(b.guard??want)+d*Math.min(1,dt*3.4);
     for(const h of H){ h.t-=dt; const to=(x,y,k)=>{ const m=Math.min(1,dt*k); h.x+=(x-h.x)*m; h.y+=(y-h.y)*m; }, out=st!=='slam', f=b.f;
       if(h.s==='track'){ to(clamp(p.x+p.vx*.38,60,W-60),92,9); if(out)h.s='back'; else if(h.t<=0){ h.s='hang'; h.t=.3/sp; sfx('tele'); } }
       else if(h.s==='hang'){ h.y-=dt*60; if(out)h.s='back'; else if(h.t<=0)h.s='drop'; }
-      else if(h.s==='drop'){ h.y+=1950*dt; if(p.ko<=0&&touches(h.x,h.y+16,72))hurt(42,h.x); if(h.y>=FISTY){ h.y=FISTY; h.s='stuck'; h.t=.6/sp; shake(13); sfx('slam'); burst(h.x,FLOOR-6,monoGlow(b)[0],12,460); for(const q of[-1,1])foe({k:'wave',ground:1,x:h.x+q*60,y:FLOOR,vx:q*470*sp,vy:0,r:22}); } }
+      else if(h.s==='drop'){ h.y+=1950*dt; if(p.ko<=0&&touches(h.x,h.y+16,72))hurt(42,h.x); if(h.y>=FISTY){ h.y=FISTY; h.s='stuck'; h.t=.6/sp; shake(13); sfx('fist'); burst(h.x,FLOOR-6,monoGlow(b)[0],12,460); for(const q of[-1,1])foe({k:'wave',ground:1,x:h.x+q*60,y:FLOOR,vx:q*470*sp,vy:0,r:22}); } }
       else if(h.s==='stuck'){ if(h.t<=-.35||h.t<=0&&(out||b.k>=2+g.rage))h.s='back'; }
       else { const w=b.next,q=st==='storm'?[h.k*62,0]:st==='dizzy'?[h.k*205,-40]:h.k<0&&(st==='beam'||st==='tele'&&w==='beam')?[-f*112,-SLAB+20]:st==='tele'&&w==='slam'?[h.k*130,-130]:st==='shards'||st==='tele'&&w==='shards'?(h.k>0?[f*168,-70]:[Math.cos(b.guard)*98,Math.sin(b.guard)*98]):h.k>0?[Math.cos(b.guard)*98,Math.sin(b.guard)*98]:[-f*128,64];
         to(b.x+q[0],b.y+q[1],h.s==='back'?7:12); if(h.s==='back'&&dist(h.x,h.y,b.x+q[0],b.y+q[1])<34)h.s='home'; } } },
