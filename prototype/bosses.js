@@ -14,8 +14,8 @@ function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.ha
   const fly=(tx,ty,q=1)=>{ b.vx+=(clamp((tx-b.x)*1.8,-330*q,330*q)-b.vx)*dt*4; b.vy+=(clamp((ty-b.y)*2.4,-300*q,300*q)-b.vy)*dt*4; b.x+=b.vx*dt; b.y+=b.vy*dt; };
   B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly});
   // walking or jumping through the boss is safe; only its body attacks hurt
-  if(p.ko<=0&&B.body.includes(b.state)&&parts().some(q=>q.k!=='weak'&&dist(q.x,q.y,p.x,p.y-26)<q.r+10))hurt(40,b.x); }
-function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&dist(f.x,cy,p.x,p.y-26)<f.r+14){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }
+  if(p.ko<=0&&B.body.includes(b.state)&&parts().some(q=>q.k!=='weak'&&touches(q.x,q.y,q.r+10)))hurt(40,b.x); }
+function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&touches(f.x,cy,f.r+14)){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }
     if(!f.ground&&(!f.fly&&at1(solid,f.x,f.y)||f.y>FLOOR)){ burst(f.x,f.y,'#c9b8f5',4,140); f.dead=1; } if(f.x<-40||f.x>W+40||f.y<-1600||f.age>(f.life||7))f.dead=1; } g.foes=g.foes.filter(f=>!f.dead); }
 function flashOver(b,all){ all(); if(b.flash>0){ G.globalCompositeOperation='lighter'; G.globalAlpha=.4; all(); G.globalAlpha=1; G.globalCompositeOperation='source-over'; } }
 const drawBoss=(b,t)=>BOSS[b.id].draw(b,t);

@@ -1,14 +1,17 @@
 // Entrances, cast poses, skills and ultimates, drawn. The rules are in skills.js and never look at this.
 // Layers: sky = behind the platforms, far = behind the boss, back = behind the hero, front = over the hero. Enemy shots are always drawn on top of all of it.
 // g.vis holds what only the eye needs. updateSkillFx moves it on, and simulate() never calls that.
-const IN=.6, OUT=.32, CASTT={skill:.35,ult:.8}, eo=k=>1-(1-k)**3, pop=k=>1+2.4*(k-1)**3+1.4*(k-1)**2, ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1), turn=t=>still?0:t;
+const IN=.6, OUT=.32, CASTT={skill:.62,ult:1.15}, eo=k=>1-(1-k)**3, pop=k=>1+2.4*(k-1)**3+1.4*(k-1)**2, ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1), turn=t=>still?0:t;
 const vis=()=>g.vis||(g.vis={in:null,out:null,cast:null,safe:0,dash:0,seal:0,near:0,break:null,veil:0,gone:null,clock:0,spin:0,foot:0,ember:0});
 // The sheet: [box, anchor x,y]
 const SX={ ring:[[55,50,485,483],271,268], blade:[[665,24,875,502],770,487], sword:[[1130,0,1430,524],1281,513], crown:[[1546,58,2034,452],1792,440],
   moon:[[18,522,510,1021],266,777], crescent:[[571,577,980,987],775,780], veil:[[1075,523,1483,820],1280,819], splash:[[1541,577,2043,985],1792,968],
   clock:[[17,1031,507,1526],264,1280], hand:[[710,1038,823,1498],769,1375], eye:[[1047,1046,1510,1488],1280,1273], smoke:[[1558,1050,2029,1513],1792,1282],
   banner:[[87,1551,426,2043],263,1584], impact:[[513,1577,1026,1963],768,1961], glass:[[1131,1546,1426,2043],1278,1795], cloud:[[1536,1756,2048,1931],1792,1757] };
-const sx=(n,s)=>{ const q=SX[n]; if(ART.ready)part('skillfx',q[0],q[1],q[2],s); };
+// Drawn by code in plain shapes: a crescent with a star hanging in it, and a spiral of triangles
+const GEO={ crescent(){ shape('#6b8aa8',()=>{G.arc(0,0,200,.75,TAU-.75);G.arc(78,0,142,TAU-1.27,1.27,true);G.closePath()},16); paint1('#cfe0ff',()=>{G.arc(0,0,186,.86,TAU-.86);G.arc(62,0,150,TAU-1.23,1.23,true);G.closePath()}); paint1('#ffffff',()=>{G.arc(0,0,186,1.5,TAU-.95);G.arc(22,8,176,TAU-1.05,1.6,true);G.closePath()}); shape('#ffffff',star4(96,0,58,0,.3),10); },
+  smoke(){ for(let i=0;i<9;i++){ const a=i*.62,r=70+i*17,z=64-i*5; at(Math.cos(a)*r,Math.sin(a)*r,()=>{ shape(['#6f3392','#8d4dbf','#c25ee2'][i%3],()=>{G.moveTo(z,0);G.lineTo(-z*.7,z*.72);G.lineTo(-z*.35,0);G.lineTo(-z*.7,-z*.72);G.closePath()},9); },a+1.9); } } };
+const sx=(n,s)=>{ if(GEO[n]){ G.save(); G.scale(s,s); GEO[n](); G.restore(); return; } const q=SX[n]; if(ART.ready)part('skillfx',q[0],q[1],q[2],s); };
 const alpha=(a,fn)=>{ const o=G.globalAlpha; G.globalAlpha=o*clamp(a,0,1); fn(); G.globalAlpha=o; };
 const flat=(n,x,y,s,a,sq=.27)=>at(x,y,()=>at(0,0,()=>sx(n,s),a),0,1,sq); // a turning sigil lying on the ground
 const beam=(x,y0,y1,w,c)=>paint1(c,()=>{G.moveTo(x-w*.8,y0);G.lineTo(x+w*.8,y0);G.lineTo(x+w,y1);G.lineTo(x-w,y1);G.closePath()});
@@ -28,7 +31,7 @@ function updateSkillFx(dt){ const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(
     if(q&&q.t>.95)bit(q.x+rnd(60,-60),bossMid().y+60-rnd(330)*ramp(q.t,.95,1.25),rnd(60,-60),-rnd(160),'#ffc12e',rnd(7,4),.6);
     if(g.p.ko<=0&&me().id==='ilvara'&&g.verdict>0)bit(p.x+rnd(26,-26),p.y-4,rnd(20,-20),-rnd(150,60),Math.random()<.5?'#ffc12e':'#e8333c',rnd(6,4),.5); } }
 // How far into the pose she is: quickly in, held, softly out
-function castNow(){ const c=vis().cast; if(!c||c.t>=c.max)return null; const k=Math.min(1,c.t/.08,(c.max-c.t)/(c.kind==='ult'?.2:.13)); return{k:k*k*(3-2*k),q:c.t/c.max,ult:c.kind==='ult',id:c.id}; }
+function castNow(){ const c=vis().cast; if(!c||c.t>=c.max)return null; const k=Math.min(1,c.t/.09,(c.max-c.t)/(c.kind==='ult'?.24:.18)); return{k:k*k*(3-2*k),q:c.t/c.max,ult:c.kind==='ult',id:c.id}; }
 
 /* ---------- the hero, coming and going ---------- */
 // A flat one-colour copy of the hero, for afterimages

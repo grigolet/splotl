@@ -3,9 +3,9 @@
 const pc=v=>Math.round(v*100)+'%', r1=v=>Math.round(v*10)/10;
 const WEAPONS=[
   {id:'world',name:'Worldender',kind:'DPS',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',fits:'It cashes in every mark the supports leave.',
-    tech:w=>[`Blast hits within ${w.aoe} for ${pc(w.splash)} and wipes out enemy shots. Each bounce: DMG x${w.bounceMul}, up to ${w.bounce}.`,`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG, blast ${w.ch.aoe}, Burst of all marks.`],
-    sum:'A giant, slow ball of plasma with a big blast.',shot:'The blast also wipes out enemy shots. It bounces off walls and gets stronger each time.',big:['Supernova','Every 4th shot','A huge ball. Its blast sets off all marks on the boss: a Burst. Two kinds of marks at once: Double Burst, 50% stronger.'],
-    dmg:56,rate:1.25,n:1,speed:640,spread:0,r:34,life:3.4,bounce:3,bounceMul:1.5,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.5,r:54,aoe:230}},
+    tech:w=>[`Blast hits within ${w.aoe} for ${pc(w.splash)} and wipes out enemy shots. Explodes at the end of its range.`,`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG, blast ${w.ch.aoe}, Burst of all marks.`],
+    sum:'A giant, slow ball of plasma with a big blast.',shot:'The blast also wipes out enemy shots. It explodes on whatever it touches, or at the end of its flight.',big:['Supernova','Every 4th shot','A huge ball. Its blast sets off all marks on the boss: a Burst. Two kinds of marks at once: Double Burst, 50% stronger.'],
+    dmg:58,rate:1.25,n:1,speed:640,spread:0,r:34,life:1.7,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.5,r:54,aoe:230}},
   {id:'tide',name:'Tidepiercer',kind:'Support',type:'Rapid stream',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',fits:'The whole team hits harder while the wounds are open.',
     tech:w=>['Every 7th hit: 1 Wound.',`Every ${w.every}th shot: Riptide goes through the boss, 3 hits of ${r1(w.dmg*w.ch.dmg)} DMG, each opens 1 Wound.`],
     sum:'A stream of twisting water needles, very fast.',shot:'Hits one spot only, no blast. Every seventh hit opens a wound.',big:['Riptide','Every 20th shot','A drill of water that goes through the boss and hits three times. Each hit opens a wound.'],

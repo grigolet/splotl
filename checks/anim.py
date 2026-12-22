@@ -9,6 +9,8 @@ Q={ # name: (hero, boss, js at the start, moments, what to show, {moment index: 
  'in-ilvara':(1,'crab','swapTo(0,1)',SW,HERO,{}),'in-nyra':(2,'crab','swapTo(1,1)',SW,HERO,{}),'in-lumi':(0,'crab','swapTo(2,1)',SW,HERO,{}),
  'run-in':(1,'crab','input.x=1;step(.3);g.p.x=560;swapTo(0,1);input.fire=true',SW,HERO,{}),
  'fallen':(0,'crab','hurt(999,0);step(1.25)',[.03,.08,.14,.2,.28,.38,.5,.65],HERO,{}),
+ 'crouch':(0,'crab','input.down=true',[.03,.08,.2,.4,.5,.6,.7,.8],HERO,{4:'input.x=1',6:'input.fire=true'}),
+ 'rocks':(2,'monolith',"g.b.next='storm';wallsOf(g.b);bossState('tele',.8)",[.5,1.2,1.7,2.1,2.6,3.2],ALL,{}),
  'dash':(0,'crab','input.dash=true;input.x=1',[.02,.05,.09,.13,.17,.21,.27,.35],HERO,{}),
  'cast-ilvara':(0,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),'cast-nyra':(1,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),'cast-lumi':(2,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),
  'verdict':(0,'crab','useSkill()',[.08,.2,.5,.9,1.15,1.6,1.68,1.8],ALL,{4:MARK,6:"burstMarks('ilvara');g.nextBurst=0"}),
@@ -22,7 +24,7 @@ with P() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); errs=[]; g.set_default_timeout(20000)
     g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function("ART.ready"); g.evaluate("l=>{nextLook(l);HEROES&&CREW.forEach(bannerOf)}",LOOK); g.wait_for_timeout(300)
     g.evaluate("()=>{window.requestAnimationFrame=()=>0}") # the page's own loop would only eat time here
-    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<Math.round(sec*120);i++)update(DT)};window.pre=(a,boss)=>{save.guns={};save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.swapT=0;input.x=0;input.fire=false;input.aim=null;Object.assign(g.p,{x:560,inv:0});g.b.x=1020;g.b.f=-1;g.b.t=99;g.vis=null;g.msg=null;g.rings=[];g.bits=[];lookX=(560*.75+1020*.25);state='menu';draw(0);state='pose'};
+    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<Math.round(sec*120);i++)update(DT)};window.pre=(a,boss)=>{save.guns={};save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.swapT=0;input.x=0;input.down=false;input.fire=false;input.aim=null;Object.assign(g.p,{x:560,inv:0});g.b.x=1020;g.b.f=-1;g.b.t=99;g.vis=null;g.msg=null;g.rings=[];g.bits=[];lookX=(560*.75+1020*.25);state='menu';draw(0);state='pose'};
       window.snap=(ms,box)=>{ slowPix=0; draw(ms); const[x,y,w,h]=box, c=document.createElement('canvas'); const Z=scale; c.width=w*Z; c.height=h*Z; c.getContext('2d').drawImage(cv,(x-cam)*Z,(y+sky)*Z,w*Z,h*Z,0,0,w*Z,h*Z); return c.toDataURL('image/jpeg',.93).slice(23); }}""")
     for n,(hero,boss,js,T,box,more) in Q.items():
         if ONLY and n not in ONLY: continue
