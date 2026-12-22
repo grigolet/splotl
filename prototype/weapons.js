@@ -1,7 +1,7 @@
 // Damage and the four weapons: firing, flying, hitting. Drawing is in shots.js.
 function damage(base,x,y,kind,s,by){ // kind: weapon | core | help (skills, by a hero) | mark. Each extra is credited to whatever caused it.
   const own=s?s.own:by, add=(k,v)=>{g.src[k]=(g.src[k]||0)+v;}; let d=base, weak=false; add(kind==='core'?'core':(kind==='help'?'h:':kind==='mark'?'m:':'w:')+own,base); const mul=(m,k)=>{const e=d*(m-1);add(k,e);d+=e;};
-  if(s){ if(s.bmul>1)mul(s.bmul,'w:'+own); if(g.c==='close'&&g.p.power>0)mul(1.8,'core'); let k=s.part; if(g.b.state==='dizzy'&&k!=='weak'){k=0;mul(DIZZY,'spot');} if(k==='weak'){ weak=true; mul(WEAK,s.cry?'m:'+s.cry:'spot'); } else if(k==='armor')mul(ARMOR,'spot'); }
+  if(s){ if(s.bmul>1)mul(s.bmul,'w:'+own); if(g.c==='close'&&g.p.power>0)mul(1.8,'core'); let k=s.part; const gd=BOSS[g.b.id].guard, left=gd?gd(g.b,s):0; if(left)mul(left,'spot'); else if(g.b.state==='dizzy'&&k!=='weak'){k=0;mul(DIZZY,'spot');} if(left); else if(k==='weak'){ weak=true; mul(WEAK,s.cry?'m:'+s.cry:'spot'); } else if(k==='armor'&&!gd)mul(ARMOR,'spot'); }
   boosts(mul,own,weak); if(g.pvp){ d=pvpDamage(g.b,d,base,kind); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b);
   g.score+=d; g.line[Math.min(19,g.t/3|0)]+=d; const large=d>90; const n=sim?0:g.nums.find(n=>n.k===kind&&n.age<.12&&g.t-n.born<.6&&!large); if(n){n.v+=d;n.age=0;} else if(!sim)g.nums.push({x:x+[0,-34,32,-16,50][(g.lane=(g.lane|0)+1)%5],y:y-[0,14,6,26,18][g.lane%5],v:d,age:0,born:g.t,k:kind,big:large,part:s&&s.part});
   if(large&&!still)g.b.flash=.05; g.b.squash=Math.min(.5,g.b.squash+(large?.3:.05)); return d; }
@@ -10,7 +10,7 @@ const effort=s=>2.1/(s.w.rate*s.w.n)*(s.big?2:1)*(s.w.thru||s.ch&&s.w.ch.thru?.6
 function gain(s){ const e=effort(s); energize(e); if(g.c==='over'&&(g.goo+=e*.55)>=10){ g.goo=0; const m=bossMid(); damage(OVER_DMG,m.x,m.y-50,'core'); burst(m.x,m.y,'#ff9d2e',34,620); burst(m.x,m.y,'#fff2c9',12,460); ring(m.x,m.y,120,'#ffb52e',.35,'blast'); sfx('pop'); shake(9); hitstop=.05; } }
 // A blast: hurts every enemy it reaches and wipes out enemy shots. hit: the enemy that was already hit directly.
 function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); let any=false;
-  for(const e of g.mobs){ if(e.gone||e===hit)continue; const q=parts(e).find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q)onto(e,()=>{ const m=bossMid(); s.part=q.k==='weak'?0:q.k; s.cry=0; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); any=true; }); } return any; }
+  for(const e of g.mobs){ if(e.gone||e===hit||shut(e))continue; const q=parts(e).find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q)onto(e,()=>{ const m=bossMid(); s.part=q.k==='weak'?0:q.k; s.cry=0; s.area=1; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); any=true; }); } return any; }
 // Is the next shot the charged one?
 const charge=m=>m.w.every?Math.min(1,(m.n+1)/m.w.every):g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0;
 const loaded=m=>m.w.every?m.n+1>=m.w.every:!!g.mk.haunt&&g.mk.haunt.n>=MARKS.haunt.max&&!g.shots.some(s=>s.ch&&s.w===m.w);
@@ -42,4 +42,4 @@ function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim
         if(s.ret)s.hitT=9; else if(s.pass<s.thru){ s.pass++; s.hitT=.36; if(!s.ch)s.dmg*=.7; s.life=Math.max(s.life,s.age+1.6); } else s.dead=1; }); }
     if(s.age>s.life&&!s.ret)s.dead=1; if(s.y<-300||s.y>H+50)s.dead=1; }
   g.shots=g.shots.filter(s=>!s.dead); }
-function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; return c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; }
+function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; return c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; }

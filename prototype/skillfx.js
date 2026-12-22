@@ -70,9 +70,9 @@ const SPOKES=[[-.16,1],[Math.PI+.16,1],[-Math.PI/2,1.32]]; // where the three bl
 function sealArcs(R,a,only=-1,z=1){ for(let i=0;i<3;i++){ if(only>=0&&i!==only)continue; const b=a+i*TAU/3, c=-a*1.4+i*TAU/3, arc=(r,q,l)=>()=>G.arc(0,0,r,q+.13,q+l); line1(arc(R,b,TAU/3-.13),11*z,INK); line1(arc(R,b,TAU/3-.13),6*z,'#ffc12e'); line1(arc(R-17,c,TAU/3-.5),8.5*z,INK); line1(arc(R-17,c,TAU/3-.5),4.4*z,'#d8323c');
   for(const q of[.3,.7]){ const w=b+q*TAU/3; line1(()=>{G.moveTo(Math.cos(w)*(R+3),Math.sin(w)*(R+3));G.lineTo(Math.cos(w)*(R+15),Math.sin(w)*(R+15))},4.5*z,'#ffc12e'); } shape('#ffc12e',gem(Math.cos(b)*R,Math.sin(b)*R,13*z,b),3); paint1('#e8333c',gem(Math.cos(b)*R,Math.sin(b)*R,6.5*z,b)); } }
 const RSEAL=168;
-function drawSealFar(t){ const v=vis(),m=bossMid(); if(v.seal>0){ const e=pop(v.seal); alpha(v.seal*2,()=>at(m.x,m.y-14,()=>sealArcs(RSEAL*(1.6-.6*e)-8*eo(v.near),turn(t*.5)-(1-e)*3))); }
+function drawSealFar(t){ if(g.b.id==='none')return; const v=vis(),m=bossMid(); if(v.seal>0){ const e=pop(v.seal); alpha(v.seal*2,()=>at(m.x,m.y-14,()=>sealArcs(RSEAL*(1.6-.6*e)-8*eo(v.near),turn(t*.5)-(1-e)*3))); }
   if(v.break&&!still){ const k=v.break.t/.5; for(let i=0;i<3;i++){ const a=(i+.5)*TAU/3+1; at(v.break.x+Math.cos(a)*170*eo(k),v.break.y-14+Math.sin(a)*130*eo(k)+k*k*90,()=>sealArcs(RSEAL-8,1,i,1.2),(i%2?1:-1)*k*.8,1-k*.8); } } }
-function drawSealFront(t){ const v=vis(),m=bossMid(),b=v.break, k=b?b.t/.5:0, crown=(x,y,z=1)=>at(x,y,()=>sx('crown',.16*z),0,1,z);
+function drawSealFront(t){ if(g.b.id==='none')return; const v=vis(),m=bossMid(),b=v.break, k=b?b.t/.5:0, crown=(x,y,z=1)=>at(x,y,()=>sx('crown',.16*z),0,1,z);
   if(v.seal>0||(b&&k<.3)){ const e=b?1:pop(v.seal), hit=b?eo(k/.3):0, n=eo(v.near), d=b?100*(1-hit)+10:(196-62*n+(n>0?Math.sin(turn(t*9))*6*n:0))*(1.7-.7*e), c=b||m; alpha(b?1:v.seal*2,()=>{ for(const[a,l]of SPOKES)at(c.x+Math.cos(a)*d*l,c.y-14+Math.sin(a)*d*l,()=>sx('blade',.28),a+Math.PI/2); if(!b)crown(m.x,c.y-14-d*SPOKES[2][1]-137); }); } // the crown rides on the upper blade
   if(b){ const z=1-k; at(b.x,b.y,()=>{ paint1('#ffc12e',star4(0,0,230*z,.4,.1)); paint1('#fff0b8',star4(0,0,150*z,.4+TAU/8,.12)); }); if(k>.3){ const q=(k-.3)/.7; for(const d of[-1,1])at(b.x+d*46*eo(q),b.y-190-50*eo(q)+q*q*70,()=>{ G.save(); G.beginPath(); G.rect(d<0?-60:0,-80,60,100); G.clip(); sx('crown',.2); G.restore(); },d*q*.8,1-q*.9); } } } // it breaks in two
 const GATE=48; // height of the gate in the sky
@@ -101,7 +101,7 @@ function drawMoonFront(t){ const T=LAST.full-g.full,p=g.p; if(g.full<=0||p.ko>0)
   if(T<2.4&&!still)for(let i=0;i<6;i++){ const q=(t*.9+i/6)%1; if(T>.6)alpha((1-q)*2,()=>shape(i%2?'#fff0b8':'#ffffff',star4(p.x+Math.sin(i*2.4)*44,p.y-q*140,11*(1-q*.5),0,.3),2)); } }
 
 /* ---------- Lumi: Dream Hour and Endless Night ---------- */
-function drawClockFar(t){ const v=vis(),k=v.clock; if(k<=0)return; const m=bossMid(),up=g.dream>0,e=pop(k),z=up?.35+.65*e:1.25-.25*k; alpha(Math.min(1,k*1.6),()=>at(m.x,m.y-16,()=>{ alpha(.42,()=>paint1('#4f2f91',oval(0,0,122))); sx('clock',.84); at(0,0,()=>sx('hand',.56),v.spin); at(0,0,()=>sx('hand',.44),v.spin/12+2.1); },turn(-t*.06),z)); }
+function drawClockFar(t){ if(g.b.id==='none')return; const v=vis(),k=v.clock; if(k<=0)return; const m=bossMid(),up=g.dream>0,e=pop(k),z=up?.35+.65*e:1.25-.25*k; alpha(Math.min(1,k*1.6),()=>at(m.x,m.y-16,()=>{ alpha(.42,()=>paint1('#4f2f91',oval(0,0,122))); sx('clock',.84); at(0,0,()=>sx('hand',.56),v.spin); at(0,0,()=>sx('hand',.44),v.spin/12+2.1); },turn(-t*.06),z)); }
 // What is slowed leaves pale copies of itself where it just was
 function drawEchoes(t){ const o=Math.max(vis().clock*(g.dream>0?1:0),0); if(o<=0||g.sleep>0)return; for(const f of g.foes)for(const i of[3,2,1]){ const s=i*.1; if(f.age>s*.4)alpha(o*(.62-i*.14),()=>at(f.x-f.vx*s,f.y-f.vy*s+.5*(f.g||0)*s*s,()=>drawFoe(f,t-i*.1),0,(f.k==='wave'?Math.sign(f.vx):1)*(1-i*.1),1-i*.1)); } }
 const lens=(x,y,w,h,d=h)=>{G.moveTo(x-w,y);G.quadraticCurveTo(x,y-h*2,x+w,y);G.quadraticCurveTo(x,y+d*2,x-w,y);G.closePath();};

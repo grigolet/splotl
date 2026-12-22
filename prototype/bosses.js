@@ -2,6 +2,7 @@
 // x, y: where it starts. mid: its middle, measured from y. top: where the marks are shown. layout: platforms [x,y,w,h].
 // parts(b): round hit areas {x,y,r,k:'weak'|'armor'|undefined}. step(b,dt,c): moves it; c={p,sp,side,fly}. draw(b,t): origin at b.x,b.y. foe(f,t): draws its projectiles.
 // body: states in which touching it hurts. warn(b,t): red areas before an attack. over(b,t): extra bars. shadow(b): width on the ground. tip: shown when shots keep hitting armour.
+// For enemies with health: hp, die(b), big: its health is shown at the top of the screen. guard(b,s): what armour leaves of shot s (0: no armour). alert(b,t): warnings drawn over everything, for mobs.js. enter(b,k,dt): walking into a stage.
 // foe({...}) throws something: r radius, dmg, g gravity, turn homing, ground:1 runs along the floor, fly:1 passes platforms, life seconds.
 const BOSS={};
 const parts=(b=g.b)=>BOSS[b.id].parts(b);
@@ -11,14 +12,15 @@ const twice=b=>{ if(g.rage&&!b.again){ b.again=1; return true; } b.again=0; retu
 function bossState(s,t){ g.b.state=s; g.b.t=t; g.b.k=0; if(s==='tele')sfx('tele'); }
 const nextMove=(b,list)=>{ const o=list.filter(a=>a!==b.last); return b.next=b.last=o[Math.random()*o.length|0]; };
 // Everything a shot can hit: planted crystals first, then the bodies. e: whose
-const targets=()=>{ const L=[]; for(const e of g.mobs){ if(e.gone)continue; if(e.mk.crystal)onto(e,()=>{ const c=crystal(); L.push({x:c[0],y:c[1],r:CR,k:'weak',cry:e.mk.crystal.by,e}); }); } for(const e of g.mobs)if(!e.gone)for(const q of parts(e)){ q.e=e; L.push(q); } return L; };
-const near=(x,R)=>g.mobs.filter(e=>!e.gone&&Math.abs(e.x-x)<R);
+const shut=e=>g.stage&&(e.x<g.lo-6||e.x>g.hi+6)&&e.state==='enter'; // still behind the gate of light: shots do not pass it
+const targets=()=>{ const L=[]; for(const e of g.mobs){ if(e.gone||shut(e))continue; if(e.mk.crystal)onto(e,()=>{ const c=crystal(); L.push({x:c[0],y:c[1],r:CR,k:'weak',cry:e.mk.crystal.by,e}); }); } for(const e of g.mobs)if(!e.gone&&!shut(e))for(const q of parts(e)){ q.e=e; L.push(q); } return L; };
+const near=(x,R)=>g.mobs.filter(e=>!e.gone&&!shut(e)&&Math.abs(e.x-x)<R);
 // Which enemy is in focus: it stays until it dies, gets far away, or another one is much closer
-function focus(){ const p=g.p,d=e=>Math.hypot(e.x-p.x,(e.y-p.y)*.6), L=g.mobs.filter(e=>!e.gone); if(!L.length)return; if(L.length===1){ g.b=L[0]; return; } const c=L.reduce((a,e)=>d(e)<d(a)?e:a); if(g.b.gone||!L.includes(g.b)||d(g.b)>800||d(c)<d(g.b)*.45)g.b=c; }
+function focus(){ const p=g.p,d=e=>Math.hypot(e.x-p.x,(e.y-p.y)*.6), L=g.mobs.filter(e=>!e.gone&&!shut(e)); if(!L.length)return; if(L.length===1){ g.b=L[0]; return; } const c=L.reduce((a,e)=>d(e)<d(a)?e:a); if(g.b.gone||!L.includes(g.b)||d(g.b)>800||d(c)<d(g.b)*.45)g.b=c; }
 // An enemy with health is beaten. BOSS[id].die may show something and return the seconds until it disappears.
 function beaten(e){ e.gone=1; e.hp=0; e.state='gone'; e.t=0; for(const k in e.mk)e.mk[k]=null; g.kills=(g.kills||0)+1; const B=BOSS[e.id]; e.left=B.die?B.die(e)||0:0; if(!B.die){ const c=onto(e,bossMid); burst(c.x,c.y,'#ffe08a',14,420); sfx('pop'); } }
-function updateEnemies(dt){ for(const e of g.mobs.slice())if(e.gone){ e.t+=dt; e.left-=dt; }else onto(e,()=>updateBoss(dt)); if(g.mobs.some(e=>e.gone&&e.left<=0)){ g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } }
-function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.hard].speed; b.flash-=dt; b.squash*=1-dt*9; b.t-=dt; if(!B.step)return;
+function updateEnemies(dt){ g.mt=(g.mt||0)+dt; for(const e of g.mobs.slice())if(e.gone){ e.t+=dt; e.left-=dt; }else onto(e,()=>updateBoss(dt)); if(g.mobs.some(e=>e.gone&&e.left<=0)){ g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } }
+function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.hard].speed; b.flash-=dt; b.squash*=1-dt*9; b.t-=dt; if(!B.step)return; if(b.walkin>0)return walkIn(b,dt); // stage.js
   const fly=(tx,ty,q=1)=>{ b.vx+=(clamp((tx-b.x)*1.8,-330*q,330*q)-b.vx)*dt*4; b.vy+=(clamp((ty-b.y)*2.4,-300*q,300*q)-b.vy)*dt*4; b.x+=b.vx*dt; b.y+=b.vy*dt; };
   B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly});
   // walking or jumping through the boss is safe; only its body attacks hurt
