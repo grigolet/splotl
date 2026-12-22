@@ -35,7 +35,7 @@ BOSS.monolith={ x:1300,y:290,near:400,mid:0,top:-232,body:[],shadow:b=>b.state==
       else if(h.s==='hang'){ h.y-=dt*60; if(out)h.s='back'; else if(h.t<=0)h.s='drop'; }
       else if(h.s==='drop'){ h.y+=1950*dt; if(p.ko<=0&&dist(h.x,h.y+16,p.x,p.y-26)<74)hurt(42,h.x); if(h.y>=FISTY){ h.y=FISTY; h.s='stuck'; h.t=.6/sp; shake(13); sfx('slam'); burst(h.x,FLOOR-6,monoGlow(b)[0],12,460); for(const q of[-1,1])foe({k:'wave',ground:1,x:h.x+q*60,y:FLOOR,vx:q*470*sp,vy:0,r:22}); } }
       else if(h.s==='stuck'){ if(h.t<=-.35||h.t<=0&&(out||b.k>=2+g.rage))h.s='back'; }
-      else { const w=b.next,q=st==='storm'?[h.k*62,0]:st==='dizzy'?[h.k*205,-40]:st==='beam'||st==='tele'&&w==='beam'?[h.k*112,-SLAB+20]:st==='tele'&&w==='slam'?[h.k*130,-130]:st==='shards'||st==='tele'&&w==='shards'?(h.k>0?[f*168,-70]:[-f*128,64]):h.k>0?[Math.cos(b.guard)*98,Math.sin(b.guard)*98]:[-f*128,64];
+      else { const w=b.next,q=st==='storm'?[h.k*62,0]:st==='dizzy'?[h.k*205,-40]:h.k<0&&(st==='beam'||st==='tele'&&w==='beam')?[-f*112,-SLAB+20]:st==='tele'&&w==='slam'?[h.k*130,-130]:st==='shards'||st==='tele'&&w==='shards'?(h.k>0?[f*168,-70]:[Math.cos(b.guard)*98,Math.sin(b.guard)*98]):h.k>0?[Math.cos(b.guard)*98,Math.sin(b.guard)*98]:[-f*128,64];
         to(b.x+q[0],b.y+q[1],h.s==='back'?7:12); if(h.s==='back'&&dist(h.x,h.y,b.x+q[0],b.y+q[1])<34)h.s='home'; } } },
   warn(b,t){ if(b.next==='slam'){ G.beginPath(); G.ellipse(lead(.4),FLOOR,84,14,0,0,TAU); G.fill(); }
     if(b.next==='beam'){ const x=b.x,y=b.y-SLAB,e=b.f>0?W-20:20; G.beginPath(); G.moveTo(x,y); G.lineTo(x+90*b.f,FLOOR); G.lineTo(e,FLOOR); G.closePath(); G.fill(); } },
@@ -47,9 +47,9 @@ BOSS.monolith={ x:1300,y:290,near:400,mid:0,top:-232,body:[],shadow:b=>b.state==
 // Boxes on the sheet (2560 x 1440)
 const M={torso:[114,29,647,473],slab:[836,9,1154,480],split:[1404,8,1758,474],shoulder:[1984,62,2452,442],fist:[162,494,528,965],side:[730,547,1175,919],hand:[1328,494,1851,967],spike:[2080,500,2369,968],gem:[180,999,509,1410],open:[766,981,1149,1415],cube:[1394,1029,1756,1398],shard:[1926,1101,2492,1305]};
 const monoGlow=b=>g.rage>1&&b.state!=='menu'?['#ff4fb8','#ffc4e6']:['#35e0cf','#d4fff8'];
-// From the last 20 seconds on its light is magenta. The second set of pictures is made once, from the first.
-function monoSheet(b){ if(g.rage<2)return'monolith'; if(!ART['anime-monolith2']){ const A=sheetOf('monolith'),pink=o=>{ const c=document.createElement('canvas'); c.width=o.width; c.height=o.height; const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
-    for(let i=0;i<q.length;i+=4){ const r=q[i],v=Math.max(q[i+1],q[i+2]); if(q[i+3]&&q[i+1]>r+16&&q[i+2]>r+16){ q[i]=Math.min(255,v*1.14); q[i+1]=r; q[i+2]=v*.82; } } k.putImageData(d,0,0); return[c,half(c),half(half(c))]; }; ART['anime-monolith2']={k:A.k,near:pink(A.near[0]),far:pink(A.far[0])}; } return'monolith2'; }
+// From the last 20 seconds on its light is magenta. The second set of pictures is made once, from the first, when the boss is first drawn (so not in the middle of a fight).
+function monoSheet(b){ if(!ART['anime-monolith2']){ const A=sheetOf('monolith'),pink=o=>{ const c=document.createElement('canvas'); c.width=o.width; c.height=o.height; const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
+    for(let i=0;i<q.length;i+=4){ const r=q[i],v=Math.max(q[i+1],q[i+2]); if(q[i+3]&&q[i+1]>r+16&&q[i+2]>r+16){ q[i]=Math.min(255,v*1.14); q[i+1]=r; q[i+2]=v*.82; } } k.putImageData(d,0,0); return[c,half(c),half(half(c))]; }; ART['anime-monolith2']={k:A.k,near:pink(A.near[0]),far:pink(A.far[0])}; } return g.rage<2?'monolith':'monolith2'; }
 function drawMonolith(b,t){ if(!ART.ready)return; const S=monoSheet(b),[C,L]=monoGlow(b),st=b.state,tele=st==='tele',turn=b.turn??b.f,z=Math.abs(turn)<.16?.16*(turn<0?-1:1):turn,ap=b.apart||0,e=ap*ap*(3-2*ap),orb=b.orb||0,H=fistsOf(b),beam=st==='beam',far=e>.5?1:0;
   const buzz=tele?Math.sin(t*60)*3:0, bob=(k,a=4)=>Math.sin(t*1.7+k)*a, pulse=1+.06*Math.sin(t*6), W1=(w,...p)=>{ const l=()=>{G.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)G.lineTo(p[i],p[i+1]);}; line1(l,w*2.1,INK); line1(l,w*1.5,C); line1(l,w*.5,L); };
   // one block of the body; falling apart, it drifts out to (ox,oy) and slowly turns. Pale, because only the walls hurt
@@ -58,7 +58,8 @@ function drawMonolith(b,t){ if(!ART.ready)return; const S=monoSheet(b),[C,L]=mon
     at(x+(h.s==='hang'?Math.sin(t*70)*3:0),y+(h.s==='home'?bob(h.k*2,5):0),()=>part(S,box,(box[0]+box[2])/2,(box[1]+box[3])/2,open?.3:hold?.27:.29,back),tilt,face,1); };
   const cubes=front=>{ for(let i=0;i<6;i++){ const a=orb*.8+i*TAU/6,s=Math.sin(a); if((s>0)!==front)continue; const R=178+(i%3)*16+e*70; at(Math.cos(a)*R,-20+s*46+(i%2?-58:50),()=>part(S,M.cube,1575,1213,.052+.022*(i%3),!front),a*1.3+i); } };
   G.save(); G.translate(buzz,0); G.scale(1+b.squash*.1,1-b.squash*.1);
-  cubes(false); if(H[1].s==='home'&&st!=='storm')fist(H[1],1);
+  const cast=st==='shards'||tele&&b.next==='shards',rear=H[1].s==='home'&&st!=='storm'&&!cast; // while one hand casts, the other fist guards in front
+  cubes(false); if(rear)fist(H[1],1);
   G.save(); G.scale(z,1);
   flashOver(b,()=>{ block(M.shoulder,-112,-58,.2,3,-150,-20,-.15,1);
     if(e<.35){ W1(7,0,-SLAB,0,120); W1(4,-100,-52,-30,-34); W1(4,104,-52,30,-34); }
@@ -68,7 +69,7 @@ function drawMonolith(b,t){ if(!ART.ready)return; const S=monoSheet(b),[C,L]=mon
   const free=st!=='storm'&&!H.some(h=>h.s==='home'&&dist(h.x,h.y,b.x,b.y)<112), dz=st==='dizzy', q=dz?.21*pulse:free?.17*pulse:.15; // the core swells while it is open
   if(dz||free||tele)line1(gemPath(0,0,(dz?74:54)+Math.sin(t*9)*5),4,tele?L:C);
   at(0,0,()=>part(S,dz?M.open:M.gem,dz?957:344,dz?1198:1204,q),dz?Math.sin(t*5)*.07:0);
-  for(const h of H)if(h!==H[1]||h.s!=='home'||st==='storm')fist(h,0);
+  for(const h of H)if(h!==H[1]||!rear)fist(h,0);
   if(st==='shards'){ const n=shardN(),sp=1+g.rage*.2+HARD[g.hard].speed; for(let i=0;i<n;i++)if(b.k<.5+i*.19/sp){ const[x,y]=shardAt(b,i,n),k=clamp(b.k*4-i*.12,0,1),a=Math.atan2(g.p.y-30-y,g.p.x-x); at(x-b.x,y-b.y,()=>part(S,M.shard,2200,1203,.17*k),a,1,Math.cos(a)<0?-1:1); } }
   if(e<.5)cubes(true); G.restore(); }
 const gemPath=(x,y,r)=>()=>{G.moveTo(x,y-r*1.25);G.lineTo(x+r,y);G.lineTo(x,y+r*1.25);G.lineTo(x-r,y);G.closePath();};
