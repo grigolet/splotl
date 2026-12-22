@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi'], KS={arsenal:.4,crab:.6,gulp:.6,fx:.5,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi'], KS={arsenal:.4,crab:.6,gulp:.6,fx:.5,skillfx:.75,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 function half(c){ const n=document.createElement('canvas'); n.width=Math.max(1,c.width>>1); n.height=Math.max(1,c.height>>1); const k=n.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(c,0,0,n.width,n.height); return n; }
 function loadArt(done){ const mip=c=>[c,half(c),half(half(c))]; Promise.all(FILES.map(n=>new Promise((ok,no)=>{ const i=new Image(), kind=n.slice(6); i.onload=()=>{ const c=document.createElement('canvas'); c.width=i.width; c.height=i.height; c.getContext('2d').drawImage(i,0,0); let far=null; if(CAST.includes(kind)||kind==='crab'||kind==='gulp'){ far=document.createElement('canvas'); far.width=c.width; far.height=c.height; const k=far.getContext('2d'); k.drawImage(c,0,0); k.globalCompositeOperation='source-atop'; k.fillStyle='rgba(34,24,66,.34)'; k.fillRect(0,0,c.width,c.height); far=mip(far); } ART[n]={k:KS[kind]||.3,near:kind[2]==='-'?[c]:mip(c),far}; ok(); }; i.onerror=()=>no(Error('Could not load '+n)); i.src='img/'+n+'.webp'; }))).then(()=>{ART.ready=true;done();}).catch(e=>{ART.error=e.message;console.warn(e.message);done();}); }
 // Icons: one drawn sheet, 4 columns x 5 rows. size: how large it is drawn, in the units of the caller.
@@ -45,20 +45,29 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
   if(run){ const f=o=>{ const a=ph+o,q=Math.sin(a); return[-Math.cos(a)*17,-Math.max(0,q)*13,q>0?.7*Math.max(0,Math.cos(a)):-.12]; }; return{hip:-L+3+Math.cos(ph*2)*1.6+crouch,lean:.17*dir,feet:[f(Math.PI),f(0)],br:0}; }
   return{hip:-L+1+br*.5+crouch,lean:.02,feet:[[-7,0,0],[7,0,0]],br}; }
 
-function drawnPose(h,s,t){ const P=pose(h,s,t), L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; if(s.dash)return{hip:-L+5,lean:.4,feet:[[-18,-7,1],[17,-5,-.25]],br:0}; if(s.ground&&Math.abs(s.vx)<=30){ P.feet=[[9,0,0],[-2,0,0]]; P.hip-=.9; } return P; }
-function drawCutout(h,s,t){ const z=HZ, P=drawnPose(h,s,t), T=h.T, trail=clamp(s.vx*s.face*.0012,-.3,.62)+(s.dash?.25:0), lift=clamp((s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), ko=s.mood==='ko', br=P.br;
+const blend=(a,b,k)=>{ const m=(x,y)=>x+(y-x)*k; return{hip:m(a.hip,b.hip),lean:m(a.lean,b.lean),br:m(a.br,b.br),feet:a.feet.map((f,i)=>f.map((v,j)=>m(v,b.feet[i][j])))}; };
+// Casting: lean, how far the hips rise, and where the free hand goes [x,y] over the ultimate or skill. q: 0 to 1 over the pose.
+const CASTS={ ilvara:{skill:()=>[.16,1.5,[32,-37]],ult:q=>q<.56?[-.2,-2,[27,-46]]:[.3,3,[36,-12]]}, nyra:{skill:()=>[-.14,-2,[27,-44]],ult:q=>[-.2,-6,[25+Math.sin(q*6)*3,-46]]}, lumi:{skill:q=>[-.1,-1,[35+Math.cos(q*9)*3,-36+Math.sin(q*9)*4]],ult:q=>[-.16,-5,[31+Math.cos(q*8)*5,-38+Math.sin(q*8)*6]]} };
+const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff'};
+const castOf=(h,c)=>c&&CASTS[h.id][c.ult?'ult':'skill'](c.q);
+function drawnPose(h,s,t){ const dk=s.dk??(s.dash?1:0), c=s.cast; let P=pose(h,{...s,dash:false},t); const L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; const idle=s.ground&&Math.abs(s.vx)<=30; if(idle){ P.feet=[[9,0,0],[-2,0,0]]; P.hip-=.9; }
+  if(dk>0)P=blend(P,{hip:-L+5,lean:.4,feet:[[-18,-7,1],[17,-5,-.25]],br:0},dk);
+  if(c){ const[lean,up]=castOf(h,c); P=blend(P,{...P,lean:P.lean*.4+lean,hip:P.hip+up+(idle?1.5:0),feet:!idle?P.feet:up<-4?[[4,up*1.1,.55],[-6,up*.7,.85]]:[[15,0,0],[-10,0,0]]},c.k); } return P; }
+function drawCutout(h,s,t){ const z=HZ, P=drawnPose(h,s,t), T=h.T, C=s.cast, ck=C?C.k:0, trail=clamp(s.vx*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0))+ck*(C&&C.ult?.75:.5), lift=clamp((s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), ko=s.mood==='ko', br=P.br;
   const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), wa=la-P.lean, k=(s.kick||0)*6, ry=ARMS[s.weapon], gs=ry.s||RS, sh='arsenal', w=ry.art, gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3, gy=-T+22-Math.sin(wa)*k-br*.4, R=(x,y)=>[gx+Math.cos(wa)*x-Math.sin(wa)*y,gy+Math.sin(wa)*x+Math.cos(wa)*y];
   const [tb,nx,ny,hy,ts]=h.torso, sp=([x,y])=>[(x-nx)*ts,-T+(y-ny)*ts-br*.35], ns=sp(h.near), fs=sp(h.far), upper=fn=>at(0,P.hip,fn,P.lean), torsoY=T/((hy-ny)*ts);
-  const arm=(from,to,far)=>{ const[ex,ey,hx,hy2]=joint(from[0],from[1],to[0],to[1],h.ua[5],h.fa[5],1); bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); bone(h.sheet,h.fa,ex,ey,hx,hy2,far); };
+  const arm=(from,to,far,z=1)=>{ const[ex,ey,hx,hy2]=joint(from[0],from[1],to[0],to[1],h.ua[5]*z,h.fa[5]*z,1); bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); bone(h.sheet,h.fa,ex,ey,hx,hy2,far); };
   const leg=(hx,f,far)=>{ const[fx,fy,r]=f,[kx,ky,ax,ay]=joint(hx,P.hip,fx-3-Math.sin(r)*3,fy-h.sole,h.th[5],h.sh[5],-1); bone(h.sheet,h.th,hx,P.hip-1,kx,ky,far); bone(h.sheet,h.sh,kx,ky,ax,ay,far); };
   G.save(); G.scale(s.face*z,z);
   const loose=(o,a,y)=>at(o[4],o[5]+y,()=>part(h.sheet,o[0],o[1],o[2],o[3]),a);
   upper(()=>{ if(h.hair)loose(h.hair,.05+trail*1.25+lift*1.6+sway*1.6-P.lean,-T); });
-  upper(()=>arm(fs,ko?[13,-1]:R((w[3]-w[1])*gs,(w[4]-w[2])*gs),1));
+  const grip=R((w[3]-w[1])*gs,(w[4]-w[2])*gs), aimed=C&&castOf(h,C)[2], free=C?grip.map((v,i)=>v+(aimed[i]-v)*ck):grip; // the free hand leaves the gun to cast
+  if(!C||ko)upper(()=>arm(fs,ko?[13,-1]:free,1));
   if(h.tail)upper(()=>loose(h.tail,trail*.75+lift+sway-P.lean*.5,0));
   leg(4,P.feet[0],1); leg(-3.6,P.feet[1],0);
-  upper(()=>{ at(0,0,()=>part(h.sheet,tb,nx,hy,ts),0,1+br*.006,torsoY*(1+br*.012)); const f=h.faces[ko?2:s.dash||s.talk>0||s.power>0||(s.kick>.02&&t%4<1.3)?1:0]; at(1,-T+1.5-br*.45,()=>part(h.sheet,f[0],f[1],f[2],f[3]),clamp(la*.4,-.32,.32)-P.lean*.75+(ko?.4:0)+(s.talk>0?Math.sin(s.talk*34)*.05:0)); });
+  upper(()=>{ at(0,0,()=>part(h.sheet,tb,nx,hy,ts),0,1+br*.006,torsoY*(1+br*.012)); const f=h.faces[ko?2:s.dash||(ck>.5&&C.ult&&h.id==='ilvara')||s.talk>0||s.power>0||(s.kick>.02&&t%4<1.3)?1:0]; at(1,-T+1.5-br*.45,()=>part(h.sheet,f[0],f[1],f[2],f[3]),clamp(la*.4,-.32,.32)-P.lean*.75+(ko?.4:0)+(s.talk>0?Math.sin(s.talk*34)*.05:0)); });
   if(!ko)upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); },wa));
+  if(C&&!ko)upper(()=>{ arm(fs,free,0,1+.5*ck); const X=free[0]+4,Y=free[1]-5,a=C.q*2; paint1(INK,star4(X,Y,17*ck,a,.42)); paint1(CASTC[h.id],star4(X,Y,14*ck,a,.38)); }); // in front of everything, or nobody would see it
   upper(()=>arm(ns,ko?[-4,0]:[gx,gy],0));
   G.restore(); }
 function drawHero(s,t){ if(ART.ready)drawCutout(pick(DRAWN,s.hero),s,t); else paint1('rgba(255,255,255,.25)',oval(0,-38,16,36)); }
