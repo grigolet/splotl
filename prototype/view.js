@@ -25,7 +25,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   drawFighter(p,t);
-  if(p.ko<=0&&state!=='menu'){ const q=charge(me()); shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
+  if(p.ko<=0&&state!=='menu'){ const q=charge(me()); if(me().w.every||me().w.hits||countsUp(me().w))shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }
   for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(g.w.id)-6; // a shot shows once it has left the barrel
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); }
   drawMuzzle(p,t); drawSkillFront(t);

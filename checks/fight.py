@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright as P
 O,LOOK=sys.argv[1:3]
 with P() as p:
     b=p.chromium.launch(); errs=[]; g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); g.set_default_timeout(9000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function("ART.ready"); g.evaluate("l=>{nextLook(l);menu()}",LOOK)
-    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<sec*120;i++)update(DT)};window.go=(a,boss,guns={})=>{save.guns=guns;save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.p.x=560;g.b.x=1020;g.b.f=-1;g.b.t=99;g.msg=null;g.rings=[];g.bits=[];input.fire=false}}""")
+    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<sec*120;i++)update(DT)};window.go=(a,boss,guns={})=>{save.team=[...ADVANCED];save.guns=guns;save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.p.x=560;g.b.x=1020;g.b.f=-1;g.b.t=99;g.msg=null;g.rings=[];g.bits=[];input.fire=false}}""")
     Q=[("world bounce","go(0,'crab');input.aim=.55;g.team[0].n=1;input.fire=true;step(.42)"),("supernova + double burst","go(0,'crab');for(let i=0;i<5;i++){addMark('haunt','lumi',1020,440);addMark('wound','nyra',1030,430)}g.team[0].n=3;input.fire=true;step(.5)"),
        ("tide","go(1,'gulp');input.fire=true;step(1.2)"),("serpent","go(1,'gulp');g.team[1].n=13;input.fire=true;step(.42)"),("lantern","go(2,'crab');input.fire=true;step(1.9)"),("wraith","go(2,'crab');for(let i=0;i<6;i++)addMark('haunt','lumi',1020,440);input.fire=true;step(.75)"),
        ("prism","go(1,'gulp',{nyra:'prism'});input.fire=true;step(.75)"),("halo + crystal","go(1,'gulp',{nyra:'prism'});g.team[1].n=4;input.fire=true;step(.95)"),

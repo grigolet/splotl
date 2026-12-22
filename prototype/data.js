@@ -22,15 +22,15 @@ const WEAPONS=[
   {id:'day',name:'Daybreak',kind:'DPS',type:'Straight shots',col:'#e0a020',lite:'#fff0b8',best:'rhea',fits:'Easy to aim, and it sets off marks by itself.',
     tech:w=>['One target, no blast.',`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of all marks.`],
     sum:'A rifle with straight golden shots.',shot:'Fast and simple. Every shot hits one spot.',big:['Sun Round','Every 10th shot','A small sun. It hits hard and sets off all marks: a Burst.'],
-    dmg:13,rate:6,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:40/13,r:18}},
+    dmg:17,rate:6,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:80/17,r:18}},
   {id:'facet',name:'Facet',kind:'Support',type:'Glass bolts',col:'#a878d8',lite:'#dff4ff',best:'oren',mark:'crystal',fits:'It makes a weak spot anywhere, even on armour.',
     tech:w=>['One target, no blast.',`Every ${w.hits}rd hit plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
     sum:'A crossbow with bolts of glass.',shot:'Slow, but each bolt counts.',big:['Crystal','Every 3rd hit','The bolt stays in the target as a Crystal: a new weak spot for the whole team.'],
-    dmg:22,rate:2.3,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3},
+    dmg:42,rate:2.3,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3},
   {id:'reed',name:'Reed',kind:'Support',type:'Small rings',col:'#2f9e78',lite:'#d2ffe6',best:'tali',fits:'Good against groups. It has no charged shot to wait for.',
     tech:w=>[`Each shot goes through ${w.through} enemy and hits the next one too, both for ${w.dmg} DMG.`,'No charged shot, no marks.'],
     sum:'A quick carbine that shoots small rings.',shot:'A ring flies through the first enemy and hits the one behind.',big:['Steady','Always','No charged shot and nothing to count. Just hold Fire.'],
-    dmg:7,rate:8,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1},
+    dmg:12,rate:8,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1},
 ];
 // Marks: visible states on the boss. burst: damage per mark when it is set off.
 const MARKS={
@@ -43,8 +43,8 @@ const WEAK=1.7, ARMOR=.5, DIZZY=1.35, OVER_DMG=110, CHOKE=230, RAGE=.4;
 const N={ verdict:5,verdictDmg:.5,decree:560,mercy:.3,tax:10,lastOne:.2,toll:.25,
   shield:3,moon:7,moonDmg:.2,fullHeal:40,full:8,fullDmg:.4,regen:.8,veil:70,veilHit:180,dawn:50,tideHeal:6,
   dream:4,slow:.6,sleep:4.5,sleepDmg:.6,lull:.25,night:2,shift:8,
-  // starters
-  ray:140,rayW:30,rayL:1700,half:.15,dawnBurst:.2, longer:2,glass:.15,rose:8,roseRate:.4, noon:480,noonR:220,noonAt:.55, mend:18,relay:8,relayCd:8,sturdy:.1,haven:7,havenCut:.4 };
+  // starters. The council's first numbers gave 30% of the advanced team's score and twice as many falls; these give about 75% (checks/balance.py)
+  ray:200,rayW:30,rayL:1700,half:.15,dawnBurst:.2, longer:2,glass:.25,rose:8,roseRate:.4, noon:500,noonR:220,noonAt:.55, mend:50,relay:30,relayCd:6,sturdy:.5,haven:10,havenCut:.7 };
 // Texts come in two versions: [name, simple words, exact numbers]
 const HEROES={
   ilvara:{name:'Ilvara',title:'Crimson Empress',role:'DPS',job:'Finisher',col:'#d8323c',hp:100,cd:12,voice:.95,sig:'world',
@@ -76,9 +76,9 @@ const HEROES={
     skill:['Cut Glass','Puts a Crystal on the enemy at once.',`Plants 1 Crystal on the target: a weak spot (x${WEAK}) for ${r1(MARKS.crystal.last*SUPPORT_LAST+N.longer)}s. CD 8s.`],
     ult:['Rose Window','The whole team shoots faster for a while.',`Team fires ${pc(N.roseRate)} faster for ${N.rose}s, also after a swap. Needs 100 energy.`],
     talents:[['Good Glass','His Crystals last longer.',`His Crystals last ${N.longer}s longer.`],['Clear View','The team hits Crystals harder while he lives.',`Team DMG on Crystals +${pc(N.glass)}, on top of the weak spot bonus (x${WEAK}).`]]},
-  tali:{name:'Tali',title:'Shrine Keeper',role:'Support',job:'Healer',col:'#2f9e78',hp:120,cd:11,voice:1.25,sig:'reed',
+  tali:{name:'Tali',title:'Shrine Keeper',role:'Support',job:'Healer',col:'#2f9e78',hp:120,cd:8,voice:1.25,sig:'reed',
     line:'Heals and protects the team.',how:'Swap to her when someone is hurt. The glowing portrait shows who will be healed.',
-    skill:['Mend','Heals the weakest hero. Their portrait glows before you use it.',`The living hero with the least health for their size: +${N.mend} HP. CD 11s.`],
+    skill:['Mend','Heals the weakest hero. Their portrait glows before you use it.',`The living hero with the lowest share of health: +${N.mend} HP. CD 8s.`],
     ult:['Sanctuary','The whole team takes much less damage for a while.',`Team takes ${pc(N.havenCut)} less DMG for ${N.haven}s, also after a swap. Needs 100 energy.`],
     talents:[['Warm Welcome','Whoever swaps in for her is healed a little.',`A hero who swaps in for her: +${N.relay} HP, every ${N.relayCd}s.`],['Sturdy','With her in the team everyone has more health.',`All heroes: health +${pc(N.sturdy)}.`]]} };
 const STARTERS=['rhea','oren','tali'], ADVANCED=['ilvara','nyra','lumi'];

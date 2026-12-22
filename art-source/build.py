@@ -22,6 +22,7 @@ def run(style,name):
     if name.startswith('icons'): return save(ink(a,5),.375,p)
     if name=='backdrop': return Image.fromarray(a[...,:3]).resize((1760,640),Image.LANCZOS).save(p,quality=88,method=5)
     if name=='portrait-ilvara': return Image.fromarray(a[8:-8,12:-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/{name}.webp',quality=84,method=5)
+    if name in('full-rhea','full-oren','full-tali'): c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); k=np.clip((m-40)/40,0,1); a[...,:3]=np.clip(m+(c-m)*(1+.3*k),0,255).astype(np.uint8)   # the dark background keeps its grey
     if name.startswith('full-'): return Image.fromarray(a[...,:3]).resize((840,1400),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)   # whole-body banner
     if name=='boss-monolith': a=np.pad(a,((90,90),(90,90),(0,0)),mode='edge')   # it fills its picture; the menu crops the edges
     if name.startswith('boss-'): return Image.fromarray(a[...,:3]).resize((720,720),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)
