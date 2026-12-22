@@ -211,6 +211,15 @@ Image cost in total after round 9: $4.29 of $10.
 - **Hero buttons:** the hero on the field is small and grey, the two you can call are bright.
 - Project on GitHub, checks in `checks/run.sh`.
 
+## Round 12: dodging low, a server of our own, playing against people
+- **Feedback:** sound like an old arcade machine; cast animations longer and more visible, effects geometric; no crouching; rocks of the Monolith hard to see; bullets must not bounce; full screen on the phone; beginner heroes, stages, an easier boss that stands on the ground; 1v1 and 3v3.
+- **Council:** two other models (GPT Astra and Gemini Neon) and Claude agreed on 29 points: `docs/council/decision.md`.
+- **Crouch** (stick down or S): the body is half as high, she walks at 150 instead of 332. **Plasma** explodes at the end of its range. **Casts** take .62 s (skill) and 1.15 s (ultimate) with wind-up and strike.
+- **Versus** (`duel.js` rules, `relay.js` rules, `duelview.js` screens, `server/rooms.js` rooms). Every player has a complete fight of their own, in which the others are the enemies. So all marks, skills and weapons work without special cases, only the damage is scaled.
+  - *Duel 1v1:* map Breakwater, 3,000 wide, 120 s, walls of light from second 80. Weapon damage x.17 (the council said x.35; two computers then finished in 30 s, now about 48), at most 28 per hit and 45 from an ultimate, healing half.
+  - *Bell Relay 3v3:* carry or throw the clapper into the rival bell. 1, 2 or 3 points for 1, 2 or 3 different carriers. First to 7 or most after 3 minutes. Back after 6 s. Friends share the marks they leave.
+  - *Online:* four letter codes. The server plays the fight and sends 30 states per second (about 40 KB/s in 3v3), the phone moves its own hero at once and is corrected softly. Who loses the line is replaced by the computer and can come back.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

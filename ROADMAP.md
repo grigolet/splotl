@@ -3,9 +3,10 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Where we are (after round 11)
-Done: the overall look, step 0 except the seeded random generator and the single state object (both come before step 4), and from step 1 the first new boss (The Monolith) and the motion and effects lane. Open in step 1: lane A, damage as in MSA.
-**Recommended next:** step 2, a first stage with small enemies, together with its sound.
+## Where we are (during round 12)
+Done: the look, a server of our own, several enemies at once, places of any width, 1v1 and 3v3 against the computer and online by room code (step 4, points 2).
+In work, one agent each: music and voices, three starter heroes, the first stage with small enemies, its boss The Ninth Bell.
+Open: damage as in MSA (step 1, lane A), a fixed address for the server, balance of Versus with real people.
 
 ## Step 0: make room for several agents (one agent, first)
 - Save the project in git, so every agent works on its own copy.

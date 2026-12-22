@@ -14,6 +14,7 @@ Plain JavaScript and Canvas 2D, no build step.
 | Where | What |
 |---|---|
 | `prototype/` | the game. `data.js` has every number, each boss is one `boss-*.js` file |
+| `server/` | serves the game and runs the online fights: `cd server && npm ci && node server.js`, then http://localhost:8940 |
 | `checks/run.sh` | all automatic checks (python with playwright) |
 | `art-source/` | original drawings (made with an image model) and `build.py`, which turns them into game images |
 | `DESIGN.md`, `ROADMAP.md` | what was tried and decided, and what comes next |
