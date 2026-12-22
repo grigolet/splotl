@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."; T=~/.local/share/splotl-tools; [ -f $T/env.sh ] && . $T
 O=${1:-$(mktemp -d)}; mkdir -p "$O"; export PORT=${PORT:-$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')}
 (cd prototype; exec python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1) & S=$!; trap "kill $S" EXIT; sleep .7
 r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
+"$PY" checks/loads.py || exit 1
 (r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py) & (r pages.py "$O"; r draw.py "$O"; r touch.py "$O" animepix) & wait %2 %3
 r speed.py
 for l in "$O"/*.log; do echo "== $(basename $l .py.log)"; grep -v WebGL "$l" | grep -v '^ok ' | cut -c1-400; done; echo "pictures: $O"

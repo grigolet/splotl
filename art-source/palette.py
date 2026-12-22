@@ -11,4 +11,4 @@ def merge(L,gap):
     return ' '.join('%02x%02x%02x'%c for c in o)
 if __name__=='__main__':
     print('DAY',merge(sum([cols(n,k) for n,k in(('anime-bg-sky',18),('anime-bg-far',18),('anime-bg-mid',44),('anime-bg-near',24),('anime-stage',26))],[]),9))
-    print('UI',merge(sum([cols(n,k) for n,k in(('full-ilvara',34),('full-nyra',34),('full-lumi',38),('boss-crab',26),('boss-gulp',26),('anime-icons',40),('anime-arsenal',36))],[]),9))
+    print('UI',merge(sum([cols(n,k) for n,k in(('full-ilvara',34),('full-nyra',34),('full-lumi',38),('boss-crab',26),('boss-gulp',26),('boss-monolith',26),('anime-icons',40),('anime-arsenal',36))],[]),9))

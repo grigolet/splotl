@@ -9,7 +9,7 @@ function damage(base,x,y,kind,s,by){ // kind: weapon | core | help (skills, by a
 const effort=s=>2.1/(s.w.rate*s.w.n)*(s.big?2:1)*(s.w.thru||s.ch&&s.w.ch.thru?.6:1)*(s.ret?.5:1);
 function gain(s){ const e=effort(s); energize(e); if(g.c==='over'&&(g.goo+=e*.55)>=10){ g.goo=0; const m=bossMid(); damage(OVER_DMG,m.x,m.y-50,'core'); burst(m.x,m.y,'#ff9d2e',34,620); burst(m.x,m.y,'#fff2c9',12,460); ring(m.x,m.y,120,'#ffb52e',.35,'blast'); sfx('pop'); shake(9); hitstop=.05; } }
 // A blast: hurts the boss if it reaches it, and wipes out enemy shots. hit: the boss was already hit directly.
-function blast(s,w,R,hit){ const m=bossMid(); for(const f of g.foes)if(!f.ground&&!f.hard&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); if(!hit){ const q=parts().find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q){ s.part=q.k==='weak'?0:q.k; s.cry=0; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); return true; } } return false; }
+function blast(s,w,R,hit){ const m=bossMid(); for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); if(!hit){ const q=parts().find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q){ s.part=q.k==='weak'?0:q.k; s.cry=0; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); return true; } } return false; }
 // Is the next shot the charged one?
 const charge=m=>m.w.every?Math.min(1,(m.n+1)/m.w.every):g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0;
 const loaded=m=>m.w.every?m.n+1>=m.w.every:!!g.mk.haunt&&g.mk.haunt.n>=MARKS.haunt.max&&!g.shots.some(s=>s.ch&&s.w===m.w);
