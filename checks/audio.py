@@ -1,0 +1,54 @@
+# Measures every sound of the game, because nobody who builds it may be able to hear it. Needs numpy, scipy, soundfile. audio.py [-v] prints every line.
+import json,os,re,sys,numpy as np,soundfile as sf; from scipy.signal import lfilter
+H=os.path.dirname(os.path.abspath(__file__)); D=H+'/../prototype/audio/'; V='-v' in sys.argv; Q=44100; bad=[]; ix=json.load(open(D+'index.json'))
+def fail(*a): bad.append(' '.join(map(str,a)))
+def kf(x): return lfilter([1,-2,1],[1,-1.98916967,.98919160],lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x))
+def loud(x,win=.2): # loudest 200 ms, K weighted (LUFS-like)
+    w=int(win*Q); y=np.concatenate([kf(x)**2,np.zeros(w)]); c=np.concatenate([[0],np.cumsum(y)]); return -.691+10*np.log10((c[w:]-c[:-w]).max()/w+1e-12)
+def look(x):
+    P=abs(np.fft.rfft(x))**2; f=np.fft.rfftfreq(len(x),1/Q); w=88; n=len(x)//w; e=10*np.log10((x[:n*w].reshape(n,w)**2).mean(1)+1e-12); return dict(len=len(x)/Q,peak=abs(x).max(),loud=loud(x),lead=np.argmax(e>e.max()-24)*w/Q*1000,cen=(P*f).sum()/P.sum(),phone=10*np.log10(P[f>250].sum()/P.sum()+1e-9),clip=int((abs(x)>=.999).sum()),end=e[-3:].max()-e.max())
+def show(n,r): 
+    if V: print(f"   {n:20}{r['len']:6.2f} s  peak {r['peak']:.2f}  loud {r['loud']:6.1f}  starts after {r['lead']:4.0f} ms  centre {r['cen']:6.0f} Hz  over 250 Hz {r['phone']:5.1f} dB")
+def sheet(k):
+    x,q=sf.read(D+k+'.mp3'); assert q==Q; i=int(np.argmax(abs(x[:int(.28*Q)])>.25)); return x,i/Q-ix['mark']
+FAST='world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click mob_shot'.split()
+QUIET={'tide':-27,'hit':-29,'hit_tide':-29,'reed':-25,'beam':-26,'land':-28,'jump':-27,'click':-26,'haunt':-25} # played all the time: never louder than this
+x,s=sheet('fx'); count=0
+if abs(s)>.12: fail('fx.mp3: no click at the start')
+for n,L in ix['fx'].items():
+    for i,(a,l) in enumerate(L):
+        c=x[int((a+s)*Q):int((a+s+l)*Q)]; r=look(c); show(f'{n}.{i}',r); count+=1
+        if r['loud']<-36: fail(n,i,'nearly silent',round(r['loud'],1))
+        if r['loud']>QUIET.get(n,-11.5): fail(n,i,'too loud',round(r['loud'],1))
+        if r['clip'] or r['peak']>.98: fail(n,i,'clipped',round(r['peak'],2))
+        if r['len']>4.2: fail(n,i,'too long',r['len'])
+        if n in FAST and r['lead']>45: fail(n,i,'speaks late',round(r['lead']),'ms')
+        if r['phone']<-11: fail(n,i,'a phone speaker cannot play it: only',round(r['phone'],1),'dB over 250 Hz')
+        if n!='beam' and r['end']>-22: fail(n,i,'ends suddenly',round(r['end']),'dB')
+names=set(ix['fx']); src=open(H+'/../prototype/sound.js').read()
+b,l=ix['beam']; a=ix['fx']['beam'][0][0]+s+b; c=x[int(a*Q):][:int((l+.1)*Q)]; seam=abs(c[int(l*Q):int((l+.05)*Q)]-c[:int(.05*Q)]).max()/abs(c).max()
+if seam>.25: fail('beam: jump at the seam',round(seam,2))
+w=Q//10; e=[20*np.log10(np.sqrt((c[i:i+w]**2).mean())) for i in range(0,int(l*Q)-w,w)]; print(f'beam loop {l:.2f} s, difference at the seam {seam:.3f}, level moves {max(e)-min(e):.1f} dB')
+if max(e)-min(e)>7: fail('beam pulses',round(max(e)-min(e),1),'dB')
+x,s=sheet('voice'); sys.path.insert(0,H+'/../art-source/audio'); from orders import VOICE; vc=0
+for h,(_,_,W) in VOICE.items():
+    for w,T in W.items():
+        for i,t in enumerate(T):
+            a,l=ix['voice'][f'{h}.{w}'][i]; r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.{w}.{i}',r); vc+=1; n=len(re.sub(r'\[.*?\]','',t).strip()); lo,hi=.02*n,.5+.16*n+(w=='fall')
+            if not lo<l<hi: fail(h,w,i,f'{l:.2f} s for {n} letters')
+            if not -22<r['loud']<-12: fail(h,w,i,'loudness',round(r['loud'],1))
+            if r['peak']>.98: fail(h,w,i,'clipped')
+            if r['lead']>90: fail(h,w,i,'silence in front',round(r['lead']),'ms')
+for n,M in ix['music'].items():
+    x,q=sf.read(D+n+'.mp3'); L=int(round(M['len']*Q)); a=int(M['pre']*Q); m=x.mean(1); k=kf(m); w=int(.05*Q); lp=np.concatenate([m[a:a+L],m[a:a+L]]) # what the ear gets round the seam
+    F=np.array([abs(np.fft.rfft(lp[i:i+2048]*np.hanning(2048))) for i in range(0,len(lp)-2048,512)]); fl=np.maximum(0,np.diff(np.log1p(20*F),axis=0)).sum(1); j=L//512; near=fl[j-5:j+3].max(); rank=(np.lib.stride_tricks.sliding_window_view(fl[:j-8],8).max(1)<near).mean()
+    step=abs(m[a+L-1]-m[a]); typical=np.percentile(abs(np.diff(m)),99.9); wrap=np.sqrt(((m[a+L:a+L+w]-m[a:a+w])**2).mean()/(m[a:a+w]**2).mean()); rms=-.691+10*np.log10(2*(k[a:a+L]**2).mean()); lev=[20*np.log10(np.sqrt((m[i:i+3*Q]**2).mean())) for i in range(a,a+L-3*Q,3*Q)]; beats=M['len']/M['beat']
+    print(f"music {n:6}{M['len']:6.2f} s  {60/M['beat']:.1f} beats per minute, {beats:.2f} beats  loud {rms:.1f}  peak {abs(x).max():.2f}  quietest 3 s {min(lev)-np.median(lev):.1f} dB  seam: step {step/typical:.2f} of a usual step, change stronger than {rank*100:.0f}% of the track, repeat differs {wrap:.3f}  {os.path.getsize(D+n+'.mp3')/1e6:.2f} MB")
+    if step>typical*1.5: fail(n,'click at the seam'); 
+    if wrap>.3: fail(n,'the end does not continue as the start')
+    if abs(x).max()>=1.02 or rms>-12 or rms<-24: fail(n,'level',round(rms,1),abs(x).max())
+    if rank>.995: fail(n,'the seam is a sharper change than anything else in the track')
+size=sum(os.path.getsize(D+f) for f in os.listdir(D))/1e6; print(f'{count} effects of {len(names)} names, {vc} voice lines, {len(ix["music"])} tracks, {size:.2f} MB')
+if size>9: fail('over 9 MB')
+for b in bad: print('FAIL',b)
+if not bad: print('ok audio')

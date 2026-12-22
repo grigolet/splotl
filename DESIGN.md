@@ -266,6 +266,14 @@ Bot, Normal, 60 s (`checks/balance.py`, 30 runs starters, 20 runs advanced):
 - **Code:** `starterfx.js` draws all their effects. Rules are in `weapons.js`, `marks.js` and `skills.js`, numbers in `data.js`. New sounds `day`, `facet`, `reed`, `big_day` borrow an older sound until they exist.
 - **Drawings:** 8 pictures, about $0.55. Contact sheets: `docs/starters-ultimates.png`, `docs/starters-skills.png`, `docs/starters-menu.png`.
 
+## Round 12, sound: recorded instead of synthesised
+- **Feedback:** the sound was too much like a retro game; wants better music, voices for the heroes and better weapon sounds.
+- **Music:** four orchestral hybrid loops: menu, boss fight, last 20 seconds (same speed, changes on the bar), stage.
+- **Effects:** 76 names, the frequent ones with 2 to 4 variations and a little random pitch. The Prism beam is one long sound. Blasts of Worldender have their own sound.
+- **Voices:** six heroes, nine short lines each. Only one voice at a time, an ultimate goes first, entering lines at most every 11 s, hurt every 6 s.
+- **Options:** sliders for music, effects and voices.
+- Made and measured by `art-source/audio` and `checks/audio.py`, played by `sound.js`, tested by `checks/sound.py`. Cost $1.24. Nobody has listened to it yet: loudness and choice of takes need an ear.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

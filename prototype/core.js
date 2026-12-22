@@ -8,7 +8,7 @@ const gunH=p=>GUNY-26*(p.duck||0), touches=(x,y,r,p=g.p)=>{ const lo=p.y-22+4*(p
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=11; // RULES: runs from other rules are not comparable
 let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},runs:[]};
-try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,look}=o; save={...save,ctl,mute,auto,look:look==='anime'?'anime':'animepix',...o.round&&{team:[...ADVANCED],view:ADVANCED[0]}}; } else save={...save,...o}; }catch(e){} // older saves keep only buttons and options, and the team everyone had then
+try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look}=o; save={...save,ctl,mute,auto,vol,look:look==='anime'?'anime':'animepix',...o.round&&{team:[...ADVANCED],view:ADVANCED[0]}}; } else save={...save,...o}; }catch(e){} // older saves keep only buttons and options, and the team everyone had then
 save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
 save.round=RULES;
 const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
