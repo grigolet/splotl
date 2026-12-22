@@ -19,7 +19,7 @@ def run(style,name):
         f=a.astype(np.float32); f[...,:3]=f[...,:3]*(1-k)+np.array(col)*k; al=f[...,3:]/255; al=np.clip((al-.2)/.6,0,1); f[...,3:]=al*255
         if up: f=np.concatenate([f[up:],np.repeat(f[-1:],up,0)],0)
         f[...,:3]*=f[...,3:]/255; h,w=f.shape[:2]; return save(f,2145/w,p)
-    if name=='icons': return save(ink(a,5),.375,p)
+    if name.startswith('icons'): return save(ink(a,5),.375,p)
     if name=='backdrop': return Image.fromarray(a[...,:3]).resize((1760,640),Image.LANCZOS).save(p,quality=88,method=5)
     if name=='portrait-ilvara': return Image.fromarray(a[8:-8,12:-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/{name}.webp',quality=84,method=5)
     if name.startswith('full-'): return Image.fromarray(a[...,:3]).resize((840,1400),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)   # whole-body banner
@@ -31,7 +31,9 @@ def run(style,name):
             if not h: continue
             Image.fromarray(a[8:-8,i*w+12:(i+1)*w-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/portrait-{h}.webp',quality=84,method=5)
         return
-    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','fx','skillfx','arsenal'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
+    if name in('rhea','oren','tali'):   # plain cloth needs a little more colour to stand out from the cool scenery
+        c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); a[...,:3]=np.clip(m+(c-m)*1.3,0,255).astype(np.uint8)
+    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','fx','skillfx','arsenal','arsenal2'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
     if hero:
         cols=set()
         for i,q in items:   # a part belongs to the cell its middle is in, so a part may consist of several pieces
@@ -39,6 +41,6 @@ def run(style,name):
         assert len(cols)==10,(style,name,cols)
     else:
         for i,s in items: m=l[s]==i; b[s][m]=a[s][m]
-    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal') else 3 if name in('fx','skillfx') else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal') else .6 if name in('crab','gulp','monolith') else .75 if name=='skillfx' else .5),p)
+    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal','arsenal2') else 3 if name in('fx','skillfx') else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal','arsenal2') else .6 if name in('crab','gulp','monolith') else .75 if name=='skillfx' else .5),p)
 if __name__=='__main__':
-    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi arsenal crab gulp monolith skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith'.split()]: run(*q.split('/'))
+    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali arsenal arsenal2 icons2 full-rhea full-oren full-tali crab gulp monolith skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith'.split()]: run(*q.split('/'))

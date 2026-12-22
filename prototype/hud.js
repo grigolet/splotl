@@ -21,7 +21,8 @@ function layout(){ return BTNS.map(k=>{ const c=ctl(k); return{k,x:clamp(hw-c.x,
 function stickHome(){ const c=ctl('stick'); return{x:clamp(c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r}; }
 const edit={k:'jump',id:null};
 function openEdit(){ state='edit'; $('options').hidden=true; $('editbar').hidden=false; edit.k='jump'; newGame(loadout()); showSize(); }
-function showSize(){ $('size').value=(save.ctl[edit.k]||{}).s||1; $('which').textContent={fire:'Fire',jump:'Jump',dash:'Dash',buddy:'Skill',ult:'Ultimate',h0:'Ilvara',h1:'Nyra',h2:'Lumi',stick:'Move'}[edit.k]; }
+function showSize(){ $('size').value=(save.ctl[edit.k]||{}).s||1; $('which').textContent={fire:'Fire',jump:'Jump',dash:'Dash',buddy:'Skill',ult:'Ultimate',h0:nameAt(0),h1:nameAt(1),h2:nameAt(2),stick:'Move'}[edit.k]; }
+const nameAt=i=>save.team[i]?HEROES[save.team[i]].name:'Hero '+(i+1);
 function setCtl(o){ save.ctl[edit.k]={...save.ctl[edit.k],...o}; store(); }
 const faceIcon=(id,z=64)=>icon(id,z);
 
@@ -39,15 +40,27 @@ function abilityBtn(q,ult,t,label){ const m=me(),cd=HEROES[m.id].cd,off=ult?m.en
 // A portrait with its own health bar. The hero on the field is greyed out, bright portraits can be called in, fallen heroes get a cross.
 function faceBtn(q,i,t,label){ const m=g.team[i],on=i===g.a&&!m.dead,K=HEROES[m.id],wait=!on&&!m.dead&&(g.swapT>0||g.p.ko>0),r=q.r*(on?.84:q.dn?.95:1); G.globalAlpha=m.dead?.55:on?.68:wait?.7:1; paint1(INK,cut8(q.x,q.y,r+3)); paint1(on||m.dead?'#6d6878':m.en>=ENERGY?'#ffd23f':'#e6dfd2',cut8(q.x,q.y,r)); G.save(); G.beginPath(); cut8(q.x,q.y,r-5)(); G.clip(); paint1(on||m.dead?'#8a8694':mix(K.col,'#ffffff',.18),()=>G.rect(q.x-r,q.y-r,r*2,r*2)); at(q.x,q.y+r*.06,()=>faceIcon(m.id,r*2.02)); if(on||m.dead){ G.globalAlpha=m.dead?.62:.55; paint1(m.dead?'#4a4654':'#6d6878',()=>G.rect(q.x-r,q.y-r,r*2,r*2)); }
   else if(wait||m.cd>0){ G.globalAlpha=.5; paint1('#15131f',()=>G.rect(q.x-r,q.y-r,r*2,r*2*(wait?1:m.cd/K.cd))); } G.restore(); G.globalAlpha=1;
+  const mv=g.vis&&g.vis.mend; if(!m.dead&&(m===mendGlow()||mv&&mv.i===i)){ const z=mv&&mv.i===i?9*(1-mv.t/MENDT):0; for(const[w,c]of[[9,INK],[5,mv&&mv.i===i?'#ffffff':'#7fe0b0']])line1(cut8(q.x,q.y,r+6+z+(still?0:Math.sin(t*6)*1.6)),w,c); } // who will be healed, or just was
   if(m.dead){ const z=r*.5; for(const[w,c]of[[13,INK],[7,'#ff5c5c']])line1(()=>{G.moveTo(q.x-z,q.y-z);G.lineTo(q.x+z,q.y+z);G.moveTo(q.x+z,q.y-z);G.lineTo(q.x-z,q.y+z)},w,c); }
   else if(m.en>=ENERGY)shape('#ffd23f',star4(q.x+r*.82,q.y-r*.8,15+Math.sin(t*7)*2,t,.36),2.6);
   hpBar(q.x-r,q.y+r*.84,r*2,15,m); if(label)text(label,q.x-r*.78,q.y-r*.42,23,'#fff'); }
 // Health in notches of 10
 function hpBar(x,y,w,h,m){ const k=m.hp/m.max,n=Math.round(m.max/10); paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#3a3550',()=>G.rect(x,y,w,h)); if(k>0){ const c=k>.6?'#7ed321':k>.3?'#ffc12e':'#ff5c5c'; paint1(c,()=>G.rect(x,y,w*k,h)); G.globalAlpha*=.35; paint1('#ffffff',()=>G.rect(x,y,w*k,h*.36)); G.globalAlpha/=.35; } if(w/n>9)for(let i=1;i<n;i++)paint1(INK,()=>G.rect(x+w*i/n-1,y,2,h)); }
-// In front of the Training Dummy: says what to do next until the first Double Burst
-function coach(){ if(g.b.id!=='dummy'||save.coached||state!=='play'||g.ready>0)return; let s,k; if(g.doubles){ g.coachT=g.coachT||g.t; s='That was a Double Burst. Two kinds of marks, one big hit!'; k='burst'; if(g.t-g.coachT>5){ save.coached=1; store(); } }
-  else { const need=g.team.find(m=>m.w.mark&&!m.dead&&(!g.mk[m.w.mark]||g.mk[m.w.mark].n<Math.min(3,MARKS[m.w.mark].max))); const d=g.team.find(m=>!m.w.mark); if(need){ k=need.w.mark; s=(me()===need?'Shoot! ':'Swap to '+HEROES[need.id].name+' and shoot. ')+MARKS[k].name+' '+(g.mk[k]?g.mk[k].n:0)+' of '+Math.min(3,MARKS[k].max); } else if(d){ k='burst'; s=me()===d?'Keep shooting. Her 4th shot sets off all marks!':'Now swap to '+HEROES[d.id].name+' and shoot'; } else return; }
+// The portrait Mend would heal right now: only while Tali fights and her skill is ready
+const mendGlow=()=>me().id==='tali'&&me().cd<=0&&g.p.ko<=0?mendFor():null;
+// Who can leave which mark, and who can set all of them off (skill or weapon)
+const markOf=m=>m.w.mark||(m.id==='oren'?'crystal':null), pops=m=>m.id==='rhea'||m.id==='ilvara'||m.w.id==='day'||m.w.id==='world';
+const kindsIn=team=>new Set(team.filter(m=>!m.dead).map(markOf).filter(Boolean));
+// In front of the Training Dummy: says what to do next, until the first Burst (or Double Burst, if the team can do one). Returns [words, icon]
+function coachSay(){ const live=g.team.filter(m=>!m.dead), two=kindsIn(live).size>1, name=m=>HEROES[m.id].name, it=me();
+  if(two?g.doubles:g.bursts){ g.coachT=g.coachT||g.t; if(g.t-g.coachT>5){ save.coached=1; store(); } return[two?'That was a Double Burst. Two kinds of marks, one big hit!':'That was a Burst! Mark first, then set it off.','burst']; }
+  const full=m=>{ const k=markOf(m),M=g.mk[k]; return M&&M.n>=Math.min(3,MARKS[k].max); }, d=live.find(pops), need=live.find(m=>m!==d&&markOf(m)&&!full(m));
+  if(need){ const k=markOf(need), glass=need.id==='oren'; if(it!==need)return[`Swap to ${name(need)}${glass&&need.cd<=0?' and use the skill':' and shoot'}`,k];
+    if(glass&&need.cd<=0)return['Use Cut Glass: it plants a Crystal',k]; return[k==='crystal'?'Shoot! Enough hits plant a Crystal':`Shoot! ${MARKS[k].name} ${g.mk[k]?g.mk[k].n:0} of ${Math.min(3,MARKS[k].max)}`,k]; }
+  if(!d||!kindsIn(live).size)return null; if(it!==d)return[`Now swap to ${name(d)}`,'burst']; if(d.id==='rhea'&&d.cd<=0)return['Use Sunstroke: it sets off the Crystal','s_rhea'];
+  return[d.w.every&&(d.w.id==='day'||d.w.id==='world')?`Keep shooting. Shot number ${d.w.every} sets off all marks!`:'Use the skill, then hit the enemy','burst']; }
+function coach(){ if(g.b.id!=='dummy'||save.coached||state!=='play'||g.ready>0)return; const q=coachSay(); if(!q)return; const[s,k]=q;
   const w=Math.min(hw*.62,s.length*13.5+90); plate(hw/2-w/2,104,w,54); at(hw/2-w/2+32,131,()=>icon(k,40)); text(s,hw/2+22,140,27,'#fff'); }
 // Boosts that are active right now, as small icons with a bar each
 const UP=()=>shape('#8be04e',()=>{G.moveTo(0,-16);G.lineTo(15,1);G.lineTo(6,1);G.lineTo(6,15);G.lineTo(-6,15);G.lineTo(-6,1);G.lineTo(-15,1);G.closePath()},2.6);
-function chips(x,y,t){ const L=[[g.verdict,5,SKILLART.ilvara],[g.shield,3,SKILLART.nyra],[g.moon,N.moon,UP],[g.full,8,ULTART.nyra],[g.dream,4,SKILLART.lumi],[g.sleep,4.5,ULTART.lumi],[g.p.power,4,z=>icon('close',z)]].filter(a=>a[0]>0); L.slice(0,6).forEach(([v,m,f],i)=>{ const X=x+i*46; paint1('rgba(28,27,38,.7)',rr(X-20,y-19,40,46,9)); at(X,y-1,()=>f(36),0,1); paint1('#fff',()=>G.rect(X-16,y+19,Math.max(4,32*v/m),5)); }); }
+function chips(x,y,t){ const L=[[g.verdict,5,SKILLART.ilvara],[g.shield,3,SKILLART.nyra],[g.moon,N.moon,UP],[g.full,8,ULTART.nyra],[g.dream,4,SKILLART.lumi],[g.sleep,4.5,ULTART.lumi],[g.rose,N.rose,ULTART.oren],[g.haven,N.haven,ULTART.tali],[g.p.power,4,z=>icon('close',z)]].filter(a=>a[0]>0); L.slice(0,6).forEach(([v,m,f],i)=>{ const X=x+i*46; paint1('rgba(28,27,38,.7)',rr(X-20,y-19,40,46,9)); at(X,y-1,()=>f(36),0,1); paint1('#fff',()=>G.rect(X-16,y+19,Math.max(4,32*v/m),5)); }); }

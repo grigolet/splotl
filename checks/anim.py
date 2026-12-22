@@ -5,6 +5,7 @@ URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 O=sys.argv[1]; LOOK=sys.argv[2] if len(sys.argv)>2 else 'animepix'; ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
 SW=[.03,.09,.15,.21,.28,.38,.48,.58]; HERO='[g.p.x-200,330,400,270]'; ALL='[cam,-90,vw,730]'; MARK="addMark('wound','nyra',g.b.x,440);addMark('haunt','lumi',g.b.x,430);"
+# hero: 0-2 the advanced team, 3-5 the starters
 Q={ # name: (hero, boss, js at the start, moments, what to show, {moment index: js just before it})
  'in-ilvara':(1,'crab','swapTo(0,1)',SW,HERO,{}),'in-nyra':(2,'crab','swapTo(1,1)',SW,HERO,{}),'in-lumi':(0,'crab','swapTo(2,1)',SW,HERO,{}),
  'run-in':(1,'crab','input.x=1;step(.3);g.p.x=560;swapTo(0,1);input.fire=true',SW,HERO,{}),
@@ -19,12 +20,17 @@ Q={ # name: (hero, boss, js at the start, moments, what to show, {moment index: 
  'decree':(0,'crab','me().en=100;useUlt()',[.12,.28,.4,.48,.52,.6,.8,1.1],ALL,{}),
  'fullmoon':(1,'crab','me().en=100;useUlt()',[.1,.3,.5,.75,1,1.5,4,7.8],ALL,{}),
  'night':(2,'crab','me().en=100;useUlt()',[.12,.28,.45,.6,.8,2,4.2,4.42],ALL,{}),
+ 'in-rhea':(4,'crab','swapTo(0,1)',SW,HERO,{}),'in-oren':(5,'crab','swapTo(1,1)',SW,HERO,{}),'in-tali':(3,'crab','swapTo(2,1)',SW,HERO,{}),
+ 'move-rhea':(3,'crab','input.x=1',[.05,.12,.2,.28,.4,.5,.7,1],HERO,{4:'input.x=0;input.down=true',6:'input.down=false;input.jump=true'}),'move-oren':(4,'crab','input.x=1',[.05,.12,.2,.28,.4,.5,.7,1],HERO,{4:'input.x=0;input.down=true',6:'input.down=false;input.jump=true'}),'move-tali':(5,'crab','input.x=1',[.05,.12,.2,.28,.4,.5,.7,1],HERO,{4:'input.x=0;input.down=true',6:'input.down=false;hurt(999,0)'}),
+ 'sunstroke':(3,'crab',"addMark('crystal','oren',g.b.x-40,440);useSkill()",[.03,.08,.16,.26,.36,.5],ALL,{}),'cutglass':(4,'crab','useSkill()',[.05,.12,.2,.28,.36,.6],ALL,{}),'mend':(5,'crab','me().hp=60;useSkill()',[.04,.12,.2,.3,.4,.5,.6,.75],HERO,{}),
+ 'noon':(3,'crab','me().en=100;useUlt()',[.12,.3,.5,.58,.7,.95],ALL,{}),'rose':(4,'crab','me().en=100;useUlt()',[.15,.4,.8,1.5,4,7.8],ALL,{}),'sanctuary':(5,'crab','me().en=100;useUlt()',[.08,.2,.4,1,2,3,5,6.8],HERO,{}),
+ 'fire-day':(3,'crab','input.fire=true',[.3,.9,1.5,1.62,1.7,1.8],ALL,{}),'fire-facet':(4,'crab','input.fire=true',[.2,.45,.9,1.2,1.35,1.6],ALL,{}),'fire-reed':(5,'crab','input.fire=true',[.2,.4,.6,.9],ALL,{}),
  'decree-gulp':(0,'gulp','me().en=100;useUlt()',[.2,.46,.54,.7],ALL,{}),'night-gulp':(2,'gulp','me().en=100;useUlt()',[.3,1],ALL,{}),'dream-gulp':(2,'gulp','useSkill()',[.3,1],ALL,{}),'verdict-gulp':(0,'gulp','useSkill();'+MARK,[.3,1],ALL,{}) }
 with P() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); errs=[]; g.set_default_timeout(20000)
     g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function("ART.ready"); g.evaluate("l=>{nextLook(l);HEROES&&CREW.forEach(bannerOf)}",LOOK); g.wait_for_timeout(300)
     g.evaluate("()=>{window.requestAnimationFrame=()=>0}") # the page's own loop would only eat time here
-    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<Math.round(sec*120);i++)update(DT)};window.pre=(a,boss)=>{save.guns={};save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.swapT=0;input.x=0;input.down=false;input.fire=false;input.aim=null;Object.assign(g.p,{x:560,inv:0});g.b.x=1020;g.b.f=-1;g.b.t=99;g.vis=null;g.msg=null;g.rings=[];g.bits=[];lookX=(560*.75+1020*.25);state='menu';draw(0);state='pose'};
+    g.evaluate("""()=>{window.step=sec=>{for(let i=0;i<Math.round(sec*120);i++)update(DT)};window.pre=(a,boss)=>{save.team=a>2?['rhea','oren','tali']:['ilvara','nyra','lumi'];a%=3;save.guns={};save.core='echo';save.boss=boss;start();state='pose';g.ready=0;swapTo(a,1);g.swapT=0;input.x=0;input.down=false;input.fire=false;input.aim=null;Object.assign(g.p,{x:560,inv:0});g.b.x=1020;g.b.f=-1;g.b.t=99;g.vis=null;g.msg=null;g.rings=[];g.bits=[];lookX=(560*.75+1020*.25);state='menu';draw(0);state='pose'};
       window.snap=(ms,box)=>{ slowPix=0; draw(ms); const[x,y,w,h]=box, c=document.createElement('canvas'); const Z=scale; c.width=w*Z; c.height=h*Z; c.getContext('2d').drawImage(cv,(x-cam)*Z,(y+sky)*Z,w*Z,h*Z,0,0,w*Z,h*Z); return c.toDataURL('image/jpeg',.93).slice(23); }}""")
     for n,(hero,boss,js,T,box,more) in Q.items():
         if ONLY and n not in ONLY: continue

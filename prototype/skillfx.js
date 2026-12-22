@@ -22,7 +22,7 @@ function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,
 function castFx(kind){ const v=vis(); v.cast={t:0,kind,max:CASTT[kind],id:me().id,x:g.p.x,y:g.p.y}; v.safe=kind==='ult'?1:0; }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
 function updateSkillFx(dt){ const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
-  for(const[k,end]of[['in',IN],['out',OUT],['break',.5],['gone',.5]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
+  for(const[k,end]of[['in',IN],['out',OUT],['break',.5],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
   v.safe=Math.max(0,v.safe-dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&g.nextBurst, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
   if(v.armed&&!armed&&g.verdict>0){ const m=bossMid(); v.break={t:0,x:m.x,y:m.y}; v.seal=v.near=0; burst(m.x,m.y,'#ffc12e',16,520); } v.armed=armed; // used, not just run out
   to('seal',armed,3.6,4); to('near',armed&&marks,5,3); to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.verdict>0||g.moon>0||g.full>0,4,4);
@@ -36,27 +36,27 @@ function castNow(){ const c=vis().cast; if(!c||c.t>=c.max)return null; const k=M
 /* ---------- the hero, coming and going ---------- */
 // A flat one-colour copy of the hero, for afterimages
 function silhouette(s,t,c,cv){ const z=px?1/px:scale,o=G; cv=cv||document.createElement('canvas'); const w=Math.ceil(260*z),h=Math.ceil(230*z); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} G=cv.getContext('2d'); G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,w,h); G.setTransform(1.12*z,0,0,1.12*z,130*z,190*z); drawHero(s,t); G.setTransform(1,0,0,1,0,0); G.globalCompositeOperation='source-atop'; G.fillStyle=c; G.fillRect(0,0,w,h); G.globalCompositeOperation='source-over'; G=o; return cv; }
-const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf'}; let glowCv=null;
+const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#dff4ff',tali:'#d2ffe6'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#8a4f96',tali:'#2f9e78'}; let glowCv=null;
 // She leaves in strips: Ilvara is cut apart, Nyra rises like mist, Lumi drifts off in waves
 function drawLeaving(t){ const q=vis().out; if(!q||!ART.ready)return; const k=q.t/OUT; if(!q.im)q.im=silhouette(q.s,t,DEEP[q.id]); const n=10,h=q.im.height/n,z=q.im.width/260;
   alpha((1-k)*1.3,()=>{ if(still){ G.drawImage(q.im,q.x-130,q.y-190,260,230); return; } for(let i=0;i<n;i++){ const e=k*k, dx=q.id==='ilvara'?(i%2?1:-1)*e*90:q.id==='lumi'?Math.sin(i*1.1+k*7)*e*60:Math.sin(i*2.3)*e*16, dy=q.id==='nyra'?-e*(30+(n-i)*13):0, s=1-k*.85; G.drawImage(q.im,0,i*h,q.im.width,h,q.x-130+dx,q.y-190+i*h/z+dy+h/z*(1-s)/2,260,h/z*s); } }); }
-function drawArrivalBack(t){ const q=vis().in; if(!q||still)return; const k=q.t/IN, o=Math.min(1,k/.22,(1-k)/.5), x=q.x, y=q.y;
+function drawArrivalBack(t){ const q=vis().in; if(!q||still)return; starterInBack(q,q.t/IN); const k=q.t/IN, o=Math.min(1,k/.22,(1-k)/.5), x=q.x, y=q.y;
   if(q.id==='ilvara'){ const w=eo(o); // a rift between two unrolling banners
     for(const d of[-1,1])at(x+d*(30+34*eo(Math.min(1,k*2.4))),y-172,()=>sx('banner',.27),d*.03,1,Math.max(.02,w));
     for(const[c,a,b]of[['#1c1420',38,150],['#ffc12e',34,143],['#b82b49',26,128],['#fff0b8',11,100]])paint1(c,()=>{G.moveTo(x,y-72-b);G.lineTo(x+a*w,y-72);G.lineTo(x,y-72+Math.min(b*.62,74));G.lineTo(x-a*w,y-72);G.closePath()}); }
   if(q.id==='nyra'){ const e=eo(Math.min(1,k*3)); at(x,y-88,()=>sx('crescent',.42*(.5+.5*e)),-.5+e*.5,o,o); }
   if(q.id==='lumi'){ const e=eo(Math.min(1,k*1.6)); for(const i of[0,1])at(x,y-62,()=>sx('smoke',.4*(.35+.75*e)),i*Math.PI+k*4.4,o,o); } }
-function drawArrivalFront(t){ const q=vis().in; if(!q||still)return; const k=q.t/IN,x=q.x,y=q.y;
+function drawArrivalFront(t){ const q=vis().in; if(!q||still)return; starterInFront(q,q.t/IN); const k=q.t/IN,x=q.x,y=q.y;
   if(q.id==='ilvara'&&k<.5){ const e=k*2; for(const d of[-1,1])paint1('#ffc12e',()=>{G.moveTo(x,y+4);G.lineTo(x+d*130*eo(e),y-1);G.lineTo(x,y-11*(1-e));G.closePath()}); }
   if(q.id==='nyra'&&k>.22){ const e=ramp(k,.22,1); at(x,y+6,()=>sx('splash',.2+.24*eo(e)),0,1,e<.55?1:Math.max(.02,(1-e)/.45)); }
   if(q.id==='lumi'&&k<.62)for(let i=0;i<7;i++){ const a=i*TAU/7+k*3,d=20+82*eo(k); shape(i%2?'#ffe75c':'#9fd162',star4(x+Math.cos(a)*d,y-60+Math.sin(a)*d*.85,24*(1-k*.9),a,.36),1.8); } }
 function drawFighter(p,t){ const v=vis(),q=v.in,id=me().id,s={...p,hero:id,look:Math.sin(p.aim),weapon:g.w.id,dash:p.dash>0,dk:v.dash,cast:castNow(),mood:p.ko>0?'ko':0}; if(p.inv>0&&p.ko<=0&&v.safe<=0&&(t*16|0)%2)return;
   let x=p.x,y=p.y,r=0,z=1.12,w=1.12,k=1; if(q&&!still){ k=Math.min(1,q.t/.26); const e=eo(k); // only the picture is late: she already moves and fires from her real place
-    if(q.id==='ilvara'){ x-=q.f*46*(1-e); w*=.35+.65*e; } if(q.id==='nyra')y-=62*(1-k)*(1-k*.4); if(q.id==='lumi'){ z*=.25+.75*pop(k); w=z; r=q.f*-2.6*(1-e); y-=40*(1-e); } }
+    if(q.id==='ilvara'){ x-=q.f*46*(1-e); w*=.35+.65*e; } if(q.id==='nyra')y-=62*(1-k)*(1-k*.4); if(STARTERS.includes(q.id))y-=24*(1-k)*(1-k); if(q.id==='lumi'){ z*=.25+.75*pop(k); w=z; r=q.f*-2.6*(1-e); y-=40*(1-e); } }
   const ghost=p.ghost>0&&p.ko<=0; at(x,y-(r?50:0),()=>{ if(r)G.translate(0,50/1.12); alpha(ghost?.55:1,()=>{ if(p.power>0)alpha(.4,()=>paint1('#ffd23f',oval(0,-40,50+Math.sin(t*20)*4))); drawHero(s,t); }); if(k<.75&&ART.ready){ glowCv=silhouette(s,t,PALE[id],glowCv); alpha((.75-k)*2.6,()=>G.drawImage(glowCv,-130/1.12,-190/1.12,260/1.12,230/1.12)); } },r,w,z); }
 
 /* ---------- casting: what opens at her feet ---------- */
-function drawCastBack(t){ const c=vis().cast,p=g.p; if(!c)return; const T=c.max+.25,k=c.t/T,o=Math.min(1,k*6,(1-k)*3),e=eo(Math.min(1,k*2.2)),big=c.kind==='ult'?1.35:1;
+function drawCastBack(t){ const c=vis().cast,p=g.p; if(!c)return; const T=c.max+.25,k=c.t/T,o=Math.min(1,k*6,(1-k)*3),e=eo(Math.min(1,k*2.2)),big=c.kind==='ult'?1.35:1; starterCast(c,o,e,big,t);
   if(c.id==='ilvara'){ flat('ring',p.x,p.y+3,.36*e*big,turn(c.t*3)); for(let i=0;i<5;i++){ const a=(i-2)*.42; alpha(o,()=>at(p.x,p.y-46,()=>shape('#ffc12e',()=>{G.moveTo(-6*o,-52-30*e*big);G.lineTo(0,-96-54*e*big);G.lineTo(6*o,-52-30*e*big);G.lineTo(0,-46-26*e*big);G.closePath()},2.4),a)); } }
   if(c.id==='nyra'&&c.kind==='ult')at(p.x,p.y-66,()=>sx('crescent',.44*e*big),turn(-.9+e*.9),o,o);
   if(c.id==='lumi'){ at(p.x,p.y-60,()=>sx('smoke',.36*e*big),turn(k*3.4),o,o); at(p.x,p.y-60,()=>sx('smoke',.36*e*big),Math.PI+turn(k*3.4),o,o); if(c.kind==='skill')at(p.x-p.face*4,p.y-164-10*e,()=>sx('glass',.14),turn(Math.PI*eo(ramp(k,.15,.7))),o,o); } }
@@ -119,9 +119,9 @@ function drawNightFront(t){ const k=nightK(); if(k<=0)return; const e=eo(k),n=Ma
 
 /* ---------- layers, called by view.js ---------- */
 // The sky layer lies behind platforms and ground, so nothing you can stand on is ever covered
-function drawSkillSky(t){ drawMoonNight(); drawNightFar(t); drawMoonFar(t); drawClockFar(t); drawSealFar(t); }
+function drawSkillSky(t){ drawRose(t); drawMoonNight(); drawNightFar(t); drawMoonFar(t); drawClockFar(t); drawSealFar(t); }
 function drawSkillFar(){ const k=Math.max(nightK()*.3,g.full>0&&g.sleep<=0?Math.min(1,(LAST.full-g.full)*2,g.full*2)*.14:0); if(k>0)alpha(k,()=>paint1('#2f2358',()=>G.rect(cam-60,FLOOR-1,vw+120,H))); } // the quay darkens a little too
 // The scene behind the fighters cools down a little. Boss, heroes and shots keep their colours.
 function drawMoonNight(){ const f=g.full>0?Math.min(1,(LAST.full-g.full)*2,g.full*2)*.3:0, d=vis().clock*.17, a=Math.max(f,d); if(a>0&&g.sleep<=0)alpha(a,()=>paint1(f>d?'#1f2c66':'#5a3a9a',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); }
-function drawSkillBack(t){ drawMoonLight(t); drawSealFront(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawLeaving(t); crescents(t,false); }
-function drawSkillFront(t){ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); drawDecree(t); drawEchoes(t); }
+function drawSkillBack(t){ drawMoonLight(t); drawSealFront(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); }
+function drawSkillFront(t){ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawDecree(t); drawEchoes(t); }

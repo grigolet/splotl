@@ -2,11 +2,11 @@
 const CR=52; // how close to the crystal counts as hitting it
 const markPos=(q,c=bossMid())=>[c.x+q[0]*g.b.f,c.y+q[1]], crystal=()=>{ const m=g.mk.crystal; return m?markPos(m.pts[0]):null; };
 function addMark(kind,by,x,y,k=1){ const M=MARKS[kind],c=bossMid(),b=g.b; if(kind!=='crystal'&&(g.dream>0||g.sleep>0)&&has('lumi'))k*=N.night; let m=g.mk[kind]; if(!m)m=g.mk[kind]={n:0,pts:[],tick:0};
-  m.by=by; m.t=m.max=M.last*(HEROES[by].role==='Support'?SUPPORT_LAST:1); const dx=clamp((x-c.x)*b.f,-78,78),dy=clamp(y-c.y,-55,55);
+  m.by=by; m.t=m.max=M.last*(HEROES[by].role==='Support'?SUPPORT_LAST:1)+(kind==='crystal'&&by==='oren'?N.longer:0); const dx=clamp((x-c.x)*b.f,-78,78),dy=clamp(y-c.y,-55,55);
   if(kind==='crystal'){ m.n=1; m.born=g.t; m.pts=[[dx,dy]]; sfx('chime',4); ring(x,y,70,M.col,.3); return; }
   for(;k>0&&m.n<M.max;k--){ m.n++; m.pts.push([clamp(dx+rnd(34,-34),-85,85),clamp(dy+rnd(34,-34),-60,60),rnd(TAU)]); } }
 // Sets marks off. kinds: which ones (all by default). Credit goes to whoever left the mark.
-function burstMarks(by,kinds=['wound','haunt','crystal'],skill){ const L=kinds.filter(k=>g.mk[k]).map(k=>[k,g.mk[k]]); if(!L.length)return 0; const two=L.length>1, mul=(two?DOUBLE:1)*(by==='ilvara'&&gunNow('ilvara')==='world'?1+N.toll:1), c=bossMid(); let n=0,sum=0;
+function burstMarks(by,kinds=['wound','haunt','crystal'],skill){ const L=kinds.filter(k=>g.mk[k]).map(k=>[k,g.mk[k]]); if(!L.length)return 0; const two=L.length>1, mul=(two?DOUBLE:1)*(by==='ilvara'&&gunNow('ilvara')==='world'?1+N.toll:by==='rhea'?1+N.dawnBurst:1), c=bossMid(); let n=0,sum=0;
   for(const[k]of L)g.mk[k]=null; L.forEach(([k,m],i)=>{ n+=m.n; sum+=damage(MARKS[k].burst*m.n*mul,c.x+(i*2-L.length+1)*46,c.y-46-i*24,'mark',null,m.by); for(const q of m.pts){ const[x,y]=markPos(q,c); fx({wound:'tide',haunt:'lantern',crystal:'prism'}[k],'hit',x,y,k==='crystal'?90:34+m.n*4,.4); } burst(c.x,c.y,MARKS[k].col,14+m.n*2,560); });
   g.bursts++; if(two)g.doubles++; if(by==='ilvara'){ const m=g.team.find(q=>q.id==='ilvara'); if(m)m.en=Math.min(ENERGY,m.en+N.tax); }
   const p=Math.min(1,n/9)+(two?.35:0); if(!sim){ fx(L.length===1?{wound:'tide',haunt:'lantern',crystal:'prism'}[L[0][0]]:'world','big',c.x,c.y,140+p*90,.65); g.words.push({x:c.x,y:c.y-150,s:(two?'DOUBLE BURST ':'BURST ')+Math.round(sum),c:two?'#ffd23f':'#ffffff',z:two?62:50,age:0}); g.b.flash=.08; if(!skill)hitstop=Math.max(hitstop,.05+p*.05); } sfx('burst',two?1:0); shake(7+p*9); return n; }

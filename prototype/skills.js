@@ -1,25 +1,40 @@
 // Skills, ultimates and swapping. One hero fights, two wait; what a hero leaves behind keeps working.
-const SWAP=.8, ENERGY=100, LAST={verdict:N.verdict,moon:N.moon,full:N.full,dream:N.dream,sleep:N.sleep};
+const SWAP=.8, ENERGY=100, LAST={verdict:N.verdict,moon:N.moon,full:N.full,dream:N.dream,sleep:N.sleep,rose:N.rose,haven:N.haven};
 const gunOf=id=>save.guns[id]||HEROES[id].sig, loadout=()=>({boss:save.boss,core:save.core,team:save.team.map(id=>[id,gunOf(id)])});
 const me=()=>g.team[g.a], has=id=>g.team.some(m=>m.id===id&&!m.dead), alive=()=>g.team.filter(m=>!m.dead), gunNow=id=>{ const m=g.team.find(q=>q.id===id); return m&&m.w.id; };
 const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead)m.hp=Math.min(m.max,m.hp+n); };
 
-function useSkill(){ const m=me(),p=g.p,id=m.id; if(m.cd>0||p.ko>0||g.ready>0)return; m.cd=HEROES[id].cd; m.en=Math.min(ENERGY,m.en+8); sfx('skill'); if(!sim)castFx('skill');
-  if(id==='ilvara'){ g.verdict=LAST.verdict; g.nextBurst=1; } if(id==='nyra'){ g.shield=N.shield; g.moon=LAST.moon; } if(id==='lumi')g.dream=LAST.dream; }
+// Sturdy: with Tali in the team everyone starts with more health
+const maxHp=(id,team)=>Math.round(HEROES[id].hp*(team.some(m=>m.id==='tali')?1+N.sturdy:1));
+// The living hero with the smallest share of their health: the one Mend will heal
+const weakest=()=>alive().reduce((a,m)=>!a||m.hp/m.max<a.hp/a.max?m:a,null), mendFor=()=>{ const m=weakest(); return m&&m.hp<m.max?m:null; };
+const someone=()=>!g.b.gone&&g.mobs.includes(g.b); // is there an enemy to aim at
+const canSkill=id=>id==='oren'?someone():id==='tali'?!!mendFor():true; // a skill that would do nothing is not spent
+function useSkill(){ const m=me(),p=g.p,id=m.id; if(m.cd>0||p.ko>0||g.ready>0)return; if(!canSkill(id)){ g.msg={t:.9,s:id==='tali'?'Everyone is healthy':'No enemy here'}; return; } m.cd=HEROES[id].cd; m.en=Math.min(ENERGY,m.en+8); sfx('skill'); if(!sim)castFx('skill');
+  if(id==='ilvara'){ g.verdict=LAST.verdict; g.nextBurst=1; } if(id==='nyra'){ g.shield=N.shield; g.moon=LAST.moon; } if(id==='lumi')g.dream=LAST.dream;
+  if(id==='rhea')sunstroke(); if(id==='oren')cutGlass(); if(id==='tali'){ const q=mendFor(); heal(q,N.mend); if(!sim)mendFx(g.team.indexOf(q)); } }
+// Sunstroke: a straight line from the gun. It hits every enemy it crosses and sets off the marks on them first.
+function sunstroke(){ const p=g.p,a=p.aim,x0=p.x,y0=p.y-gunH(p),cx=Math.cos(a),sy=Math.sin(a), hit=q=>{ const d=(q.x-x0)*cx+(q.y-y0)*sy; return d>-q.r&&d<N.rayL&&Math.abs((q.y-y0)*cx-(q.x-x0)*sy)<q.r+N.rayW; };
+  if(!sim)rayFx(x0,y0,a); shake(6); for(const e of g.mobs.slice())if(!e.gone&&(parts(e).some(hit)||e.mk.crystal&&onto(e,()=>{ const[x,y]=crystal(); return hit({x,y,r:CR}); })))onto(e,()=>{ burstMarks('rhea',undefined,1); const c=bossMid(); if(!e.gone)damage(N.ray,c.x,c.y-30,'help',null,'rhea'); burst(c.x,c.y,'#ffc12e',12,460); }); }
+// Cut Glass: a Crystal on the side of the target that faces him
+function cutGlass(){ const c=bossMid(),x=c.x+(Math.sign(g.p.x-c.x)||1)*36,y=c.y-6; addMark('crystal','oren',x,y); if(!sim)glassFx(x,y); }
 function useUlt(){ const m=me(),p=g.p,id=m.id,H=HEROES[id]; if(m.en<ENERGY||p.ko>0||g.ready>0)return; m.en=0; g.ults++; p.inv=Math.max(p.inv,1); if(!sim)castFx('ult');
   if(!sim){ g.cut={t:1.15,id,name:H.ult[0],col:H.col}; hitstop=.12; sfx('ult'); }
-  if(id==='ilvara')g.sword={t:0}; if(id==='lumi')g.sleep=LAST.sleep;
+  if(id==='ilvara')g.sword={t:0}; if(id==='lumi')g.sleep=LAST.sleep; if(id==='oren')g.rose=LAST.rose; if(id==='tali')g.haven=LAST.haven; if(id==='rhea'){ const c=bossMid(); g.noon={t:0,x:c.x,y:c.y}; }
   if(id==='nyra'){ g.full=LAST.full; for(const q of g.team)heal(q,N.fullHeal); const f=!g.dawn&&g.team.find(q=>q.dead); if(f){ g.dawn=1; f.dead=false; f.hp=N.dawn; g.msg={t:1.4,s:HEROES[f.id].name+' is back!'}; } } }
-function swapTo(i,forced){ const p=g.p,m=g.team[i]; if(i===g.a||!m||m.dead||(!forced&&(g.swapT>0||p.ko>0||g.ready>0)))return; if(!sim)enterFx(i); g.a=i; g.swapT=SWAP; g.w=m.w; p.cd=Math.max(p.cd,.12); p.inv=Math.max(p.inv,.3); p.squash=-.3; g.swaps++; burst(p.x,p.y-45,HEROES[m.id].col,8,340); sfx('swap'); }
+function swapTo(i,forced){ const p=g.p,m=g.team[i]; if(i===g.a||!m||m.dead||(!forced&&(g.swapT>0||p.ko>0||g.ready>0)))return; if(!sim)enterFx(i); if(!forced&&me().id==='tali'&&g.relay<=0&&m.hp<m.max){ heal(m,N.relay); g.relay=N.relayCd; if(!sim)mendFx(i,1); } g.a=i; g.swapT=SWAP; g.w=m.w; p.cd=Math.max(p.cd,.12); p.inv=Math.max(p.inv,.3); p.squash=-.3; g.swaps++; burst(p.x,p.y-45,HEROES[m.id].col,8,340); sfx('swap'); }
 // Energy for ultimates: a little with time, more with hits. The bench gets 70%.
 function energize(n){ g.team.forEach((m,i)=>{ if(!m.dead)m.en=Math.min(ENERGY,m.en+n*(i===g.a?1:.7)); }); }
 // Every extra point of damage is credited to the hero who caused it.
-function boosts(mul,own,weak){ if(own==='ilvara'){ if(weak)mul(1+N.mercy,'h:ilvara'); if(g.verdict>0)mul(1+N.verdictDmg,'h:ilvara'); const f=g.team.filter(m=>m.dead).length; if(f)mul(1+N.lastOne*f,'h:ilvara'); }
+function boosts(mul,own,weak,cry){ if(own==='ilvara'){ if(weak)mul(1+N.mercy,'h:ilvara'); if(g.verdict>0)mul(1+N.verdictDmg,'h:ilvara'); const f=g.team.filter(m=>m.dead).length; if(f)mul(1+N.lastOne*f,'h:ilvara'); }
+  if(own==='rhea'&&(g.b.hp!==null?g.b.hp<g.b.max/2:g.t>=DUR/2))mul(1+N.half,'h:rhea'); if(cry&&has('oren'))mul(1+N.glass,'h:oren');
   if(g.moon>0)mul(1+N.moonDmg,'h:nyra'); if(g.full>0)mul(1+N.fullDmg,'h:nyra'); if(g.sleep>0)mul(1+N.sleepDmg,'h:lumi'); const w=g.mk.wound; if(w)mul(1+MARKS.wound.each*w.n,'m:'+w.by); }
-function updateSkills(dt){ const p=g.p,m=bossMid(),rate=has('lumi')?1+N.lull:1; for(const k in LAST)g[k]=Math.max(0,g[k]-dt); if(g.verdict<=0)g.nextBurst=0; g.swapT=Math.max(0,g.swapT-dt);
+function updateSkills(dt){ const p=g.p,m=bossMid(),rate=has('lumi')?1+N.lull:1; for(const k in LAST)g[k]=Math.max(0,g[k]-dt); if(g.verdict<=0)g.nextBurst=0; g.swapT=Math.max(0,g.swapT-dt); g.relay=Math.max(0,g.relay-dt);
   if(g.ready<=0){ for(const q of g.team)q.cd=Math.max(0,q.cd-dt*rate); energize(dt*1.4); if(has('nyra')&&p.ko<=0)heal(me(),dt*N.regen); }
   if(g.shield>0){ g.shield-=dt; if(g.shield<=0)bubPop(); }
   if(g.sword){ const q=g.sword; if(q.t===0)q.x=m.x; const was=q.t; q.t+=dt; if(q.t<.5)q.x=m.x; if(was<.5&&q.t>=.5){ for(const e of near(q.x,240))onto(e,()=>{ const c=bossMid(); burstMarks('ilvara',undefined,1); damage(N.decree,c.x,c.y-60,'help',null,'ilvara'); }); burst(m.x,m.y,'#ffc12e',40,760); burst(m.x,m.y,'#fff6d0',18,560); sfx('slam'); shake(18); if(!sim)hitstop=.09; } if(q.t>1.3)g.sword=null; }
+  if(g.noon){ const q=g.noon,was=q.t; q.t+=dt; if(q.t<N.noonAt&&someone()){ q.x=m.x; q.y=m.y; } // the disc follows its target until it strikes
+    if(was<N.noonAt&&q.t>=N.noonAt){ for(const e of g.mobs.slice())if(!e.gone&&parts(e).some(z=>dist(z.x,z.y,q.x,q.y)<z.r+N.noonR))onto(e,()=>{ const c=bossMid(); damage(N.noon,c.x,c.y-60,'help',null,'rhea'); }); burst(q.x,q.y,'#ffc12e',24,620); sfx('slam'); shake(12); if(!sim)hitstop=.06; } if(q.t>1.25)g.noon=null; }
   if(!sim)updateSkillFx(dt); }
 function bubPop(){ const p=g.p; if(!sim)veilFx(g.saved); burst(p.x,p.y-30,'#bff0ff',g.saved?16:6,480); sfx('pop'); shake(5); for(const e of near(p.x,g.saved?700:400))onto(e,()=>{ const c=bossMid(); damage(g.saved?N.veilHit:N.veil,c.x,c.y-40,'help',null,'nyra'); burst(c.x,c.y,'#cfd8ff',14,420); }); g.saved=0; }
 
@@ -27,7 +42,7 @@ function bubPop(){ const p=g.p; if(!sim)veilFx(g.saved); burst(p.x,p.y-30,'#bff0
 const moon=(r,c)=>shape(c,()=>{G.arc(0,0,r,.6,TAU-.6);G.arc(r*.42,0,r*.68,TAU-.95,.95,true);G.closePath()},2.6);
 const SKILLART={},ULTART={}; for(const q of CREW){ SKILLART[q]=(z=46)=>icon('s_'+q,z); ULTART[q]=(z=46)=>icon('u_'+q,z); }
 // Ultimate card: a slanted strip at the top left with the hero and the name. The fight stays visible and goes on; she cannot be hurt meanwhile.
-const BANNER={}, SPOT={ilvara:[360,150],nyra:[320,170],lumi:[330,235]}; // face on the banner, in a 600 x 1000 frame
+const BANNER={}, SPOT={ilvara:[360,150],nyra:[320,170],lumi:[330,235],rhea:[331,128],oren:[312,132],tali:[322,128]}; // face on the banner, in a 600 x 1000 frame
 const bannerOf=id=>{ const i=BANNER[id]||(BANNER[id]=Object.assign(new Image(),{src:'img/full-'+id+'.webp'})); return i.complete&&i.naturalWidth?i:null; };
 function drawCut(){ const q=g.cut; if(!q)return; const age=1.15-q.t, inn=still?1:1-(1-Math.min(1,age*6))**3, out=still?1:Math.min(1,q.t*6), im=bannerOf(q.id), h=132, y=touch.on?112:252, w=Math.min(560,hw*.4), f=SPOT[q.id], z=.86, o=G.globalAlpha; G.save(); G.globalAlpha=out; G.translate((1-inn)*-w-40*(1-inn),0);
   const band=(d,b=0)=>()=>{G.moveTo(-40,y-d);G.lineTo(w+46+b,y-d);G.lineTo(w-10+b,y+h+d);G.lineTo(-40,y+h+d);G.closePath()}; paint1(INK,band(10,8)); paint1('#ffc12e',band(6,4)); paint1(q.col,band(0)); G.save(); G.beginPath(); band(0)(); G.clip(); paint1('#1f202b',()=>{G.moveTo(-40,y);G.lineTo(w*.52,y);G.lineTo(w*.42,y+h);G.lineTo(-40,y+h);G.closePath()});
