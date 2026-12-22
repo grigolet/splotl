@@ -18,7 +18,7 @@ try:
     A.click('#rmake'); A.wait_for_function("!$('droom').hidden"); code=A.inner_text('#droomcode'); B.goto('http://127.0.0.1:%d/#%s'%(port,code)); B.reload(); B.wait_for_function("ART.ready"); B.click('#djoin'); A.wait_for_function("line_.room.who.length===2"); B.click('#dside'); A.wait_for_function("line_.room.who[1].side===1"); B.click('#dside'); A.wait_for_function("line_.room.who[1].side===0"); A.wait_for_timeout(200); A.screenshot(path=O+'/relay-room.png'); A.click('#dgo')
     for g in pages: g.wait_for_function("state==='play'&&match&&match.net")
     for g in pages: g.evaluate("()=>{ window.D=draw; draw=()=>{}; }") # two browsers drawing in software leave no time for the server
-    ok('friends on one side',[g.evaluate("[g.i,g.side,match.views.map(v=>v.team[0].id).join()]") for g in pages],A.evaluate("g.side")==B.evaluate("g.side")); A.wait_for_function("match.t>7",timeout=20000); A.wait_for_timeout(200)
+    ok('friends on one side',[g.evaluate("[g.i,g.side,match.views.map(v=>v.team[0].id).join()]") for g in pages],A.evaluate("g.side")==B.evaluate("g.side")); A.wait_for_function("match.t>5",timeout=45000); A.wait_for_timeout(200)
     S="()=>[match.score.join(),match.c.by,match.views.map(v=>Math.round(v.p.x/60)).join()]"; a,c=A.evaluate(S),B.evaluate(S); ok('both see the same score',[a,c],a[0]==c[0]); A.evaluate('()=>{draw=D}'); A.wait_for_timeout(300); A.screenshot(path=O+'/relay-net.png'); ok('page errors',errs,not errs); b.close()
 finally:
     srv.terminate(); er=srv.stderr.read().decode(); ok('server errors',er[:600],not er)

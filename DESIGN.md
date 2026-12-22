@@ -219,6 +219,18 @@ Image cost in total after round 9: $4.29 of $10.
   - *Duel 1v1:* map Breakwater, 3,000 wide, 120 s, walls of light from second 80. Weapon damage x.17 (the council said x.35; two computers then finished in 30 s, now about 48), at most 28 per hit and 45 from an ultimate, healing half.
   - *Bell Relay 3v3:* carry or throw the clapper into the rival bell. 1, 2 or 3 points for 1, 2 or 3 different carriers. First to 7 or most after 3 minutes. Back after 6 s. Friends share the marks they leave.
   - *Online:* four letter codes. The server plays the fight and sends 30 states per second (about 40 KB/s in 3v3), the phone moves its own hero at once and is corrected softly. Who loses the line is replaced by the computer and can come back.
+## Stage 1: The Silent Quay
+Run, get locked into an arena by gates of light, beat the waves, run on. Four arenas, then the boss. Decided by the council (`docs/council/decision.md`, points 5 to 17). Pictures: `docs/stage-1.png`, `docs/servants.png`, `docs/precentor.png`, `docs/stage-1-moments.png`.
+
+- **Servants of the bell** (`mobs.js`, one drawn sheet): Skid slides (jump), Piper shoots at head height (crouch), Chime strikes a column (dash), Door shoves and is weak from behind, the elite Precentor does all three and then lies open for 2 s.
+- **Three warnings**, drawn over everything: low line = jump, high line = crouch, column = dash away. The first three of each kind also say it in a word. `mayStrike` allows two wind-ups at a time and keeps high and low hits 1.2 s apart.
+- **A stage is a table** in `stage.js` (`LEVELSRC`): scenes with arena, waves, platforms, props and light. The rules below the table do not know the stage.
+- Shots do not pass a closed gate, so enemies outside cannot be hit before they are in.
+- Every gate is a checkpoint: trying again keeps the time and falls of that moment, and everyone stands with at least 60% health. The light before the boss does the same, and brings fallen heroes back.
+- Stars: finished, nobody fell, under 2:30. Best run in `save.stages`.
+- The ground is painted in tiles (`drawGround` in `core.js`), so a place may be any width.
+- Until `BOSS.bell` exists, Sir Pinchalot with 6,600 health waits in the Belfry.
+- Checks: `checks/stage.py <out> bot | mobs | arenas`; the bot is in `checks/stagebot.js` and is not part of the game.
 
 ## Next, depending on your feedback
 

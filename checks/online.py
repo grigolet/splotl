@@ -22,7 +22,11 @@ try:
     A.keyboard.down('j'); B.keyboard.down('j'); A.keyboard.down('d'); A.wait_for_timeout(900); A.keyboard.up('d'); A.keyboard.press('w'); B.keyboard.press('e'); A.wait_for_timeout(1500); A.keyboard.press('2'); A.keyboard.down('d'); A.wait_for_timeout(400); A.keyboard.up('d'); A.wait_for_timeout(2500)
     for i,g in enumerate(pages): g.screenshot(path=O+'/online-%d.png'%i)
     A.keyboard.up('j'); B.keyboard.up('j'); A.wait_for_timeout(1200)
-    h=[g.evaluate("()=>match.views.map(v=>v.team.map(q=>Math.round(q.hp)).join())") for g in pages]; ok('both see the same health',h,h[0]==h[1]); ok('someone was hurt',h[0][1],h[0]!=['100,130,90','100,130,90'])
+    for _ in range(12): # marks may still burn; both must settle on the same numbers
+        h=[g.evaluate("()=>match.views.map(v=>v.team.map(q=>Math.round(q.hp)).join())") for g in pages]
+        if h[0]==h[1]: break
+        A.wait_for_timeout(400)
+    ok('both see the same health',h,h[0]==h[1]); ok('someone was hurt',h[0][1],h[0]!=['100,130,90','100,130,90'])
     pos=[g.evaluate("()=>match.views.map(v=>[Math.round(v.p.x),Math.round(v.p.y)])") for g in pages]; ok('both see the same places',pos,all(abs(pos[0][i][k]-pos[1][i][k])<14 for i in(0,1) for k in(0,1))); ok('swap arrived',[g.evaluate("match.views[0].a") for g in pages],[g.evaluate("match.views[0].a") for g in pages]==[1,1])
     e=sorted(A.evaluate("E")); ok('my place against the server: middle, 95%',[round(e[len(e)//2],1),round(e[int(len(e)*.95)],1)],e[len(e)//2]<15) # the test browser draws slowly and stutters, so only the middle counts
     # line drops: the computer takes over, then the player comes back
