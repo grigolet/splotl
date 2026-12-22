@@ -10,7 +10,8 @@ function burstMarks(by,kinds=['wound','haunt','crystal'],skill){ const L=kinds.f
   for(const[k]of L)g.mk[k]=null; L.forEach(([k,m],i)=>{ n+=m.n; sum+=damage(MARKS[k].burst*m.n*mul,c.x+(i*2-L.length+1)*46,c.y-46-i*24,'mark',null,m.by); for(const q of m.pts){ const[x,y]=markPos(q,c); fx({wound:'tide',haunt:'lantern',crystal:'prism'}[k],'hit',x,y,k==='crystal'?90:34+m.n*4,.4); } burst(c.x,c.y,MARKS[k].col,14+m.n*2,560); });
   g.bursts++; if(two)g.doubles++; if(by==='ilvara'){ const m=g.team.find(q=>q.id==='ilvara'); if(m)m.en=Math.min(ENERGY,m.en+N.tax); }
   const p=Math.min(1,n/9)+(two?.35:0); if(!sim){ fx(L.length===1?{wound:'tide',haunt:'lantern',crystal:'prism'}[L[0][0]]:'world','big',c.x,c.y,140+p*90,.65); g.words.push({x:c.x,y:c.y-150,s:(two?'DOUBLE BURST ':'BURST ')+Math.round(sum),c:two?'#ffd23f':'#ffffff',z:two?62:50,age:0}); g.b.flash=.08; if(!skill)hitstop=Math.max(hitstop,.05+p*.05); } sfx('burst',two?1:0); shake(7+p*9); return n; }
-function updateMarks(dt){ for(const k in g.mk){ const m=g.mk[k]; if(!m)continue; if(k==='haunt'&&(m.tick+=dt)>=.5){ m.tick-=.5; const q=m.pts[Math.random()*m.pts.length|0],[x,y]=markPos(q); damage(MARKS.haunt.burn*m.n*.5,x,y-10,'mark',null,m.by); } if((m.t-=dt)<=0)g.mk[k]=null; } }
+function updateMarks(dt){ for(const e of g.mobs)if(!e.gone)onto(e,()=>tickMarks(dt)); }
+function tickMarks(dt){ for(const k in g.mk){ const m=g.mk[k]; if(!m)continue; if(k==='haunt'&&(m.tick+=dt)>=.5){ m.tick-=.5; const q=m.pts[Math.random()*m.pts.length|0],[x,y]=markPos(q); damage(MARKS.haunt.burn*m.n*.5,x,y-10,'mark',null,m.by); } if((m.t-=dt)<=0)g.mk[k]=null; } }
 
 /* ---------- drawing ---------- */
 const flame=(r,t)=>{ for(const[z,c]of[[1.35,'#2a1150'],[1,'#9a3df0'],[.55,'#f7e8ff']])paint1(c,()=>{ const e=r*z,w=Math.sin(t)*r*.5; G.moveTo(w,-e*2.3); G.quadraticCurveTo(e*1.5,-e*.2,0,e); G.quadraticCurveTo(-e*1.5,-e*.2,w,-e*2.3); G.closePath(); }); };

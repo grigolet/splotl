@@ -2,27 +2,27 @@
 const cv=$('c'), cx=cv.getContext('2d'), VIEW=1600, VIEWH=740, SKY=140, BW=2145, BH=H+SKY; let px=0, vw=1600, scale=1, cam=0, camF=0, css=1, wcss=1, sky=100, hw=1385, hh=H, lowest=H;
 function resize(){ const d=Math.min(2,devicePixelRatio||1), w=innerWidth,h=innerHeight,tall=w/h<1.1; cv.width=w*d; cv.height=h*d; css=tall?Math.max(w/1000,h/1900):Math.min(h/H,w/1385); hw=w/css; hh=h/css; wcss=tall?css:Math.min(h/VIEWH,w/VIEW); if(LK.pixel){ const s0=wcss*d; px=Math.max(1,Math.round(LK.pixel*s0))/s0; } else px=0; scale=wcss*d; vw=w/wcss; const vh=h/wcss; sky=clamp((vh-H)*(tall?.4:1),0,SKY); lowest=vh-sky; setLook(save.look,true); }
 let low=null, hudLow=null;
-function setLook(id,sized){ LK=pick(LOOKS,id); INK=LK.ink; if(!sized){resize();return;} if(document.fonts)document.fonts.load('20px '+LK.font).catch(()=>{}); if(g)drawTerrain(g.sel.boss); }
+function setLook(id,sized){ LK=pick(LOOKS,id); INK=LK.ink; if(!sized){resize();return;} if(document.fonts)document.fonts.load('20px '+LK.font).catch(()=>{}); if(g)drawTerrain(placeOf(g.sel)); }
 function nextLook(id){ save.look=id||LOOKS[(LOOKS.indexOf(LK)+1)%LOOKS.length].id; store(); setLook(save.look); }
 addEventListener('resize',resize); resize();
 // While the buttons are drawn small, their letters wait in a queue and are written at full sharpness afterwards.
 let later=null;
 function text(s,x,y,size,fill,align='center'){ if(later){ later.push([[s,x,y,size,fill,align],G.getTransform(),G.globalAlpha]); return; } s+=''; size*=1.14; G.font=size+'px '+LK.font+',sans-serif'; G.textAlign=align; G.lineJoin='round'; G.lineWidth=size*.22; G.strokeStyle=INK; G.strokeText(s,x,y); G.fillStyle=fill; G.fillText(s,x,y); }
-function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko>0)return; const s={x:p.x+Math.cos(p.aim)*34,y:p.y-gunH(p)+Math.sin(p.aim)*34,vx:Math.cos(p.aim)*w.speed,vy:Math.sin(p.aim)*w.speed,r:w.r}; const ps=parts(); G.fillStyle='#fff'; G.strokeStyle=INK; G.lineWidth=2; const max=w.beam?.55:Math.min(.6,w.life); let n=0;
+function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko>0)return; const s={x:p.x+Math.cos(p.aim)*34,y:p.y-gunH(p)+Math.sin(p.aim)*34,vx:Math.cos(p.aim)*w.speed,vy:Math.sin(p.aim)*w.speed,r:w.r}; const ps=targets(); G.fillStyle='#fff'; G.strokeStyle=INK; G.lineWidth=2; const max=w.beam?.55:Math.min(.6,w.life); let n=0;
   for(let t=0;t<max;t+=DT){ const h=moveShot(s,DT,w); if(h)break; const hit=ps.find(q=>dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(++n%5===0||hit){ G.beginPath(); G.arc(s.x,s.y,hit?11:4*(1-t/max*.5),0,TAU); G.fillStyle=hit?(hit.k==='weak'?'#ffd23f':hit.k==='armor'?'#97a5b5':'#fff'):'#fff'; G.stroke(); G.fill(); } if(hit)break; } }
 function drawBit(q){ const k=q.r*(.4+.6*q.life/q.max); if(px){ const z=Math.max(2,k*1.6); G.fillStyle=q.c; G.fillRect(q.x-z/2,q.y-z/2,z,z); } else paint1(q.c,oval(q.x,q.y,k)); }
 const under=(x,y)=>{ for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
 function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; cx.setTransform(1,0,0,1,0,0);
-  const want=vw>=W?(W-vw)/2:clamp((p.x*.62+b.x*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); camF+=(clamp(want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
+  const want=vw>=W?(W-vw)/2:clamp((p.x*.62+b.x*.38)-vw/2,Math.max(0,p.x-vw*.82),Math.min(W-vw,p.x-vw*.18)); camF+=(clamp(g.stage?stageCam(want):want,Math.min(0,W-vw),Math.max(0,W-vw))-camF)*(state==='menu'?1:.09); if(vw>=W)camF=(W-vw)/2; cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky);
   const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0);
   drawSkillSky(t); c.drawImage(terr,0,0,W,H);
-  const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); gd(b.x,BOSS[b.id].shadow(b),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
-  drawSkillFar(t); if(b.state==='tele'&&BOSS[b.id].warn){ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[b.id].warn(b,t); c.globalAlpha=1; }
-  at(b.x,b.y,()=>drawBoss(b,t)); drawMarks(t); const top=b.y+BOSS[b.id].top; drawMarkRow(b.x,top,t);
+  const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
+  drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
+  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); drawMarkRow(e.x,e.y+BOSS[e.id].top,t); drawHp(e); }); const top=b.y+BOSS[b.id].top;
   if(g.c==='over'&&g.goo>.2){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
-  if(BOSS[b.id].over)BOSS[b.id].over(b,t); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
+  for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(b.state==='dizzy')text('Hit it now!',b.x,top-28,30,'#ffd23f');
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   drawFighter(p,t);
   if(p.ko<=0&&state!=='menu'){ const q=charge(me()); shape('#1c1b26',rr(p.x-24,p.y+11,48,8,4),2); if(q>0)paint1(loaded(me())?'#ffd23f':g.w.lite,rr(p.x-23,p.y+12,Math.max(6,46*q),6,3)); }

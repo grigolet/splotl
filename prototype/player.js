@@ -15,7 +15,7 @@ function updatePlayer(dt){ const p=g.p; for(const k of['coyote','buf','dash','gh
   else { const acc=p.ground?(ix?4200:3600):2600, tgt=ix*max; if(Math.abs(p.vx)>max&&Math.sign(p.vx)===Math.sign(tgt||p.vx))p.vx-=clamp(p.vx-tgt,-acc*.7*dt,acc*.7*dt); else p.vx+=clamp(tgt-p.vx,-acc*dt,acc*dt);
     p.vy+=(p.vy<0&&!input.jumpHeld?4200:p.vy>0?2700:2100)*dt; p.vy=Math.min(p.vy,1150); }
   if(ok&&p.buf>0){ if(input.down&&p.ground&&at1(solid,p.x,p.y+3)===1){ p.drop=.22; p.ground=false; p.buf=0; p.vy=120; } else if(p.coyote>0||p.air>0){ if(p.coyote<=0){p.air--;burst(p.x,p.y,accent(),6,180);} p.coyote=0; p.buf=0; p.vy=-820; p.ground=false; p.dash=0; p.squash=-.38; sfx('jump'); } }
-  p.drop=Math.max(0,p.drop-dt); p.x=clamp(p.x+p.vx*dt,22,W-22);
+  p.drop=Math.max(0,p.drop-dt); p.x=clamp(p.x+p.vx*dt,g.lo+22,g.hi-22);
   const foot=y=>{ for(const o of[-11,0,11]){ const v=at1(solid,p.x+o,y); if(v===2||(v===1&&p.drop<=0))return true; } return false; };
   const was=p.ground, vy=p.vy, y0=p.y; if(p.vy>=0){ let ny=y0+p.vy*dt+(was?11:0), y=y0-(was?12:0), hit=false; if(!foot(y0-(was?13:4)))for(;y<=ny;y+=1)if(foot(y)){hit=true;break;}
     if(hit){ p.y=Math.floor(y/CELL)*CELL; p.vy=0; p.ground=true; p.coyote=.1; p.air=1; if(!was){ p.squash=Math.min(.45,vy/1700); if(vy>300){sfx('land');burst(p.x,p.y,'#f7dc9a',5,140);} } } else { p.y=y0+p.vy*dt; p.ground=false; } }
