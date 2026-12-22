@@ -194,11 +194,26 @@ Image cost in total after round 9: $4.29 of $10.
 - **Bosses:** 6 serious concepts in `boss-concepts.png`, none built yet.
 - Old version in `art-source/old-round9/`. Palettes: `art-source/palette.py`. Plan: `ROADMAP.md`.
 
+## Round 11: weapons of energy, a boss that is not human
+- **Feedback:** weapon effects not smooth, no animals coming out of guns; a plasma ball should be giant with a real blast, a beam bright in the middle and fading outwards, a fast weapon all flight and no blast; hero on the field greyed out; better skill effects (the crown over the boss is ugly); animations for entering, skill and ultimate; boss 3 "like a mecha entity"; Hard is hard enough.
+- **Weapons** differ by the shape of their energy and by their blast. All effects are drawn by code (`shots.js`), so they move at full frame rate:
+
+| Weapon | Type | Blast radius | Charged shot |
+|---|---|---|---|
+| Worldender | slow plasma ball, bounces, wipes out enemy shots | 120 | Supernova, 230. The only thing that breaks stone |
+| Tidepiercer | 12 water needles per second | none | Riptide, a drill through the boss, 3 hits |
+| Wraith Lantern | flames that find their target | none | Soul Vortex, pulls in and sets off the haunts |
+| Prism Halo | beam of light, 10 hits per second, through platforms | none | crystal ring that places the crystal |
+
+- **The Monolith** (`boss-monolith.js`): floating obsidian blocks round a core. The fists are its guard. Fists fall one after the other, a beam sweeps the floor (platforms give shade), walls of blocks with one gap, homing shards. After the walls it lies open. Last 20 seconds: magenta, more of everything.
+- **Hero buttons:** the hero on the field is small and grey, the two you can call are bright.
+- Project on GitHub, checks in `checks/run.sh`.
+
 ## Next, depending on your feedback
 
-Tune marks and difficulty, redesign the HUD icons, more maps with day and sunset, a dash and movement pass, a new game name, then co-op, then PvP.
+See `ROADMAP.md`.
 
 ## Files
 
-- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` rules and drawing, `menu.js` pages and the balance bot, `cutout.js` heroes, bosses, weapons and effects, `sound.js`, `looks.js`, `art.js` helpers.
+- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `sound.js`, `looks.js`, `art.js` helpers.
 - `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.

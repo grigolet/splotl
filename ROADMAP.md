@@ -3,9 +3,9 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Now: overall layout (round 10)
-Layered background, pixel menu, one font, one icon set, exact numbers, stronger bosses, small ultimate card. Boss concepts wait for a choice.
-**Done when** the look is approved and one boss concept is picked.
+## Where we are (after round 11)
+Done: the overall look, step 0 except the seeded random generator and the single state object (both come before step 4), and from step 1 the first new boss (The Monolith) and the motion and effects lane. Open in step 1: lane A, damage as in MSA.
+**Recommended next:** step 2, a first stage with small enemies, together with its sound.
 
 ## Step 0: make room for several agents (one agent, first)
 - Save the project in git, so every agent works on its own copy.
