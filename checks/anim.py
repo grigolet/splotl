@@ -20,7 +20,7 @@ Q={ # name: (hero, boss, js at the start, moments, what to show, {moment index: 
  'bell-end':(0,'bell',"g.b.hp=1;g.b.max=6600;damage(9,1000,300,'help',null,'ilvara');g.nums=[]",[.05,.5,.9,1.4,1.7,2.2],ALL,{}),
  'dash':(0,'crab','input.dash=true;input.x=1',[.02,.05,.09,.13,.17,.21,.27,.35],HERO,{}),
  'cast-ilvara':(0,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),'cast-nyra':(1,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),'cast-lumi':(2,'crab','useSkill()',[.03,.08,.14,.2,.26,.32,.4,.55],HERO,{}),
- 'verdict':(0,'crab','useSkill()',[.08,.2,.5,.9,1.15,1.6,1.68,1.8],ALL,{4:MARK,6:"burstMarks('ilvara');g.nextBurst=0"}),
+ 'verdict':(0,'crab','useSkill()',[.08,.2,.5,.9,1.15,1.6,1.68,1.8],ALL,{4:MARK,6:"setOff('ilvara');g.nextBurst=0"}),
  'veil':(1,'crab','useSkill()',[.06,.14,.3,1.2,1.5,1.56,1.66,1.9],HERO,{5:'g.p.inv=0;hurt(20,0)'}),
  'dream':(2,'crab',"useSkill();for(let i=0;i<4;i++)foe({k:'bubble',x:900-i*40,y:330,vx:-150-i*60,vy:-430,g:1150,r:19})",[.08,.25,.5,.9,1.6,2.6,4.02,4.2],ALL,{4:"foe({k:'wave',ground:1,x:900,y:FLOOR,vx:-540,vy:0,r:24});for(let i=0;i<3;i++)foe({k:'bubble',x:900-i*40,y:330,vx:-150-i*60,vy:-430,g:1150,r:19})"}),
  'decree':(0,'crab','me().en=100;useUlt()',[.12,.28,.4,.48,.52,.6,.8,1.1],ALL,{}),
