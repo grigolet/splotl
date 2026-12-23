@@ -1,4 +1,4 @@
-# get.py fx|voice|music [name...] [+n]: buys every take that is not there yet. +n: n more takes of the given names.
+# get.py fx|voice|line|music [name...] [+n]: buys every take that is not there yet. +n: n more takes of the given names.
 import sys,os; from concurrent.futures import ThreadPoolExecutor as P; from fal import *; from orders import *
 MODEL='fal-ai/lyria3/pro'
 RAW=os.environ.get('RAW',T+'audio-raw'); kind=sys.argv[1]; more=sum(int(a) for a in sys.argv[2:] if a[0]=='+'); names=[a for a in sys.argv[2:] if a[0]!='+']; jobs=[]; os.makedirs(f'{RAW}/{kind}',exist_ok=True)
@@ -18,6 +18,9 @@ if kind=='voice':
                 if ok(n) or ok(w): add(n,TTS,dict(text=t,voice=v,stability=STAB.get(w,st)),(2 if w in ROUND13 else 1)+more,'n' if w in ROUND13 else '')
     for w,t in CALL.items():
         if ok('call.'+w) or ok('call'): add('call.'+w,TTS,dict(text=t,voice=CALLER,stability=0.),3+more,'n')
+if kind=='line':
+    for n,(h,st,t) in LINES.items():
+        if ok(n): add(n,TTS,dict(text=t,voice=VOICE[h][0],stability=st),4+more,'n')
 if kind=='music':
     for n,t in MUSIC.items():
         if ok(n): add(n,MODEL,dict(prompt=t),2+more,'n')
