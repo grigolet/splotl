@@ -1,98 +1,129 @@
-// Everything worth tuning lives here: weapons, marks, heroes, bosses, cores. Speeds are world units per second; the arena is 1760 x 640.
-// every: each n-th shot is the charged one. hits: each n-th HIT does it instead. through: how many more enemies a shot goes on to after the first. aoe: radius of the blast, splash: its share of the damage. beam: reach of a beam. ch: what changes on the charged shot. mark: what a hit leaves on the boss.
-const pc=v=>Math.round(v*100)+'%', r1=v=>Math.round(v*10)/10;
-const WEAPONS=[
-  {id:'world',name:'Worldender',kind:'DPS',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',fits:'It cashes in every mark the supports leave.',
-    tech:w=>[`Blast hits within ${w.aoe} for ${pc(w.splash)} and wipes out enemy shots. Explodes at the end of its range.`,`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG, blast ${w.ch.aoe}, Burst of all marks.`],
-    sum:'A giant, slow ball of plasma with a big blast.',shot:'The blast also wipes out enemy shots. It explodes on whatever it touches, or at the end of its flight.',big:['Supernova','Every 4th shot','A huge ball. Its blast sets off all marks on the boss: a Burst. Two kinds of marks at once: Double Burst, 50% stronger.'],
-    dmg:58,rate:1.25,n:1,speed:640,spread:0,r:34,life:1.7,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.5,r:54,aoe:230}},
-  {id:'tide',name:'Tidepiercer',kind:'Support',type:'Rapid stream',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',fits:'The whole team hits harder while the wounds are open.',
-    tech:w=>['Every 7th hit: 1 Wound.',`Every ${w.every}th shot: Riptide goes through the boss, 3 hits of ${r1(w.dmg*w.ch.dmg)} DMG, each opens 1 Wound.`],
-    sum:'A stream of twisting water needles, very fast.',shot:'Hits one spot only, no blast. Every seventh hit opens a wound.',big:['Riptide','Every 20th shot','A drill of water that goes through the boss and hits three times. Each hit opens a wound.'],
-    dmg:5,rate:12,n:1,speed:1180,spread:.035,r:8,life:1.6,kick:26,every:20,ch:{dmg:4.8,r:26,thru:2,home:3,speed:.6,life:3}},
-  {id:'lantern',name:'Wraith Lantern',kind:'Support',type:'Homing flames',col:'#9a3df0',lite:'#ecc8ff',best:'lumi',mark:'haunt',fits:'You can keep dodging: the flames find the boss themselves.',
-    tech:w=>['Every flame that hits: 1 Haunt. It passes through once, second hit 70% DMG.',`At 6 Haunt: Soul Vortex, ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of the flames only.`],
-    sum:'Soul flames that hunt the boss by themselves.',shot:'Each flame flies through the boss, turns back once and leaves a burning mark.',big:['Soul Vortex','At 6 flames','A dark vortex sets off all the flames by itself, even without a damage hero.'],
-    dmg:6.5,rate:2.6,n:2,speed:430,spread:.9,r:9,life:3.2,home:7,thru:1,kick:20,ch:{dmg:6,r:28,thru:0,n:1,speed:1.15}},
-  {id:'prism',name:'Prism Halo',kind:'Support',type:'Beam of light',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',fits:'Best against bosses that hide their weak spot.',
-    tech:w=>[`${w.rate} hits per second as long as you hold Fire. Reach ${w.beam}, goes through platforms.`,`Every ${w.every}th hit: Halo, 2 hits of ${r1(w.dmg*w.ch.dmg)} DMG. Plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
-    sum:'A steady beam: blinding in the middle, fading at the edge.',shot:'Hits at once, wherever you point. No blast.',big:['Halo','Every 2 seconds','A ring that flies out and returns, hits twice and plants a crystal: a new weak point, even on armour.'],
-    dmg:4.4,rate:10,n:1,speed:1000,spread:0,r:10,life:1.6,beam:900,kick:9,every:20,ch:{dmg:5.4,r:28,ret:.5,speed:.95}},
-  // the three weapons of the starters: one simple idea each
-  {id:'day',name:'Daybreak',kind:'DPS',type:'Straight shots',col:'#e0a020',lite:'#fff0b8',best:'rhea',fits:'Easy to aim, and it sets off marks by itself.',
-    tech:w=>['One target, no blast.',`Every ${w.every}th shot: ${r1(w.dmg*w.ch.dmg)} DMG and a Burst of all marks.`],
-    sum:'A rifle with straight golden shots.',shot:'Fast and simple. Every shot hits one spot.',big:['Sun Round','Every 10th shot','A small sun. It hits hard and sets off all marks: a Burst.'],
-    dmg:17,rate:6,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:80/17,r:18}},
-  {id:'facet',name:'Facet',kind:'Support',type:'Glass bolts',col:'#a878d8',lite:'#dff4ff',best:'oren',mark:'crystal',fits:'It makes a weak spot anywhere, even on armour.',
-    tech:w=>['One target, no blast.',`Every ${w.hits}rd hit plants 1 Crystal: a weak spot (x${WEAK}), even on armour.`],
-    sum:'A crossbow with bolts of glass.',shot:'Slow, but each bolt counts.',big:['Crystal','Every 3rd hit','The bolt stays in the target as a Crystal: a new weak spot for the whole team.'],
-    dmg:42,rate:2.3,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3},
-  {id:'reed',name:'Reed',kind:'Support',type:'Small rings',col:'#2f9e78',lite:'#d2ffe6',best:'tali',fits:'Good against groups. It has no charged shot to wait for.',
-    tech:w=>[`Each shot goes through ${w.through} enemy and hits the next one too, both for ${w.dmg} DMG.`,'No charged shot, no marks.'],
-    sum:'A quick carbine that shoots small rings.',shot:'A ring flies through the first enemy and hits the one behind.',big:['Steady','Always','No charged shot and nothing to count. Just hold Fire.'],
-    dmg:12,rate:8,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1},
-];
-// Marks: visible states on the boss. burst: damage per mark when it is set off.
+// Everything worth tuning lives here: attributes, weapons, marks, heroes, effects, bosses, cores. Speeds are world units per second; the arena is 1760 x 640.
+// The combat system was decided by the council: docs/council/round13/. The formula is in combat.js. Texts and rules read the same numbers, so they always agree.
+const pc=v=>Math.round(v*1000)/10+'%', r1=v=>Math.round(v*10)/10;
+/* ---------- attributes ---------- */
+// name, tag used in the texts, what one tuning point gives, how it is shown, what it does
+const STATS={ atk:['ATK','ATK',.04,'Every hit, skill, ultimate and Burst is a percentage of ATK.'], pen:['DEF Pen','DEF Pen',.035,'Ignores part of the enemy\'s DEF. Worthless once nothing of it is left.'], cr:['Crit Rate','Crit Rate',.045,'Chance that a hit is critical. More than 100% does nothing.'], cd:['Crit DMG','Crit DMG',.09,'How much more a critical hit does.'],
+  close:['Close DMG','Close DMG',.045,'Only against enemies within 500 units, about a quarter of the screen.'], long:['Long DMG','Long DMG',.045,'Only against enemies further away than 500 units.'], rof:['Fire Rate','Fire Rate',.045,'More shots per second, so also more marks. Does nothing for skills.'], vit:['Vitality','HP',.08,'Each point: 8% more HP and 20 DEF. 10 DEF take 1% off every hit.'] };
+const POINTS=20, POINTMAX=10, VITDEF=20, NEAR=500, CAPS={def:.6,pen:.6,cr:1,cd:3,vul:1.2,rof:1};
+const EVEN={atk:4,pen:4,cr:4,cd:4,close:1,long:1,rof:2,vit:0}; // what everyone starts with
+const DEFS={bell:300,dummy:300,gulp:380,monolith:400,crab:450,precentor:300}, DEFMOB=200;
+const SPOT={weak:1.4,armor:.5,dizzy:1.3,crystal:1.18};
+const N={ // every number of the skills and talents
+  verdict:{dur:7,pow:1.8,burst:2,dmg:.25,cr:.12}, decree:{pow:4.4,burst:4,r:240,tick:.65,ticks:5,dur:8,atk:.2,pen:.12}, mercy:.12, tax:10, demand:{each:.05,fall:.15}, toll:{rof:.1,burst:.2},
+  ray:{pow:2.1,w:30,l:1700,burst:2,dur:6,dmg:.22,rof:.15}, noon:{pow:3.8,r:220,at:.55,tick:.75,ticks:6,dur:8,range:.18,cr:.12}, shadow:.18, sunburst:{burst:.2,en:8}, first:{sun:.25,cr:.1,cd:.18},
+  veil:{shield:4,pow:1.2,r:400,hitPow:2,hitR:700,dur:9,atk:.14,more:2}, full:{heal:35,dur:9,dmg:.16,pen:.08,regen:2,more:2}, light:{regen:1,atk:.05,over:.7}, lance:{pow:.55,cd:2.5}, dawn:50, tide:{heal:4,each:.025},
+  hour:{slow:.5,slowT:5,dur:8,cd:.12,twice:2}, night:{sleep:4.5,dur:9,vul:.15,cr:.08}, lull:{cd:.25,en:.1}, echo:{burst:.12,haunt:2}, escape:{in:3,cd:3,en:12,wait:10}, shift:{en:11,def:25},
+  glass:{pow:1.3,dur:8,cd:.12}, rose:{pow:1.8,dur:9,rof:.25,dmg:.1}, longer:{t:2,pen:.06}, clear:{dmg:.1,burst:.1}, edge:{hits:2,pen:.09},
+  mend:{heal:45,dur:9,atk:.15,regen:2}, haven:{dur:10,cut:.6,over:.5,dmg:.14,range:.08}, warm:{heal:25,en:12,wait:8}, sturdy:{hp:.35,def:50}, reed:{hits:2,dmg:.09} };
+/* ---------- marks ---------- */
+// They sit on the enemy, over its head. Wound, Haunt and Crystal are never used up. last: seconds, sup: when a support left it
 const MARKS={
-  wound:{name:'Wound',col:'#19c4d8',max:6,last:7,burst:18,each:.04,does:'the boss takes more damage from everything'},
-  haunt:{name:'Haunt',col:'#b05cff',max:6,last:7,burst:21,burn:2.4,does:'ghost flames burn the boss all the time'},
-  crystal:{name:'Crystal',col:'#ff7de0',max:1,last:4.5,burst:105,does:'a weak point where you put it, auto-aim goes for it'} };
-const SUPPORT_LAST=1.4, DOUBLE=1.5; // marks left by a support stay longer
-const WEAK=1.7, ARMOR=.5, DIZZY=1.35, OVER_DMG=110, CHOKE=230, RAGE=.4;
-// Every number of the skills. The rules (skills.js, marks.js) and the descriptions below both read them, so they always agree.
-const N={ verdict:5,verdictDmg:.5,decree:560,mercy:.3,tax:10,lastOne:.2,toll:.25,
-  shield:3,moon:7,moonDmg:.2,fullHeal:40,full:8,fullDmg:.4,regen:.8,veil:70,veilHit:180,dawn:50,tideHeal:6,
-  dream:4,slow:.6,sleep:4.5,sleepDmg:.6,lull:.25,night:2,shift:8,
-  // starters. The council's first numbers gave 30% of the advanced team's score and twice as many falls; these give about 75% (checks/balance.py)
-  ray:200,rayW:30,rayL:1700,half:.15,dawnBurst:.2, longer:2,glass:.25,rose:8,roseRate:.4, noon:500,noonR:220,noonAt:.55, mend:50,relay:30,relayCd:6,sturdy:.5,haven:10,havenCut:.7 };
-// Texts come in two versions: [name, simple words, exact numbers]
+  wound:{name:'Wound',col:'#19c4d8',max:6,last:8,sup:10,vul:.02,pulse:.06,by:'Tidepiercer, Reed',simple:'The enemy takes more damage from everything.',get text(){return `Stacks up to ${this.max} times. Lasts ${this.last} s, ${this.sup} s if a support applied it. Each new stack starts the time again.|Each stack: the enemy takes +${pc(this.vul)} [Vulnerable] from everyone, up to +${pc(this.vul*this.max)}.|When a Burst goes off, it adds ${pc(this.pulse)} of [ATK] to it per stack. The Wounds stay.`;}},
+  haunt:{name:'Haunt',col:'#b05cff',max:6,last:8,sup:10,def:20,burn:.22,pulse:.06,by:'Wraith Lantern',simple:'Flames burn the enemy and melt its defence.',get text(){return `Stacks up to ${this.max} times. Lasts ${this.last} s, ${this.sup} s if a support applied it. Each new stack starts the time again.|Each stack takes ${this.def} [DEF] from the enemy, up to ${this.def*this.max}, and burns once per second for ${pc(this.burn)} of the [ATK] of whoever applied it. The burn cannot be critical.|When a Burst goes off, it adds ${pc(this.pulse)} of [ATK] to it per stack. The flames stay.`;}},
+  crystal:{name:'Crystal',col:'#ff7de0',max:1,last:6,sup:8,cr:.1,pulse:.36,by:'Facet, Prism Halo',simple:'A weak spot wherever you put it, even on armour.',get text(){return `Only one at a time. Lasts ${this.last} s, ${this.sup} s if a support planted it.|Hits on it count x${SPOT.crystal} [Spot] instead of the part below it, even on armour, and have +${pc(this.cr)} [Crit Rate]. Automatic aim goes for it.|When a Burst goes off, it adds ${pc(this.pulse)} of [ATK] and +${pc(this.cr)} [Crit Rate] to it. The Crystal stays.`;}},
+  burst:{name:'Burst',col:'#ffc12e',max:4,last:8,sup:8,pow:.65,res:.12,by:'Worldender, Daybreak',simple:'Fills up with your hits. At four it explodes, stronger for every other mark.',get text(){return `Only damage weapons (Artillery) leave it. Lasts ${this.last} s, each new stack starts the time again.|At ${this.max} stacks it goes off and uses up only itself: ${pc(this.pow)} of [ATK] per stack, ${pc(this.pow*this.max)} in all. More than ${this.max} are kept for the next one. It does not care where it hits ([Spot] x1).|It gets +${pc(this.res)} [DMG] for each other kind of mark on the enemy, and their extra damage on top. With two or more other kinds it is a Double Burst.`;}} };
+/* ---------- weapons ---------- */
+// dmg: part of ATK per hit. add: attributes the weapon brings. every: each n-th shot is the charged one. hits: each n-th HIT. through: how many more enemies a shot goes on to. aoe: radius of the blast, splash: its share. beam: reach. ch: what changes on the charged shot.
+const WEAPONS=[
+  {id:'world',name:'Worldender',kind:'DPS',cls:'Artillery',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',mark:'burst',add:{atk:30,close:.1},pas:['Gravity Well',{pen:.08}],
+    sum:'Giant, slow balls of plasma with a big blast. Every hit fills the Burst.',
+    dmg:.9,rate:1.25,n:1,speed:640,spread:0,r:34,life:1.7,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.4/.9,r:54,aoe:230},
+    get text(){return[['Plasma',`A ball for ${pc(this.dmg)} of [ATK]. It explodes on whatever it touches or at the end of its flight.|Enemies within ${this.aoe} units take ${pc(this.splash)} of that, and enemy shots in the blast disappear.|A direct hit applies 1 [Burst].`],['Supernova',`Every ${this.every}th shot: ${pc(this.dmg*this.ch.dmg)} of [ATK], blast ${this.ch.aoe} units, and it breaks stone. Applies 1 [Burst].`],[this.pas[0],`Bursts set off by the hero who carries it ignore ${pc(this.pas[1].pen)} more of the enemy's DEF ([DEF Pen]).`]];}},
+  {id:'tide',name:'Tidepiercer',kind:'Support',cls:'Piercer',type:'Rapid stream',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',need:6,add:{atk:24,rof:.1},pas:['Undertow',{atk:.07}],per:4,
+    sum:'A stream of water needles that opens all six Wounds in about a second.',
+    dmg:.12,rate:12,n:1,speed:1180,spread:.035,r:8,life:1.6,kick:26,every:12,ch:{dmg:.28/.12,r:26,thru:2,home:3,speed:.6,life:3},
+    get text(){return[['Needles',`${pc(this.dmg)} of [ATK] each. Every ${this.per}th hit applies 1 [Wound].`],['Riptide',`Every ${this.every}th shot is a drill that goes through the enemy: 3 hits of ${pc(this.dmg*this.ch.dmg)} of [ATK], each applies 1 [Wound].`],[this.pas[0],`While the enemy has ${this.need} Wounds, the whole team has +${pc(this.pas[1].atk)} [ATK] against it. Works on after a swap.`]];}},
+  {id:'lantern',name:'Wraith Lantern',kind:'Support',cls:'Hexer',type:'Homing flames',col:'#9a3df0',lite:'#ecc8ff',best:'lumi',mark:'haunt',need:4,add:{atk:24,pen:.08},pas:['Lingering Dread',{cd:.1}],vortex:{pow:1.05,wait:8,en:7},
+    sum:'Soul flames that find the enemy by themselves and melt its defence.',
+    dmg:.19,rate:2.5,n:2,speed:430,spread:.9,r:9,life:3.2,home:7,thru:1,kick:20,ch:{dmg:1.05/.19,r:28,thru:0,n:1,speed:1.15},
+    get text(){return[['Flames',`Two at a time, ${pc(this.dmg)} of [ATK] each. A flame flies through the enemy, turns back once and hits again for ${pc(this.dmg*.7)}.|The first contact of each flame applies 1 [Haunt].`],['Soul Vortex',`When the enemy has ${MARKS.haunt.max} Haunts, the next shot is a vortex: ${pc(this.vortex.pow)} of [ATK]. It keeps the Haunts and starts their time again.|Every living hero gets ${this.vortex.en} energy. At most once every ${this.vortex.wait} s.`],[this.pas[0],`While the enemy has at least ${this.need} Haunts, the whole team has +${pc(this.pas[1].cd)} [Crit DMG] against it. Works on after a swap.`]];}},
+  {id:'prism',name:'Prism Halo',kind:'Support',cls:'Prism',type:'Beam of light',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',need:1,add:{atk:24,cr:.08},pas:['Refraction',{close:.08,long:.08}],
+    sum:'A steady beam that goes through platforms and plants a Crystal once per second.',
+    dmg:.14,rate:10,n:1,speed:1000,spread:0,r:10,life:1.6,beam:900,kick:9,every:10,wait:4,ch:{dmg:3,r:28,ret:.5,speed:.95},
+    get text(){return[['Beam',`${this.rate} hits per second, ${pc(this.dmg)} of [ATK] each, as long as you hold Fire. Reaches ${this.beam} units, platforms do not stop it.`],['Halo',`Every ${this.every}th hit sends out a ring that returns: 2 hits of ${pc(this.dmg*this.ch.dmg)} of [ATK]. The first one plants 1 [Crystal]. At most once every ${this.wait} s.`],[this.pas[0],`While a Crystal is on the enemy, the whole team has +${pc(this.pas[1].close)} [Close DMG] and [Long DMG] against it. Works on after a swap.`]];}},
+  {id:'day',name:'Daybreak',kind:'DPS',cls:'Artillery',type:'Straight shots',col:'#e0a020',lite:'#fff0b8',best:'rhea',mark:'burst',add:{atk:28,long:.1},pas:['Dawn Focus',{cr:.08,cd:.12}],per:4,focus:6,
+    sum:'A fast rifle. Steady hits fill the Burst and make you more precise.',
+    dmg:.21,rate:6,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:2.75,r:18},
+    get text(){return[['Rounds',`Straight and quick, ${pc(this.dmg)} of [ATK] each. Every ${this.per}th hit applies 1 [Burst].`],['Sun Round',`Every ${this.every}th shot: ${pc(this.dmg*this.ch.dmg)} of [ATK]. It counts like any other hit.`],[this.pas[0],`After ${this.focus} hits the carrier has +${pc(this.pas[1].cr)} [Crit Rate] and +${pc(this.pas[1].cd)} [Crit DMG] for 5 s. Every further hit starts the time again. Lost when leaving the field.`]];}},
+  {id:'facet',name:'Facet',kind:'Support',cls:'Prism',type:'Glass bolts',col:'#a878d8',lite:'#dff4ff',best:'oren',mark:'crystal',need:1,add:{atk:26,cd:.1},pas:['Sharp Edge',{pen:.06}],
+    sum:'A crossbow with bolts of glass. Every third one stays as a weak spot.',
+    dmg:.56,rate:2.5,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3,big:.82,
+    get text(){return[['Glass bolts',`Slow and heavy, ${pc(this.dmg)} of [ATK] each.`],['Prismatic Bolt',`Every ${this.hits}rd hit does ${pc(this.big)} of [ATK], ignores armour and plants 1 [Crystal]. Misses do not count.`],[this.pas[0],`While a Crystal is on the enemy, the whole team has +${pc(this.pas[1].pen)} [DEF Pen] against it. Works on after a swap.`]];}},
+  {id:'reed',name:'Reed',kind:'Support',cls:'Piercer',type:'Small rings',col:'#2f9e78',lite:'#d2ffe6',best:'tali',mark:'wound',need:3,add:{atk:24,close:.08},pas:['Jade Current',{dmg:.06}],per:3,
+    sum:'A quick carbine. Its rings pass through one enemy and open Wounds.',
+    dmg:.18,rate:8,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1,
+    get text(){return[['Rings',`${pc(this.dmg)} of [ATK] each. A ring flies through ${this.through} enemy and hits the next one as hard.`],['Steady',`No charged shot to wait for. Every ${this.per}rd hit applies 1 [Wound].`],[this.pas[0],`While the enemy has at least ${this.need} Wounds, the whole team has +${pc(this.pas[1].dmg)} [DMG] against it. Works on after a swap.`]];}},
+];
+/* ---------- heroes ---------- */
+// Texts: [name, simple words, exact text]. | separates the numbered clauses, [ ] marks an attribute (its bucket in the formula)
+const STAY='Works on after a swap.', SELF=n=>`Only for ${n}, and only while on the field.`;
 const HEROES={
-  ilvara:{name:'Ilvara',title:'Crimson Empress',role:'DPS',job:'Finisher',col:'#d8323c',hp:100,cd:12,voice:.95,sig:'world',
-    line:'Waits for the marks, then blows them all up.',how:'Let the supports mark the boss first. Swap to her, use the skill and fire.',
-    skill:["Crown's Verdict",'She hits much harder for a moment. Her next hit is a Burst.',`Her DMG +${pc(N.verdictDmg)} for ${N.verdict}s. The next hit sets off all marks (Burst). CD 12s.`],
-    ult:['Final Decree','A giant golden sword falls on the boss and sets off every mark.',`Burst of all marks, then ${N.decree} DMG. Needs 100 energy.`],
-    talents:[['No Mercy','She hits weak spots and crystals harder.',`Her DMG on weak spots and crystals +${pc(N.mercy)}, on top of the weak spot bonus (x${WEAK}).`],['Blood Tax','Every Burst charges her ultimate a little.',`Each of her Bursts: +${N.tax} energy.`],['Last One Standing','She gets stronger for each fallen teammate.',`Her DMG +${pc(N.lastOne)} per fallen hero, up to +${pc(N.lastOne*2)}.`]],
-    pair:["Empress's Toll",'With Worldender, her Bursts are stronger.',`With Worldender: Burst DMG +${pc(N.toll)}.`]},
-  nyra:{name:'Nyra',title:'Moon Oracle',role:'Support',job:'Guardian',col:'#4a63c8',hp:130,cd:12,voice:1.12,sig:'tide',
-    line:'Keeps everyone alive and makes them hit harder.',how:'Use her skill just before a big attack lands, then swap: the damage boost stays.',
-    skill:['Moon Veil','A shield blocks one hit. The whole team hits harder for a while.',`Shield blocks 1 hit within ${N.shield}s. Team DMG +${pc(N.moonDmg)} for ${N.moon}s, also after a swap. CD 12s.`],
-    ult:['Full Moon','Heals every hero. The team hits much harder for a while.',`All heroes +${N.fullHeal} HP. Team DMG +${pc(N.fullDmg)} for ${N.full}s. Multiplies with Moon Veil: x${((1+N.fullDmg)*(1+N.moonDmg)).toFixed(2)}.`],
-    talents:[['Moonlight','While she lives, the hero who fights heals slowly.',`Active hero +${N.regen} HP per second.`],['Broken Veil','When the shield ends it strikes the boss. Much harder if it blocked a hit.',`Shield end: ${N.veil} DMG nearby. If it blocked a hit: ${N.veilHit} DMG, longer reach.`],['Second Dawn','Once per fight, Full Moon brings a fallen hero back.',`Full Moon revives 1 hero with ${N.dawn} HP, once per fight.`]],
-    pair:['High Tide','With Tidepiercer, each Riptide heals the team.',`With Tidepiercer: each Riptide hit: all heroes +${N.tideHeal} HP.`]},
-  lumi:{name:'Lumi',title:'Dream Witch',role:'Support',job:'Hexer',col:'#7c4a9e',hp:90,cd:13,voice:1.4,sig:'lantern',
-    line:'Slows the boss and stacks marks twice as fast.',how:'Use her skill, then cover the boss in marks while it is slow.',
-    skill:['Dream Hour','The boss and its shots are slowed.',`Boss and its shots ${pc(N.slow)} slower for ${N.dream}s. CD 13s.`],
-    ult:['Endless Night','The boss falls asleep and takes much more damage.',`Boss asleep for ${N.sleep}s and takes +${pc(N.sleepDmg)} DMG from everyone.`],
-    talents:[['Lullaby','While she lives, all skills come back faster.',`Skill cooldowns of the team run ${pc(N.lull)} faster.`],['Nightmare','A slowed or sleeping boss gets twice as many marks.',`During Dream Hour and Endless Night: every Wound or Haunt counts x${N.night}.`],['Sweet Escape','Dash through an attack with her: her skill is ready again at once.','A dodge while dashing resets the cooldown of Dream Hour.']],
-    pair:['Night Shift',"With Wraith Lantern, each Soul Vortex charges everyone's ultimate.",`With Wraith Lantern: each Soul Vortex gives all heroes +${N.shift} energy.`]},
-  /* The starters: one idea each. They have no bonus with a weapon (pair). */
-  rhea:{name:'Rhea',title:'Dawn Cadet',role:'DPS',job:'Striker',col:'#d9952a',hp:105,cd:8,voice:1.05,sig:'day',
-    line:'Shoots straight and sets off marks.',how:'Hold Fire. When there is a Crystal on the enemy, use her skill: that is a Burst.',
-    skill:['Sunstroke','A line of light goes through everything in front of her and sets off all marks.',`Straight line, goes through all enemies and walls: Burst of all marks, then ${N.ray} DMG each. CD 8s.`],
-    ult:['High Noon','A small sun opens on the enemy and burns everything around it.',`${N.noon} DMG to every enemy within ${N.noonR}. Needs 100 energy.`],
-    talents:[['Long Shadow','She hits harder when an enemy is half beaten.',`Her DMG +${pc(N.half)} on enemies below half health. In a 60 second fight: in the last 30 seconds.`],['Sunburst','Her Bursts are stronger.',`Her Bursts: DMG +${pc(N.dawnBurst)}.`]]},
-  oren:{name:'Oren',title:'Palace Glazier',role:'Support',job:'Spotter',col:'#8a4f96',hp:110,cd:8,voice:.72,sig:'facet',
-    line:'Makes weak spots for the others.',how:'Use his skill, then swap to Rhea and set the Crystal off.',
-    skill:['Cut Glass','Puts a Crystal on the enemy at once.',`Plants 1 Crystal on the target: a weak spot (x${WEAK}) for ${r1(MARKS.crystal.last*SUPPORT_LAST+N.longer)}s. CD 8s.`],
-    ult:['Rose Window','The whole team shoots faster for a while.',`Team fires ${pc(N.roseRate)} faster for ${N.rose}s, also after a swap. Needs 100 energy.`],
-    talents:[['Good Glass','His Crystals last longer.',`His Crystals last ${N.longer}s longer.`],['Clear View','The team hits Crystals harder while he lives.',`Team DMG on Crystals +${pc(N.glass)}, on top of the weak spot bonus (x${WEAK}).`]]},
-  tali:{name:'Tali',title:'Shrine Keeper',role:'Support',job:'Healer',col:'#2f9e78',hp:120,cd:8,voice:1.25,sig:'reed',
-    line:'Heals and protects the team.',how:'Swap to her when someone is hurt. The glowing portrait shows who will be healed.',
-    skill:['Mend','Heals the weakest hero. Their portrait glows before you use it.',`The living hero with the lowest share of health: +${N.mend} HP. CD 8s.`],
-    ult:['Sanctuary','The whole team takes much less damage for a while.',`Team takes ${pc(N.havenCut)} less DMG for ${N.haven}s, also after a swap. Needs 100 energy.`],
-    talents:[['Warm Welcome','Whoever swaps in for her is healed a little.',`A hero who swaps in for her: +${N.relay} HP, every ${N.relayCd}s.`],['Sturdy','With her in the team everyone has more health.',`All heroes: health +${pc(N.sturdy)}.`]]} };
+  ilvara:{name:'Ilvara',title:'Crimson Empress',role:'DPS',job:'Finisher',col:'#d8323c',hp:100,atk:70,def:150,add:{cr:.2,cd:.6,pen:.05,close:.1},cd:12,sig:'world',
+    line:'The more marks on the enemy, the harder she hits.',how:'Let both supports mark the enemy first. Then stay on the field and fire until their marks run out.',
+    skill:["Crown's Verdict",'Strikes with crimson blades, adds Burst stacks and makes her stronger for a while.',`Three blades strike the target for ${pc(N.verdict.pow)} of [ATK] and apply ${N.verdict.burst} [Burst].|Ilvara gains +${pc(N.verdict.dmg)} [DMG] and +${pc(N.verdict.cr)} [Crit Rate] for ${N.verdict.dur} s. ${SELF('her')}`],
+    ult:['Final Decree','A giant golden sword falls, sets off a full Burst and keeps striking.',`After 0.5 s a golden sword falls: ${pc(N.decree.pow)} of [ATK] to every enemy within ${N.decree.r} units, and ${N.decree.burst} [Burst] on each of them, so a full Burst goes off. Stacks from before are kept.|The sword stays in the ground for ${N.decree.ticks} s and strikes everything in the same circle once per second for ${pc(N.decree.tick)} of [ATK]. ${STAY}|Ilvara gains +${pc(N.decree.atk)} [ATK] and +${pc(N.decree.pen)} [DEF Pen] for ${N.decree.dur} s. ${SELF('her')}`],
+    talents:[['No Mercy','She hits weak spots harder.',`+${pc(N.mercy)} [DMG] on weak spots, on Crystals and on enemies that lie open.`],['Blood Tax','Every Burst charges her ultimate.',`Each Burst she sets off gives her ${N.tax} energy, at most once per second.`],["Crown's Demand",'Stronger for each kind of mark on the enemy, and for each fallen friend.',`+${pc(N.demand.each)} [DMG] for each kind of support mark on the enemy: Wound, Haunt, Crystal. Up to +${pc(N.demand.each*3)}.|+${pc(N.demand.fall)} [ATK] for each fallen teammate.`]],
+    pair:["Empress's Toll",'With Worldender she fires faster and her Bursts are stronger.',`With Worldender: +${pc(N.toll.rof)} [Fire Rate], and her Bursts get +${pc(N.toll.burst)} [DMG].`]},
+  nyra:{name:'Nyra',title:'Moon Oracle',role:'Support',job:'Guardian',col:'#4a63c8',hp:130,atk:64,def:240,add:{cr:.12,cd:.5},cd:12,sig:'tide',
+    line:'Shields the team and raises everyone\'s ATK.',how:'Come in, use the skill, fire until six Wounds are open, and leave again. All of it stays.',
+    skill:['Moon Veil','A shield blocks one hit. The whole team gains ATK.',`A shield blocks 1 hit within ${N.veil.shield} s, for whoever is on the field.|When it ends, it bursts: ${pc(N.veil.pow)} of [ATK] within ${N.veil.r} units. If it blocked a hit: ${pc(N.veil.hitPow)} within ${N.veil.hitR} units.|The whole team gains +${pc(N.veil.atk)} [ATK] for ${N.veil.dur} s, ${N.veil.more} s longer if the shield blocked a hit. ${STAY}`],
+    ult:['Full Moon','Heals every hero. The team hits harder and pierces armour.',`All living heroes get ${N.full.heal} HP.|The whole team gains +${pc(N.full.dmg)} [DMG] and +${pc(N.full.pen)} [DEF Pen] for ${N.full.dur} s, and whoever is on the field heals ${N.full.regen} HP per second. ${STAY}`],
+    talents:[['Moonlight','The hero on the field heals slowly, and hits harder while healthy.',`While Nyra lives, the hero on the field heals ${N.light.regen} HP per second and has +${pc(N.light.atk)} [ATK] while above ${pc(N.light.over)} health.`],['Silver Conduit','While she is away, a lance of moonlight follows her friends\' Bursts.',`While Moon Veil or Full Moon lasts, each Burst of a teammate is followed by a moon lance: ${pc(N.lance.pow)} of the [ATK] of the hero who set it off, with all their bonuses. At most once every ${N.lance.cd} s.`],['Second Dawn','Once per fight, Full Moon brings a fallen hero back.',`Once per fight, Full Moon revives 1 fallen hero with ${N.dawn} HP.|If nobody has fallen, Full Moon lasts ${N.full.more} s longer.`]],
+    pair:['High Tide','With Tidepiercer, the drill heals the team and her Wounds are deeper.',`With Tidepiercer: each hit of Riptide gives all living heroes ${N.tide.heal} HP.|Her Wounds give +${pc(N.tide.each)} [Vulnerable] per stack instead of ${pc(MARKS.wound.vul)}, up to +${pc(N.tide.each*MARKS.wound.max)}.`]},
+  lumi:{name:'Lumi',title:'Dream Witch',role:'Support',job:'Hexer',col:'#7c4a9e',hp:95,atk:64,def:160,add:{cr:.15,cd:.5,long:.05},cd:13,sig:'lantern',
+    line:'Slows the enemy, stacks marks twice as fast and makes critical hits hurt.',how:'Skill first, then a few flames: during Dream Hour every mark counts twice. Leave within three seconds.',
+    skill:['Dream Hour','The enemy is slowed. Marks count twice, and critical hits do more.',`Enemies and their shots are ${pc(N.hour.slow)} slower for ${N.hour.slowT} s.|For ${N.hour.dur} s every Wound or Haunt applied counts x${N.hour.twice}, and the whole team gains +${pc(N.hour.cd)} [Crit DMG]. ${STAY}`],
+    ult:['Endless Night','The enemy falls asleep and takes more damage.',`All enemies sleep for ${N.night.sleep} s. Damage does not wake them. Hits on a sleeping enemy have +${pc(N.night.cr)} [Crit Rate].|For ${N.night.dur} s enemies take +${pc(N.night.vul)} [Vulnerable] from everyone. ${STAY}`],
+    talents:[['Lullaby','While she lives, skills and ultimates come back faster.',`Skills of the whole team recharge ${pc(N.lull.cd)} faster.|All heroes get ${pc(N.lull.en)} more energy from everything.`],['Nightmare Echo','Bursts are stronger while her magic lasts.',`During Dream Hour or Endless Night, Bursts of her teammates get +${pc(N.echo.burst)} [DMG] and give the Haunts ${N.echo.haunt} s more, once until new flames are added.`],['Sweet Escape','Leave quickly after her skill and she is ready again sooner.',`Swapping out within ${N.escape.in} s after her skill or ultimate: Dream Hour is ready ${N.escape.cd} s sooner, and the hero who comes in gets ${N.escape.en} energy. At most once every ${N.escape.wait} s.`]],
+    pair:['Night Shift','With Wraith Lantern, the vortex gives more energy and flames melt more defence.',`With Wraith Lantern: Soul Vortex gives ${N.shift.en} energy instead of 7.|Her Haunts take ${N.shift.def} [DEF] per stack instead of ${MARKS.haunt.def}, up to ${N.shift.def*MARKS.haunt.max}.`]},
+  rhea:{name:'Rhea',title:'Dawn Cadet',role:'DPS',job:'Striker',col:'#d9952a',hp:105,atk:68,def:160,add:{cr:.2,cd:.6,pen:.05,long:.1},cd:10,sig:'day',
+    line:'Holds her line, fires, and gets stronger the longer the fight lasts.',how:'Bring in Oren and Tali first. Then use her skill and hold Fire for as long as their effects are in the bar.',
+    skill:['Sunstroke','A ray of light sets off the Burst. She shoots faster and harder for a while.',`A straight ray, ${N.ray.l} units long, through all enemies and walls: ${pc(N.ray.pow)} of [ATK]. It applies ${N.ray.burst} [Burst] and sets the Burst off at once, whatever number of stacks it has.|Rhea gains +${pc(N.ray.dmg)} [DMG] and +${pc(N.ray.rof)} [Fire Rate] for ${N.ray.dur} s. ${SELF('her')}`],
+    ult:['High Noon','A sun opens over the enemy and burns for seconds.',`A sun opens on the target: ${pc(N.noon.pow)} of [ATK] to every enemy within ${N.noon.r} units.|It follows the target and burns once per second for ${N.noon.ticks} s: ${pc(N.noon.tick)} of [ATK] each time. ${STAY}|Rhea gains +${pc(N.noon.range)} [Close DMG] and [Long DMG] and +${pc(N.noon.cr)} [Crit Rate] for ${N.noon.dur} s. ${SELF('her')}`],
+    talents:[['Long Shadow','She hits harder when an enemy is half beaten.',`+${pc(N.shadow)} [DMG] against enemies below half health. In a 60 second fight: during the last 30 seconds.`],['Sunburst','Her Bursts are stronger and charge her ultimate.',`Her Bursts get +${pc(N.sunburst.burst)} [DMG], and each one gives her ${N.sunburst.en} energy, at most once per second.`]],
+    pair:['First Light','With Daybreak, the Sun Round and Dawn Focus are stronger.',`With Daybreak: Sun Rounds get +${pc(N.first.sun)} [DMG].|Dawn Focus gives +${pc(N.first.cr)} [Crit Rate] and +${pc(N.first.cd)} [Crit DMG] instead of ${pc(.08)} and ${pc(.12)}.`]},
+  oren:{name:'Oren',title:'Palace Glazier',role:'Support',job:'Spotter',col:'#8a4f96',hp:115,atk:64,def:200,add:{cr:.15,cd:.5,pen:.05,long:.05},cd:10,sig:'facet',
+    line:'Makes weak spots, and makes them worth hitting.',how:'One second is enough: skill, swap. With the ultimate the whole team fires faster.',
+    skill:['Cut Glass','Plants a Crystal at once. Critical hits of the team do more.',`${pc(N.glass.pow)} of [ATK], and 1 [Crystal] on the side of the target that faces him, whatever weapon he carries.|The whole team gains +${pc(N.glass.cd)} [Crit DMG] for ${N.glass.dur} s. ${STAY}`],
+    ult:['Rose Window','Plants a Crystal. The whole team fires faster and hits harder.',`${pc(N.rose.pow)} of [ATK] to the target, and 1 [Crystal] on it.|The whole team gains +${pc(N.rose.rof)} [Fire Rate] and +${pc(N.rose.dmg)} [DMG] for ${N.rose.dur} s. ${STAY}`],
+    talents:[['Good Glass','His Crystals last longer, and friends pierce more armour on them.',`His Crystals last ${N.longer.t} s longer.|Teammates who hit a Crystal have +${pc(N.longer.pen)} [DEF Pen] for that hit.`],['Clear View','The team hits Crystals and weak spots harder.',`While Oren lives, the whole team has +${pc(N.clear.dmg)} [DMG] on Crystals and weak spots.|Bursts on an enemy with a Crystal get +${pc(N.clear.burst)} [DMG].`]],
+    pair:['Diamond Edge','With Facet he plants Crystals faster, and they cut deeper.',`With Facet: every ${N.edge.hits}nd hit is a Prismatic Bolt instead of every 3rd.|Sharp Edge gives +${pc(N.edge.pen)} [DEF Pen] instead of ${pc(.06)}.`]},
+  tali:{name:'Tali',title:'Shrine Keeper',role:'Support',job:'Healer',col:'#2f9e78',hp:125,atk:62,def:220,add:{cr:.12,cd:.5},cd:10,sig:'reed',
+    line:'Heals, protects, and gives everyone more ATK.',how:'Her blessing works even when nobody is hurt. Skill, open three Wounds, swap.',
+    skill:['Mend','Heals the weakest hero. The whole team gains ATK.',`The living hero with the smallest share of health gets ${N.mend.heal} HP. Their portrait glows beforehand.|The whole team gains +${pc(N.mend.atk)} [ATK] for ${N.mend.dur} s, and whoever is on the field heals ${N.mend.regen} HP per second. ${STAY}`],
+    ult:['Sanctuary','The team takes much less damage, and hits harder while healthy.',`The whole team takes ${pc(N.haven.cut)} less damage for ${N.haven.dur} s. ${STAY}|While the hero on the field has more than ${pc(N.haven.over)} health: +${pc(N.haven.dmg)} [DMG], +${pc(N.haven.range)} [Close DMG] and [Long DMG].`],
+    talents:[['Warm Welcome','Whoever comes in for her is healed and gets energy.',`A hero who swaps in for her gets ${N.warm.heal} HP and ${N.warm.en} energy. Tali must have been on the field for a second. At most once every ${N.warm.wait} s.`],['Sturdy','With her in the team everyone has more health.',`All heroes: +${pc(N.sturdy.hp)} HP and +${N.sturdy.def} DEF.`]],
+    pair:['Sacred Reed','With Reed she opens Wounds faster and the team hits harder.',`With Reed: every ${N.reed.hits}nd hit applies 1 [Wound] instead of every 3rd.|Jade Current gives +${pc(N.reed.dmg)} [DMG] instead of ${pc(.06)}.`]} };
 const STARTERS=['rhea','oren','tali'], ADVANCED=['ilvara','nyra','lumi'];
 const CREW=[...STARTERS,...ADVANCED];
+/* ---------- cores ---------- */
+const CORE={ echo:{every:4,mul:1.2,rof:.08,max:2,dur:5}, over:{pow:2.4,secs:6,pen:.12,dur:5}, heavy:{rate:.5,mul:2.2,marks:2,dmg:.15}, close:{each:.07,max:5,dur:4,lose:2} };
 const CORES=[
-  {id:'echo',name:'Echo',desc:'Every 4th shot fires a second, stronger copy.'},
-  {id:'over',name:'Overload',desc:'Hits fill a bar over the boss. Full: 110 extra damage.'},
-  {id:'heavy',name:'Big Shot',desc:'Half as many shots, each hits 2.4 times as hard.'},
-  {id:'close',name:'Close Call',desc:'Dash through an attack: 80% more damage for 4 seconds.'} ];
+  {id:'echo',name:'Echo',desc:'Every 4th shot fires a stronger copy and makes you fire faster.',text:`Every ${CORE.echo.every}th shot fires a copy that does ${pc(CORE.echo.mul)} of its damage. Copies apply no marks.|Each copy gives +${pc(CORE.echo.rof)} [Fire Rate] for ${CORE.echo.dur} s, up to ${CORE.echo.max} times.`},
+  {id:'over',name:'Overload',desc:'Hits fill a bar. Full: a blast, and shots pierce armour for a while.',text:`Hits fill a bar over the enemy, about ${CORE.over.secs} s of steady fire with any weapon.|Full, it blasts for ${pc(CORE.over.pow)} of [ATK] and gives +${pc(CORE.over.pen)} [DEF Pen] for ${CORE.over.dur} s.`},
+  {id:'heavy',name:'Big Shot',desc:'Half as many shots, each hits more than twice as hard.',text:`Half as many shots, each does ${pc(CORE.heavy.mul)} of its damage and has +${pc(CORE.heavy.dmg)} [DMG].|Each shot and hit counts ${CORE.heavy.marks} times for charged shots and marks.`},
+  {id:'close',name:'Close Call',desc:'Stay near the enemy without being hit: more and more close damage.',text:`Every second within ${NEAR} units of an enemy: 1 stack for ${CORE.close.dur} s, up to ${CORE.close.max}.|Each stack gives +${pc(CORE.close.each)} [Close DMG].|Being hit costs ${CORE.close.lose} stacks.`} ];
+/* ---------- effects that last: the squares at the bottom ---------- */
+// The name is also the timer in the fight: g.moon counts down. self: only for that hero, only on the field. add: attributes. if: a condition on the hero m
+const EFF={
+  verdict:{by:'ilvara',self:1,icon:'s_ilvara',max:N.verdict.dur,add:{dmg:N.verdict.dmg,cr:N.verdict.cr}}, reign:{by:'ilvara',self:1,icon:'u_ilvara',max:N.decree.dur,add:{atk:N.decree.atk,pen:N.decree.pen}},
+  solar:{by:'rhea',self:1,icon:'s_rhea',max:N.ray.dur,add:{dmg:N.ray.dmg,rof:N.ray.rof}}, blaze:{by:'rhea',self:1,icon:'u_rhea',max:N.noon.dur,add:{close:N.noon.range,long:N.noon.range,cr:N.noon.cr}},
+  moon:{by:'nyra',icon:'s_nyra',max:N.veil.dur,add:{atk:N.veil.atk}}, full:{by:'nyra',icon:'u_nyra',max:N.full.dur,add:{dmg:N.full.dmg,pen:N.full.pen}},
+  hour:{by:'lumi',icon:'s_lumi',max:N.hour.dur,add:{cd:N.hour.cd}}, night:{by:'lumi',icon:'u_lumi',max:N.night.dur,add:{vul:N.night.vul}},
+  glass:{by:'oren',icon:'s_oren',max:N.glass.dur,add:{cd:N.glass.cd}}, rose:{by:'oren',icon:'u_oren',max:N.rose.dur,add:{rof:N.rose.rof,dmg:N.rose.dmg}},
+  ward:{by:'tali',icon:'s_tali',max:N.mend.dur,add:{atk:N.mend.atk}}, haven:{by:'tali',icon:'u_tali',max:N.haven.dur,add:{dmg:N.haven.dmg,close:N.haven.range,long:N.haven.range},if:m=>m.hp/m.max>N.haven.over},
+  focus:{gun:'day',icon:'fire',max:5,add:{}},
+  rhythm:{core:'echo',icon:'echo',max:CORE.echo.dur,stack:CORE.echo.max,add:{rof:CORE.echo.rof}}, charged:{core:'over',icon:'over',max:CORE.over.dur,add:{pen:CORE.over.pen}}, near:{core:'close',icon:'close',max:CORE.close.dur,stack:CORE.close.max,add:{close:CORE.close.each}} };
+const BARHP=180000; // ten layers together
 const BOSSES=[
-  {id:'bell',name:'The Ninth Bell',desc:'Low line: jump. High line: crouch. Red column: get out. After the hammer, hit the clapper.',medals:[11500,17500,24500]},
-  {id:'monolith',name:'The Monolith',desc:'Its fists guard the core. Hit the core while they are away, or after the block storm.',medals:[9000,13500,19000]},
-  {id:'crab',name:'Sir Pinchalot',desc:'His claws block shots from the front. The sore spot is on the back of his shell.',medals:[9000,14500,21000]},
-  {id:'gulp',name:'Baron Gulp',desc:'His back is armoured, his lantern is weak. Shoot him while he inhales and he chokes.',medals:[8000,12500,18000]},
-  {id:'dummy',name:'Training Dummy',desc:'Does not fight back. Good for trying marks and Bursts.',medals:[10000,15500,22000]} ];
-const HARD=[{name:'Normal',hit:1,speed:0},{name:'Hard',hit:1.35,speed:.15},{name:'Brutal',hit:1.8,speed:.3}]; // boss strength: how hard and how fast
+  {id:'bell',name:'The Ninth Bell',desc:'It walks. Watch where its power gathers: low, high, or over your head. After the hammer it stands open.',medals:[70000,110000,150000],bar:BARHP},
+  {id:'monolith',name:'The Monolith',desc:'Its fists guard the core. Hit the core while they are away, or after the block storm.',medals:[70000,110000,150000],bar:BARHP},
+  {id:'crab',name:'Sir Pinchalot',desc:'His claws block shots from the front. The sore spot is on the back of his shell.',medals:[70000,110000,150000],bar:BARHP},
+  {id:'gulp',name:'Baron Gulp',desc:'His back is armoured, his lantern is weak. Shoot him while he inhales and he chokes.',medals:[70000,110000,150000],bar:BARHP},
+  {id:'dummy',name:'Training Dummy',desc:'Does not fight back. Good for trying marks and Bursts.',medals:[80000,125000,175000],bar:BARHP} ];
+const HARD=[{name:'Normal',hit:1.2,speed:0},{name:'Hard',hit:1.6,speed:.15},{name:'Brutal',hit:2.1,speed:.3}]; // boss strength: how hard and how fast
 const FIRING=[['Hold to fire'],['Always firing']];
+const CHOKE=1600, RAGE=.4;
+
+Object.assign(N,{rayW:N.ray.w,rayL:N.ray.l,noonR:N.noon.r,noonAt:N.noon.at}); // TEMP until the animations are merged

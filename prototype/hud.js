@@ -54,12 +54,12 @@ const markOf=m=>m.w.mark||(m.id==='oren'?'crystal':null), pops=m=>m.id==='rhea'|
 const kindsIn=team=>new Set(team.filter(m=>!m.dead).map(markOf).filter(Boolean));
 // In front of the Training Dummy: says what to do next, until the first Burst (or Double Burst, if the team can do one). Returns [words, icon]
 function coachSay(){ const live=g.team.filter(m=>!m.dead), two=kindsIn(live).size>1, name=m=>HEROES[m.id].name, it=me();
-  if(two?g.doubles:g.bursts){ g.coachT=g.coachT||g.t; if(g.t-g.coachT>5){ save.coached=1; store(); } return[two?'That was a Double Burst. Two kinds of marks, one big hit!':'That was a Burst! Mark first, then set it off.','burst']; }
+  if(two?g.doubles:g.bursts){ g.coachT=g.coachT||g.t; if(g.t-g.coachT>5){ save.coached=1; store(); } return[two?'That was a Double Burst: two other marks made it stronger!':'That was a Burst! Other marks make it stronger.','burst']; }
   const full=m=>{ const k=markOf(m),M=g.mk[k]; return M&&M.n>=Math.min(3,MARKS[k].max); }, d=live.find(pops), need=live.find(m=>m!==d&&markOf(m)&&!full(m));
   if(need){ const k=markOf(need), glass=need.id==='oren'; if(it!==need)return[`Swap to ${name(need)}${glass&&need.cd<=0?' and use the skill':' and shoot'}`,k];
     if(glass&&need.cd<=0)return['Use Cut Glass: it plants a Crystal',k]; return[k==='crystal'?'Shoot! Enough hits plant a Crystal':`Shoot! ${MARKS[k].name} ${g.mk[k]?g.mk[k].n:0} of ${Math.min(3,MARKS[k].max)}`,k]; }
-  if(!d||!kindsIn(live).size)return null; if(it!==d)return[`Now swap to ${name(d)}`,'burst']; if(d.id==='rhea'&&d.cd<=0)return['Use Sunstroke: it sets off the Crystal','s_rhea'];
-  return[d.w.every&&(d.w.id==='day'||d.w.id==='world')?`Keep shooting. Shot number ${d.w.every} sets off all marks!`:'Use the skill, then hit the enemy','burst']; }
+  if(!d||!kindsIn(live).size)return null; if(it!==d)return[`Now swap to ${name(d)}`,'burst']; if(d.id==='rhea'&&d.cd<=0)return['Use Sunstroke: it sets the Burst off at once','s_rhea'];
+  return[d.w.mark==='burst'?`Keep shooting. At ${MARKS.burst.max} stacks the Burst goes off!`:'Use the skill, then hit the enemy','burst']; }
 function coach(){ if(g.b.id!=='dummy'||save.coached||state!=='play'||g.ready>0)return; const q=coachSay(); if(!q)return; const[s,k]=q;
   const w=Math.min(hw*.62,s.length*13.5+90); plate(hw/2-w/2,104,w,54); at(hw/2-w/2+32,131,()=>icon(k,40)); text(s,hw/2+22,140,27,'#fff'); }
 
@@ -70,7 +70,7 @@ function callBtn(q,i,t,label){ const m=g.team[i]; if(m.dead||i===g.a)return; con
 /* ---------- the boss: ten layers of health, one over the other ---------- */
 // A 60 second boss cannot die: its ten layers together are the damage of the gold medal. Whoever gets through them starts again on golden layers.
 const LAYERC=['#e8333c','#f0662e','#f5a02e','#e8c832','#9fd142','#3fbf7a','#2fb6c9','#3f86e8','#7a5cf0','#c04cf0'];
-const barOf=b=>b.hp!==null?b.max:(pick(BOSSES,b.id).medals||[0,0,15000])[2], bossLeft=b=>b.hp!==null?b.hp:barOf(b)-g.score;
+const barOf=b=>b.hp!==null?b.max:pick(BOSSES,b.id).bar, bossLeft=b=>b.hp!==null?b.hp:barOf(b)-g.score;
 const bossNow=()=>g.pvp?null:g.stage?g.mobs.find(e=>BOSS[e.id].big&&e.hp!==null&&!e.gone)||null:g.b.id==='none'?null:g.b;
 function bossBar(){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bossLeft(b),lay=all/10,w=Math.min(600,hw*.42),h=22,x=hw/2-w/2,y=g.stage?92:62; b.lag=b.lag===undefined||b.lag<left?left:b.lag; if(b.lag-left>lay*2.5)b.lag=left+lay*2.5; b.hold=b.seenLeft===left?(b.hold||0)+1:0; b.seenLeft=left; b.lag=Math.max(left,b.lag-(b.lag-left)*(b.hold>14?.12:.018)-lay*.0012);
   const gold=left<=0, pos=v=>{ const q=((v%lay)+lay)%lay; return q/lay; }, n=gold?Math.floor(-left/lay)+1:Math.ceil(left/lay), k=left>0&&pos(left)===0?1:pos(left), c=gold?(n%2?'#ffd23f':'#ff9d2e'):LAYERC[Math.min(9,n-1)], under=gold?(n%2?'#ff9d2e':'#ffd23f'):n>1?LAYERC[n-2]:'#2b2234';
@@ -80,10 +80,12 @@ function bossBar(){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bos
   text(gold?'+'+n:'x'+n,x+w-8,y+18,24,gold?'#ffd23f':'#fff','right'); text(g.stage?bossName(b):Math.round(g.score).toLocaleString('en'),x+4,y+18,20,'#fff','left'); }
 
 /* ---------- everything that is active, in a row at the bottom ---------- */
-// The rules may fill g.fxlist themselves: [{id,icon,col,t,max,n}]. The row keeps the order in which the effects began; a renewed effect keeps its place.
-const FXOF=()=>[['verdict','s_ilvara',N.verdict],['shield','s_nyra',N.shield],['moon','s_nyra',N.moon],['full','u_nyra',N.full],['dream','s_lumi',N.dream],['sleep','u_lumi',N.sleep],['rose','u_oren',N.rose],['haven','u_tali',N.haven]].filter(q=>g[q[0]]>0).map(([id,icon,max])=>({id,icon,col:HEROES[icon.slice(2)].col,t:g[id],max,n:1})).concat(g.p.power>0?[{id:'power',icon:'close',col:'#ffc12e',t:g.p.power,max:4,n:1}]:[]);
-function fxNow(){ const L=g.effects?g.fxlist||[]:g.fxlist=FXOF(), O=g.fxorder||(g.fxorder=[]); for(const q of L)if(!O.includes(q.id))O.push(q.id); g.fxorder=O.filter(id=>L.some(q=>q.id===id)); return g.fxorder.map(id=>L.find(q=>q.id===id)); }
-function fxBar(t){ const L=fxNow(),n=Math.min(10,L.length); if(!n||state==='edit')return; const s=46,gap=7,x0=hw/2-(n*(s+gap)-gap)/2,y=hh-s-12; L.slice(0,n).forEach((q,i)=>{ const x=x0+i*(s+gap),k=clamp(q.t/q.max,0,1),low=q.t<1.2&&!still&&Math.sin(t*16)<0; paint1(INK,()=>G.rect(x-2,y-2,s+4,s+4)); paint1(mix(q.col,'#15131f',.62),()=>G.rect(x,y,s,s)); at(x+s/2,y+s/2,()=>icon(q.icon,s*.98));
+// Everything comes from EFF in data.js. The row keeps the order in which the effects began; a renewed effect keeps its place.
+// dim: does nothing at the moment (its hero is away). rim: a second, shorter part of the same effect
+const FXRIM={ moon:()=>[g.shield,N.veil.shield], hour:()=>[g.dream,N.hour.slowT], night:()=>[g.sleep,N.night.sleep], reign:()=>g.sword?[.5+N.decree.ticks-g.sword.t,.5+N.decree.ticks]:0, blaze:()=>g.noon?[N.noon.at+N.noon.ticks-g.noon.t,N.noon.at+N.noon.ticks]:0 };
+const FXOF=()=>Object.entries(EFF).filter(([k])=>g[k]>0).map(([id,E])=>{ const r=FXRIM[id]&&FXRIM[id](); return{id,icon:E.icon,col:E.by?HEROES[E.by].col:E.gun?weapon(E.gun).col:'#ffc12e',t:g[id],max:g.mx[id]||E.max,n:E.stack?g.st[id]||1:1,dim:!!(E.self&&E.by!==me().id||E.if&&!E.if(me())),rim:r&&r[0]>0?r[0]/r[1]:0}; });
+function fxNow(){ const L=g.fxlist=FXOF(), O=g.fxorder||(g.fxorder=[]); for(const q of L)if(!O.includes(q.id))O.push(q.id); g.fxorder=O.filter(id=>L.some(q=>q.id===id)); return g.fxorder.map(id=>L.find(q=>q.id===id)); }
+function fxBar(t){ const L=fxNow(),n=Math.min(8,L.length); if(!n||state==='edit')return; const s=46,gap=7,x0=hw/2-(n*(s+gap)-gap)/2,y=hh-s-12; L.slice(0,n).forEach((q,i)=>{ const x=x0+i*(s+gap),k=clamp(q.t/q.max,0,1),low=q.t<1.2&&!still&&Math.sin(t*16)<0; paint1(INK,()=>G.rect(x-2,y-2,s+4,s+4)); paint1(mix(q.col,'#15131f',.62),()=>G.rect(x,y,s,s)); G.globalAlpha=q.dim?.4:1; at(x+s/2,y+s/2,()=>icon(q.icon,s*.98)); G.globalAlpha=1; if(q.rim){ paint1(INK,()=>G.rect(x+5,y+s-11,s-10,6)); paint1('#8fe6ff',()=>G.rect(x+6,y+s-10,(s-12)*clamp(q.rim,0,1),4)); }
     // the frame runs out clockwise from the top middle
     const P=[[s/2,0],[s,0],[s,s],[0,s],[0,0],[s/2,0]]; line1(()=>P.forEach(([a,b],j)=>j?G.lineTo(x+a,y+b):G.moveTo(x+a,y+b)),5,'#4a4358'); let left=k*s*4; line1(()=>{ let[a,b]=P[5]; G.moveTo(x+a,y+b); for(let j=4;j>=0&&left>0;j--){ const[c,d]=P[j],D=Math.abs(c-a)+Math.abs(d-b),z=Math.min(1,left/D); G.lineTo(x+a+(c-a)*z,y+b+(d-b)*z); left-=D; a=c; b=d; } },5,low?'#ffffff':'#ffd23f'); if(q.n>1)text(q.n,x+s-3,y+s-4,24,'#fff','right'); }); }
 

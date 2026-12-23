@@ -18,7 +18,7 @@ function newMatch(sels,opt={}){ const L=LEVELS.breakwater, m={me:opt.me||0,t:0,r
   for(const v of m.views){ for(const q of v.team)q.hp=q.max=HEROES[q.id].hp; v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
-function pvpDamage(e,d,base,kind){ d*=PVP.dmg*(kind==='help'&&base<300?PVP.help:1); const cap=base>=300?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v; if(d<=0||v.pvp.remote||v.pvp.over)return d;
+function pvpDamage(e,d,ult,kind){ d*=PVP.dmg*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
     d=softer(d); q.hp-=d; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.relay)p.ko=RELAY.back; else if(!alive().length)p.ko=999; } return d; }); }
@@ -47,7 +47,7 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<900&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */
-const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT','verdict','nextBurst','moon','full','dream','sleep','shield','rose','haven','hits','casts','ults'], r2=v=>Math.round(v*100)/100;
+const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'dream','sleep','shield','hits','casts','ults'], r2=v=>Math.round(v*100)/100;
 function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.relay?{c:[r2(m.c.x),r2(m.c.y),r2(m.c.vx),r2(m.c.vy),m.c.by,m.c.side,r2(m.c.idle),r2(m.c.wait)],cn:m.c.notes,sc:m.score,go:m.goal}:{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0}))}; }
 // Brings the local copy in line with the server. me: which view is mine; past: where I thought I was when the server's last known input was made
 function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w; if(s.c)relaySnap(m,s); s.v.forEach((q,i)=>{ const v=m.views[i],p=v.p,o={}; PKEYS.forEach((k,j)=>o[k]=q.p[j]); v.name=q.n; v.bot=!!q.b; v.ready=s.r;

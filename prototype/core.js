@@ -6,9 +6,9 @@ let g=null;
 // The body that can be hit: a line from the knees to the head. Crouching makes it short and low. gunH: height of the gun over the feet.
 const gunH=p=>GUNY-26*(p.duck||0), touches=(x,y,r,p=g.p)=>{ const lo=p.y-22+4*(p.low||0),hi=p.y-62+28*(p.low||0); return Math.hypot(x-p.x,y-clamp(y,hi,lo))<r; };
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=11; // RULES: runs from other rules are not comparable
-let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},lay:0,runs:[]};
-try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look}=o; save={...save,ctl,mute,auto,vol,look:look==='anime'?'anime':'animepix',...o.round&&{team:[...ADVANCED],view:ADVANCED[0]}}; } else save={...save,...o}; }catch(e){} // older saves keep only buttons and options, and the team everyone had then
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=13; // RULES: runs from other rules are not comparable
+let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,tune:{},comeback:0,hints:0,ctl:{},lay:0,runs:[]};
+try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look,team,guns,core,view,name}=o; save={...save,ctl,mute,auto,vol,look:look==='anime'?'anime':'animepix',...o.round>=11?{team,guns:guns||{},core,view,name}:o.round?{team:[...ADVANCED],view:ADVANCED[0]}:{}}; } else save={...save,...o}; }catch(e){} // older saves keep buttons, options and the team; their records belong to other rules
 save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
 save.round=RULES; if(save.lay!==13){ save.ctl={}; save.lay=13; } // the buttons have new places since round 13
 const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
@@ -31,11 +31,11 @@ function drawGround(c,x0,x1){ const a=Math.floor(x0/TILE),b=Math.floor(x1/TILE),
 let state='menu', sim=false, hitstop=0, slow=0;
 const input={x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null};
 // An enemy, large or small. Without hp it cannot die (the 60 second fights). Marks stay on the enemy that got them.
-const enemy=(id,o={})=>({id,x:BOSS[id].x,y:BOSS[id].y,vx:0,vy:0,f:-1,state:'idle',t:1.4,walk:0,squash:0,flash:0,next:null,k:0,eat:0,bit:0,hp:null,...o,max:o.hp||null,mk:{wound:null,haunt:null,crystal:null}});
+const enemy=(id,o={})=>({id,x:BOSS[id].x,y:BOSS[id].y,vx:0,vy:0,f:-1,state:'idle',t:1.4,walk:0,squash:0,flash:0,next:null,k:0,eat:0,bit:0,hp:null,...o,max:o.hp||null,mk:{wound:null,haunt:null,crystal:null,burst:null}});
 // Runs fn with another enemy in focus
 function onto(e,fn){ const was=g.b; g.b=e; try{ return fn(); } finally{ g.b=was; } }
-function newGame(sel){ const team=sel.team.map(([id,w])=>({id,w:pick(WEAPONS,w),cd:0,en:0,n:0,hp:0,max:0,dead:false})); for(const m of team)m.hp=m.max=maxHp(m.id,team); buildTerrain(placeOf(sel)); const b=enemy(sel.boss);
-  g={sel:{...sel},hard:sel.hard??save.hard,team,a:0,w:team[0].w,c:sel.core,swapT:0,swaps:0,ults:0,t:0,ready:COUNT*3,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,goo:0,verdict:0,nextBurst:0,moon:0,full:0,dream:0,sleep:0,rose:0,haven:0,relay:0,noon:null,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
+function newGame(sel){ const team=sel.team.map(([id,w])=>({id,w:pick(WEAPONS,w),cd:0,en:0,n:0,hp:0,max:0,dead:false,tune:sel.level==='breakwater'?{}:sel.tune?sel.tune[id]||EVEN:tuneFor(id)})); for(const m of team)m.hp=m.max=maxHp(m.id,team); buildTerrain(placeOf(sel)); const b=enemy(sel.boss);
+  g={sel:{...sel},hard:sel.hard??save.hard,team,a:0,w:team[0].w,c:sel.core,swapT:0,swaps:0,ults:0,t:0,ready:COUNT*3,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,goo:0,st:{},mx:{},...Object.fromEntries(Object.keys(EFF).map(k=>[k,0])),dream:0,sleep:0,relay:0,since:0,noon:null,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
     p:{x:380,y:FLOOR,vx:0,vy:0,face:1,ground:true,coyote:0,buf:0,air:1,dash:0,dcd:0,inv:0,ko:0,cd:0,n:0,aim:0,squash:0,phase:0,talk:0,kick:0,power:0,low:0,duck:0,drop:0},
     b,b0:b,mobs:[b],outro:null,count:0}; // b: the enemy in focus, the one auto aim and skills go for. mobs: all of them
   slow=hitstop=0; input.jump=input.dash=input.buddy=input.ult=false; input.swap=input.combo=-1; }
