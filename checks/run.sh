@@ -7,7 +7,7 @@ O=${1:-$(mktemp -d)}; mkdir -p "$O"; export PORT=${PORT:-$(python3 -c 'import so
 r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
 "$PY" checks/loads.py || exit 1
 (r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py; r stage.py "$O" bot) & (r pages.py "$O"; "$PY" checks/mobs2.py "$O" rules >"$O/mobs2.py.log" 2>&1 || echo "FAILED mobs2.py"; r draw.py "$O"; r touch.py "$O" animepix; "$PY" checks/stage.py "$O" mobs arenas >"$O/stage_pictures.py.log" 2>&1 || echo "CRASH stage pictures") & wait %2 %3
-r speed.py; r school.py "$O"; r lab.py "$O"
+r speed.py; r school.py "$O"; r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
 r sound.py "$O"; r audio.py
 (node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r relay.py "$O"; wait %4 2>/dev/null
 node checks/duel.js 4 relay >"$O/relay-rules.log" 2>&1 || echo "CRASH relay rules"
