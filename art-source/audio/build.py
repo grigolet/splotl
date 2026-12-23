@@ -1,6 +1,7 @@
 # build.py [loops|fx]: turns the bought takes into prototype/audio (fx.mp3, voice.mp3, one file per music track, index.json). "loops" cuts the music loops again, "fx" leaves the music as it is.
 import sys,os,json,subprocess,numpy as np,soundfile as sf,imageio_ffmpeg; from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
-from fal import T; from orders import VOICE; import music
+from scipy.ndimage import minimum_filter1d,uniform_filter1d
+from fal import T; from orders import VOICE,ROUND13; import music
 RAW=os.environ.get('RAW',T+'audio-raw'); OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../prototype/audio'); Q=44100; os.makedirs(OUT,exist_ok=True)
 FF=imageio_ffmpeg.get_ffmpeg_exe()
 # name: takes to use, loudness (loudest 200 ms, dB, K weighted), longest length in seconds, o: other settings
@@ -10,7 +11,7 @@ USE={
  'tide':('1 4 5 b0',-30,.17), 'big_tide':('0',-20,1.1), 'hit_tide':('b0 b2',-33,.16),
  'lantern':('1 2 3',-25,.6), 'haunt':('1 2 b0',-28,.45), 'big_lantern':('b0 0',-18.5,1.6),
  'beam_on':('0',-24,.6), 'beam_off':('b0',-27,.45), 'big_prism':('0 b0',-21,1.0),
- 'day':('b0 b1 b2',-24,.45), 'big_day':('b1',-17.5,1.2), 'facet':('0 1 2',-23,.5), 'reed':('b2 b1',-28,.3),
+ 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'sting_clear':('n1',-14.5,3.8),
  'hit':('b2 b1 0',-32,.2), 'weak':('1 2',-27,.28), 'clink':('b1 0',-29,.22), 'pop':('0',-19,.8),
  'burst':('b2 b1',-16,1.2), 'burst2':('0',-13.5,2.0), 'chime':('b1',-22,.9),
  'skill_ilvara':('0',-18,1.4), 'skill_nyra':('b0',-19,1.6), 'skill_lumi':('0',-19,1.9), 'skill_rhea':('0',-18,1.2), 'skill_oren':('0',-19,1.2), 'skill_tali':('b0',-19,1.5),
@@ -20,17 +21,18 @@ USE={
  'fist':('b1&0 b2&1 b0&0',-15,1.2), 'prismbeam':('0',-19,2.3), 'stone':('0 1',-20,1.0), 'gather':('b0',-20,1.5), 'shard':('0 1 2',-25,.4), 'crumble':('0',-17,1.8),
  'toll_low':('0',-15,2.7), 'toll_high':('0',-16,2.0), 'toll_hammer':('0',-14.5,2.2), 'crack_open':('0',-17,1.6),
  'mob_warn':('0 1',-24,.6), 'mob_shot':('b0 b1',-25,.3), 'mob_slide':('0',-24,.7), 'mob_shove':('b0',-22,.6), 'mob_strike':('0',-20,.8), 'mob_die':('0 1',-22,.8), 'gate':('b0',-20,1.6), 'bell':('b1',-19,2.4),
- 'click':('0',-29,.12), 'start':('b0',-18,1.1), 'win':('0',-15.5,3.8), 'lose':('0',-17,3.3), 'beam':('0',-29,9),
+ 'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'lose':('n1',-15,4.2), 'beam':('0',-29,9),
 }
-FAST='world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
+FAST='big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
     y=lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x); return lfilter([1,-2,1],[1,-1.98916967,.98919160],y)
 def loud(x,win=.2):
     y=kfilter(np.concatenate([np.zeros(200),x]))**2; w=int(win*Q); c=np.concatenate([[0],np.cumsum(np.concatenate([y,np.zeros(max(0,w-len(y)))]))]); return -.691+10*np.log10((c[w:]-c[:-w]).max()/w+1e-12)
-def level(x): w=Q//200; e=np.sqrt(np.convolve(x**2,np.ones(w)/w,'same')); return 20*np.log10(e+1e-7)
+def avg(x,w): return uniform_filter1d(np.asarray(x,float),w,mode='constant') # moving average (np.convolve takes 50 times as long)
+def level(x): e=np.sqrt(np.maximum(0,avg(x**2,Q//200))); return 20*np.log10(e+1e-7)
 def limit(x,top=.84): # soft limiter with 3 ms to look ahead
-    g=np.minimum(1,top/np.maximum(abs(x),1e-9)); w=260; from scipy.ndimage import minimum_filter1d,uniform_filter1d
+    g=np.minimum(1,top/np.maximum(abs(x),1e-9)); w=260
     return x*uniform_filter1d(minimum_filter1d(g,w*2),w)
 def small(x): # a phone speaker plays nothing under about 200 Hz: turn the lows down until enough is left above, and cut what nobody hears
     x=sosfilt(butter(2,42,'hp',fs=Q,output='sos'),x); lows=sosfiltfilt(butter(2,170,'lp',fs=Q,output='sos'),x); rest=x-lows
@@ -44,6 +46,36 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
     db=level(x); pk=db.max(); a=int(np.argmax(db>pk+cut)); a=max(0,a-int(pre*Q)); b=len(x)-int(np.argmax((db>pk+end)[::-1])); b=min(b,a+int(long*Q)); y=x[a:b].copy(); i=min(len(y)//4,int(.0015*Q)); o=min(len(y)//2,int(max(.03,min(.35,len(y)/Q*.35))*Q)); y[:i]*=np.linspace(0,1,i); y[-o:]*=np.cos(np.linspace(0,np.pi/2,o))**2
     for _ in range(3): y=limit(y*10**((target-loud(y))/20))
     return y
+# ---------- voices ----------
+SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.skill2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
+CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0','record':'2'} # the announcer
+#    word: loudness, longest length, how much edge (0 to 1), fastest speeding up
+SAY={'enter':(-15.5,.78,.25,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.9,.8,1.15),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
+def squeeze(x,db=-32,keep=.05): # shorten the pauses inside a line to 50 ms
+    lv=level(x); q=lv<lv.max()+db; on=np.where(~q)[0]; a,b=on[0],on[-1]; out=[]; i=a; k=int(keep*Q)
+    e=np.flatnonzero(np.diff(np.concatenate([[0],q[a:b+1].astype(int),[0]]))).reshape(-1,2)+a
+    for s,t in e:
+        if t-s>k*2: out.append((i,s+k//2)); i=t-k//2
+    out.append((i,b+1)); f=int(.006*Q); y=x[max(0,out[0][0]-300):out[0][1]].copy()
+    for s,t in out[1:]: z=x[s:t].copy(); u=np.linspace(0,1,f); y[-f:]=y[-f:]*(1-u)+z[:f]*u; y=np.concatenate([y,z[f:]])
+    return y
+def faster(x,k): # same pitch
+    tmp=f'{RAW}/tempo.wav'; sf.write(tmp,x,Q,subtype='FLOAT'); r=subprocess.run([FF,'-v','error','-i',tmp,'-af',f'atempo={k:.4f}','-f','f32le','-ac','1','-ar',str(Q),'-'],check=True,capture_output=True).stdout; os.remove(tmp); return np.frombuffer(r,'<f4').astype(float)
+def voice(x,w):
+    target,long,edge,quick=SAY.get(w,(-12,2.0,.6,1.15)); x=sosfilt(butter(2,110,'hp',fs=Q,output='sos'),np.concatenate([np.zeros(600),x,np.zeros(600)])); x=x/abs(x).max()
+    if w=='hurt': # the first cry only, not the breath after it
+        lv=level(x); lv=avg(lv+140,882)-140; p=int(np.argmax(lv>lv.max()-10)); low=np.flatnonzero(lv[p:]<lv.max()-26); x=x[:p+int(low[0])+800] if len(low) else x
+    x=squeeze(x) if w not in('dodge','win') else x
+    k=min(quick,max(1,len(x)/Q/long)); x=faster(x,k) if k>1.02 else x
+    if edge: p=sosfiltfilt(butter(2,[1500,5500],'bp',fs=Q,output='sos'),x); x=x+edge*.9*p; e=np.sqrt(np.maximum(0,avg(x**2,882))); g=(e/(e.max()+1e-9)+.03)**(-.35*edge); x=x*g; x=x/abs(x).max(); x=np.tanh(x*(1+1.6*edge))/np.tanh(1+1.6*edge) # forward, dense, a bit rough
+    if w.startswith('call.'): # the hall of an arena
+        n=int(.42*Q); rng=np.random.default_rng(3); h=rng.normal(size=n)*np.exp(-np.arange(n)/Q/.11); h=sosfilt(butter(1,[400,4200],'bp',fs=Q,output='sos'),h); h/=np.sqrt((h**2).sum()); h[:int(.012*Q)]=0; z=np.concatenate([x,np.zeros(n)]); r=np.fft.irfft(np.fft.rfft(z,2*len(z))*np.fft.rfft(h,2*len(z)))[:len(z)]; x=z+.3*r; long+=.3
+    return shape(x,target,long+.02,-30,-38 if not w.startswith('call.') else -34,.01)
+# ---------- weapons that are put together ----------
+def fast(x,k): i=np.arange(0,len(x)-1,k); return np.interp(i,np.arange(len(x)),x)
+def carbine(j): # a light automatic carbine: the crack of a shot, higher and shorter than Rhea's rifle, with the click of the bolt
+    a,k=(('day.n0',1.24),('carbine.n1',1.12),('day.n0',1.32),('day.n1',1.2))[j]; x=read(f'{RAW}/fx/{a}.mp3'); x=x[int(np.argmax(level(x)>level(x).max()-14)):]; x=fast(x,k); x=sosfilt(butter(2,230,'hp',fs=Q,output='sos'),x)[:int(.2*Q)]; b=read(f'{RAW}/fx/reed.n{j%2}.mp3')[:len(x)-1300]; x=x/abs(x).max(); x[1300:1300+len(b)]+=.3*b/abs(b).max(); return x*np.exp(-np.arange(len(x))/Q/.06)
+def start_hit(): a=read(f'{RAW}/fx/gohit2.n1.mp3'); b=read(f'{RAW}/fx/gohit.n1.mp3'); at=lambda x:x[max(0,int(np.argmax(level(x)>level(x).max()-12))-60):]; a,b=at(a),at(b); n=min(len(a),len(b)); return a[:n]/abs(a).max()+.7*b[:n]/abs(b).max()
 def mp3(x,name,rate,ch):
     tmp=f'{RAW}/{name}.wav'; sf.write(tmp,x,Q,subtype='FLOAT'); subprocess.run([FF,'-v','error','-y','-i',tmp,'-ac',str(ch),'-c:a','libmp3lame','-b:a',f'{rate}k','-map_metadata','-1',f'{OUT}/{name}.mp3'],check=True); os.remove(tmp)
 MARK=.1 # every sprite starts with a click at .1 s. Browsers shift mp3 files by different amounts; sound.js finds the click and corrects it
@@ -55,25 +87,27 @@ def main():
     index={'mark':MARK,'fx':{},'voice':{},'music':{}}; clips=[]
     for n,(takes,target,long) in USE.items():
         for t in takes.split():
-            t,*under=t.split('&'); x=read(f'{RAW}/fx/{n}.{t}.mp3') # 'b1&0': take 0 lies softly under take b1
-            for u in under: y=read(f'{RAW}/fx/{n}.{u}.mp3'); k=min(len(x),len(y)); x=x/abs(x).max(); x[:k]+=.5*y[:k]/abs(y).max()
+            t,*under=t.split('&'); x=carbine(int(t[1])) if t[0]=='R' else start_hit() if t=='G' else read(f'{RAW}/fx/{n}.{t}.mp3') # 'b1&0': take 0 lies softly under take b1
+            for u in under: y=read(f'{RAW}/fx/{u if "." in u else n+"."+u}.mp3'); i=int(np.argmax(level(x)>level(x).max()-6)) if '.' in u else 0; y=y[int(np.argmax(level(y)>level(y).max()-20)):] if i else y; k=min(len(x)-i,len(y)); x=x/abs(x).max(); x[i:i+k]+=.5*y[:k]/abs(y).max()
             x=small(x)
             if n=='beam': # a loop of 4 s with a bit of itself before and after, so any cut of that length fits
                 s,l,f=int(.75*Q),int(3.6*Q),int(.7*Q); y=x[s:s+l].copy(); u=np.linspace(0,1,f); y[-f:]=y[-f:]*np.cos(u*np.pi/2)+x[s-f+0 if s>=f else 0:][:f]*np.sin(u*np.pi/2) if s>=f else y[-f:]
                 if s<f: raise SystemExit('beam: start too early')
-                e=np.sqrt(np.convolve(np.tile(y**2,3),np.ones(Q//4)/(Q//4),'same'))[l:2*l]; y*=np.clip(np.median(e)/e,.5,2); y*=10**((target-loud(y))/20); p=int(.15*Q); clips.append((n,np.concatenate([y[-p:],y,y[:p]]))); index['beam']=[.15,l/Q]; continue
+                e=np.sqrt(avg(np.tile(y**2,3),Q//4))[l:2*l]; y*=np.clip(np.median(e)/e,.5,2); y*=10**((target-loud(y))/20); p=int(.15*Q); clips.append((n,np.concatenate([y[-p:],y,y[:p]]))); index['beam']=[.15,l/Q]; continue
             clips.append((n,shape(x,target,long,-16 if n in FAST else -34)))
     index['fx']=sprite(clips,'fx',96); v=[]
     for h,(_,_,W) in VOICE.items():
         for w,L in W.items():
             for j,line in enumerate(L):
-                n=f'{h}.{w}{j}'; t=TAKE.get(n,0); x=read(f'{RAW}/voice/{n}.{t}.mp3'); x=sosfilt(butter(2,95,'hp',fs=Q,output='sos'),x); v.append((h+'.'+w,shape(x,{'ult':-15.5,'skill':-17,'hurt':-18.5}.get(w,-18),3.2,FRONT.get(n,-30),-38,.01)))
-    index['voice']=sprite(v,'voice',72)
+                n=f'{h}.{w}{j}'; old=w not in ROUND13; x=read(f"{RAW}/voice/{n}.{(0 if old else 'n1' if n in SECOND else 'n0')}.mp3"); v.append((h+'.'+w,voice(x,w)))
+    for w,T_ in CALLS.items():
+        for t in T_.split(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call.{w}.n{t}.mp3'),'call.'+w)))
+    index['voice']=sprite(v,'voice',80)
     for n in music.CUT:
         if 'fx' in sys.argv: index['music']=json.load(open(OUT+'/index.json'))['music']; break
         if 'loops' in sys.argv or not os.path.exists(f'{RAW}/loops/{n}.npy'): music.cut(n)
-        y=np.load(f'{RAW}/loops/{n}.npy').astype(float); m=y.mean(1); rms=-.691+10*np.log10((kfilter(y[:,0])**2).mean()+(kfilter(y[:,1])**2).mean()); y*=10**((MUS[n]-rms)/20); y=np.stack([limit(y[:,0],.8),limit(y[:,1],.8)],1); p=int(.25*Q)
+        y=np.load(f'{RAW}/loops/{n}.npy').astype(float); y=music.harder(y,music.CUT[n][2]*4) if n=='rage' else y; y=music.phone(y,LOWS[n]); m=y.mean(1); rms=-.691+10*np.log10((kfilter(y[:,0])**2).mean()+(kfilter(y[:,1])**2).mean()); y*=10**((MUS[n]-rms)/20); y=np.stack([limit(y[:,0],.8),limit(y[:,1],.8)],1); p=int(.25*Q)
         mp3(np.concatenate([y[-p:],y,y[:p]]),n,112,2); index['music'][n]={'pre':.25,'len':len(y)/Q,'beat':60/BPM[n]}
     json.dump(index,open(OUT+'/index.json','w'),separators=(',',':')); print('total %.2f MB'%(sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))/1e6))
-TAKE={'rhea.hurt0':1}; FRONT={'rhea.ult0':-16}; MUS={'menu':-19,'fight':-16,'rage':-15,'stage':-17}; BPM={n:c[1]*c[5] for n,c in music.CUT.items()}
+LOWS={'menu':.5,'fight':.7,'rage':.75,'stage':.6}; MUS={'menu':-18,'fight':-15.5,'rage':-13.8,'stage':-16.5}; BPM={n:c[1] for n,c in music.CUT.items()}
 main()

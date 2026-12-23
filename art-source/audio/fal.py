@@ -1,9 +1,9 @@
 # One paid request to fal. The key is read at run time from $FAL_KEY_FILE and never stored. Every request adds "name model cost" to the cost log.
 import json,os,sys,time,urllib.request as R,urllib.error,threading
-T=os.path.expanduser('~/.local/share/splotl-tools/'); LOG=T+'cost.log'; TAG='sound:'; LIMIT=1.80; lock=threading.Lock(); held=[0.]
+T=os.path.expanduser('~/.local/share/splotl-tools/'); LOG=T+'cost.log'; TAG='sound:'; LIMIT=4.20; lock=threading.Lock(); held=[0.]
 KEYFILE=os.environ.get('FAL_KEY_FILE','') # where the key lies on this machine; not written down here on purpose
-FX='fal-ai/elevenlabs/sound-effects/v2'; TTS='fal-ai/elevenlabs/tts/eleven-v3'; MUSIC='fal-ai/minimax-music/v2.6'
-def price(ep,a): return .002*a['duration_seconds'] if ep==FX else len(a['text'])/1e4 if ep==TTS else .15
+FX='fal-ai/elevenlabs/sound-effects/v2'; TTS='fal-ai/elevenlabs/tts/eleven-v3'; MUSIC='fal-ai/lyria3/pro'
+def price(ep,a): return .002*a['duration_seconds'] if ep==FX else len(a['text'])/1e4 if ep==TTS else .08
 def spent(): return sum(float(l.split()[-1]) for l in open(LOG) if l.startswith(TAG))
 def ask(name,ep,a,out):
     c=price(ep,a)
@@ -22,7 +22,7 @@ def ask(name,ep,a,out):
         while call(q['status_url'])[0]['status']!='COMPLETED':
             if time.time()-t>900: raise RuntimeError(name+': timeout '+q['request_id'])
             time.sleep(2)
-        r,h=call(q['response_url']); open(out,'wb').write(R.urlopen(r['audio']['url'],timeout=120).read())
+        r,h=call(q['response_url']); u=r['audio']; open(out,'wb').write(R.urlopen(u if isinstance(u,str) else u['url'],timeout=120).read())
         with lock: open(LOG,'a').write(f'{TAG}{name} {ep} {c:.4f}\n')
         return h.get('x-fal-billable-units')
     finally:

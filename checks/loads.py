@@ -1,5 +1,13 @@
 # Two seconds: does the page start at all? Catches typing mistakes and two files using the same name.
-import os,sys
+import os,sys,re,glob
+# two files must not use one name: a second function silently replaces the first
+seen={}; twice=[]
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../prototype/*.js'))):
+    for m in re.finditer(r'^(?:async )?function (\w+)|^(?:const|let) (\w+)',open(f).read(),re.M):
+        n=m[1] or m[2]
+        if n in seen: twice.append('%s in %s and %s'%(n,seen[n],os.path.basename(f)))
+        seen[n]=os.path.basename(f)
+if twice: print('FAIL one name used twice:',twice); sys.exit(1)
 from playwright.sync_api import sync_playwright as P
 with P() as p:
     b=p.chromium.launch(); g=b.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.goto('http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'))
