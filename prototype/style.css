@@ -52,13 +52,12 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 #demo{float:right;width:min(44%,380px);aspect-ratio:8/3;margin:4px 4px 8px 18px;box-shadow:0 0 0 3px var(--rim),0 0 0 6px var(--ink)}
 #herotext{overflow:auto;flex:1;max-width:900px;padding:8px 12px;background:rgba(21,19,31,.82)}#herotext>*{margin-bottom:9px}
 #herotext small,#guidebody small{flex:0 0 82px;font-size:18px;color:var(--gold)}.line{display:flex;gap:10px;overflow:hidden}.lead .role{display:inline-block;margin:3px 12px 0 3px}.tip{color:var(--dim)}
-.pair{padding:6px 10px;background:#262338;color:var(--dim)}.pair.on{color:var(--paper);background:color-mix(in srgb,var(--c) 45%,var(--ink))}
+.sign{padding:6px 10px;background:#262338;color:var(--dim)}.sign.on{color:var(--paper);background:color-mix(in srgb,var(--c) 45%,var(--ink))}
+.foe{font-style:normal;color:var(--gold)}.foes{width:100%;border-collapse:collapse;font-size:18px}.foes th{text-align:left;font-weight:400}.foes tr:first-child th,.foes td{text-align:right}.foes td,.foes th{padding:3px 8px;border-bottom:2px solid #3a3550}.foes .none{color:var(--dim)}
 #hero[data-tab=gun] #herotext small{flex-basis:104px}
 .line>div{flex:1}.line ol{margin:3px 0 0;padding-left:22px}.line li{margin-bottom:3px}.line li::marker{color:var(--gold)}.line .one{display:block}.tag{font-style:normal;color:var(--t)}
-.stats.three{grid-template-columns:repeat(3,1fr)}
 .presets{display:flex;gap:10px;padding:3px}.presets button{flex:1;padding:4px 6px;font-size:18px}
-.tune{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:3px}.stat{display:flex;gap:9px;align-items:center}.stat>div{flex:1}.stat>button{width:48px;padding:0;font-size:28px;flex:none}.stat>button:disabled{opacity:.35;cursor:default}.stat span{display:flex;justify-content:space-between}.stat b{color:var(--t)}.stat em{font-style:normal}#herotext .stat small{color:var(--dim);font-size:16px}
-.pips{display:flex;gap:3px;margin:2px 0}.pips i{flex:1;height:8px;background:#3a3550}.pips i.on{background:var(--t)}
+#herotext .attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 9px}.attr{background:#262338;padding:5px 10px 7px;border-left:5px solid var(--t)}.attr span{display:flex;justify-content:space-between;font-size:20px}.attr em{font-style:normal}.attr b{color:var(--t)}#herotext .attr small{color:var(--dim);font-size:15px;line-height:1.15;display:block}.attr.none span{opacity:.55}
 .guns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:3px}.gunbtn{padding:7px 6px 8px;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--c) 24%,var(--ink))}.gunbtn canvas{width:100%;max-width:170px}.gunbtn{justify-content:space-between;line-height:1}.gunbtn b{font-size:18px;text-align:center}.gunbtn{position:relative}.gunbtn.best::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;background:var(--gold);box-shadow:0 0 0 2px var(--ink);transform:rotate(45deg)}
 .gunbtn .corner{position:absolute;right:6px;top:6px;width:24px;height:24px;margin:0;background:var(--ink);z-index:1}.gunbtn>canvas:first-child{margin-top:15px}
 .mi{width:28px;height:28px;display:inline-block!important;flex:none;vertical-align:-8px;margin:-6px 7px -6px 0}

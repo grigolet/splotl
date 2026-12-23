@@ -309,10 +309,21 @@ You asked to improve what exists before adding more.
 ## Living heroes: selection screen, introductions, weight in the fight
 
 - **The painted heroes breathe** on the start page and on the hero page (`portraits.js`): shoulders rise, the head follows late, hair and cloth sway, they blink, light and specks in their colour drift behind them. A small shader moves only what may move (`img/live-weights.png`: red lifts, green is the head, blue sways); faces and weapons keep their shape.
-- **An introduction of their own**, 1.4 to 1.6 s, ten drawings each: Ilvara calls her blades, Nyra lifts the moon, Lumi spins before the dream clock, Rhea salutes the sunrise, Oren draws a ring and opens a rose window, Tali bows and turns among petals. A light runs over the last drawing and leaves the painting. It plays when a hero page opens, once for each hero on the start page, and again on a tap on the figure. With reduced motion the pictures stand still; without WebGL as well.
+- **A film brings them in** on the hero page (round 15, see below). The start page only breathes. With reduced motion the pictures stand still; without WebGL as well.
 - **Weight in the fight** (`moves.js`): a real turn over a front view, leaning into a run and braking, crouch and dust on landing, hair and cloth on springs, drawn frames for hit and fall, casts begun while running or in the air are leaps, a swap ends in a landing. Only the eye: the rules (`sim`) never read it.
 - Made by `art-source/anim.py` from `art-source/anim/`, checked by `checks/intros.py` and `checks/moves.py`. Pictures: `docs/intros.png`, `docs/moves.png`. Cost $1.57.
 
+
+## Round 15: attributes from equipment, films, tougher enemies
+
+- **Equipment gives attributes, heroes give actions** (`docs/council/round15/decision.md`). Every hero is the same `BODY`: 100 HP, 0 of everything. The weapon (`add`) brings ATK, DEF Pen, Crit Rate, Crit DMG, Close and Long DMG, HP, DEF; later cores, clothes and gems add to the same list (`gear()` in combat.js is the one place). The tuning points are gone. What a hero did with "their" weapon belongs to the weapon now (`sign`).
+- **Heroes** have a story, a skill, an ultimate (each with a "Passive") and three talents, all active (`knows(id,n)` is where a choice would go). They deal a share of ATK and give DMG, Fire Rate, marks, healing, barriers, time. They never change an attribute of a hero; Oren and Lumi lower a resistance of the enemy instead.
+- **Resistances:** DEF against ATK, PEN RES against DEF Pen, CRIT RES against Crit Rate, CRIT DMG RES against Crit DMG. `FOES` holds the four of every enemy. Shown on the boss page, in the guide, on the Attributes page, and with a tap on the boss bar.
+- **Tougher enemies:** `tough` of each stage and `ELITE` in stage.js; damage of the enemies is unchanged. A Burst makes a servant stagger for .8 s, at most every 4 s, and opens the shield of a Door for 3 s (`stagger` in bosses.js).
+- **Automatic aim** can put elites and bosses first (Options, `save.lock`, `focus` in bosses.js).
+- **Films:** `art-source/films/` (Kling 3 pro, first picture made for it, last picture is the painting), 4 s each, `prototype/film/<id>.webm` and `.mp4`. One hidden player, the file is fetched whole, drawn into the same canvas and look as the painting, faded into the breathing figure. `checks/intros.py` watches all six in real time. Picture: `docs/intros.png`.
+- **Oren throws his glass**: `throwGlass`, `flyGlass` in skills.js. It flies in a straight line and can miss.
+- **The introduction is slower:** 23 steps, new enemies come alone first and then in groups (`waves`), a rest after each step, about six minutes. No titles over the fight any more.
 
 ## Next, depending on your feedback
 

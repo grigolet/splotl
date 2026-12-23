@@ -3,7 +3,7 @@
 function damage(pow,x,y,kind,s,by,o={}){ const own=s?s.own:by,m=mate(own)||me(); let S=o.S||s&&s.S||kit(m), spot=1,cry=0,weak=0;
   if(s){ const k=s.part,B=BOSS[g.b.id],gd=B.guard,left=gd?gd(g.b,s):0; if(s.cry){ spot=SPOT.crystal; cry=1; } else if(left)spot=left; else if(k==='weak'){ spot=SPOT.weak; weak=1; } else if(g.b.state==='dizzy')spot=SPOT.dizzy; else if(k==='armor'&&!gd&&!s.sharp)spot=SPOT.armor; }
   if(g.stage&&!g.pvp)spot*=wardCut(g.b); // a Herald's banner (mobs2.js)
-  let[d,crit]=reckon(pow,S,{spot,cry,weak,shot:!!s,as:kind==='core'?'core':kind==='help'?'h:'+own:undefined,...o}); if(g.pvp){ d=pvpDamage(g.b,d,o.ult,kind,S.id); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b); if(o.burst&&!g.b.gone&&BOSS[g.b.id].burst)BOSS[g.b.id].burst(g.b);
+  let[d,crit]=reckon(pow,S,{spot,cry,weak,shot:!!s,as:kind==='core'?'core':kind==='help'?'h:'+own:undefined,...o}); if(g.pvp){ d=pvpDamage(g.b,d,o.ult,kind,S.id); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b); if(o.burst&&!g.b.gone){ stagger(g.b); if(BOSS[g.b.id].burst)BOSS[g.b.id].burst(g.b); }
   g.score+=d; if(crit)g.crits=(g.crits||0)+1; g.line[Math.min(19,g.t/3|0)]+=d; const large=d>400; const n=sim?0:g.nums.find(n=>n.k===kind&&n.crit===crit&&n.age<.12&&g.t-n.born<.5&&!large); if(n){n.v+=d;n.age=0;} else if(!sim)g.nums.push({x:x+[0,-34,32,-16,50][(g.lane=(g.lane|0)+1)%5],y:y-[0,14,6,26,18][g.lane%5],v:d,age:0,born:g.t,k:kind,big:large,crit,part:cry||weak?'weak':s&&s.part});
   if(large&&!still)g.b.flash=.05; g.b.squash=Math.min(.5,g.b.squash+(large?.3:.05)); return d; }
 // Every weapon fills the ultimates at the same speed, however fast it shoots.

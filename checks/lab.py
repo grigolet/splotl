@@ -15,7 +15,7 @@ with P() as p:
         g.screenshot(path=O+'/lab.png') if i=='i-all:effects' else 0
     ok('every page without holes',bad,lambda v:not v)
     # every formula: the estimate of the game now against the game itself
-    ok('same hit as in the game',g.evaluate("""async()=>{ const G=makeBox(await loadBox()), T=[['rhea','day'],['oren','facet'],['tali','reed']].map(([id,gun])=>({id,gun,tune:G.EVEN})), q=G.probe({team:T,a:0,core:'close',def:300,far:1,low:0,spot:'normal',marks:{wound:0,haunt:0,crystal:0},fx:[],extra:{}}), s=G.statSheet('rhea','day',G.EVEN,300,1); return [q.one.F.long>1,Math.abs(q.shot.plain/s.plain-1)<.35]; }"""),lambda v:all(v))
+    ok('same hit as in the game',g.evaluate("""async()=>{ const G=makeBox(await loadBox()), T=[['rhea','day'],['oren','facet'],['tali','reed']].map(([id,gun])=>({id,gun})), q=G.probe({team:T,a:0,core:'close',foe:'bell',far:1,low:0,spot:'normal',marks:{wound:0,haunt:0,crystal:0},fx:[],extra:{}}), s=G.statSheet('rhea','day',G.FOES.bell,1); return [q.one.F.long>1,Math.abs(q.shot.plain/s.plain-1)<.35]; }"""),lambda v:all(v))
     g.click('#play'); g.wait_for_function("()=>{const q=document.querySelector('#fight p');return q&&!/Playing/.test(q.textContent)}",timeout=60000); ok('played fights',g.inner_text('#fight p')); 
     g=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True).new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(U+'lab.html'); g.wait_for_selector('#item h2'); g.screenshot(path=O+'/lab_p1.png')
     for t in('list','est','item'): g.click(f'#tabs [data-t={t}]'); g.wait_for_timeout(100); ok('phone, no sideways scroll: '+t,g.evaluate("document.querySelector('main').scrollWidth-innerWidth"),lambda v:v<=0); g.screenshot(path=O+f'/lab_{t}.png')

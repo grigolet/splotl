@@ -8,7 +8,6 @@
 //   marshal 800   'L' 'R' or number (elite)                lance charge, 16 m there and back, then 2 s open. Stamps when you are close. Wants an arena of 1,300 or more
 //   cantrix 700   'L' 'R' flies in, number = from above    (elite) beam at head height, then two orbs (enemies of their own, id 'orb', never call them), then 2 s open
 // While marshal rides or cantrix sings, mayStrike keeps attacks of the opposite height away.
-Object.assign(DEFS,{marshal:320,cantrix:260,orb:100});
 const FOET=.88, fsec=s=>s*FOET; // what is thrown runs at .88 of real time (game.js)
 
 /* ---------- the sheet and drawing helpers ---------- */

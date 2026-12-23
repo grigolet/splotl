@@ -5,7 +5,7 @@ Everything in `prototype/audio/` is made here. Nobody who built it could hear it
 | File | What it does |
 |---|---|
 | `orders.py` | What was asked for: every prompt, voice, line and length |
-| `fal.py`, `get.py`, `again.py` | Buy missing takes. `get.py voice nyra.ult0 +1` buys one more take, `again.py day +2` two more of a later effect. `get.py line` buys the prologue lines. Stops at $7.10 in total (`LIMIT`, of which $4.67 is spent). `DRY=1` only shows the price |
+| `fal.py`, `get.py`, `again.py` | Buy missing takes. `get.py voice nyra.ult0 +1` buys one more take, `again.py day +2` two more of a later effect. `get.py line` buys the prologue lines. Stops at $9.00 in total (`LIMIT`). `DRY=1` only shows the price |
 | `music.py` | Finds the beat and the "one", cuts loops of whole bars, adds the extra drums and edge of `rage` and the anvils and monks of `foundry`, turns the lows down for phones |
 | `build.py` | Chooses takes, trims, equalises, tightens the voices, puts `reed`, `facet` and `gohit` together, sets the loudness, writes `prototype/audio/`. Without names it builds everything, with names only these parts: `build.py fx`, `voice`, `lines`, `music`, `music foundry`. `loops` cuts the loops anew |
 | `ear.py` | Compares takes: `words` (speech recogniser), `match` (effect against its description), `music`. Runs on this machine with `~/.local/share/splotl-tools/ear/bin/python` |
@@ -33,6 +33,7 @@ Rebuild: `. ~/.local/share/splotl-tools/env.sh`, then `RAW=<folder with fx, voic
 The generator misses the asked tempo by up to 6 beats: measure over a wide range before entering a speed in `CUT`.
 
 ## Voices
+- **`pick`**, one fierce line of 2 to 4 s when a hero is opened in the menu (`PICK` in `orders.py`, eight takes each, measured with `picks.py`, chosen in `PICKED` in `build.py`): 3 dB louder than the calls of the fight, with a hall behind them; the music steps back meanwhile.
 - Words per hero: `enter` 4 (under .8 s), `skill` 3, `ult` 4, `fall` 3, `hurt` 3, `dodge` 1, `win` 1.
 - **Lines with a name in them:** `skill0` (name of the skill), `ult1` and `ult2` (name of the ultimate), the same numbers for every hero. `ult0` is a pure battle cry, `skill1`, `skill2` and `ult3` are other words. If a name changes, put `'ult1'` or `'rhea.ult1'` into `SKIPLINE` in `sound.js`: nothing has to be built again.
 - Announcer: `call.three two one go victory time defeated clear record`, played by `announce(word)`.

@@ -1,6 +1,6 @@
 # One paid request to fal. The key is read at run time from $FAL_KEY_FILE and never stored. Every request adds "name model cost" to the cost log.
 import json,os,sys,time,urllib.request as R,urllib.error,threading
-T=os.path.expanduser('~/.local/share/splotl-tools/'); LOG=T+'cost.log'; TAG='sound:'; LIMIT=7.10; lock=threading.Lock(); held=[0.]
+T=os.path.expanduser('~/.local/share/splotl-tools/'); LOG=T+'cost.log'; TAG='sound:'; LIMIT=9.00; lock=threading.Lock(); held=[0.]
 KEYFILE=os.environ.get('FAL_KEY_FILE','') # where the key lies on this machine; not written down here on purpose
 FX='fal-ai/elevenlabs/sound-effects/v2'; TTS='fal-ai/elevenlabs/tts/eleven-v3'; MUSIC='fal-ai/lyria3/pro'
 def price(ep,a): return .002*a['duration_seconds'] if ep==FX else len(a['text'])/1e4 if ep==TTS else .08

@@ -16,6 +16,9 @@ if kind=='voice':
             for j,t in enumerate(L):
                 n=f'{h}.{w}{j}'
                 if ok(n) or ok(w): add(n,TTS,dict(text=t,voice=v,stability=STAB.get(w,st)),(2 if w in ROUND13 else 1)+more,'n' if w in ROUND13 else '')
+    for h,L in PICK.items():
+        for j,t in enumerate(L):
+            if ok(f'{h}.pick{j}') or ok('pick'): add(f'{h}.pick{j}',TTS,dict(text=t,voice=VOICE[h][0],stability=0.),4+more,'n')
     for w,t in CALL.items():
         if ok('call.'+w) or ok('call'): add('call.'+w,TTS,dict(text=t,voice=CALLER,stability=0.),3+more,'n')
 if kind=='line':

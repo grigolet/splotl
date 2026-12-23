@@ -245,3 +245,13 @@ NEW.update({ # second wordings
 })
 STYLE['monks']=1
 STAGES.update({n:NEW[n] for n in('monks','mob_banner','mob_lance','pistol','mob_orb','anvil')})
+
+# Round 15: what a hero says on the hero page, over the film of the entrance. Two lines each, longer and fiercer than the shouts of the fight. Files voice/<hero>.pick<i>.n<take>.mp3
+PICK={
+ 'ilvara':['[slow, cold, menacing] Kneel... [screaming with rage] BEFORE YOUR EMPRESS!','[cold] I have never lost. [shouting furiously] AND I NEVER WILL!'],
+ 'nyra':['[dark, powerful] The moon has judged you. [shouting at full force] NOW FALL!','[shouting with power] THE TIDE... ANSWERS TO ME!'],
+ 'lumi':['[whispering wickedly] Sweet dreams... [screaming madly] YOU WILL NEVER WAKE UP!','[wicked laugh] Haha! [shouting madly] TIME IS MINE!'],
+ 'rhea':['[bitter, low] They burned my home. [screaming with fury] NOW IT IS MY TURN!','[screaming a battle cry] FOR VERIDIA! HAAAAAAH!'],
+ 'oren':['[growling, low] I have broken bigger things... [roaring] THAN YOU!','[roaring with rage] EVERYTHING SHATTERS!'],
+ 'tali':['[low, dangerous] No one falls... [shouting at full force] WHILE I STAND!','[shouting with power] THE RIVER DOES NOT YIELD! HAAAH!'],
+}

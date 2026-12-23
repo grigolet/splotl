@@ -104,7 +104,7 @@ BOSS.chime={ ...mobShared, name:'Chime', hp:90, dmg:12, x:900,y:CHIMEY, mid:-8, 
 
 /* ---------- Door: a walking shield. Its light is on its back ---------- */
 // guard(b,s): what is left of a shot from the front. A planted crystal softens the shield. A blast goes round it.
-const guarded=(front,soft)=>(b,s)=>s.w.aoe||s.area||b.state==='dizzy'||!(s.part==='armor'||s.cry&&(s.x-b.x)*b.f>0)?0:b.mk.crystal?soft:front;
+const guarded=(front,soft)=>(b,s)=>s.w.aoe||s.area||b.broken>0||b.state==='dizzy'||!(s.part==='armor'||s.cry&&(s.x-b.x)*b.f>0)?0:b.mk.crystal?soft:front;
 const SHOVE=180, holdFace=(b,dt,s)=>{ if(side1(b)===b.f)b.late=0; else if((b.late=(b.late||0)+dt)>sec(s)){ b.f*=-1; b.late=0; } };
 BOSS.door={ ...mobShared, name:'Door', hp:200, dmg:16, x:900,y:FLOOR, mid:-62, top:-158, shape:{shove:'col'}, shadow:b=>b.gone?0:56, guard:guarded(.4,.7),
   parts:b=>[{x:b.x-46*b.f,y:b.y-58,r:20,k:'weak'},{x:b.x+34*b.f,y:b.y-34,r:32,k:'armor'},{x:b.x+34*b.f,y:b.y-94,r:32,k:'armor'},{x:b.x-10*b.f,y:b.y-58,r:36}],
@@ -118,7 +118,7 @@ BOSS.door={ ...mobShared, name:'Door', hp:200, dmg:16, x:900,y:FLOOR, mid:-62, t
   over(b,t){ if(b.gone||b.state!=='tele')return; const C=FXP.violet; fxShove(b.x+b.f*58,inside(b.x+b.f*(SHOVE+82),4),118,C,windK(b),t); fxGlint(b.x+b.f*58,b.y-64,70,b,C); },
   alert(b,t){ if(hintsOn()&&b.state==='tele'){ const a=b.x+b.f*20,c=inside(b.x+b.f*(SHOVE+82),4); warnColumn(b,Math.min(a,c),Math.max(a,c),FLOOR-118,t); } },
   draw(b,t){ if(b.gone)return drawGone(b); const st=b.state,k=st==='tele'?eo(windK(b)):0,go=clamp(Math.abs(b.slow||0)/60,0,1),bob=Math.abs(Math.sin(b.walk*2.2))*4*go,push=st==='shove'?1:st==='rest'?Math.max(0,b.t/b.full*1.6-.6):0; mobAt(b,()=>{ if(k>0)G.translate(Math.sin(t*60)*1.8*k,0); if(st==='shove')for(const i of[2,1])alpha(.35/i,()=>paint1('#ecc8ff',()=>G.rect(-60-i*34,-118+i*10,60,100-i*16)));
-      mobLegs(b,-8,-30,15,.105); mpart('keg',-14-5*k+7*push,-58-bob,.2,-.1*k+Math.sin(b.walk*2.2)*.04*go); mpart('slab',34-22*k+18*push,-5-bob*.6-5*k,.3,-.3*k+.1*push,0,1,1); }); } };
+      mobLegs(b,-8,-30,15,.105); mpart('keg',-14-5*k+7*push,-58-bob,.2,-.1*k+Math.sin(b.walk*2.2)*.04*go); const o=b.broken>0?Math.min(1,b.broken*3,(3.01-b.broken)*8):0; mpart('slab',34-22*k+18*push+10*o,-5-bob*.6-5*k,.3,-.3*k+.1*push+(.95+.05*Math.sin(t*9))*o,0,1,1); }); } };
 
 /* ---------- Precentor: twice as tall, a horn in one hand, a shield in the other ---------- */
 const ROUNDS=[['shot','shove','wave'],['wave','shove','shot']], WAVEV=430;

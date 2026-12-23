@@ -3,11 +3,11 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Where we are (after round 14)
+## Where we are (after round 15)
 
 An introduction, chapter 1 with five stages, six heroes, seven weapons, four cores, five bosses, ten servants and elites, Versus with friends or bots.
 
-Next: the new cores (six slots, sets of two and four, see `docs/council/round14/decision.md`) once the way to earn them is chosen; a bonus skill for the free button; a fixed web address; Versus balance with real people; chapter 2.
+Next: the new cores (six slots, sets of two and four, eight sets are designed in `docs/council/round15/decision.md`) once the user has chosen; a bonus skill for the free button; a fixed web address; Versus balance with real people; chapter 2.
 
 ## Step 0: make room for several agents (one agent, first)
 - Save the project in git, so every agent works on its own copy.

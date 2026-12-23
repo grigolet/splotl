@@ -38,7 +38,7 @@ l=ix['loops']['mob_gallop']; a,d=ix['fx']['mob_gallop'][0]; c=x[int((a+s)*Q):][:
 e=lambda y:np.sqrt((y[:len(y)//2205*2205].reshape(-1,2205)**2).mean(1)); m=e(two[n//2:n//2+2*n]); print(f'gallop: a stride of {l:.2f} s, quietest 50 ms {20*np.log10(m.min()/m.max()):.1f} dB, at the join {20*np.log10(e(two[n-3300:n+3300]).max()/m.max()):.1f} dB')
 if not .5<l<2 or not l<d<l+.1: fail('gallop: stride',l,d)
 if e(two[n-3300:n+3300]).max()<m.max()*.15: fail('gallop: a hole at the join')
-x,s=sheet('voice'); sys.path.insert(0,H+'/../art-source/audio'); from orders import VOICE,CALL,LINES; vc=0; LONG={'enter':.85,'skill':1.45,'ult':2.05,'fall':1.35,'hurt':.55}; level={}
+x,s=sheet('voice'); sys.path.insert(0,H+'/../art-source/audio'); from orders import VOICE,CALL,LINES,PICK; vc=0; LONG={'enter':.85,'skill':1.45,'ult':2.05,'fall':1.35,'hurt':.55}; level={}
 for h,(_,_,W) in VOICE.items():
     for w,T in W.items():
         for i,t in enumerate(T):
@@ -47,6 +47,11 @@ for h,(_,_,W) in VOICE.items():
             if not -22<r['loud']<-10.5: fail(h,w,i,'loudness',round(r['loud'],1))
             if r['peak']>.98: fail(h,w,i,'clipped')
             if r['lead']>90: fail(h,w,i,'silence in front',round(r['lead']),'ms')
+for h,L in PICK.items(): # the hero page: long, dense and loud
+    if len(ix['voice'].get(h+'.pick',[]))!=len(L): fail('hero page: lines of',h); continue
+    for i,(a,l) in enumerate(ix['voice'][h+'.pick']):
+        r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.pick.{i}',r); vc+=1; level.setdefault('pick',[]).append(r['loud'])
+        if not .9<l<5 or not -12.5<r['loud']<-9.5 or r['peak']>.98 or r['lead']>700: fail(h,'pick',i,f'{l:.2f} s',round(r['loud'],1),round(r['peak'],2),round(r['lead']),'ms')
 for w in CALL: # the announcer
     if 'call.'+w not in ix['voice']: fail('announcer: no',w); continue
     for i,(a,l) in enumerate(ix['voice']['call.'+w]):

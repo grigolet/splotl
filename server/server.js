@@ -2,7 +2,7 @@
 'use strict';
 const http=require('http'), fs=require('fs'), path=require('path'), zlib=require('zlib'), crypto=require('crypto');
 const ROOT=path.resolve(process.env.ROOT||path.join(__dirname,'..','prototype')), PORT=+process.env.PORT||8940;
-const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
+const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.webm':'video/webm','.mp4':'video/mp4','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
 const cache=new Map();
 function load(rel){ const file=path.normalize(path.join(ROOT,rel)); if(!file.startsWith(ROOT+path.sep)||rel.split('/').some(p=>p.startsWith('.')))return null; const type=TYPE[path.extname(file)]; if(!type)return null;
   let st; try{ st=fs.statSync(file); }catch{ return null; } if(!st.isFile())return null; const old=cache.get(file); if(old&&old.m===st.mtimeMs&&old.s===st.size)return old;

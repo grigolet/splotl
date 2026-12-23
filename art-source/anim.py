@@ -1,10 +1,9 @@
 # Living portraits and drawn movement. Reads anim/*.gif (made by the image model, prompts next to them) and the banners, writes
 #  prototype/img/live-<id>.webp    the banner figure cut out of its background, below it the two eyelid patches
-#  prototype/img/intro-<id>.webp   the drawn introduction, frames packed side by side
 #  prototype/img/live-weights.png  how much every place of a figure moves: red = lifts with the breath, green = head, blue = sways like cloth
 #  prototype/img/anime-moves.webp  the small figures: turning, hit, falling, casting in the air
 #  prototype/portraitdata.js       where everything is
-# anim.py [live] [intro] [weights] [moves]   without arguments: everything
+# anim.py [live] [weights] [moves]   without arguments: everything
 import numpy as np, os, sys, json
 from PIL import Image, ImageSequence
 from scipy import ndimage as N
@@ -49,37 +48,6 @@ def rim(f):   # the light line round the figure, as on the banner
     d=N.distance_transform_edt(f[...,3]<128); g=np.clip(2.6-d,0,1); a=f[...,3:]/255; r=f.copy(); r[...,:3]=f[...,:3]*a+CREAM*(1-a); r[...,3]=np.maximum(f[...,3],g*255); return r
 MATCH={'tali':0}   # how far the colours of the frames are pulled towards the banner
 TURNED={'oren':[4]}   # frames shown mirrored: the drawing arm comes down on the other side
-def intro():
-    for n in ONLY or IDS:
-        F=frames(f'{SRC}/intro-{n}.gif')
-        if n=='lumi': F[0]=np.array(Image.open(f'{SRC}/intro-lumi-first.webp').convert('RGBA')).astype(np.float32)
-        fig=size(figure(n),600,1000); A=fig[...,3]>128; E=F[-1]; ys,xs=np.where(E[...,3]>128); Y,X=np.where(A); best=None
-        k0=(Y.max()-Y.min())/(ys.max()-ys.min())
-        def fit(k,dx,dy): # share of overlap when the last frame lies on the figure
-            i=((Y-dy)/k).astype(int); j=((X-dx)/k).astype(int); ok=(i>=0)&(j>=0)&(i<E.shape[0])&(j<E.shape[1]); hit=(E[i[ok],j[ok],3]>128).sum(); return hit/(len(Y)+(E[...,3]>128).sum()*k*k-hit)
-        for st in(24,10,4,2): # coarse to fine
-            c=best or (0,k0,X.mean()-xs.mean()*k0,Y.mean()-ys.mean()*k0)
-            for k in np.linspace(c[1]*(1-st/250),c[1]*(1+st/250),5):
-                for dx in(-st,0,st):
-                    for dy in(-st,0,st):
-                        q=fit(k,c[2]+dx-(k-c[1])*xs.mean(),c[3]+dy-(k-c[1])*ys.mean())
-                        if best is None or q>best[0]: best=(q,k,c[2]+dx-(k-c[1])*xs.mean(),c[3]+dy-(k-c[1])*ys.mean())
-        q,k,dx,dy=best; print(n,'overlap %.3f scale %.3f'%(q,k)); src=fig[A][:,:3]; dst=E[E[...,3]>128][:,:3]
-        T=[np.interp(np.arange(256),np.percentile(dst[:,c],np.arange(0,101,4)),np.percentile(src[:,c],np.arange(0,101,4))) for c in range(3)] # same colours as the banner
-        z=1.0; P=[]
-        for i,f in enumerate(F):
-            for c in range(3): f[...,c]=(1-MATCH.get(n,.75))*f[...,c]+MATCH.get(n,.75)*T[c][np.clip(f[...,c],0,255).astype(int)]
-            if n=='tali': f=jade(f,[-.24,.19,.08])
-            l,c=N.label(f[...,3]>100); s=np.bincount(l.ravel()); s[0]=0; f[...,3]*=np.isin(l,[j for j in range(1,c+1) if s[j]>150])
-            f=np.pad(f,((6,6),(6,6),(0,0))); x0,y0=dx-6*k,dy-6*k
-            if i in TURNED.get(n,[]): f=f[:,::-1]; b=np.where(f[...,3]>128); x0=dx-6*k; foot=lambda q:np.where(q[-120:,:,3]>128)[1].mean(); x0+=(foot(np.pad(F[i],((6,6),(6,6),(0,0))))-foot(f))*k
-            f=rim(bleed(f)); ys2,xs2=np.where(f[...,3]>8); b=(xs2.min(),ys2.min(),xs2.max()+1,ys2.max()+1); P.append((f[b[1]:b[3],b[0]:b[2]],round(x0+b[0]*k,1),round(y0+b[1]*k,1)))
-        W=max(p[0].shape[1] for p in P); x=y=row=0; box=[]; S=np.zeros((4000,2040,4),np.float32)
-        for f,ox,oy in P:
-            h,w=f.shape[:2]
-            if x+w>2040: x=0; y+=row+2; row=0
-            S[y:y+h,x:x+w]=f; box.append([x,y,w,h,ox,oy]); x+=w+2; row=max(row,h)
-        put(f'{OUT}/intro-{n}.webp',S[:y+row],68); DATA.setdefault(n,{}).update(k=round(k,4),f=box)
 # Strokes that sway: (x,y,weight),(x,y,weight),...,radius. Strokes that stay stiff: the same without weights. lift: from here down to there the breath fades out. head: centre and size.
 W=dict(
  ilvara=dict(lift=(300,430),head=(362,120,86),sway=[[(265,235,.1),(110,330,.7),(45,520,1),70],[(300,150,0),(235,200,.4),35],[(405,140,0),(415,235,.35),26],[(225,500,0),(150,700,.7),(80,860,1),95],[(455,500,0),(500,700,.7),(530,850,1),65]],stiff=[[(255,460),(225,740),(210,960),48],[(395,460),(410,740),(440,960),48],[(362,150),62],[(120,215),(240,240),45]]),
@@ -127,11 +95,11 @@ def moves():
         S[y:y+h,x:x+w]=g; B[n][i]=[x,y,x+w,y+h,round(x+ax),round(y+ay)]; x+=w+6; row=max(row,h)
     p=f'{OUT}/anime-moves.webp'; T=S[:y+row+4]; al=np.clip(T[...,3:],0,255); T=np.concatenate([np.clip(T[...,:3]*255/np.maximum(al,1),0,255),al],-1); Image.fromarray(T.astype(np.uint8)).save(p,quality=72,method=4); print('moves',y+row,os.path.getsize(p)//1024,'KB'); DATA['moves']=B
 if __name__=='__main__':
-    WHAT=sys.argv[1:] or ['live','intro','weights','moves']; DONE={'eye' if q=='live' else q for q in WHAT}
+    WHAT=sys.argv[1:] or ['live','weights','moves']; DONE={'eye' if q=='live' else q for q in WHAT}
     for q in WHAT: globals()[q]()
     was=json.load(open(J)) if os.path.exists(J) else {}   # two runs side by side do not undo each other
     for n in IDS:
-        o=was.get(n,{}); o.update({k:v for k,v in DATA.get(n,{}).items() if ('eye' if k=='eye' else 'intro') in DONE}); was[n]=o
+        o=was.get(n,{}); o.update({k:v for k,v in DATA.get(n,{}).items() if k in DONE}); o.pop('f',None); o.pop('k',None); was[n]=o
     if 'moves' in DONE: was['moves']=DATA['moves']
     DATA=was; json.dump(DATA,open(J,'w')); M=DATA.get('moves',{}); js=lambda o:json.dumps(o,separators=(',',':'))
-    open(f'{here}/../prototype/portraitdata.js','w').write('// Written by art-source/anim.py: where the pictures of the living portraits (LIVE) and of the drawn movement (MOVES) lie on their sheets.\n// eye: [x,y,w,h on the 600 x 1000 figure, w,h in pixels]. k: size of a frame pixel on the figure. f: frames [x,y,w,h, where on the figure x,y]. MOVES: [box, point that stands on the ground or is the middle of the body]\nconst LIVE={\n'+',\n'.join(f' {n}:{js(DATA[n])}' for n in IDS if n in DATA)+' };\nconst MOVES={\n'+',\n'.join(f' {n}:{js(M[n])}' for n in IDS if n in M)+' };\n')
+    open(f'{here}/../prototype/portraitdata.js','w').write('// Written by art-source/anim.py: where the pictures of the living portraits (LIVE) and of the drawn movement (MOVES) lie on their sheets.\n// eye: [x,y,w,h on the 600 x 1000 figure, w,h in pixels]. MOVES: [box, point that stands on the ground or is the middle of the body]\nconst LIVE={\n'+',\n'.join(f' {n}:{js(DATA[n])}' for n in IDS if n in DATA)+' };\nconst MOVES={\n'+',\n'.join(f' {n}:{js(M[n])}' for n in IDS if n in M)+' };\n')

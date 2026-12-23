@@ -18,11 +18,16 @@ const shut=e=>g.stage&&(e.x<g.lo-6||e.x>g.hi+6)&&e.state==='enter'; // still beh
 const targets=()=>{ const L=[]; for(const e of g.mobs){ if(e.gone||shut(e))continue; if(e.mk.crystal)onto(e,()=>{ const c=crystal(); L.push({x:c[0],y:c[1],r:CR,k:'weak',cry:e.mk.crystal.by,e}); }); } for(const e of g.mobs)if(!e.gone&&!shut(e))for(const q of parts(e)){ q.e=e; L.push(q); } return L; };
 const near=(x,R)=>g.mobs.filter(e=>!e.gone&&!shut(e)&&Math.abs(e.x-x)<R);
 // Which enemy is in focus: it stays until it dies, gets far away, or another one is much closer
-function focus(){ const p=g.p,d=e=>Math.hypot(e.x-p.x,(e.y-p.y)*.6), L=g.mobs.filter(e=>!e.gone&&!shut(e)); if(!L.length)return; if(L.length===1){ g.b=L[0]; return; } const c=L.reduce((a,e)=>d(e)<d(a)?e:a); if(g.b.gone||!L.includes(g.b)||d(g.b)>800||d(c)<d(g.b)*.45)g.b=c; }
+// With the option "Aim at elites and bosses first" only the elites and bosses in sight count, as long as there is one.
+const ELITES=['precentor','marshal','cantrix'], isElite=e=>ELITES.includes(e.id)||BOSSES.some(b=>b.id===e.id&&b.id!=='dummy');
+function focus(){ const p=g.p,d=e=>Math.hypot(e.x-p.x,(e.y-p.y)*.6); let L=g.mobs.filter(e=>!e.gone&&!shut(e)); if(!L.length)return; if(g.lock){ const E=L.filter(e=>isElite(e)&&d(e)<950); if(E.length)L=E; } if(L.length===1){ g.b=L[0]; return; } const c=L.reduce((a,e)=>d(e)<d(a)?e:a); if(g.b.gone||!L.includes(g.b)||d(g.b)>800||d(c)<d(g.b)*.45)g.b=c; }
+// A Burst makes a servant stagger: it stands still for a moment and what it was about to do is off. An attack that already runs is not stopped. The shield of a Door is open for a while.
+const STAGGER={t:.8,wait:4,door:3};
+function stagger(b){ if(!g.stage||b.hp===null||b.gone||isElite(b)||b.id==='orb'||b.id==='dummy'||b.state==='enter')return; if(b.id==='door')b.broken=STAGGER.door; if(b.id==='herald'||(b.steady||0)>0||b.state in(BOSS[b.id].shape||{}))return; b.stun=STAGGER.t; b.steady=STAGGER.wait; if(b.state==='tele'){ b.state='idle'; b.t=b.full=.4; b.ask=null; g.plan=(g.plan||[]).filter(q=>q.e!==b); } }
 // An enemy with health is beaten. BOSS[id].die may show something and return the seconds until it disappears.
 function beaten(e){ e.gone=1; e.hp=0; e.state='gone'; e.t=0; for(const k in e.mk)e.mk[k]=null; g.kills=(g.kills||0)+1; const B=BOSS[e.id]; e.left=B.die?B.die(e)||0:0; if(!B.die){ const c=onto(e,bossMid); burst(c.x,c.y,'#ffe08a',14,420); sfx('pop'); } }
 function updateEnemies(dt){ g.mt=(g.mt||0)+dt; for(const e of g.mobs.slice())if(e.gone){ e.t+=dt; e.left-=dt; }else onto(e,()=>updateBoss(dt)); if(g.mobs.some(e=>e.gone&&e.left<=0)){ g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } }
-function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.hard].speed; b.flash-=dt; b.squash*=1-dt*9; b.t-=dt; if(!B.step)return; if(b.walkin>0)return walkIn(b,dt); // stage.js
+function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.hard].speed; b.flash-=dt; b.squash*=1-dt*9; if(b.broken>0)b.broken-=dt; if(b.steady>0)b.steady-=dt; if(b.stun>0){ b.stun-=dt; return; } b.t-=dt; if(!B.step)return; if(b.walkin>0)return walkIn(b,dt); // stage.js
   const fly=(tx,ty,q=1)=>{ b.vx+=(clamp((tx-b.x)*1.8,-330*q,330*q)-b.vx)*dt*4; b.vy+=(clamp((ty-b.y)*2.4,-300*q,300*q)-b.vy)*dt*4; b.x+=b.vx*dt; b.y+=b.vy*dt; };
   B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly}); foretell(b);
   // walking or jumping through the boss is safe; only its body attacks hurt
@@ -32,5 +37,5 @@ function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(
 function flashOver(b,all){ all(); if(b.flash>0){ G.globalCompositeOperation='lighter'; G.globalAlpha=.4; all(); G.globalAlpha=1; G.globalCompositeOperation='source-over'; } }
 const drawBoss=(b,t)=>BOSS[b.id].draw(b,t);
 // Health over small enemies; a boss with health gets a bar at the top of the screen (hud.js)
-function drawHp(b){ if(b.hp===null||BOSS[b.id].big||b.hp>=b.max)return; const w=Math.min(110,46+b.max*.08),y=b.y+BOSS[b.id].top+18; paint1(INK,()=>G.rect(b.x-w/2-3,y-3,w+6,12)); paint1('#4a2230',()=>G.rect(b.x-w/2,y,w,6)); paint1('#ff6b5c',()=>G.rect(b.x-w/2,y,w*b.hp/b.max,6)); }
+function drawHp(b,t=0){ if(b.stun>0)for(let i=0;i<3;i++){ const a=t*5+i*TAU/3; shape('#ffd23f',star4(b.x+Math.cos(a)*34,b.y+BOSS[b.id].top+34+Math.sin(a)*9,9,a,.36),2.4); } if(b.hp===null||BOSS[b.id].big||b.hp>=b.max)return; const w=Math.min(110,46+b.max*.08),y=b.y+BOSS[b.id].top+18; paint1(INK,()=>G.rect(b.x-w/2-3,y-3,w+6,12)); paint1('#4a2230',()=>G.rect(b.x-w/2,y,w,6)); paint1('#ff6b5c',()=>G.rect(b.x-w/2,y,w*b.hp/b.max,6)); }
 function drawFoe(f,t){ if(ART.ready)BOSS[f.by].foe(f,t); else paint1('#8d4dbf',oval(0,0,f.r)); }

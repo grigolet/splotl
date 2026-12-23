@@ -28,7 +28,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
-  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e); }); const top=b.y+BOSS[b.id].top;
+  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); }); const top=b.y+BOSS[b.id].top;
   if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t); if(g.c==='over'&&g.goo>.2&&b.id!=='none'){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t));
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
@@ -54,5 +54,5 @@ function drawEnds(t){ for(const[x,d]of[[0,-1],[W,1]]){ const k=clamp(1-(Math.abs
     for(let i=0;i<5;i++){ const y=FLOOR-((i*70+(still?0:t*60))%330); alpha(k*.8,()=>paint1('#ffffff',star4(x+d*4,y,7,0,.4))); } } }
 // Health over the head of the hero on the field, and below it the next charged shot
 function heroBar(p){ if(p.ko>0)return; const m=me(),w=78,x=p.x-w/2,y=p.y-gunH(p)-74+(p.duck||0)*4,k=clamp(m.hp/m.max,0,1),c=k>.6?'#a8e04a':k>.3?'#ffc12e':'#ff5c5c'; m.lag=Math.max(k,(m.lag??k)-.012);
-  paint1(INK,()=>G.rect(x-3,y-3,w+6,15)); paint1('#3a3550',()=>G.rect(x,y,w,9)); paint1('#ffffff',()=>G.rect(x,y,w*m.lag,9)); paint1(c,()=>G.rect(x,y,w*k,9)); for(let i=1;i<10;i++)paint1(INK,()=>G.rect(x+w*i/10-.8,y,1.6,9));
+  paint1(INK,()=>G.rect(x-3,y-3,w+6,15)); paint1('#3a3550',()=>G.rect(x,y,w,9)); paint1('#ffffff',()=>G.rect(x,y,w*m.lag,9)); paint1(c,()=>G.rect(x,y,w*k,9)); if(m.guard>0)paint1('#dffff0',()=>G.rect(x,y,w*Math.min(1,m.guard/m.max),4)); for(let i=1;i<10;i++)paint1(INK,()=>G.rect(x+w*i/10-.8,y,1.6,9));
   const q=charge(m); if(reloading(m)){ const k=1-m.load/m.w.load; paint1(INK,()=>G.rect(x-3,y+12,w+6,8)); paint1('#4a4358',()=>G.rect(x,y+12,w,5)); paint1('#ffffff',()=>G.rect(x,y+12,w*k,5)); } else if(m.w.every||m.w.hits||countsUp(m.w)){ paint1(INK,()=>G.rect(x-3,y+12,w+6,7)); paint1('#3a2030',()=>G.rect(x,y+12,w,4)); if(q>0)paint1(loaded(m)?'#ffd23f':g.w.lite,()=>G.rect(x,y+12,w*Math.min(1,q),4)); } }

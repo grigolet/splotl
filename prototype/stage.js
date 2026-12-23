@@ -1,11 +1,11 @@
 // Stages: run, fight in an arena, run on. A stage is data; everything below the table works for any stage.
-// w: width of the world. target: seconds for the third star. boss: which one waits at the end, hp: its health. place: scenery (places.js). music: track (sound.js). won: the last words.
+// w: width of the world. target: seconds for the third star. boss: which one waits at the end, hp: its health. place: scenery (places.js). music: track (sound.js).
 // heal: where a quiet light stands, one or several. scenes: {name, lo, hi, way, waves, layout, props, tint}
 //   lo, hi: the arena. way: who waits before it, [[hero x that calls them, id, how, extra], ...]. waves: [[id, how, extra], ...]
 //   how: 'L' or 'R' = walks in from that side, a number 0..1 = falls in at that share of the arena. extra: any field of the enemy (hp, now: attacks at once)
 //   layout: platforms [x from lo, y, w, h]. props: things behind the platforms [kind, x from lo, size]. tint: [colour, strength] of the light
 // Chapter 1 was decided by the council: docs/council/round14/decision.md
-const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:100, place:'quay', won:'The quay is yours', heal:[4230], scenes:[
+const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, tough:1.7, target:95, place:'quay', heal:[4230], scenes:[
   { name:'Slipway', lo:820, hi:2220, tint:['#ffb060',0], way:[[330,'skid',.0,{x:1040}],[470,'skid',.0,{x:1330}]],
     waves:[[['skid','R'],['skid','R'],['skid','L']],[['skid','L'],['skid','R'],['chime',.5],['skid','R']]],
     layout:[[-330,440,190,40],[190,416,220,46],[990,416,220,46]], props:[['post',-560,1],['post',-120,1],['post',1530,1],['arch',700,1]] },
@@ -16,7 +16,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:10
     waves:[[['door','R']],[['door','L'],['piper','R'],['skid','R'],['skid','L']],[['precentor',.72]]],
     layout:[[-290,430,190,40],[230,416,220,46],[950,416,220,46],[600,270,200,40]], props:[['pipes',120,1.15],['pipes',520,1],['pipes',860,1.25],['pipes',1240,.9],['post',-90,1]] } ] },
 
- causeway:{ name:'The Lantern Causeway', sub:'Stage 2', w:6160, target:125, place:'causeway', music:'causeway', won:'The market opens again', heal:[4230], scenes:[
+ causeway:{ name:'The Lantern Causeway', sub:'Stage 2', w:6160, tough:1.8, target:110, place:'causeway', music:'causeway', heal:[4230], scenes:[
   { name:'Lantern Gate', lo:820, hi:2220, tint:['#ff9a5a',.0], way:[[380,'skid','R',{x:900}],[560,'vane','R',{x:1250}]],
     waves:[[['censer','R'],['skid','L']],[['censer','L'],['skid','R'],['skid','L'],['piper','R']]],
     layout:[[-330,430,200,40],[120,430,260,46],[570,330,260,46],[1020,430,260,46]], props:[['lanternpole',-420,1],['festarch',640,1],['stall',250,1],['lanternpole',1180,1],['stall',1560,1]] },
@@ -27,7 +27,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:10
     waves:[[['door','R'],['censer','L']],[['vane',.5],['piper','L'],['censer','R'],['skid','R']],[['cantrix',.68]]],
     layout:[[-290,430,190,40],[150,430,240,46],[1010,430,240,46],[580,330,240,46]], props:[['lanternpole',-300,1],['festarch',700,1.05],['stall',1180,1],['lanternpole',80,1]] } ] },
 
- foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:1.3, target:160, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
+ foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:2.5, target:165, place:'foundry', music:'foundry', heal:[2420,4230], scenes:[
   { name:'Slag Pit', lo:820, hi:2220, tint:['#ff5a30',.0], way:[[420,'mortar','R',{x:1150}]],
     waves:[[['mortar','R'],['door','L']],[['herald','R'],['skid','R'],['skid','L'],['piper','R']],[['precentor',.7],['herald','L']]],
     layout:[[-320,430,190,40],[190,416,220,46],[990,416,220,46],[600,300,200,40]], props:[['anvil',-330,1],['ladle',60,1],['anvil',1180,1],['mould',1530,1]] },
@@ -38,7 +38,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:10
     waves:[[['marshal','R'],['piper','L'],['vane',.5]],[['cantrix',.7],['precentor',.25]],[['marshal','L'],['mortar','R'],['herald','R']]],
     layout:[[-290,430,190,40],[130,420,240,46],[1030,420,240,46],[580,310,240,46]], props:[['ladle',-300,1],['mould',60,1],['anvil',720,1],['mould',1340,1]] } ] },
 
- ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, tough:1.15, target:130, place:'ramparts', music:'ramparts', won:'The walls stand', heal:[5330], scenes:[
+ ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, tough:2, target:130, place:'ramparts', music:'ramparts', heal:[5330], scenes:[
   { name:'Banner Walk', lo:1240, hi:2640, tint:['#4a6ad0',.0], way:[[300,'skid','R',{x:760}],[420,'vane','R',{x:980}],[700,'piper','R',{x:1300}],[860,'skid','L',{x:800}]],
     waves:[[['door','R'],['mortar','L']],[['vane',.35],['vane',.65],['piper','R'],['skid','L']]],
     layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[['brazier',-820,1],['standard',-420,1],['brazier',90,1],['alarmbell',700,1],['brazier',1310,1]] },
@@ -49,7 +49,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:10
     waves:[[['door','R'],['door','L'],['mortar','R']],[['herald','L'],['censer','R'],['vane',.5],['piper','L']],[['marshal','R'],['herald','L']]],
     layout:[[-290,430,190,40],[150,420,230,46],[1020,420,230,46],[590,300,220,40]], props:[['brazier',-250,1],['standard',120,1],['brazier',480,1],['brazier',920,1],['standard',1280,1]] } ] },
 
- gate:{ name:'The Old Stone', sub:'Boss', w:1760, target:105, place:'gate', music:'gate', boss:'monolith', hp:15000, won:'The old stone sleeps', scenes:[
+ gate:{ name:'The Old Stone', sub:'Boss', w:1760, target:120, place:'gate', music:'gate', boss:'monolith', hp:20000, scenes:[
   { name:'The Sea Gate', lo:0, hi:1760, tint:['#7a5ae0',0], way:[], waves:[[['boss']]], layout:[], props:[['runestone',150,1],['dolmen',620,1],['wreck',1180,1],['runestone',1590,1]] } ] } }; // one screen wide: the Monolith measures its attacks from the edges of the world
 // The boss brings the platforms of its own arena
 { const G1=LEVELSRC.gate.scenes[0]; G1.layout=BOSS.monolith.layout.map(q=>[...q]); }
@@ -73,16 +73,16 @@ const play=()=>save.mode==='stage'?startStage():start(), again=()=>g.stage&&g.st
 const seat=()=>{ const n=g.stage.none,p=g.p; n.x=p.x+p.face*420; n.y=p.y-70; g.b=n; }; // the stand-in walks ahead of the hero
 const nobody=()=>!g.mobs.some(e=>!e.gone);
 const unseen=()=>!g.mobs.some(e=>!e.gone&&!shut(e));
-const TOUGH=5; // health of the servants times this: heroes got much stronger with the attributes
-function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH*(S.L.tough||1)});
+const TOUGH=5, ELITE=1.25; // health of the servants times this, and of the elites again. Each stage has its own factor on top: tough
+function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH*(ELITES.includes(id)?ELITE:1)*(S.L.tough||1)});
   e.state='enter'; e.f=-side; if(id==='chime'){ e.tx=x||c; e.x=e.tx; e.y=-190; e.drop=1; } else if(drop){ e.tx=e.x=x; e.y=-210; e.drop=1; } else { e.x=S.phase==='walk'?x+520:c+side*out; e.tx=x||(side<0?A.lo+110+rnd(70):A.hi-110-rnd(70)); } g.mobs.push(e); return e; }
 // The boss walks in. While it does, walkIn moves it instead of its own step. BOSS[id].enter(b,k,dt) may do it more beautifully (k: 0 to 1).
 const WALKIN=2.4;
-function callBoss(){ const S=g.stage,L=S.L,id=L.boss,A=S.L.scenes[S.i],e=enemy(id,{hp:L.hp*TOUGH}); e.home=Math.min(A.hi-340,A.lo+1160); e.x=A.hi+260; e.walkin=WALKIN; g.mobs.push(e); g.msg={t:2.2,s:bossName(e)}; cue('bell3'); shake(8); return e; }
+function callBoss(){ const S=g.stage,L=S.L,id=L.boss,A=S.L.scenes[S.i],e=enemy(id,{hp:L.hp*TOUGH}); e.home=Math.min(A.hi-340,A.lo+1160); e.x=A.hi+260; e.walkin=WALKIN; g.mobs.push(e); cue('bell3'); shake(8); return e; }
 function walkIn(b,dt){ const k0=1-b.walkin/WALKIN; b.walkin=Math.max(0,b.walkin-dt); const k=1-b.walkin/WALKIN,B=BOSS[b.id],A=g.stage.L.scenes[g.stage.i]; if(B.enter)B.enter(b,k,dt); else { const at=q=>A.hi+260+(b.home-A.hi-260)*(1-(1-q)**1.6); b.x=at(k); b.walk+=dt*11; b.f=-1; if((k*6|0)!==(k0*6|0)){ shake(5); dust(b.x,6,240); } } if(b.walkin<=0){ b.walkin=0; b.state='idle'; b.t=.9; } }
 // Everyone who still stands gets back to 60% health, and the fallen come back
 function mendAll(k=.6){ for(const m of g.team){ if(m.dead){ m.dead=false; m.hp=0; } m.hp=Math.max(m.hp,Math.round(m.max*k)); } g.msg={t:1.6,s:'The light mends your team'}; cue('gate'); if(!sim){ burst(g.p.x,g.p.y-40,'#ffe08a',20,420); nova&&ring(g.p.x,g.p.y-40,150,'#fff0b8',.5); } }
-function lockArena(){ const S=g.stage,A=S.L.scenes[S.i],c=S.cam; S.phase='glide'; S.t=0; S.wave=-1; S.locked=1; S.shut=g.t; g.lo=A.lo; g.hi=A.hi; c.x0=c.x; c.v0=c.v; c.k=0; g.msg={t:1.5,s:A.name}; cue('gate'); S.way=99;
+function lockArena(){ const S=g.stage,A=S.L.scenes[S.i],c=S.cam; S.phase='glide'; S.t=0; S.wave=-1; S.locked=1; S.shut=g.t; g.lo=A.lo; g.hi=A.hi; c.x0=c.x; c.v0=c.v; c.k=0; cue('gate'); S.way=99;
   for(const e of g.mobs)if(!e.gone&&e.state!=='enter'&&(e.x<g.lo+30||e.x>g.hi-30)){ e.state='enter'; e.drop=0; e.tx=clamp(e.x,g.lo+90,g.hi-90); } else if(e.state==='enter')e.tx=clamp(e.tx,g.lo+90,g.hi-90); }
 function openGate(){ const S=g.stage,L=S.L,p=g.p; cue('bell'+Math.min(4,S.i)); cue('gate'); S.locked=0; S.opened=g.t; S.openX=[g.lo,g.hi]; S.cam.soft=1.25; S.look=0; shake(5); S.phase='walk'; S.t=0; S.i++; S.way=0; S.from=p.x; g.hi=L.scenes[S.i].hi; if(!sim)for(let i=0;i<16;i++)bit(S.openX[1],FLOOR-rnd(420),rnd(200,-200),-rnd(120),i%2?'#ffe08a':'#ffffff',rnd(10,5),.7);
   stageCheck={level:L.id,i:S.i,healed:S.healed,src:{...g.src},team:g.team.map(m=>({id:m.id,hp:m.hp,en:m.en}))}; for(const k of['t','falls','taken','hits','bursts','doubles','ults','dodges','score'])stageCheck[k]=g[k]; }
@@ -96,7 +96,7 @@ function updateStage(dt){ if(g.stage.L.school)return updateSchool(dt); const S=g
   else if(S.phase==='glide'){ if(S.t>GLIDE*.85){ S.phase='fight'; S.t=0; S.wait=0; } }
   else if(S.phase==='fight'){ if(!S.queue.length&&S.wait<=0&&nobody()){ if(++S.wave<A.waves.length){ const w=A.waves[S.wave],boss=w[0][0]==='boss'; S.queue=w.slice(); S.wait=S.wave?.7:.1; if(boss){ S.wait=2.6; S.toll=0; } S.t=0; } else { S.phase='calm'; S.t=0; } }
     if(S.toll!==undefined&&S.toll<3&&S.t>.35+S.toll*.75){ cue('bell'+S.toll++); shake(4+S.toll*2); for(const r of[180,330])ring((A.lo+A.hi)/2,200,r,'#ecc8ff',.8); } }
-  else if(S.phase==='calm'){ for(const f of g.foes)burst(f.x,f.y,'#ecc8ff',4,150); g.foes=[]; const last=S.i===L.scenes.length-1; if(!last&&S.t>.6)openGate(); else if(last){ if(S.t>.5&&!S.won){ S.won=1; cue('bell4'); g.msg={t:2.4,s:L.won}; } if(S.t>2.4)g.done=1; } }
+  else if(S.phase==='calm'){ for(const f of g.foes)burst(f.x,f.y,'#ecc8ff',4,150); g.foes=[]; const last=S.i===L.scenes.length-1; if(!last&&S.t>.6)openGate(); else if(last){ if(S.t>.5&&!S.won){ S.won=1; cue('bell4'); } if(S.t>2.4)g.done=1; } }
   if(unseen())seat(); }
 
 /* ---------- the camera ---------- */

@@ -49,7 +49,7 @@ function faceBtn(q,i,t,label){ const m=g.team[i],on=i===g.a&&!m.dead,K=HEROES[m.
   else if(m.en>=ENERGY)shape('#ffd23f',star4(q.x+r*.82,q.y-r*.8,15+Math.sin(t*7)*2,t,.36),2.6);
   hpBar(q.x-r,q.y+r*.84,r*2,15,m); if(label)text(label,q.x-r*.78,q.y-r*.42,23,'#fff'); }
 // Health in notches of 10
-function hpBar(x,y,w,h,m){ const k=m.hp/m.max,n=Math.round(m.max/10); paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#3a3550',()=>G.rect(x,y,w,h)); if(k>0){ const c=k>.6?'#7ed321':k>.3?'#ffc12e':'#ff5c5c'; paint1(c,()=>G.rect(x,y,w*k,h)); G.globalAlpha*=.35; paint1('#ffffff',()=>G.rect(x,y,w*k,h*.36)); G.globalAlpha/=.35; } if(w/n>9)for(let i=1;i<n;i++)paint1(INK,()=>G.rect(x+w*i/n-1,y,2,h)); }
+function hpBar(x,y,w,h,m){ const k=m.hp/m.max,n=Math.round(m.max/10); paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#3a3550',()=>G.rect(x,y,w,h)); if(k>0){ const c=k>.6?'#7ed321':k>.3?'#ffc12e':'#ff5c5c'; paint1(c,()=>G.rect(x,y,w*k,h)); G.globalAlpha*=.35; paint1('#ffffff',()=>G.rect(x,y,w*k,h*.36)); G.globalAlpha/=.35; } if(m.guard>0)paint1('#dffff0',()=>G.rect(x,y,w*Math.min(1,m.guard/m.max),h*.42)); if(w/n>9)for(let i=1;i<n;i++)paint1(INK,()=>G.rect(x+w*i/n-1,y,2,h)); }
 // The portrait Mend would heal right now: only while Tali fights and her skill is ready
 const mendGlow=()=>me().id==='tali'&&me().cd<=0&&g.p.ko<=0?mendFor():null;
 /* ---------- the ultimate of a waiting hero: one tap brings her in and starts it ---------- */
@@ -62,7 +62,7 @@ const LAYERC=['#e8333c','#f0662e','#f5a02e','#e8c832','#9fd142','#3fbf7a','#2fb6
 const barOf=b=>b.hp!==null?b.max:pick(BOSSES,b.id).bar, bossLeft=b=>b.hp!==null?b.hp:barOf(b)-g.score;
 const bossNow=()=>g.pvp?null:g.stage?g.mobs.find(e=>BOSS[e.id].big&&e.hp!==null&&!e.gone)||null:g.b.id==='none'?null:g.b;
 // Narrow, close to the top edge. Its marks stand in a row below it, not on the boss (view.js leaves them out there).
-function bossBar(t){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bossLeft(b),lay=all/10,w=Math.min(420,hw*.3),h=11,x=hw/2-w/2,y=g.stage?80:58; b.lag=b.lag===undefined||b.lag<left?left:b.lag; if(b.lag-left>lay*2.5)b.lag=left+lay*2.5; b.hold=b.seenLeft===left?(b.hold||0)+1:0; b.seenLeft=left; b.lag=Math.max(left,b.lag-(b.lag-left)*(b.hold>14?.12:.018)-lay*.0012);
+function bossBar(t){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bossLeft(b),lay=all/10,w=Math.min(420,hw*.3),h=11,x=hw/2-w/2,y=g.stage?80:58; spots.push({x:x-70,y:y-16,w:w+110,h:h+24,kind:'foe',id:b.id}); b.lag=b.lag===undefined||b.lag<left?left:b.lag; if(b.lag-left>lay*2.5)b.lag=left+lay*2.5; b.hold=b.seenLeft===left?(b.hold||0)+1:0; b.seenLeft=left; b.lag=Math.max(left,b.lag-(b.lag-left)*(b.hold>14?.12:.018)-lay*.0012);
   const gold=left<=0, pos=v=>{ const q=((v%lay)+lay)%lay; return q/lay; }, n=gold?Math.floor(-left/lay)+1:Math.ceil(left/lay), k=left>0&&pos(left)===0?1:pos(left), c=gold?(n%2?'#ffd23f':'#ff9d2e'):LAYERC[Math.min(9,n-1)], under=gold?(n%2?'#ff9d2e':'#ffd23f'):n>1?LAYERC[n-2]:'#2b2234';
   paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1(under,()=>G.rect(x,y,w,h)); G.globalAlpha*=.38; paint1('#1c1420',()=>G.rect(x,y,w,h)); G.globalAlpha/=.38;
   const lagN=gold?0:Math.ceil(b.lag/lay), z=lagN>n?1:Math.max(k,pos(b.lag)||k); paint1('#fff7e9',()=>G.rect(x+w*k,y,w*Math.max(0,z-k),h)); paint1(c,()=>G.rect(x,y,w*k,h)); G.globalAlpha*=.32; paint1('#ffffff',()=>G.rect(x,y,w*k,h*.34)); G.globalAlpha/=.32; paint1('#ffffff',()=>G.rect(x+w*k-2,y,3,h));
@@ -71,15 +71,17 @@ function bossBar(t){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bo
 
 /* ---------- a tap on a square or a mark says what it is ---------- */
 let spots=[], info=null; // spots: where they were drawn in this picture. info: what is explained at the moment
-const ATTR={atk:'ATK',dmg:'DMG',cr:'Crit Rate',cd:'Crit DMG',pen:'DEF Pen',rof:'Fire Rate',close:'Close DMG',long:'Long DMG',vul:'Vulnerable'};
+const ATTR={atk:'ATK',dmg:'DMG',cr:'Crit Rate',cd:'Crit DMG',pen:'DEF Pen',rof:'Fire Rate',close:'Close DMG',long:'Long DMG',vul:'Vulnerable'}, LOST={xpen:'PEN RES',xcr:'CRIT RES',xcd:'CRIT DMG RES'};
 const FXMORE={ moon:()=>g.shield>0?'Shield: blocks 1 hit.':'', full:()=>`+${N.full.regen} HP per second on the field.`, hour:()=>`${g.dream>0?`Enemies ${pc(N.hour.slow)} slower. `:''}Wound and Haunt x${N.hour.twice}.`, night:()=>g.sleep>0?'Enemies asleep.':'', reign:()=>g.sword?`Sword: ${pc(N.decree.tick)} of ATK per second.`:'', blaze:()=>g.noon?`Sun: ${pc(N.noon.tick)} of ATK per second.`:'', ward:()=>`+${N.mend.regen} HP per second on the field.`, haven:()=>`${pc(N.haven.cut)} less damage taken.` };
 // [title, who it is for and how much]
-function explain(kind,id){ if(kind==='mark'){ const m=bossNow()&&bossNow().mk[id],M=MARKS[id]; return m?[M.name+(M.max>1?` ${m.n} of ${M.max}`:''),M.simple]:null; }
+const foeWords=id=>{ const E=FOES[id]||FOEMOB; return[`DEF ${E.def}`,...[['PEN RES',E.rpen],['CRIT RES',E.rcr],['CRIT DMG RES',E.rcd]].filter(q=>q[1]).map(([n,v])=>n+' '+pc(v))]; }; // what is zero is left out
+function explain(kind,id){ if(kind==='foe')return[(BOSSES.find(o=>o.id===id)||BOSS[id]).name,foeWords(id).join(', ')+'.']; if(kind==='mark'){ const m=bossNow()&&bossNow().mk[id],M=MARKS[id]; return m?[M.name+(M.max>1?` ${m.n} of ${M.max}`:''),M.simple]:null; }
   if(!(g[id]>0))return null; const E=EFF[id],n=E.stack?g.st[id]||1:1, add=id==='focus'?(me().id==='rhea'?N.first:weapon('day').pas[1]):E.add, who=E.by?HEROES[E.by]:null, name=who?(E.icon[0]==='u'?who.ult:who.skill)[0]+', '+who.name:E.gun?weapon(E.gun).pas[0]+', '+weapon(E.gun).name:pick(CORES,E.core).name+' core';
-  const L=Object.entries(add).filter(([k])=>ATTR[k]).map(([k,v])=>`${ATTR[k]} +${pc(v*n)}`).join(', '); return[name,`${add.vul?'Enemies':E.self?who.name:E.by?'Team':HEROES[me().id].name}: ${L}. ${FXMORE[id]?FXMORE[id]():''}`.trim()]; }
+  const all=E.talent&&knows(E.by,E.talent[0])?Object.entries(E.talent[1]).reduce((o,[k,v])=>({...o,[k]:(o[k]||0)+v}),{...add}):add, L=[...Object.entries(all).filter(([k])=>ATTR[k]).map(([k,v])=>`${ATTR[k]} +${pc(v*n)}`),...Object.entries(all).filter(([k])=>LOST[k]).map(([k,v])=>`${LOST[k]} -${pc(v)}`),...E.note?[E.note]:[]].join(', ');
+  return[name,`${add.vul||add.xcr||add.xcd||add.xpen?'Enemies':E.self?who.name:E.by?'Team':HEROES[me().id].name}: ${L}. ${FXMORE[id]?FXMORE[id]():''}`.trim()]; }
 function tapInfo(x,y){ const q=spots.find(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h); if(!q)return false; info=info&&info.id===q.id?null:{...q,end:performance.now()+4500}; sfx('swap'); return true; }
 const wrap=(s,n)=>{ const L=['']; for(const w of s.split(' ')){ if((L[L.length-1]+' '+w).trim().length>n)L.push(''); L[L.length-1]=(L[L.length-1]+' '+w).trim(); } return L; };
-function drawInfo(){ if(!info)return; const e=performance.now()<info.end&&explain(info.kind,info.id); if(!e){ info=null; return; } const L=wrap(e[1],46),w=Math.max(e[0].length*11.5,...L.map(s=>s.length*9.6))+34,h=36+L.length*22, x=clamp(info.x+info.w/2-w/2,10,hw-w-10), y=info.kind==='mark'?info.y+info.h+6:info.y-h-4;
+function drawInfo(){ if(!info)return; const e=performance.now()<info.end&&explain(info.kind,info.id); if(!e){ info=null; return; } const L=wrap(e[1],46),w=Math.max(e[0].length*11.5,...L.map(s=>s.length*9.6))+34,h=36+L.length*22, x=clamp(info.x+info.w/2-w/2,10,hw-w-10), y=info.kind!=='fx'?info.y+info.h+6:info.y-h-4;
   paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#262338',()=>G.rect(x,y,w,h)); paint1(info.kind==='mark'?MARKS[info.id].col:'#ffd23f',()=>G.rect(x,y,w,4)); text(e[0],x+17,y+27,23,'#ffe9a8','left'); L.forEach((s,i)=>text(s,x+17,y+50+i*22,19,'#fff','left')); }
 
 /* ---------- everything that is active, in a row at the bottom ---------- */
