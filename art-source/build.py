@@ -34,7 +34,7 @@ def run(style,name):
         return
     if name in('rhea','oren','tali'):   # plain cloth needs a little more colour to stand out from the cool scenery
         c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); a[...,:3]=np.clip(m+(c-m)*1.3,0,255).astype(np.uint8)
-    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','bell','mobs','fx','skillfx','arsenal','arsenal2'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
+    hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','bell','mobs','mobs2','fx','skillfx','arsenal','arsenal2'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
     if hero:
         cols=set()
         for i,q in items:   # a part belongs to the cell its middle is in, so a part may consist of several pieces
@@ -42,6 +42,6 @@ def run(style,name):
         assert len(cols)==10,(style,name,cols)
     else:
         for i,s in items: m=l[s]==i; b[s][m]=a[s][m]
-    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal','arsenal2') else 3 if name in('fx','skillfx') else 2 if name=='mobs' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal','arsenal2') else .45 if name=='mobs' else .6 if name in('crab','gulp','monolith','bell') else .75 if name=='skillfx' else .5),p)
+    save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal','arsenal2') else 3 if name in('fx','skillfx') else 2 if name=='mobs' else 3 if name=='mobs2' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal','arsenal2') else .45 if name=='mobs' else .6 if name=='mobs2' else .6 if name in('crab','gulp','monolith','bell') else .75 if name=='skillfx' else .5),p)
 if __name__=='__main__':
-    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali arsenal arsenal2 icons2 full-rhea full-oren full-tali crab gulp monolith bell mobs skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith boss-bell'.split()]: run(*q.split('/'))
+    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali arsenal arsenal2 icons2 full-rhea full-oren full-tali crab gulp monolith bell mobs mobs2 skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith boss-bell'.split()]: run(*q.split('/'))
