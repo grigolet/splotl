@@ -334,7 +334,18 @@ You asked to improve what exists before adding more.
 - **Stances, flames, sparks, kick:** `STANCE`, `RECOIL`, `stand` in cutout.js, `PUNCH` in punch.js. Council: `docs/council/round16/`.
 - **Hanging in the air:** Rhea and Oren stop falling while they throw (`HANG` in player.js, `p.hang`). A dash or a hit ends it.
 - **Films:** the camera flies now. Rhea has a new painting: fists up, torn cape, no salute, no badge. The hero page shows the whole figure.
-- **Voices:** hero page calm and never louder than the music (`CALM`); at an ultimate two times out of three a cry of rage without words from the model for sound effects (`CRY`), else a sentence.
+- **Voices:** hero page calm and never louder than the music (`CALM`); at an ultimate two times out of three a cry of rage without words from the model for sound effects (`CRY`), else a sentence. (Replaced in round 17.)
+
+## Round 17: names shouted, leaps, a victory pose, weapons on show
+
+- **Ultimates:** the hero shouts the name of the ultimate (`NAMES` in `orders.py`, `NAMED` in `build.py`). The cries without words of round 16 sounded like fear and are gone.
+- **Films** run 1.45 to 3 times as fast where little happens (`build.py` in `art-source/films/`), about 2.3 s instead of 4. On a tall panel (PC) the film was not high enough and its top rows were stretched upward: those were the stripes. It fills the panel now, then the camera pulls back to the whole figure (`PULL` in portraits.js).
+- **Jump** (`AIR`, `airPose` in moves.js): first jump a wide leap, second jump knees up and a somersault when nobody shoots.
+- **Victory** (`triumph.js`): the hero takes a pose and the living team lands beside them, before the big word. Used by stages, 60-second stages, bosses and Versus.
+- **Cores:** Siege (ATK), Arsenal (Ammo), Banner (Team ATK), Supply (Ammo for the team). New attributes `tatk` and `mag`; twelve sets now.
+- **Weapons on show** (`showcase.js`): small ones hover and shine, the chosen one floats over a stand among its own shots.
+- **60 seconds:** stages 1-3, 1-5 and 2-3 have 8 to 17 % tougher enemies. Bosses unchanged.
+- **Progress:** only planned. Council and proposal: `docs/council/round17/proposal.md`.
 
 ## Next, depending on your feedback
 

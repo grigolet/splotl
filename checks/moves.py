@@ -7,7 +7,7 @@ URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'); O=sys.argv[1
 ONLY=arg(2,'ilvara nyra lumi rhea oren tali'.split()); BW,BH=250,230
 Q={'turn':('',[.01,.035,.06,.085,.11,.14,.18,.25],'input.x=-1'),'turn running':('input.x=1;step(.5)',[.01,.035,.06,.085,.11,.14,.2,.3],'input.x=-1'),
  'start':('',[.02,.05,.09,.14,.2,.27,.35,.45],'input.x=1'),'stop':('input.x=1;step(.6)',[.01,.03,.06,.09,.13,.18,.26,.4],'input.x=0'),
- 'jump':('input.x=1;step(.3)',[.02,.06,.13,.25,.4,.52,.6,.7],'input.jump=true;input.jumpHeld=true'),'land':('input.jump=true;input.jumpHeld=true;step(.62)',[.02,.05,.08,.11,.15,.19,.25,.35],''),
+ 'jump':('input.x=1;step(.3)',[.02,.06,.13,.25,.4,.52,.6,.7],'input.jump=true;input.jumpHeld=true'),'jump twice':('input.x=1;step(.3);input.jump=true;input.jumpHeld=true;step(.3)',[.02,.07,.13,.19,.25,.32,.45,.65],'input.jump=true'),'jump backwards':('input.x=-1;input.fire=true;input.aim=0;step(.2)',[.02,.06,.13,.25,.4,.52,.6,.7],'input.jump=true;input.jumpHeld=true'),'land':('input.jump=true;input.jumpHeld=true;step(.62)',[.02,.05,.08,.11,.15,.19,.25,.35],''),
  'hit':('',[.01,.04,.08,.12,.18,.25,.32,.42],'hurt(20,g.p.x+90)'),'fall':('',[.03,.1,.18,.3,.42,.5,.6,.9],'hurt(999,g.p.x+90)'),
  'skill running':('input.x=1;step(.3)',[.03,.09,.15,.2,.28,.4,.5,.62],'useSkill()'),'skill air':('input.jump=true;input.jumpHeld=true;step(.14)',[.03,.09,.15,.2,.28,.36,.44,.55],'useSkill()'),
  'ult running':('input.x=1;step(.25)',[.05,.15,.3,.44,.5,.7,.85,1.1],'useUlt()'),'ult air':('input.jump=true;input.jumpHeld=true;step(.1)',[.05,.15,.3,.45,.52,.6,.72,.8],'useUlt()'),

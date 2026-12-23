@@ -57,7 +57,7 @@ let beamOn=null; function beamSound(on){ if(!ac||!AU.buf.fx||!AU.ix.beam||!!on==
   const c=AU.ix.fx.beam[0], a=c[0]+AU.ix.beam[0]+AU.shift.fx, s=ac.createBufferSource(), n=ac.createGain(), t=ac.currentTime; s.buffer=AU.buf.fx; s.loop=true; s.loopStart=a; s.loopEnd=a+AU.ix.beam[1]; n.gain.setValueAtTime(0,t); n.gain.setTargetAtTime(1,t,.05); s.connect(n); n.connect(AU.bus.fx); s.start(t,a+Math.random()*2); beamOn={s,n}; sfx('beam_on'); }
 
 /* ---------- voices ---------- */
-// An ultimate: two times out of three a cry of rage without words (<hero>.cry), else the sentence.
+// An ultimate: the hero shouts its name.
 // word: [line in voice.mp3, rank, seconds before the same word may come again, chance]. A higher rank interrupts a lower one. A swap always speaks, only a fall, an ultimate and the announcer are above it.
 const TALK={ go:['enter',2.5,0,1], skill:['skill',2,2,1], ult:['ult',4,0,1], ouch:['hurt',1,3,.85], hah:['dodge',1,10,.6], oops:['fall',4,0,1], yay:['win',3,0,1] };
 const SKIPLINE=[]; // lines never to play, such as 'skill0' (for every hero, the line with the name of the skill) or 'rhea.skill0'
@@ -73,7 +73,7 @@ function say(word,id){ if(!g||sim)return; const T=TALK[word]; if(!T)return; cons
     if(busy.rank===CALLER); else if(word==='skill'&&busy.word==='go'&&left<.85)wait=left+.02; // these wait for their turn
     else if(busy.rank>T[1]||busy.rank===T[1]&&T[1]!==2.5&&T[1]!==4)return; }
   if(now-(AU.words[key]??-99)<T[2]||T[1]===1&&now-(AU.spoke??-99)<1.2||Math.random()>T[3])return;
-  const at=hearAt(), k=h+'.'+(word==='ult'&&AU.ix.voice[h+'.cry']&&(AU.cries=(AU.cries||0)+1)%3?'cry':T[0]); if(at[0]<=0)return; const i=voicePick(k); if(i<0)return; const c=AU.ix.voice[k][i]; if(busy&&wait<.71&&!(word==='skill'&&busy.word==='go'))quietHeroes(); AU.words[key]=AU.spoke=now;
+  const at=hearAt(), k=h+'.'+T[0]; if(at[0]<=0)return; const i=voicePick(k); if(i<0)return; const c=AU.ix.voice[k][i]; if(busy&&wait<.71&&!(word==='skill'&&busy.word==='go'))quietHeroes(); AU.words[key]=AU.spoke=now;
   const q=playClip('voice',c,{name:'voice',at,wait,rate:1}); q.rank=T[1]; q.word=word; q.who=h; q.from=now; AU.voice=q; g.p.talk=c[1]; if(own&&T[1]>1&&word!=='go')duck(word==='ult'||word==='oops'?.4:.55,c[1]+wait); }
 // The announcer stands above everybody. The count cuts itself short, the words at the end wait for each other ('victory', then 'record'). Returns the seconds until the word is over.
 function announce(word){ if(!ac||sim||!AU.buf.voice||ac.state!=='running')return 0; const L=AU.ix.voice['call.'+word]; if(!L)return 0; const now=ac.currentTime, busy=voiceNow(), late=busy&&busy.word==='yay'?busy.who:null, before=(AU.callEnd||0)>now?AU.caller:null, queue=before&&!COUNTING.includes(word)&&!COUNTING.includes(before.word), wait=queue?AU.callEnd-now+.12:.02;

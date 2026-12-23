@@ -36,9 +36,9 @@ The generator misses the asked tempo by up to 6 beats: measure over a wide range
 
 ## Voices
 - **`pick`**, a calm line when a hero is opened in the menu (`CALM` in `orders.py`, takes in `PICKED` in `build.py`). Its loudest moment is as loud as the loudest moment of the menu music at the usual sliders (-22 before the sliders), and `heroSpeaks` follows the music slider down. The music does not step back. The fierce lines of round 15 (`PICK`) ended in shouts that sounded acted.
-- **`cry`**, a cry of rage without words for the ultimate (`CRY` in `orders.py`, takes in `CRIES`). Made by the model for sound effects: CLAP hears "a furious warrior screaming a battle cry" at .40 to .48, against .04 to .32 for most cries of the speaking voices. `say('ult')` plays a cry two times out of three, else `ult`.
-- Words per hero: `enter` 4 (under .8 s), `skill` 3, `ult` 1 (of 4 bought, `DROP`), `fall` 3, `hurt` 3, `dodge` 1, `win` 1.
-- **Lines with a name in them:** `skill0` (name of the skill), the same number for every hero. If a name changes, put `'skill0'` or `'rhea.skill0'` into `SKIPLINE` in `sound.js`: nothing has to be built again.
+- **`ult`**, the name of the ultimate, shouted (`NAMES` in `orders.py`, three wordings a hero; the takes used are in `NAMED` in `build.py`). Chosen with a speech recogniser (every word right) and a listening model (a command, not fear). The cries without words of round 16 were removed: they sounded like fear.
+- Words per hero: `enter` 4 (under .8 s), `skill` 3, `ult` 2 (the name), `fall` 3, `hurt` 3, `dodge` 1, `win` 1.
+- **Lines with a name in them:** `skill0` (name of the skill) and every `ult` (name of the ultimate). If a name changes, put `'skill0'` or `'rhea.skill0'` into `SKIPLINE` in `sound.js`: nothing has to be built again.
 - Announcer: `call.three two one go victory time defeated clear record`, played by `announce(word)`.
 - Who may interrupt whom: announcer, then ultimate and fall, victory, entering line, skill, grunts. Every swap speaks. A skill pressed right after a swap waits for the entering line.
 - `voice()` in `build.py` shortens pauses, speeds long lines up a little without changing the pitch, and adds edge.

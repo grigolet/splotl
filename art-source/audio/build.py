@@ -55,10 +55,10 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
 SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.skill2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
 CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0','record':'2'} # the announcer
 PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
-CRIES={'ilvara':'4 3','nyra':'3 2','lumi':'4 2','rhea':'4 3','oren':'2 0','tali':'4 3'} # cries of rage for the ultimates: the takes a listener model (ear.py, CLAP) hears most clearly as a scream of rage: .40 to .48, the spoken ones of round 14 had .04 to .32
-DROP={'ult':(0,1,2)} # lines of a fight that are not used: every spoken cry before or round the name of an ultimate sounded acted (round 16). Only the sentence is left, the cry comes from CRIES
+NAMED={'ilvara':'0.n2 2.n2','nyra':'0.n1 2.n0','lumi':'2.n1 0.n3','rhea':'2.n0 0.n0','oren':'0.n0 0.n2','tali':'0.n0 2.n1'} # the name of the ultimate, shouted (round 17): understood word for word, and heard by a listener model as a command, not as fear or pain. The cries of round 16 sounded like fear and are gone
+DROP={'ult':(0,1,2,3)} # lines of a fight that are not used any more
 #    word: loudness, longest length, how much edge (0 to 1), fastest speeding up
-SAY={'pick':(-22,4.4,0,1),'cry':(-11.5,1.45,.2,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.9,.8,1.15),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
+SAY={'pick':(-22,4.4,0,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.75,.45,1.2),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
 def squeeze(x,db=-32,keep=.05): # shorten the pauses inside a line to 50 ms
     lv=level(x); q=lv<lv.max()+db; on=np.where(~q)[0]; a,b=on[0],on[-1]; out=[]; i=a; k=int(keep*Q)
     e=np.flatnonzero(np.diff(np.concatenate([[0],q[a:b+1].astype(int),[0]]))).reshape(-1,2)+a
@@ -73,7 +73,7 @@ def voice(x,w):
     target,long,edge,quick=SAY.get(w,(-12,2.0,.6,1.15)); x=sosfilt(butter(2,110,'hp',fs=Q,output='sos'),np.concatenate([np.zeros(600),x,np.zeros(600)])); x=x/abs(x).max()
     if w=='hurt': # the first cry only, not the breath after it
         lv=level(x); lv=avg(lv+140,882)-140; p=int(np.argmax(lv>lv.max()-10)); low=np.flatnonzero(lv[p:]<lv.max()-26); x=x[:p+int(low[0])+800] if len(low) else x
-    x=squeeze(x,-34,.3) if w=='pick' else squeeze(x) if w not in('dodge','win','cry') else x
+    x=squeeze(x,-34,.3) if w=='pick' else squeeze(x) if w not in('dodge','win') else x
     k=min(quick,max(1,len(x)/Q/long)); x=faster(x,k) if k>1.02 else x
     if edge: p=sosfiltfilt(butter(2,[1500,5500],'bp',fs=Q,output='sos'),x); x=x+edge*.9*p; e=np.sqrt(np.maximum(0,avg(x**2,882))); g=(e/(e.max()+1e-9)+.03)**(-.35*edge); x=x*g; x=x/abs(x).max(); x=np.tanh(x*(1+1.6*edge))/np.tanh(1+1.6*edge) # forward, dense, a bit rough
     if w.startswith('call.') or w=='pick': # the hall of an arena; the hero page gets a bigger one
@@ -127,8 +127,8 @@ def voices(index):
                 n=f'{h}.{w}{j}'; old=w not in ROUND13; x=read(f"{RAW}/voice/{n}.{(0 if old else 'n1' if n in SECOND else 'n0')}.mp3"); v.append((h+'.'+w,voice(x,w)))
     for h,t in PICKED.items():
         for j,k in enumerate(t.split()): v.append((h+'.pick',voice(read(f'{RAW}/voice/{h}.calm{j}.n{k}.mp3'),'pick')))
-    for h,t in CRIES.items():
-        for k in t.split(): v.append((h+'.cry',voice(read(f'{RAW}/fx/rage_{h}.b{k}.mp3'),'cry')))
+    for h,t in NAMED.items():
+        for k in t.split(): v.append((h+'.ult',voice(read(f'{RAW}/voice/{h}.name{k}.mp3'),'ult')))
     for w,T_ in CALLS.items():
         for t in T_.split(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call.{w}.n{t}.mp3'),'call.'+w)))
     index['voice']=sprite(v,'voice',80)

@@ -22,7 +22,7 @@ function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,
 function castFx(kind){ const v=vis(); castBegin(kind,me().id); v.safe=kind==='ult'?1:0; }
 function verdictFx(x,y){ vis().break={t:0,x,y}; burst(x,y,'#ffc12e',16,520); }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
-function updateSkillFx(dt){ punchStep(dt); const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
+function updateSkillFx(dt){ punchStep(dt); winStep(dt); const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
   for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['break',.5],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
   v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&since('verdict')<1.1, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
   v.armed=armed;
@@ -125,7 +125,7 @@ function drawSkillSky(t){ drawRose(t); drawMoonNight(); drawNightFar(t); drawMoo
 function drawSkillFar(){ const k=Math.max(nightK()*.3,g.full>0&&g.sleep<=0?Math.min(1,(since('full'))*2,g.full*2)*.14:0); if(k>0)alpha(k,()=>paint1('#2f2358',()=>G.rect(cam-60,FLOOR-1,vw+120,H))); } // the quay darkens a little too
 // The scene behind the fighters cools down a little. Boss, heroes and shots keep their colours.
 function drawMoonNight(){ const f=g.full>0?Math.min(1,(since('full'))*2,g.full*2)*.3:0, d=vis().clock*.17, a=Math.max(f,d); if(a>0&&g.sleep<=0)alpha(a,()=>paint1(f>d?'#1f2c66':'#5a3a9a',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); }
-function drawSkillBack(t){ drawMoonLight(t); drawSealFront(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); }
+function drawSkillBack(t){ drawWinBack(t); drawMoonLight(t); drawSealFront(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); }
 // Silver Conduit: a thin lance of moonlight from high above
 function lanceFx(x,y){ vis().lance={t:0,x,y}; sfx('chime',2); }
 function drawLance(){ const q=vis().lance; if(!q)return; const k=q.t/.4,X=q.x+150,Y=-sky-40,e=eo(Math.min(1,k*2.6)),w=1-k; const x1=X+(q.x-X)*e,y1=Y+(q.y-20-Y)*e; for(const[z,c]of[[17,INK],[12,'#8c8ee4'],[6,'#ffffff']])line1(()=>{G.moveTo(X,Y);G.lineTo(x1,y1)},z*w+.5,c); if(e>=1)at(q.x,q.y-20,()=>shape('#ffffff',star4(0,0,64*w+2,k*2,.16),2.4)); }

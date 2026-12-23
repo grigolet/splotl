@@ -6,14 +6,14 @@ const DECO={ quay:[['post',120,1],['pipes',430,1],['arch',900,1],['post',1650,1]
 const RUSH=[ { name:'Chapter 1', place:'quay', stages:[
   { name:'First Bell', tough:4, floor:0, waves:[[['skid','R'],['skid','L'],['piper','R']],[['skid','R'],['skid','L'],['piper','R'],['chime',.5]]] },
   { name:'Shut Doors', tough:4.2, floor:1, waves:[[['door','R'],['skid','L'],['skid','R']],[['door','L'],['piper','R'],['piper','L'],['chime',.6]]] },
-  { name:'The Choir Master', hard:1, tough:2.6, floor:2, waves:[[['skid','R'],['skid','L'],['door','R']],[['precentor',.7],['skid','R'],['skid','L']],[['precentor',.3],['piper','R'],['piper','L']]] },
+  { name:'The Choir Master', hard:1, tough:3.0, floor:2, waves:[[['skid','R'],['skid','L'],['door','R']],[['precentor',.7],['skid','R'],['skid','L']],[['precentor',.3],['piper','R'],['piper','L']]] },
   { name:'Paper Wings', tough:3.9, floor:3, place:'causeway', waves:[[['vane',.3],['vane',.7],['censer','R']],[['vane',.5],['censer','L'],['piper','R'],['piper','L']]] },
-  { name:'Two Voices', hard:1, tough:2.4, floor:1, place:'causeway', waves:[[['door','R'],['censer','L'],['skid','R']],[['cantrix',.72],['vane',.4]],[['precentor',.3],['cantrix',.75],['piper','R']]] },
+  { name:'Two Voices', hard:1, tough:2.8, floor:1, place:'causeway', waves:[[['door','R'],['censer','L'],['skid','R']],[['cantrix',.72],['vane',.4]],[['precentor',.3],['cantrix',.75],['piper','R']]] },
   { name:'The Harbour Crab', boss:'crab', hp:7200, waves:[[['boss']]] } ] },
  { name:'Chapter 2', place:'foundry', stages:[
   { name:'Hot Iron', tough:5, floor:0, waves:[[['mortar','R'],['skid','L'],['door','R']],[['mortar','L'],['piper','R'],['piper','L'],['herald','R']]] },
   { name:'Raised Banners', tough:5, floor:1, waves:[[['herald','R'],['censer','L'],['vane',.5]],[['herald','L'],['mortar','R'],['door','R'],['vane',.4]]] },
-  { name:'The Lancers', hard:1, tough:2.4, floor:2, waves:[[['mortar','R'],['herald','L'],['skid','R']],[['marshal','R'],['skid','L'],['piper','R']],[['marshal','L'],['marshal','R']]] },
+  { name:'The Lancers', hard:1, tough:2.6, floor:2, waves:[[['mortar','R'],['herald','L'],['skid','R']],[['marshal','R'],['skid','L'],['piper','R']],[['marshal','L'],['marshal','R']]] },
   { name:'Night Watch', tough:4.4, floor:3, place:'ramparts', waves:[[['chime',.3],['chime',.7],['vane',.5],['mortar','R']],[['door','R'],['herald','L'],['censer','R'],['vane',.4]]] },
   { name:'The Full Choir', hard:1, tough:1.75, floor:1, place:'ramparts', waves:[[['herald','R'],['mortar','L'],['vane',.5]],[['cantrix',.75],['marshal','L']],[['precentor',.3],['cantrix',.7],['marshal','R']]] },
   { name:'The Great Bell', boss:'bell', hp:8600, waves:[[['boss']]] } ] } ];

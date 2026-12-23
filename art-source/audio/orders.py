@@ -272,3 +272,13 @@ CRYTEXT='Real {}, furious battle roar with full force from the chest and torn th
 RUSH_X=' Instrumental only: no vocals, no voice samples, no choir, no orchestra. Modern, dry, loud and punchy studio mix that stays clear on a small phone speaker: strong mids, snappy snare, bass with audible growl. Starts immediately at full energy, no intro, no breakdown, no fade, no ending: constant energy from the first to the last second so it can be looped.'
 MUSIC['blitz']='Time attack theme for a frantic run and gun action video game: explosive hardcore punk rock and rave breakbeat hybrid. Exactly 176 BPM, 4/4, strict steady tempo from start to finish, F sharp minor. Galloping live drums with constant driving ride and snare rolls, fast down-picked distorted guitar riff, a very catchy shrill synth lead melody that keeps climbing, pumping overdriven bass, short siren stabs. Euphoric, reckless, pure adrenaline, a race against the clock.'+RUSH_X
 MUSIC['blitz2']='Adrenaline chase music for an arcade action video game: hard techno and big beat with metal guitars. Exactly 160 BPM, 4/4, strict steady tempo from start to finish, D minor. Pounding distorted four-on-the-floor kick, rolling acid bass line, sixteenth-note hi-hats, chugging syncopated electric guitar hook, bright rave synth stabs answering the guitar, big snare fills every eight bars. Unstoppable, sweaty, heart racing, triumphant.'+RUSH_X
+
+# Round 17. The cries sounded like fear. Now the ultimate is announced by its name, shouted with confidence, as a fighter calls a move. Files voice/<hero>.name<i>.n<take>.mp3
+NAMES={
+ 'ilvara':['[shouting a command, triumphant] FINAL DECREE!','[fierce, powerful, commanding yell] Final... DECREE!','[confident battle shout] FINAL DECREE!!'],
+ 'nyra':['[shouting a command, triumphant] FULL MOON!','[fierce, powerful, commanding yell] Full... MOON!','[confident battle shout] FULL MOON!!'],
+ 'lumi':['[shouting, gleeful and wicked] ENDLESS NIGHT!','[fierce, powerful, wicked yell] Endless... NIGHT!','[confident battle shout, grinning] ENDLESS NIGHT!!'],
+ 'rhea':['[shouting a command, triumphant] HIGH NOON!','[fierce, powerful, determined yell] High... NOON!','[confident battle shout] HIGH NOON!!'],
+ 'oren':['[shouting a command, booming] ROSE WINDOW!','[fierce, powerful, deep yell] Rose... WINDOW!','[confident battle shout, deep] ROSE WINDOW!!'],
+ 'tali':['[shouting a command, triumphant] SANCTUARY!','[fierce, powerful, protective yell] Sanc-tu-ARY!','[confident battle shout] SANCTUARY!!'],
+}

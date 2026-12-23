@@ -16,9 +16,9 @@ function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&
 // An empty magazine reloads by itself. So does one that rests for a second (a shot stops that), and that of every hero on the bench.
 const reloading=m=>m.load>0;
 const startLoad=(m,own)=>{ m.load=m.w.load; m.topup=!!own; if(m===me())sfx('unload'); };
-function updateAmmo(dt){ for(const m of g.team){ if(m.dead)continue; const here=m===me(); if(m.load>0){ if(here&&m.topup&&m.ammo>0&&input.fire){ m.load=0; m.rest=0; continue; } if((m.load-=dt)<=0){ m.load=0; m.rest=0; m.ammo=m.w.mag; if(here)sfx('reload'); } } else if(m.ammo<=0)startLoad(m); else if(m.ammo<m.w.mag){ m.rest=here?(m.rest||0)+dt:9; if(m.rest>=RELOAD.rest)startLoad(m,1); } } }
+function updateAmmo(dt){ for(const m of g.team){ if(m.dead)continue; const here=m===me(); if(m.load>0){ if(here&&m.topup&&m.ammo>0&&input.fire){ m.load=0; m.rest=0; continue; } if((m.load-=dt)<=0){ m.load=0; m.rest=0; m.ammo=magOf(m); if(wears('arsenal',m)&&here)give('arsenal'); if(here)sfx('reload'); } } else if(m.ammo<=0)startLoad(m); else if(m.ammo<magOf(m)){ m.rest=here?(m.rest||0)+dt:9; if(m.rest>=RELOAD.rest)startLoad(m,1); } } }
 // Share of the time in which a weapon shoots, and does not reload
-const duty=(w,rate=1)=>{ const t=w.mag/(w.rate*rate); return t/(t+w.load); };
+const duty=(w,rate=1,mag=w.mag)=>{ const t=mag/(w.rate*rate); return t/(t+w.load); };
 // Is the next shot the charged one?
 const lookOf=w=>w.look||w.id; // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
 const countsUp=w=>w.id!=='reed'&&!w.look; // Reed has nothing to charge

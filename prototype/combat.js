@@ -5,6 +5,9 @@
 const setOf=id=>CORES.find(c=>c.id===id), four=m=>m.cs&&m.cs[0]||'', plus=(m,k)=>(m.cs||[]).reduce((s,id)=>s+(setOf(id)&&setOf(id).two[k]||0),0);
 const wears=(id,m)=>four(m)===id, teamWears=id=>g.team.some(m=>!m.dead&&wears(id,m)); // four cores of a set
 const gear=(m,k)=>BODY[k]+(m.w.add[k]||0)+plus(m,k); // an attribute of a hero, from everything equipped
+const magOf=m=>Math.max(1,Math.round(m.w.mag*(1+plus(m,'mag')))); // shots in the magazine of this hero
+// What the team gets from two cores of a living hero. The same set twice counts once
+const teamGift=(T,k)=>CORES.reduce((s,c)=>s+(c.two[k]&&T.some(q=>!q.dead&&(q.cs||[]).includes(c.id))?c.two[k]:0),0);
 const heroDef=m=>gear(m,'def')+(g&&g.pvp&&has('tali')?PVP.def:0);
 const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, foeStat=b=>b.id==='rival'?rivalStat(b):FOES[b.id]||FOEMOB, foeDef=b=>foeStat(b).def;
 const knows=(id,n)=>true; // is talent n (1 to 3) of this hero active? Today all of them are
@@ -14,8 +17,9 @@ function give(k,t=EFF[k].max,n=1){ const E=EFF[k]; if(E.stack)g.st[k]=Math.min(E
 // Everything hero m brings to a hit at this moment, before looking at the enemy. bare: for the menu, without a fight
 function kit(m,bare){ const w=m.w,L=[], add=(o,who='',n=1)=>{ for(const k in o)L.push([k,o[k]*n,who]); };
   for(const k in w.add)if(k!=='atk'&&k!=='hp'&&k!=='def'&&k[0]!=='r')L.push([k,w.add[k],'']);
-  if(m.cs)for(const k in STATS)if(k!=='atk'&&k!=='hp'&&k!=='def'&&k[0]!=='r'&&plus(m,k))L.push([k,plus(m,k),'core']);
-  { const C=CORE[four(m)]; if(C)for(const k of{tempo:['rof'],deadeye:['cr'],hunter:['dmg'],rush:['rof']}[four(m)]||[])L.push([k,C[k],'core']); }
+  if(m.cs)for(const k in STATS)if(!['atk','hp','def','mag','tatk'].includes(k)&&k[0]!=='r'&&plus(m,k))L.push([k,plus(m,k),'core']);
+  { const v=teamGift(bare?[m]:g.team,'tatk'); if(v)L.push(['atk',v,'core']); }
+  { const C=CORE[four(m)]; if(C)for(const k of{tempo:['rof'],deadeye:['cr'],hunter:['dmg'],rush:['rof'],siege:['atk'],arsenal:['rof']}[four(m)]||[])L.push([k,C[k],'core']); }
   if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(w.id==='day'&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
   if(bare)return{id:m.id,atk:gear(m,'atk'),L};
   for(const k in EFF){ const n=stacks(k),E=EFF[k]; if(!n||E.gun||E.own&&!(m===me()&&wears(E.core,m))||E.now&&m!==me()||E.self&&E.by!==m.id||E.if&&!E.if(m))continue; add(E.add,E.core?'core':giver(m,E.by),n); if(E.talent&&knows(E.by,E.talent[0]))add(E.talent[1],giver(m,E.by)); }
@@ -28,6 +32,7 @@ function against(m,w,o){ const L=[],M=g.mk,b=g.b, W=M.wound,F=M.haunt,C=M.crysta
   // passives of the weapons: they work for the whole team while enough of their mark is on the enemy
   for(const q of g.team){ const v=q.w,k=v.mark,n=k&&k!=='burst'&&M[k]?M[k].n:0; if(!n||n<v.need||q.dead)continue; let a=v.pas[1]; if(q.id==='oren'&&v.id==='facet')a={pen:N.edge.pen}; if(q.id==='tali'&&v.id==='reed')a={dmg:N.reed.dmg}; for(const z in a)if(!L.some(p=>p[3]===v.id&&p[0]===z))L.push([z,a[z],q===m?'':'h:'+q.id,v.id]); }
   if(wears('hunter',m)){ const n=Object.keys(M).filter(k=>M[k]).length; if(n)L.push(['dmg',CORE.hunter.each*n,'core']); }
+  if(wears('siege',m)&&(isElite(b)||b.id==='dummy'))L.push(['dmg',CORE.siege.dmg,'core']);
   if(C&&o.cry&&C.by==='oren'&&knows('oren',1))L.push(['dmg',N.good.dmg,giver(m,'oren')]); return L; }
 const farNow=(m,x)=>{ const d=Math.abs(g.b.x-x); return m.far=d>NEAR+20?1:d<NEAR-20?0:m.far??(d>NEAR?1:0); };
 // Returns the damage, and writes down who caused how much of it. pow: part of ATK. S: a kit taken when the shot was fired. o: {part, cry, spot, burst, shot, nocrit, dmg: extra [DMG]}
@@ -44,6 +49,6 @@ function reckon(pow,S,o){ const{A,F,R,cr,cd,own,base,spot}=brackets(pow,S,o), cr
     each(F.atk,['atk']); each(F.dmg,['dmg']); each(F[R],[R]); each(F.vul,['vul']); each(F.pen,['pen','xpen','shred']); each(F.cr,['cr','cd','xcr','xcd']); credit(spot>1?(o.cry?'m:'+(g.mk.crystal?g.mk.crystal.by:own):'spot'):'w:'+own,rest); } else credit('w:'+own,gain);
   return[d,crit]; }
 // For the menu: an average hit of this hero against that enemy (a line of FOES)
-function statSheet(id,gun,foe=FOES.dummy,far=1,cs){ const m={id,w:pick(WEAPONS,gun),cs},K=kit(m,1),s=k=>total(K.L,k),w=m.w, cr=clamp(s('cr')-foe.rcr,0,1),cd=Math.max(0,s('cd')-foe.rcd),left=Math.max(0,Math.min(CAPS.def,foe.def/1000)-clamp(s('pen')-foe.rpen,0,CAPS.pen)), hit=K.atk*(1+s('dmg'))*(1+s(far?'long':'close'))*(1-left), rate=1+Math.min(CAPS.rof,s('rof'));
-  return{plain:hit*w.dmg,crit:hit*w.dmg*(1+cd),burst:hit*MARKS.burst.pow*MARKS.burst.max*(1+cr*cd),dps:hit*(1+cr*cd)*powerPerSecond(w)*rate*duty(w,rate)}; }
+function statSheet(id,gun,foe=FOES.dummy,far=1,cs){ const m={id,w:pick(WEAPONS,gun),cs},K=kit(m,1),s=k=>total(K.L,k),w=m.w, cr=clamp(s('cr')-foe.rcr,0,1),cd=Math.max(0,s('cd')-foe.rcd),left=Math.max(0,Math.min(CAPS.def,foe.def/1000)-clamp(s('pen')-foe.rpen,0,CAPS.pen)), rate=1+Math.min(CAPS.rof,s('rof')); let hit=K.atk*(1+s('dmg'))*(1+s(far?'long':'close'))*(1-left);
+  hit*=1+s('atk'); return{plain:hit*w.dmg,crit:hit*w.dmg*(1+cd),burst:hit*MARKS.burst.pow*MARKS.burst.max*(1+cr*cd),dps:hit*(1+cr*cd)*powerPerSecond(w)*rate*duty(w,rate,magOf(m))}; }
 function powerPerSecond(w){ const c=w.ch; if(w.id==='lantern')return w.dmg*1.7*w.n*w.rate+w.vortex.pow/w.vortex.wait; if(w.hits)return(w.dmg*(w.hits-1)+w.big)/w.hits*w.rate; if(w.beam)return w.dmg*w.rate+w.dmg*c.dmg*2/w.wait; if(!c)return w.dmg*w.rate; return((w.every-1)*w.dmg+w.dmg*c.dmg*(1+(c.thru||0)))/w.every*w.rate; }

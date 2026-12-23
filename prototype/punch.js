@@ -42,4 +42,4 @@ function drawPop(o,a,C){ const big=o.i<0,k=a/(big?1.05:.46); if(k>=1||a<0)return
     for(let i=0,m=big?26:7;i<m;i++){ const an=fxr(s+i*5)*TAU,d=R*(.3+1.9*e*(.35+.65*fxr(s+i))),z=(big?9:6)*(1-k)*(.5+fxr(i)); at(Math.cos(an)*d,Math.sin(an)*d*.85+R*.7*k*k,()=>{ paint1(INK,poly(z*1.9,0,-z*1.2,-z*1.1,-z*1.2,z*1.1)); paint1(i%3?C.m:'#fff0b8',poly(z*1.4,0,-z*.9,-z*.7,-z*.9,z*.7)); },an+a*9); } }); }
 const fxAll2=a=>alpha(clamp(a,0,1)*.9,()=>paint1('#ffffff',()=>G.rect(-3000,-2000,6000,4000)));
 // How much closer the picture is while this happens, and around which point
-function closer(){ const q=g.last; if(!q||still)return null; const T=LASTBANG[q.kind],p=q.kind==='boss'?.24:.12,t=q.t,z=t<T?p*(.55*eo(Math.min(1,t/.16))+.45*(t/T)):p*(1-eo(Math.min(1,(t-T)/.9))); return z>.002?{z:1+z,x:q.x,y:q.y}:null; }
+function closer(){ const q=g.last; if(!q||g.win)return winCloser(); if(still)return null; const T=LASTBANG[q.kind],p=q.kind==='boss'?.24:.12,t=q.t,z=t<T?p*(.55*eo(Math.min(1,t/.16))+.45*(t/T)):p*(1-eo(Math.min(1,(t-T)/.9))); return z>.002?{z:1+z,x:q.x,y:q.y}:null; }

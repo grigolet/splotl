@@ -1,0 +1,33 @@
+// Victory: before the big word the picture goes close to the hero, who strikes a pose; the others who still stand drop in beside them and strike theirs. For the eye only.
+// triumph(g) starts it (startOutro in game.js, and the winner of a duel in duelview.js). The poses are key poses like those in casts.js; the last one is held.
+const WINPOSE={
+ // The rifle spins into the air, she jumps after it, catches it and holds it over her head
+ rhea:{hand:'f',smear:[[.14,.3,0]],keys:[ [.12,{F:[[13,0],[-11,0]],hip:10,lean:24,head:14,g:[13,6,-10,1],n:[-20,1],f:[-40,1],sq:-.16},'out'],[.26,{fly:34,hip:-3,lean:-10,head:-18,F:[[13,-13],[-14,-9]],g:[8,-42,380,1],n:[96,1.4],f:[60,1.4],sq:.16}],[.42,{fly:30,lean:-6,g:[2,-52,760,1]}],
+   [.56,{fly:0,F:[[24,0],[-22,0]],hip:12,lean:12,head:4,sq:-.17,g:[-4,-50,790,1],n:[104,1.45],f:[196,.8]},'in'],[.7,{hip:4,lean:-9,head:-16,sq:.07,g:[0,-55,776,1],n:[92,1.55],f:[206,.72],glow:.9},'out'],[.86,{F:[[21,0],[-20,0]],hip:5.5,lean:-7,head:-14,sq:0,g:[0,-53,780,1],glow:.5},'io'] ]},
+ // The crossbow comes down on his shoulder like a hammer after work, and the free fist goes forward
+ oren:{hand:'f',smear:[[.2,.36,'n']],keys:[ [.14,{g:[17,10,60,1],n:[-20,1.2],f:[-30,1.1],F:[[14,0],[-12,0]],hip:9,lean:26,head:12,sq:-.12},'out'],[.3,{g:[6,-44,120,1],n:[88,1.4],hip:-2,lean:-14,head:-14,sq:.13,f:[200,.8]}],
+   [.42,{g:[-13,-27,158,1],n:[128,.95],F:[[23,0],[-20,0]],hip:9,lean:6,sq:-.12},'in'],[.56,{f:[8,1.55],hip:5,lean:-6,head:-10,sq:.03,glow:1},'back'],[.8,{f:[12,1.5],lean:-7,head:-12,sq:0,glow:.4},'io'] ]},
+ // One turn with the ribbon, then on one leg with both hands to the sky
+ tali:{hand:'f',smear:[[.16,.5,'f']],keys:[ [.12,{n:[200,1.1],f:[-30,1],g:[-15,4,-145,.8],F:[[10,0],[-9,0]],hip:9,lean:18,head:10,sq:-.13,turn:-20},'out'],[.03,{gb:1}],[.3,{fly:30,n:[165,1.5],f:[15,1.5],F:[[4,-16],[-9,-20]],lean:-4,sq:.12,prop:1}],[.5,{turn:360},'out'],
+   [.56,{fly:0,F:[[10,0],[-10,0]],hip:8,lean:8,sq:-.12,prop:.5},'in'],[.74,{n:[118,1.5],f:[64,1.58],F:[[2,0],[-13,-19]],hip:-3,lean:-7,head:-16,sq:.08,prop:0,glow:1},'back'],[.9,{F:[[2,0],[-12,-17]],lean:-6,sq:.02,glow:.6},'io'] ]},
+ // She draws the blade of light in a circle and holds it up. She does not smile
+ ilvara:{hand:'n',smear:[[.2,.4,'n']],keys:[ [.14,{n:[214,1.2],f:[36,1],g:[-10,6,-150,.05],F:[[14,0],[-11,0]],hip:7,lean:20,head:4,sq:-.08,prop:.6},'out'],[.03,{gb:1}],[.36,{n:[-20,1.5],F:[[24,0],[-20,0]],hip:9,lean:20,x:5,prop:1},'in'],
+   [.6,{n:[88,1.55],f:[210,.7],F:[[10,0],[-9,0]],hip:-2,lean:-9,head:-16,x:0,sq:.09},'back'],[.8,{n:[86,1.52],hip:-1.5,lean:-8,head:-15,sq:.03},'io'] ]},
+ // She rises and stays there, arms open, one knee drawn up
+ nyra:{hand:'f',smear:[[.16,.4,'f']],keys:[ [.14,{n:[-84,1],f:[-52,1.05],g:[0,4,-70,.05],F:[[8,0],[-7,0]],hip:9,lean:22,head:18,sq:-.12},'out'],[.03,{gb:1}],[.42,{n:[-196,1.5],f:[18,1.55],fly:40,F:[[7,-13],[-9,3]],hip:-3,lean:-12,head:-18,sq:.12,glow:1}],
+   [.7,{fly:27,n:[-190,1.45],f:[24,1.5],lean:-8,head:-12,sq:.03,glow:.7},'io'],[1.1,{fly:31},'io'],[1.6,{fly:26},'io'],[2.1,{fly:31},'io'],[2.6,{fly:26},'io'],[3.1,{fly:31},'io'],[3.6,{fly:27},'io'] ]},
+ // A twirl, then side-saddle on her own weapon, one hand high: that was easy
+ lumi:{hand:'f',smear:[[.14,.4,0]],keys:[ [.12,{n:[-120,.9],f:[-20,.7],F:[[9,0],[-8,0]],hip:9,lean:22,head:14,sq:-.17,turn:-16},'out'],[.13,{gb:2}],[.3,{n:[165,1.3],f:[40,1.3],g:[3,6,0,1],fly:34,hip:-1,F:[[4,-6],[-4,-9]],sq:.13}],[.46,{turn:360},'out'],
+   [.52,{n:[190,1.2],f:[62,1.6],g:[7,4,6,1],F:[[22,-18],[18,-8]],fly:26,lean:-16,head:-12,sq:-.03,glow:1}],[.72,{f:[78,1.55],rot:-6},'io'],[.94,{f:[50,1.55],rot:4,fly:29},'io'],[1.16,{f:[78,1.55],rot:-5,fly:26},'io'],[1.4,{f:[56,1.55],rot:3,fly:29},'io'],[1.9,{f:[66,1.55],rot:-3,fly:26},'io'],[2.6,{fly:29,rot:2},'io'],[3.4,{fly:26,rot:-2},'io'] ]} };
+for(const id in WINPOSE){ const A=WINPOSE[id]; A.keys.sort((a,b)=>a[0]-b[0]); A.T=castTracks(A.keys); A.d=99; CASTS[id].win=A; }
+// Seconds from the start of the pose to the big word, and how much closer the picture goes
+const WINT=1.15, WINZOOM=1;
+function triumph(v){ if(sim||!v||v.win)return; const p=v.p, up=v.team.filter(m=>!m.dead); if(!up.length)return; inView(v,()=>{ const spot=[-1,1].map(d=>p.x+d*92), others=up.filter(m=>m!==me()).slice(0,2); if(p.ko>0||me().dead)return; g.win={t:0,star:!winNow(),mates:others.map((m,i)=>({m,x:clamp(spot[i],(g.lo||0)+20,(g.hi||W)-20),d:i?-1:1,t:-.14-.13*i,down:0}))}; if(vis().out)vis().out=null; p.vx=0; p.dash=0; p.inv=0; p.kick=0; castBegin('win',me().id); vis().safe=9; ring(p.x,p.y-50,150,HEROES[me().id].col,.5); if(v===g)sfx('swap'); }); }
+function winStep(dt){ const q=g.win; if(!q)return; q.t+=dt; const p=g.p; for(const m of q.mates){ m.t+=dt; if(m.y===undefined)m.y=under(m.x,p.y-20); if(!m.down&&m.t>=.2){ m.down=1; burst(m.x,m.y,'#fff6e2',8,240); burst(m.x,m.y-40,HEROES[m.m.id].col,9,360); sfx('land'); } } if(!q.lit&&q.t>=.58){ q.lit=1; burst(p.x,p.y-60,HEROES[me().id].col,24,620); burst(p.x,p.y-60,'#ffffff',12,460); ring(p.x,p.y-60,230,'#fff0b8',.55); shake(6); sfx('gohit'); } }
+// Rays behind them, turning slowly, and the two beside the hero
+function drawWinBack(t){ const q=g.win; if(!q)return; const p=g.p,c=HEROES[me().id].col,k=eo(clamp((q.t-.45)/.35,0,1)),y=p.y-62; if(k>0&&q.star){ alpha(.38*k,()=>paint1('#0d0618',()=>G.rect(p.x-3000,-2000,6000,4000))); for(let i=0;i<14;i++){ const a=i*TAU/14+(still?0:t*.16),w=.075+.05*(i%2),r=760*k; alpha(i%2?.3:.5,()=>paint1(i%2?'#fff0b8':c,()=>{ G.moveTo(p.x,y); G.lineTo(p.x+Math.cos(a-w)*r,y+Math.sin(a-w)*r); G.lineTo(p.x+Math.cos(a+w)*r,y+Math.sin(a+w)*r); G.closePath(); })); } }
+  for(const m of q.mates){ if(m.t<0||m.y===undefined)continue; const f=clamp(m.t/.2,0,1),C={id:m.m.id,kind:'win'},ct=Math.max(0,m.t-.12), s={...restPose(m.m.id),face:m.d,weapon:lookOf(m.m.w),plant:1,shoot:0,come:9,cast:{k:Math.min(1,ct/.09),q:0,t:ct,ult:false,id:C.id,p:castPose(C,ct),c:C}}; paint1('rgba(43,27,61,.3)',()=>G.ellipse(m.x,m.y+5,26*f,7*f,0,0,TAU)); at(m.x,m.y-300*(1-f)*(1-f),()=>drawHero(s,t),0,1.04,1.04+.25*(1-f)); } }
+// How close the picture is, and round which point (closer in punch.js)
+const winNow=()=>g.pvp?g.pvp.views.find(v=>v.win&&v.win.star)||null:g.win?g:null; // three winners of a relay: the picture goes to one (yourself, if you stand), the rays are drawn once
+function winCloser(){ const v=winNow(); if(!v||still)return null; const q=v.win,e=eo(clamp(q.t/.55,0,1)),z=1+WINZOOM*e+Math.min(.08,q.t*.02)+.002, to=(h,c,a,b)=>clamp((h*z-(h+(c-h)*e))/(z-1),a,b), top=-sky-camY; // the point that stays where it is, so that the hero ends in the middle, a little low, and nothing beyond the edge of the picture shows
+  return{z,x:to(v.p.x,cam+vw/2,cam,cam+vw),y:to(v.p.y-50,top+(lowest+sky)*.64,top,lowest-camY)}; }

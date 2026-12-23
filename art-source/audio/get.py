@@ -25,6 +25,9 @@ if kind=='voice':
     for h,L in CALM.items():
         for j,t in enumerate(L):
             if ok(f'{h}.calm{j}') or ok('calm'): add(f'{h}.calm{j}',TTS,dict(text=t,voice=VOICE[h][0],stability=.5),3+more,'n')
+    for h,L in NAMES.items():
+        for j,t in enumerate(L):
+            if ok(f'{h}.name{j}') or ok('name'): add(f'{h}.name{j}',TTS,dict(text=t,voice=VOICE[h][0],stability=[0.,.5,.5][j]),4+more,'n')
     for w,t in CALL.items():
         if ok('call.'+w) or ok('call'): add('call.'+w,TTS,dict(text=t,voice=CALLER,stability=0.),3+more,'n')
 if kind=='line':

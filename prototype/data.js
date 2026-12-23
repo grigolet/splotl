@@ -4,9 +4,9 @@ const pc=v=>Math.round(v*1000)/10+'%', r1=v=>Math.round(v*10)/10, METRE=50, mt=u
 /* ---------- attributes ---------- */
 // Everything a hero has comes from what is equipped: today the weapon (add), later cores, clothes, gems. Skills and talents never touch these. Decided in docs/council/round15/.
 // name, n number or p percent, what it does
-const STATS={ atk:['ATK','n','Every hit, skill, ultimate and Burst is a percentage of ATK.'], pen:['DEF Pen','p','Ignores this much of the enemy\'s DEF, less its PEN RES.'], cr:['Crit Rate','p','Chance that a hit is critical, less the enemy\'s CRIT RES. More than 100% does nothing.'], cd:['Crit DMG','p','How much more a critical hit does, less the enemy\'s CRIT DMG RES.'],
+const STATS={ atk:['ATK','n','Every hit, skill, ultimate and Burst is a percentage of ATK.'], tatk:['Team ATK','p','Raises the ATK of every hero in the team, also while the wearer waits.'], mag:['Ammo','p','How many more shots the magazine holds.'], pen:['DEF Pen','p','Ignores this much of the enemy\'s DEF, less its PEN RES.'], cr:['Crit Rate','p','Chance that a hit is critical, less the enemy\'s CRIT RES. More than 100% does nothing.'], cd:['Crit DMG','p','How much more a critical hit does, less the enemy\'s CRIT DMG RES.'],
   close:['Close DMG','p','Counts against enemies within 10 m.'], long:['Long DMG','p','Counts against enemies further away than 10 m.'], hp:['HP','n','Health.'], def:['DEF','n','10 DEF take 1% off every hit, up to 60%.'], rpen:['PEN RES','p','Lowers the DEF Pen of an attacker.'], rcr:['CRIT RES','p','Lowers the Crit Rate of an attacker.'], rcd:['CRIT DMG RES','p','Lowers the Crit DMG of an attacker.'] };
-const BODY={hp:100,atk:0,pen:0,cr:0,cd:0,close:0,long:0,def:0,rpen:0,rcr:0,rcd:0}; // the same for everyone
+const BODY={hp:100,atk:0,tatk:0,mag:0,pen:0,cr:0,cd:0,close:0,long:0,def:0,rpen:0,rcr:0,rcd:0}; // the same for everyone
 const RELOAD={rest:1}; // seconds without a shot until the magazine is topped up. Heroes on the bench reload too
 const NEAR=500, CAPS={def:.6,pen:.6,cr:1,cd:3,vul:1.2,rof:1};
 // What an enemy sets against it: DEF, and how much it takes off DEF Pen, Crit Rate and Crit DMG
@@ -108,18 +108,23 @@ const STARTERS=['rhea','oren','tali'], ADVANCED=['ilvara','nyra','lumi'];
 const CREW=[...STARTERS,...ADVANCED];
 /* ---------- cores ---------- */
 // Six cores per hero: four of one set and two of another. Two cores of a set give its attribute, four its effect as well. No luck, no levels. Decided in docs/council/round16/
+// [Team ATK] of two cores works for the team as well, and also counts once for the same set.
 // Damage sets work for the wearer, on the field. Support sets work for the team, also while the wearer waits; the same one twice counts once.
-const CORE={ tempo:{rof:.2,dmg:.04,max:6,dur:5}, deadeye:{cr:.15,cd:.08,max:5,dur:5}, hunter:{dmg:.15,each:.06}, rush:{rof:.1,dmg:.35,dur:8},
-  catalyst:{en:6,dmg:.1,dur:8}, volley:{shots:5,pen:.05,dmg:.03,max:6,dur:6}, chorus:{dmg:.06,max:3,dur:10}, baton:{rof:.15,dmg:.1,dur:8} };
+const CORE={ tempo:{rof:.2,dmg:.04,max:6,dur:5}, deadeye:{cr:.15,cd:.08,max:5,dur:5}, hunter:{dmg:.15,each:.06}, rush:{rof:.1,dmg:.35,dur:8}, siege:{atk:.08,dmg:.12}, arsenal:{rof:.15,dmg:.35,dur:5},
+  catalyst:{en:6,dmg:.1,dur:8}, volley:{shots:5,pen:.05,dmg:.03,max:6,dur:6}, chorus:{dmg:.06,max:3,dur:10}, baton:{rof:.15,dmg:.1,dur:8}, banner:{atk:.18,dur:8}, supply:{rof:.2,dur:7} };
 const CORES=[
   {id:'tempo',name:'Tempo',kind:'DPS',two:{atk:8},text:`+${pc(CORE.tempo.rof)} [Fire Rate].|Each hit: +${pc(CORE.tempo.dmg)} [DMG] for ${CORE.tempo.dur} s. Stacks up to ${CORE.tempo.max} times.`},
   {id:'deadeye',name:'Deadeye',kind:'DPS',two:{cr:.08},text:`+${pc(CORE.deadeye.cr)} [Crit Rate].|Each critical hit: +${pc(CORE.deadeye.cd)} [Crit DMG] for ${CORE.deadeye.dur} s. Stacks up to ${CORE.deadeye.max} times.`},
   {id:'hunter',name:'Hunter',kind:'DPS',two:{pen:.07},text:`+${pc(CORE.hunter.dmg)} [DMG].|+${pc(CORE.hunter.each)} [DMG] more for each kind of mark on the enemy, up to 4.`},
   {id:'rush',name:'Rush',kind:'DPS',two:{cd:.16},text:`+${pc(CORE.rush.rof)} [Fire Rate].|After your skill or ultimate: +${pc(CORE.rush.dmg)} [DMG] for ${CORE.rush.dur} s.`},
+  {id:'siege',name:'Siege',kind:'DPS',two:{atk:14},text:`+${pc(CORE.siege.atk)} [ATK].|+${pc(CORE.siege.dmg)} [DMG] against elites and bosses.`},
+  {id:'arsenal',name:'Arsenal',kind:'DPS',two:{mag:.3},text:`+${pc(CORE.arsenal.rof)} [Fire Rate].|After each reload: +${pc(CORE.arsenal.dmg)} [DMG] for ${CORE.arsenal.dur} s.`},
   {id:'catalyst',name:'Catalyst',kind:'Support',two:{hp:20},text:`When anyone in the team uses a skill, all ultimates fill by ${CORE.catalyst.en}%.|The team gets +${pc(CORE.catalyst.dmg)} [DMG] for ${CORE.catalyst.dur} s.`},
   {id:'volley',name:'Volley',kind:'Support',two:{pen:.05},text:`Every ${CORE.volley.shots} shots of the team: +${pc(CORE.volley.pen)} [DEF Pen] and +${pc(CORE.volley.dmg)} [DMG] for the team for ${CORE.volley.dur} s. Stacks up to ${CORE.volley.max} times.`},
   {id:'chorus',name:'Chorus',kind:'Support',two:{def:60},text:`Each [Burst]: +${pc(CORE.chorus.dmg)} [DMG] for the team for ${CORE.chorus.dur} s. Stacks up to ${CORE.chorus.max} times.`},
-  {id:'baton',name:'Baton',kind:'Support',two:{hp:20},text:`A hero who swaps in gets +${pc(CORE.baton.rof)} [Fire Rate] and +${pc(CORE.baton.dmg)} [DMG] for ${CORE.baton.dur} s.`} ];
+  {id:'baton',name:'Baton',kind:'Support',two:{hp:20},text:`A hero who swaps in gets +${pc(CORE.baton.rof)} [Fire Rate] and +${pc(CORE.baton.dmg)} [DMG] for ${CORE.baton.dur} s.`},
+  {id:'banner',name:'Banner',kind:'Support',two:{tatk:.05},text:`After the skill or ultimate of the wearer: +${pc(CORE.banner.atk)} [ATK] for the team for ${CORE.banner.dur} s.`},
+  {id:'supply',name:'Supply',kind:'Support',two:{mag:.3},text:`After the skill of the wearer every magazine of the team is full.|The team gets +${pc(CORE.supply.rof)} [Fire Rate] for ${CORE.supply.dur} s.`} ];
 const WORN={ rhea:['tempo','deadeye'], oren:['volley','hunter'], tali:['catalyst','chorus'], ilvara:['rush','hunter'], nyra:['chorus','volley'], lumi:['volley','deadeye'] }; // what each one wears at the start
 /* ---------- effects that last: the squares at the bottom ---------- */
 // The name is also the timer in the fight: g.moon counts down. own: only while a hero who wears that core fights. now: only for the hero on the field. self: only for that hero, only on the field. add: attributes. if: a condition on the hero m
@@ -132,7 +137,7 @@ const EFF={
   ward:{by:'tali',icon:'s_tali',max:N.mend.dur,add:{dmg:N.mend.dmg}}, haven:{by:'tali',icon:'u_tali',max:N.haven.dur,add:{dmg:N.haven.dmg},if:m=>m.hp/m.max>N.haven.over},
   focus:{gun:'day',icon:'fire',max:5,add:{}},
   tempo:{core:'tempo',own:1,icon:'tempo',max:CORE.tempo.dur,stack:CORE.tempo.max,add:{dmg:CORE.tempo.dmg}}, deadeye:{core:'deadeye',own:1,icon:'deadeye',max:CORE.deadeye.dur,stack:CORE.deadeye.max,add:{cd:CORE.deadeye.cd}}, rush:{core:'rush',own:1,icon:'rush',max:CORE.rush.dur,add:{dmg:CORE.rush.dmg}},
-  catalyst:{core:'catalyst',icon:'catalyst',max:CORE.catalyst.dur,add:{dmg:CORE.catalyst.dmg}}, volley:{core:'volley',icon:'volley',max:CORE.volley.dur,stack:CORE.volley.max,add:{pen:CORE.volley.pen,dmg:CORE.volley.dmg}}, chorus:{core:'chorus',icon:'chorus',max:CORE.chorus.dur,stack:CORE.chorus.max,add:{dmg:CORE.chorus.dmg}}, baton:{core:'baton',now:1,icon:'baton',max:CORE.baton.dur,add:{rof:CORE.baton.rof,dmg:CORE.baton.dmg}} };
+  catalyst:{core:'catalyst',icon:'catalyst',max:CORE.catalyst.dur,add:{dmg:CORE.catalyst.dmg}}, volley:{core:'volley',icon:'volley',max:CORE.volley.dur,stack:CORE.volley.max,add:{pen:CORE.volley.pen,dmg:CORE.volley.dmg}}, chorus:{core:'chorus',icon:'chorus',max:CORE.chorus.dur,stack:CORE.chorus.max,add:{dmg:CORE.chorus.dmg}}, arsenal:{core:'arsenal',own:1,icon:'arsenal',max:CORE.arsenal.dur,add:{dmg:CORE.arsenal.dmg}}, banner:{core:'banner',icon:'banner',max:CORE.banner.dur,add:{atk:CORE.banner.atk}}, supply:{core:'supply',icon:'supply',max:CORE.supply.dur,add:{rof:CORE.supply.rof}}, baton:{core:'baton',now:1,icon:'baton',max:CORE.baton.dur,add:{rof:CORE.baton.rof,dmg:CORE.baton.dmg}} };
 const BARHP=210000; // ten layers together
 const BOSSES=[
   {id:'bell',name:'The Ninth Bell',desc:'Eight bells called the harbour to work. The ninth got up and walked away.',medals:[80000,130000,180000],bar:BARHP},

@@ -1,4 +1,4 @@
-# The films on the hero page, in real time: each one plays once, ends in the painting and does not start again. intros.py <out> [names,...]
+# The films on the hero page, in real time: each one plays once, ends in the painting (before the camera pulls back) and does not start again. intros.py <out> [names,...]
 import sys,io,base64,os
 from PIL import Image,ImageDraw,ImageChops,ImageStat
 from playwright.sync_api import sync_playwright as P
@@ -10,8 +10,8 @@ with P() as p:
     for h in ONLY:
         g.evaluate("h=>{filmOf(h);liveOf(h);bendMap()}",h); g.wait_for_function("h=>POR.film[h].ok&&POR.live[h].ok",arg=h)
         L,T,first=g.evaluate("""async h=>{ save.view=h; hero(); const q=()=>POR.all['po'+h], r=[],T=[], nap=ms=>new Promise(f=>setTimeout(f,ms)), snap=()=>r.push(q().c.toDataURL().slice(22)); let was=0,starts=0,end=0,pose=0; const t0=performance.now(), now=()=>(performance.now()-t0)/1000; let next=.1;
-          while(now()<9){ const e=q()&&q().in; if(e&&e!==was){ starts++; was=e; } if(e&&e.end&&e.t>e.end-.08&&!pose){ pose=1; snap(); T.push(now()); next=99; } if(!e&&was&&!end){ end=now(); snap(); T.push(end); } if(e&&e.on&&now()>next&&r.length<8){ snap(); T.push(now()); next=now()+.5; } if(end&&now()>end+.7)break; await nap(30); } snap(); T.push(now()); return[r,T,[starts,end]]; }""",h)
-        I=[Image.open(io.BytesIO(base64.b64decode(q))).convert('RGB') for q in L]; ok(h+': plays once',first[0]==1,first[0]); ok(h+': over after 3.5 to 7 s',3.5<first[1]<7,round(first[1],1)); top=lambda q:q.crop((0,0,q.width,q.height//2)).resize((16,20),Image.BOX); d=ImageStat.Stat(ImageChops.difference(top(I[-3]),top(I[-1]))).mean; ok(h+': ends in the pose of the painting',sum(d)/3<22,round(sum(d)/3,1)); rows.append((h,I,T))
+          while(now()<9){ const e=q()&&q().in; if(e&&e!==was){ starts++; was=e; } if(e&&e.end&&e.t>e.end-.08&&!pose){ pose=1; snap(); T.push(now()); next=99; } if(!e&&was&&!end){ end=now(); const o=q(), pull=o.pull; o.pull=o.dt=0; paintPortrait(o,bendMap()); snap(); o.pull=pull; T.push(end); } if(e&&e.on&&now()>next&&r.length<8){ snap(); T.push(now()); next=now()+.28; } if(end&&now()>end+1)break; await nap(30); } snap(); T.push(now()); return[r,T,[starts,end]]; }""",h)
+        I=[Image.open(io.BytesIO(base64.b64decode(q))).convert('RGB') for q in L]; ok(h+': plays once',first[0]==1,first[0]); ok(h+': over after 1.8 to 5 s',1.8<first[1]<5,round(first[1],1)); top=lambda q:q.crop((0,0,q.width,q.height//2)).resize((16,20),Image.BOX); d=ImageStat.Stat(ImageChops.difference(top(I[-3]),top(I[-2]))).mean; ok(h+': ends in the pose of the painting',sum(d)/3<22,round(sum(d)/3,1)); rows.append((h,I,T))
     print('ERR',errs); b.close()
 w,h=rows[0][1][0].size; n=max(len(r[1]) for r in rows); S=Image.new('RGB',((w+4)*n,(h+18)*len(rows)),(16,14,24)); d=ImageDraw.Draw(S)
 for j,(name,I,T) in enumerate(rows):

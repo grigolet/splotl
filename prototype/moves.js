@@ -7,7 +7,7 @@ const LEAPS={ ilvara:{skill:[[0,9],[.13,10],[.5,-1]],ult:[[0,-1],[.09,11],[.43,1
  rhea:{skill:[[0,10],[.42,-1]],ult:[[0,-1],[.08,11],[.46,12],[1.02,-1]]}, oren:{skill:[[0,9],[.17,10],[.5,-1]],ult:[[0,-1],[.55,11],[.69,12],[1.08,-1]]}, tali:{skill:[[0,9],[.22,10],[.6,-1]],ult:[[0,9],[.26,-1],[.54,11],[.77,12],[1.22,-1]]} };
 const COMING={ilvara:9,nyra:12,lumi:11,rhea:9,oren:9,tali:10}; // how each one flies in when swapped in
 
-function moveStep(dt){ const v=vis(),p=g.p,q=me(); let m=v.mv; if(!m)m=v.mv={face:p.face,turn:null,hit:null,fall:null,h:p.vx,hv:0,u:0,uv:0,l:0,lv:0,a:0,pvx:p.vx,pvy:0,land:0,jump:9,skid:0,sd:1,ground:p.ground,who:q,hp:q.hp,step:0,dust:0,puffs:[]};
+function moveStep(dt){ const v=vis(),p=g.p,q=me(); let m=v.mv; if(!m)m=v.mv={face:p.face,turn:null,hit:null,fall:null,h:p.vx,hv:0,u:0,uv:0,l:0,lv:0,a:0,pvx:p.vx,pvy:0,land:0,jump:9,air:0,lead:0,skid:0,sd:1,ground:p.ground,who:q,hp:q.hp,step:0,dust:0,puffs:[]};
   // hair and cloth follow the speed like a weight on a rubber band: late, and a little too far
   m.hv+=((p.vx-m.h)*95-m.hv*8.5)*dt; m.h+=m.hv*dt; m.uv+=(((p.ground?0:p.vy)-m.u)*170-m.uv*12)*dt; m.u+=m.uv*dt;
   const a=clamp((p.vx-m.pvx)/dt,-5000,5000), up=p.ko<=0; m.a+=(a-m.a)*Math.min(1,dt*16); const to=up&&p.dash<=0?clamp(m.a*.0001,-.34,.34):0; m.lv+=((to-m.l)*300-m.lv*21)*dt; m.l+=m.lv*dt;
@@ -19,11 +19,19 @@ function moveStep(dt){ const v=vis(),p=g.p,q=me(); let m=v.mv; if(!m)m=v.mv={fac
   if(brake){ m.skid=Math.min(1,m.skid+dt*14); m.sd=Math.sign(p.vx); if((m.dust-=dt)<0){ m.dust=.035; puff(m,p,m.sd*90,.75,m.sd*16); } } else m.skid=Math.max(0,m.skid-dt*(p.ground?6:14));
   if(p.ground&&up&&!p.low){ if(sp>70&&was<=70){ const d=Math.sign(p.vx); puff(m,p,-d*130,1,-d*8); puff(m,p,-d*70,.7,-d*4); } const s=Math.floor(p.phase/Math.PI); if(sp>250&&s!==m.step&&p.dash<=0)puff(m,p,-Math.sign(p.vx)*60,.55,-Math.sign(p.vx)*14); m.step=s; }
   if(p.ground&&!m.ground&&m.pvy>260&&up){ const k=clamp(m.pvy/1000,.3,1); m.land=k; for(const d of[-1,1]){ puff(m,p,d*(120+90*k),.7+.6*k,d*8); puff(m,p,d*60,.6+.3*k,d*4); } }
-  if(p.vy<-500&&m.pvy>-300&&up){ m.jump=0; m.land=0; if(m.ground)for(const d of[-1,1])puff(m,p,d*95-p.vx*.2,.85,d*6); }
+  if(p.vy<-500&&m.pvy>-300&&up){ m.air=m.ground?1:m.air+1; m.lead=1-m.lead; m.jump=0; m.land=0; if(m.ground)for(const d of[-1,1])puff(m,p,d*95-p.vx*.2,.85,d*6); }
   if(v.in&&v.in.t>=.2&&m.came!==v.in){ m.came=v.in; if(p.ground&&!still){ m.land=.8; for(const d of[-1,1])puff(m,p,d*130,1,d*8); } }
   m.pvx=p.vx; m.pvy=p.ground?0:p.vy; m.ground=p.ground; for(const o of m.puffs){ o.t+=dt; o.x+=o.vx*dt; o.vx*=1-dt*5; o.y-=dt*16; } if(m.puffs.length&&m.puffs[0].t>m.puffs[0].max)m.puffs.shift(); }
 function puff(m,p,vx,z=1,dx=0){ if(still)return; if(m.puffs.length>26)m.puffs.shift(); m.puffs.push({x:p.x+dx,y:p.y-2,vx,z,t:0,max:.26+.12*z}); }
 function drawPuffs(){ const m=vis().mv; if(!m)return; for(const o of m.puffs){ const k=o.t/o.max; if(k>=1)continue; const r=o.z*(4+9*eo(Math.min(1,k*2)))*(1-k*k*.85), d=Math.sign(o.vx)||1; paint1('#cdbd9e',()=>{ G.arc(o.x,o.y-r*.45,r,0,TAU); G.closePath(); G.arc(o.x-d*r*1.05,o.y-r*.2,r*.7,0,TAU); }); paint1('#fff6e2',()=>{ G.arc(o.x+d*r*.12,o.y-r*.75,r*.74,0,TAU); G.closePath(); G.arc(o.x-d*r,o.y-r*.42,r*.45,0,TAU); }); } }
+
+/* ---------- in the air ---------- */
+// The first jump is a wide leap, the second one pulls both knees up and turns over. On the way down the legs open for the landing. f, b: front and back foot [x, y, turn]. Lumi and Oren begin with the knees (tuck)
+const AIR={ rhea:{f:[29,-17,-.1],b:[-30,-15,1.25],lean:.26}, oren:{f:[25,-19,.05],b:[-26,-12,1],lean:.18}, tali:{f:[23,-25,.15],b:[-30,-13,1.2],lean:.3}, ilvara:{f:[31,-12,-.2],b:[-26,-18,1.3],lean:.12}, nyra:{f:[33,-17,-.25],b:[-33,-19,1.45],lean:.1}, lumi:{f:[28,-20,0],b:[-29,-15,1.2],lean:.02,tuck:1} }; // legs reach further here than on the ground (long)
+const FLIP=.36, flipNow=s=>{ const m=s.mv; if(!m||!m.puffs||s.ground||s.mood||s.cast||s.duck||still||m.air<2||m.jump>=FLIP||(s.shoot||0)>.3)return 0; const k=m.jump/FLIP; return TAU*(k<.5?2*k*k:1-2*(1-k)*(1-k)); };
+function airPose(h,s){ const m=s.mv,L=h.leg,A=AIR[h.id],back=s.vx*s.face<-60?-1:1, u=ease3(clamp((s.vy+180)/760,0,1)), tuck=(m.air>1)!==!!A.tuck, k=ease3(clamp(m.jump/.1,0,1));
+  const wide={hip:-L-2,lean:A.lean*back,feet:[A.b,A.f],br:0,long:1.3}, knees={hip:-L-5,lean:.34*back,feet:[[-6,-23,.45],[13,-25,.1]],br:0}, down={hip:-L-2,lean:.06*back,feet:[[-23,-13,.8],[18,-7,-.3]],br:0,long:1.12};
+  let P=blend(tuck?knees:wide,down,u*.85); if(m.air>1)P=blend(tuck?wide:knees,P,k); else if(!m.air)P=down; if(back<0)P.feet=P.feet.map(([x,y,a])=>[-x,y,a>.6?-.2:a]).reverse(); return m.lead?{...P,feet:[P.feet[1],P.feet[0]]}:P; }
 
 /* ---------- the puppet gets weight ---------- */
 // Called at the end of drawnPose: the body leans into every change of speed, brakes on the front foot, and sinks in when it lands
