@@ -1,5 +1,5 @@
 import sys
-import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+import os; URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 U=URL; O=sys.argv[1]
 with P() as p:

@@ -2,7 +2,7 @@
 import sys,io,base64,os
 from PIL import Image
 from playwright.sync_api import sync_playwright as P
-URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'); O=sys.argv[1]; PART=sys.argv[2:] or ['bot','mobs','arenas']; HERE=os.path.dirname(os.path.abspath(__file__))
+URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931'); O=sys.argv[1]; PART=sys.argv[2:] or ['bot','mobs','arenas']; HERE=os.path.dirname(os.path.abspath(__file__))
 SETUP="""()=>{window.requestAnimationFrame=()=>0; window.stepS=s=>{for(let i=0;i<Math.round(s*120);i++){hitstop=0;update(DT)}};
  window.place=(i,phase='fight')=>{ stageCheck=null; startStage(i?{i,t:30*i,falls:0,taken:0,hits:0,bursts:0,doubles:0,ults:0,dodges:0,score:0,src:{},team:[],healed:0}:null); state='pose'; g.ready=0; input.fire=false; input.x=0; input.down=false; input.aim=null; const S=g.stage,A=S.L.scenes[S.i]; if(phase==='fight'){ g.p.x=A.lo+400; S.way=99; stepS(.01); g.mobs=[]; S.queue=[]; stepS(1.7); S.queue=[]; g.mobs=[]; S.wave=-1; S.wait=1e9; g.msg=null; } return A; };
  window.snap=(ms,box)=>{ slowPix=0; draw(ms); const[x,y,w,h]=typeof box==='function'?box():box,c=document.createElement('canvas'),Z=scale; c.width=w*Z; c.height=h*Z; c.getContext('2d').drawImage(cv,(x-cam)*Z,(y+sky)*Z,w*Z,h*Z,0,0,w*Z,h*Z); return c.toDataURL('image/jpeg',.93).slice(23); };}"""

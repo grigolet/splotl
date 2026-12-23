@@ -1,6 +1,6 @@
 # phone flow by touch: old save, hero and weapon choice, skill, swap, ultimate, result. team.py <out> <look>
 import sys
-import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+import os; URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 O,LOOK=sys.argv[1:3]
 with P() as p:

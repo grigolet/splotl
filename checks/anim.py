@@ -1,7 +1,7 @@
 # contact sheets: every hero animation as a row of moments. anim.py <out> [look] [names,...]
 import sys,io,base64,os
 from PIL import Image
-URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 O=sys.argv[1]; LOOK=sys.argv[2] if len(sys.argv)>2 else 'animepix'; ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
 SW=[.03,.09,.15,.21,.28,.38,.48,.58]; HERO='[g.p.x-200,330,400,270]'; ALL='[cam,-90,vw,730]'; MARK="addMark('wound','nyra',g.b.x,440);addMark('haunt','lumi',g.b.x,430);"

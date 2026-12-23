@@ -1,4 +1,4 @@
-import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+import os; URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 with P() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); g.goto(URL); g.wait_for_timeout(300)

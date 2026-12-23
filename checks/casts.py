@@ -3,7 +3,7 @@
 import sys,io,base64,os
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright as P
-URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'); O=sys.argv[1]; arg=lambda i,d:sys.argv[i] if len(sys.argv)>i and sys.argv[i] else d
+URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931'); O=sys.argv[1]; arg=lambda i,d:sys.argv[i] if len(sys.argv)>i and sys.argv[i] else d
 KIND=arg(2,'ult'); HOW=arg(3,'ground').split(','); ONLY=arg(4,'ilvara,nyra,lumi,rhea,oren,tali').split(','); FLAT='flat' in arg(5,''); BIG='big' in arg(5,''); N=12; BW,BH=(230,280) if not BIG else (220,270)
 START={'ground':'','run':'input.x=1;step(.35);g.p.x=560','air':'input.jump=true;input.jumpHeld=true;step(.12)','fire':'input.fire=true;step(.4)'}
 with P() as p:

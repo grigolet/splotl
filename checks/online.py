@@ -10,7 +10,7 @@ try:
   with P() as p:
     b=p.chromium.launch(); errs=[]; pages=[]
     for i in range(2):
-        g=b.new_context(viewport={'width':780,'height':360}).new_page(); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto('http://127.0.0.1:%d/'%port); g.wait_for_function("ART.ready"); g.evaluate("nextLook('animepix'); save.name='P'+%d"%(i+1)); g.evaluate(LAG,40); pages.append(g)
+        g=b.new_context(viewport={'width':780,'height':360}).new_page(); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto('http://127.0.0.1:%d/?menu'%port); g.wait_for_function("ART.ready"); g.evaluate("nextLook('animepix'); save.name='P'+%d"%(i+1)); g.evaluate(LAG,40); pages.append(g)
     A,B=pages; A.click('#duelbtn'); A.click('#dmake'); A.wait_for_function("!$('droom').hidden"); code=A.inner_text('#droomcode'); ok('room code',code,len(code)==4); A.screenshot(path=O+'/online-room.png')
     B.click('#duelbtn'); B.fill('#dcode','AAAA'); B.click('#djoin'); B.wait_for_function("/no room/.test($('dmsg').textContent)"); ok('wrong code is explained',B.inner_text('#dmsg'),True)
     B.fill('#dcode',code.lower()); B.click('#djoin')

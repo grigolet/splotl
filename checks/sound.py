@@ -1,5 +1,5 @@
 # Does the game play its sounds? Real browser, decoded for real. Loading, names, tracks by state, pause, sliders, limits, and a missing audio folder.
-import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+import os; URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 bad=0
 def ok(n,v,want=True):

@@ -10,7 +10,7 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
 if twice: print('FAIL one name used twice:',twice); sys.exit(1)
 from playwright.sync_api import sync_playwright as P
 with P() as p:
-    b=p.chromium.launch(); g=b.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.goto('http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'))
+    b=p.chromium.launch(); g=b.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.goto('http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931'))
     try: g.wait_for_function("ART.ready",timeout=20000 if not errs else 1500)
     except Exception: errs.append('art never became ready: %s'%g.evaluate("ART.error"))
     b.close()

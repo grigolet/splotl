@@ -1,5 +1,5 @@
 # Long texts may scroll. Text that does not fit in width, for every hero with every weapon, on a phone held sideways. Prints only what is too long.
-import os; URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')
+import os; URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931')
 from playwright.sync_api import sync_playwright as P
 with P() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=1); g=c.new_page(); g.on('pageerror',lambda e:print('ERR',e)); g.goto(URL); g.wait_for_function("ART.ready"); g.evaluate("document.fonts.ready.then(()=>1)")
