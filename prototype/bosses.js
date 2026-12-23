@@ -9,7 +9,9 @@ const parts=(b=g.b)=>BOSS[b.id].parts(b);
 const foe=o=>g.foes.push({age:0,r:14,dmg:26,by:g.b.id,...o});
 const lead=(T,k=1)=>clamp(g.p.x+g.p.vx*T*k,g.lo+40,g.hi-40); // where the player will be if they keep running
 const twice=b=>{ if(g.rage&&!b.again){ b.again=1; return true; } b.again=0; return false; }; // an angry boss does it twice
-function bossState(s,t){ g.b.state=s; g.b.t=t; g.b.k=0; const n={tele:'tele',charge:'rush',swoop:'rush',bubbles:'spit'}[s]; if(n)sfx(n); }
+function bossState(s,t){ g.b.state=s; g.b.t=g.b.full=t; g.b.k=0; const n={tele:'tele',charge:'rush',swoop:'rush',bubbles:'spit'}[s]; if(n)sfx(n); }
+// The last .15 s before a strike have a sound of their own, the same for every enemy. The flash that goes with it: fxGlint in beamfx.js. A boss that gets angrier shows it (fxPhase).
+function foretell(b){ if(b.state!=='tele'||b.t>.15)b.told=0; else if(!b.told){ b.told=1; sfx('chime',5); } if(g.rage>(b.mood||0)){ b.mood=g.rage; if(!sim&&BOSS[b.id].angry)fxPhase(b,BOSS[b.id].angry(b)); } }
 const nextMove=(b,list)=>{ const o=list.filter(a=>a!==b.last); return b.next=b.last=o[Math.random()*o.length|0]; };
 // Everything a shot can hit: planted crystals first, then the bodies. e: whose
 const shut=e=>g.stage&&(e.x<g.lo-6||e.x>g.hi+6)&&e.state==='enter'; // still behind the gate of light: shots do not pass it
@@ -22,7 +24,7 @@ function beaten(e){ e.gone=1; e.hp=0; e.state='gone'; e.t=0; for(const k in e.mk
 function updateEnemies(dt){ g.mt=(g.mt||0)+dt; for(const e of g.mobs.slice())if(e.gone){ e.t+=dt; e.left-=dt; }else onto(e,()=>updateBoss(dt)); if(g.mobs.some(e=>e.gone&&e.left<=0)){ g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } }
 function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.hard].speed; b.flash-=dt; b.squash*=1-dt*9; b.t-=dt; if(!B.step)return; if(b.walkin>0)return walkIn(b,dt); // stage.js
   const fly=(tx,ty,q=1)=>{ b.vx+=(clamp((tx-b.x)*1.8,-330*q,330*q)-b.vx)*dt*4; b.vy+=(clamp((ty-b.y)*2.4,-300*q,300*q)-b.vy)*dt*4; b.x+=b.vx*dt; b.y+=b.vy*dt; };
-  B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly});
+  B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly}); foretell(b);
   // walking or jumping through the boss is safe; only its body attacks hurt
   if(p.ko<=0&&B.body.includes(b.state)&&parts().some(q=>q.k!=='weak'&&touches(q.x,q.y,q.r+10)))hurt(40,b.x); }
 function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&touches(f.x,cy,f.r+14)){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }

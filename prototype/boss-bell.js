@@ -1,11 +1,11 @@
 // The Ninth Bell: a huge bronze bell that walks on four iron legs. The first, easiest boss. The origin is on the ground, in the middle.
 // Always the same order: Low Toll (jump), High Toll (crouch), Hammer (leave the column). After the hammer it stands open and the clapper hangs out.
-// Times are real seconds, so they go through sec() like those of the small enemies (mobs.js). Warnings are the same as theirs.
+// Times are real seconds, so they go through sec() like those of the small enemies (mobs.js). Nothing is written on the screen: low = the rim presses down and the ground shivers, high = the clapper drinks light at head height, hammer = its shadow grows in a ring of hooks.
 const BELL_ORDER=['low','high','hammer'], BELL_WARN={low:1.1,high:1.1,hammer:1.2}, BELL_PAUSE=1.3, BELL_OPEN=3.5, BELL_COL=100, BELL_WAVE=420; // seconds; half the width of the column; speed of the wave
 const BELL_BEAM=80, BELL_HALF=22, BELL_GEM=88; // heights over the ground: middle of the beam, half its thickness, the clapper when it hangs out
 const bellRed=b=>b.hp!==null?b.hp<.35*b.max:g.timed&&g.t>=40;
 const bellFast=()=>1+HARD[g.hard].speed; // it does not get faster over time, only with the chosen strength
-const bellRing=b=>{ for(const d of[-1,1])foe({k:'wave',ground:1,x:b.x+d*20,y:FLOOR,vx:d*BELL_WAVE/.88*bellFast(),vy:0,r:16,dmg:18,src:b}); b.squash=.5; shake(11); sfx('toll_low'); burst(b.x,FLOOR-8,'#f7dc9a',12,380); }; // enemy shots run at .88 of real time
+const bellRing=b=>{ for(const d of[-1,1])foe({k:'wave',ground:1,x:b.x+d*20,y:FLOOR,vx:d*BELL_WAVE/.88*bellFast(),vy:0,r:16,dmg:18,src:b}); b.squash=.5; shake(11); sfx('toll_low'); sim||fxImpact(b.x,95,bellC(b),1.5); }; // enemy shots run at .88 of real time
 const bellPassed=b=>!g.foes.some(f=>f.src===b&&(f.x-g.p.x)*Math.sign(f.vx)<120*bellFast()); // its waves are behind the player: a wave and the beam never meet
 // It shares the turns with other enemies (mayStrike), so a low and a high attack never arrive together
 function bellMay(b,w,q){ const s=BELL_WARN[w]/q; if(g.plan)g.plan=g.plan.filter(e=>e.e!==b); if(w==='low'){ const[a,z]=meets(b,BELL_WAVE*q,s); return mayStrike(b,'low',s+a,s+z+(bellRed(b)?1:0)); } return w==='high'?mayStrike(b,'high',s,s+.6):mayStrike(b,'col',s,s+.1); }
@@ -16,23 +16,24 @@ BOSS.bell={ x:1300,y:FLOOR,near:300,mid:-205,top:-425,big:1,body:[],shadow:()=>1
   enter(b,k,dt){ const from=g.hi+260, x=from+((b.home??b.x)-from)*(1-(1-k)**1.4), was=b.walk/58|0; b.walk+=x-b.x; b.x=x; b.f=-1; if((b.walk/58|0)!==was){ shake(6); sfx('stone'); dust(b.x-90,5,220); } },
   step(b,dt,{p,side}){ const st=b.state,q=bellFast(),red=bellRed(b),w=b.next, go=(s,t)=>{ b.state=s; b.t=sec(t); b.k=0; };
     const drop=st==='tele'&&w==='low'&&b.t<.12, rim=st==='dizzy'?150:st==='low'?(b.k<.16||b.k>1&&b.k<1.16?26:70):st==='tele'&&w==='low'?(drop?120:64):st==='high'||st==='tele'&&w==='high'?134:140; b.rim=(b.rim??140)+(rim-(b.rim??140))*Math.min(1,dt*(st==='low'||drop?26:7));
-    if(red&&!b.red){ b.red=1; b.flash=.1; shake(8); sfx('rage'); if(b.hp!==null)g.msg={t:1.4,s:'Its light turns red!'}; }
+    if(red&&!b.red){ b.red=1; b.flash=.1; shake(8); sfx('rage'); sim||fxPhase(b,FXP.red); if(b.hp!==null&&hintsOn())g.msg={t:1.4,s:'Its light turns red!'}; }
     if(st==='idle'){ b.f=side; const in1=g.lo+170,in2=g.hi-170, to=b.x<in1?in1:b.x>in2?in2:Math.abs(p.x-b.x)>400?clamp(p.x-side*380,in1,in2):b.x, s=clamp(to-b.x,-120*dt,120*dt); b.x+=s; b.walk+=s; // it comes closer, but never retreats
       const nx=BELL_ORDER[(BELL_ORDER.indexOf(w)+1)%3];
       if(b.t<=0&&b.x>g.lo+140&&b.x<g.hi-140&&(nx==='low'||bellPassed(b))&&bellMay(b,nx,q)){ b.seen=g.hits; b.lock=p.x; b.arm=side; mobWind(b,nx,BELL_WARN[nx]/q); if(!SFX.mob_warn)sfx('tele'); } }
     else if(st==='tele'){ if(b.t<=0){ if(w==='low'){ b.two=red; go('low',red?1.4:.4); bellRing(b); } else if(w==='high'){ go('high',.6); sfx('toll_high'); }
-        else { go('dizzy',BELL_OPEN); shake(16); sfx('toll_hammer'); sfx('crack_open'); burst(b.lock,FLOOR-10,'#f7dc9a',20,560); if(p.ko<=0&&Math.abs(p.x-b.lock)<BELL_COL)hurt(24,b.lock); } } }
+        else { go('dizzy',BELL_OPEN); shake(16); sfx('toll_hammer'); sfx('crack_open'); sim||bellHammerFx(b); if(p.ko<=0&&Math.abs(p.x-b.lock)<BELL_COL)hurt(24,b.lock); } } }
     else if(st==='low'){ const was=b.k; b.k+=dt/MOBT; if(b.two&&was<1&&b.k>=1)bellRing(b); if(b.t<=0)go('idle',red?.2:BELL_PAUSE); }
-    else if(st==='high'){ if(p.ko<=0&&touches(p.x,b.y-BELL_BEAM,BELL_HALF+2))hurt(20,b.x); if(p.low)b.k=1; if(b.t<=0){ if(!sim&&b.k&&g.hits===b.seen&&!save.bell){ save.bell=1; store(); } go('idle',BELL_PAUSE); } } // save.bell: has crouched under it once, needs no hint any more
+    else if(st==='high'){ if(p.ko<=0&&touches(p.x,b.y-BELL_BEAM,BELL_HALF+2))hurt(20,b.x); if(p.low)b.k=1; if(b.t<=0){ if(!sim&&b.k&&g.hits===b.seen&&!save.bell){ save.bell=1; store(); } sim||bellBeamEnd(b); go('idle',BELL_PAUSE); } } // save.bell: has crouched under it once, needs no hint any more
     else if(b.t<=0)go('idle',BELL_PAUSE); },
   die(b){ g.foes=g.foes.filter(f=>f.src!==b); g.msg={t:2,s:'The bell falls silent'}; shake(16); sfx('crumble'); sfx('boom_big'); return 2.4; },
   bot(b,p){ const t=b.state==='tele'?b.t:9; input.down=b.state==='high'||b.next==='high'&&t<.3; if(input.down){input.x=0;input.jump=false;} if(b.next==='hammer'&&t<.9&&Math.abs(p.x-b.lock)<115)input.x=p.x-g.lo<200?1:g.hi-p.x<200?-1:Math.sign(p.x-b.lock)||1; if(p.ground&&Math.abs(p.x-b.x)<100&&(b.next==='low'&&t<.12||b.state==='low'&&b.two&&b.k>.86&&b.k<.95))input.jump=true; }, // for simulate(): a player who has learned the three answers
   draw:drawBell, over:bellOver, alert:bellAlert,
-  foe(f,t){ const[C,L]=bellGlow(f.src); for(const[x,h,w]of[[-34,24,5],[-18,36,7],[2,48,10]]){ const z=h+Math.sin(t*26+x)*3, p=()=>{G.moveTo(x-16,0);G.quadraticCurveTo(x+18,-z*.35,x+4,-z);}; line1(p,w+6,INK); line1(p,w,C); line1(p,w*.4,L); } } };
+  foe(f,t){ fxFront(t,f.age,bellC(f.src),50); } };
 
 /* ---------- drawing ---------- */
 // Boxes on the sheet (2560 x 1440)
 const BELLART={body:[56,17,593,487],open:[696,17,1233,487],crown:[1317,69,1882,444],arm:[1965,168,2515,370],thigh:[228,487,420,950],shin:[850,487,1012,828],foot:[850,808,1103,956],hammer:[1386,496,1813,957],chain:[2184,498,2295,955],clap:[218,964,424,1435],hot:[858,964,1064,1435],shard:[1366,1000,1840,1417],bit:[2084,1089,2387,1335]};
+const bellC=b=>b.red&&b.state!=='menu'?FXP.red:FXP.violet;
 const bellGlow=b=>b.red&&b.state!=='menu'?['#e8333c','#ffd0b0']:['#b04cff','#ecc8ff'];
 // The red set of pictures is made once from the violet one, when a bell is drawn for the first time
 function bellSheet(b){ if(!ART['anime-bell2']){ const A=sheetOf('bell'),red=o=>{ const c=document.createElement('canvas'); c.width=o.width; c.height=o.height; const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
@@ -66,15 +67,30 @@ function drawBell(b,t){ if(!ART.ready)return; const S=bellSheet(b),A=BELLART,[C,
   if(!e)flashOver(b,()=>{ at(0,-176,()=>part(S,A.crown,1599,384,.31)); at(0,0,()=>part(S,open?A.open:A.body,open?964:324,443,.44)); });
   if(tele||high){ const z=(26+Math.sin(t*20)*5)*(.6+u); paint1(rgba(L,.75),star4(1,-116,z*(high?1.7:1),t*2,.24)); }
   G.restore();
-  if(e){ const k=dead-1.5; if(!b.boom&&!sim){ b.boom=1; shake(12); sfx('pop'); burst(b.x,b.y-90,L,26,560); burst(b.x,b.y-60,'#f5a83d',18,460); } for(const[box,px,py,s,x,y,vx,a,low]of[[A.hammer,1599,726,.23,-128,-50,-20,-.25,50],[A.hammer,1599,726,.23,132,-50,20,.25,50],[A.shard,1603,1208,.3,40,-90,130,.4,52],[A.shard,1603,1208,.26,-60,-70,-170,-.5,46],[A.bit,2235,1212,.3,-20,-130,-60,2,24],[A.bit,2235,1212,.26,70,-50,220,-2,22],[A.crown,1599,256,.3,0,-190,30,.5,46]])at(x+vx*k,Math.min(-low,y-170*k+640*k*k),()=>part(S,box,px,py,s),a*k); }
-  else arms(true); G.globalAlpha=1; }
-// The beam, behind the hero. Its lower edge is a dark line with a bright one inside.
-function bellOver(b,t){ if(b.gone)return; const x0=Math.max(g.lo,cam-60),x1=Math.min(g.hi,cam+vw+60),[C,L]=bellGlow(b);
-  if(b.state==='high'){ const y=b.y-BELL_BEAM,h=BELL_HALF*Math.min(1,b.t*9),edge=(q,a,c)=>line1(()=>{G.moveTo(x0,q);G.lineTo(x1,q);},a,c),l=G.createLinearGradient(0,y-h,0,y+h); [[0,C],[.24,C],[.36,L],[.46,'#ffffff'],[.6,'#ffffff'],[.7,L],[.8,C],[1,C]].forEach(([q,c])=>l.addColorStop(q,c)); paint1(l,()=>G.rect(x0,y-h,x1-x0,h*2)); edge(y+h,7,INK); edge(y+h-4,3,'#ffffff'); edge(y-h,4,INK);
-    for(const o of[0,Math.PI])line1(()=>{ for(let x=x0;x<=x1;x+=14){ const Y=y+Math.sin(x*.03-t*24*Math.sign(x-b.x||1)+o)*h*.6; x>x0?G.lineTo(x,Y):G.moveTo(x,Y); } },2.5,C); paint1('#ffffff',star4(b.x,y,44+Math.sin(t*40)*7,t*5,.36)); }
-  if(b.state==='dizzy'){ const r=60+Math.sin(t*9)*6; for(let i=0;i<4;i++){ const a=t*1.8+i*TAU/4,l=()=>G.arc(b.x,b.y-BELL_GEM,r,a,a+.8); line1(l,9,INK); line1(l,5,'#ffd23f'); } } }
-// Drawn on top of everything. Low line: jump. High line: crouch. Column: get out. The lines run both ways from the bell.
+  if(e){ const k=dead-1.5; if(!b.boom&&!sim){ b.boom=1; shake(14); sfx('pop'); fxImpact(b.x,130,bellC(b),1.6); burst(b.x,b.y-60,'#f5a83d',16,460); } for(const[box,px,py,s,x,y,vx,a,low]of[[A.hammer,1599,726,.23,-128,-50,-20,-.25,50],[A.hammer,1599,726,.23,132,-50,20,.25,50],[A.shard,1603,1208,.3,40,-90,130,.4,52],[A.shard,1603,1208,.26,-60,-70,-170,-.5,46],[A.bit,2235,1212,.3,-20,-130,-60,2,24],[A.bit,2235,1212,.26,70,-50,220,-2,22],[A.crown,1599,256,.3,0,-190,30,.5,46]])at(x+vx*k,Math.min(-low,y-170*k+640*k*k),()=>part(S,box,px,py,s),a*k); }
+  else arms(true); G.globalAlpha=1; if(gone)fxDying(0,e?-90:-rim-70,120,bellC(b),dead,1.5); }
+// ---------- energy ----------
+const bellEnds=b=>[Math.max(g.lo,cam-60),Math.min(g.hi,cam+vw+60)];
+function bellBeamEnd(b){ const C=bellC(b),x=b.x,y=b.y-BELL_BEAM,[x0,x1]=bellEnds(b); eff(.5,(k,a)=>{ for(const[e,d]of[[x1,1],[x0,-1]])at(x,y,()=>fxBeamEnd(Math.abs(e-x),BELL_HALF,C,k,d*31+40),0,d,1); if(k<.4)fxFlare(x,y,56*(1-k*2.5),C,a+2); }); }
+// The hammer has landed: a crater, and sparks along the chain
+function bellHammerFx(b){ const C=bellC(b),x=b.lock,s=Math.random()*300|0; fxImpact(x,BELL_COL+34,C,3); eff(.5,(k,a)=>{ const x0=b.x+(b.arm||1)*150,y0=b.y-(b.rim??140)-150; for(let i=0;i<16;i++){ const q=i/15,X=x0+(x-x0)*q,Y=y0+(FLOOR-190-y0)*q,z=clamp(1-Math.abs(k*1.5-(1-q))*3,0,1); if(z>.05)paint1(i%2?'#ffffff':C.l,star4(X,Y,24*z,i+a*9,.24)); } fxSparks(x,FLOOR-20,-Math.PI/2,2.6,230*(1-k*.3),14*(1-k)|0,C,a,3); }); }
+// Behind the hero: the wind-ups, the beam, and the light that spills out of the open bell
+function bellOver(b,t){ if(b.gone)return; const C=bellC(b),[x0,x1]=bellEnds(b),w=b.next,y=b.y-BELL_BEAM,T=fxT(t); if(b.red)fxRage(b.x,b.y-200,130,190,C,t);
+  if(b.state==='tele'){ const u=windK(b);
+    if(w==='low'){ fxGlow(C.m,b.x,b.y-8,90+190*u,16+34*u,.4+.5*u); for(const e of[x0,x1])fxTremble(b.x,e,C,u,t,1.15); // its rim presses on the ground: light and dust squeeze out under it
+      const k=clamp(u*1.4,0,1); for(let i=0;i<8;i++){ const f=T*2.2+fxr(i),q=f%1,d=i%2?1:-1; paint1(i%3?'#dcc79a':C.l,oval(b.x+d*(70+q*(60+110*k)),b.y-6-q*18,(9+7*k)*(1-q)*k+.4)); } fxGlint(b.x,b.y-24,120,b,C); }
+    else if(w==='high'){ for(const e of[x0,x1])fxDraught(b.x,e,y,BELL_HALF,C,u,t); fxGather(b.x,y,90+90*u,C,u,t,18,.62); const r=16+34*u*u; paint1(C.m,star4(b.x,y,r*1.5,T*4,.3)); paint1('#ffffff',star4(b.x,y,r,-T*5,.34)); fxGlint(b.x,y,130,b,C); }
+    else fxTarget(b.lock,BELL_COL,C,u,t,-SKY,0); }
+  if(b.state==='high'){ const age=(sec(.6)-b.t)/MOBT,ign=clamp(1-age/.13,0,1),k=Math.min(1,b.t*14); for(const[e,d]of[[x1,1],[x0,-1]])at(b.x,y,()=>fxBeam(Math.abs(e-b.x),BELL_HALF,C,t+d,{ign,k}),0,d,1);
+    fxGlow(C.m,b.x,y,150,90,.8*k); fxFlare(b.x,y,(58+60*ign)*k,C,t); if(ign>0){ const z=1-ign; for(const[q,c]of[[13,INK],[8,C.m],[3.5,'#ffffff']])line1(oval(b.x,y,40+150*eo(z)),q*ign+.4,c); }
+    // the ground below the beam catches its light, and dust is torn along
+    fxGlow(C.m,(x0+x1)/2,FLOOR,(x1-x0)/2,13,.5*k); for(let i=0;i<16;i++){ const q=(T*1.4+fxr(i))%1,d=i%2?1:-1,X=b.x+d*(60+q*(d>0?x1-b.x:b.x-x0)),h=4+9*fxr(i*3); line1(()=>{G.moveTo(X,FLOOR-h);G.lineTo(X+d*(26+20*fxr(i*7)),FLOOR-h);},2.6*(1-q)+.6,i%3?'#dcc79a':C.l); } }
+  if(b.state==='dizzy'){ const gx=b.x,gy=b.y-BELL_GEM,a=BELL_OPEN-b.t/MOBT,z=Math.min(1,a*5,b.t*3); // the shell stands open: light falls out in blades, the heart beats
+    alpha(.5*z,()=>{ for(let i=0;i<5;i++){ const an=Math.PI/2+(i-2)*.42+Math.sin(T*1.7+i)*.09; paint1(i%2?C.m:C.l,poly(gx+(i-2)*12,gy-64,gx+Math.cos(an-.09)*190,Math.min(FLOOR+4,gy-20+Math.sin(an-.09)*190),gx+Math.cos(an+.09)*190,Math.min(FLOOR+4,gy-20+Math.sin(an+.09)*190))); } });
+    fxGlow(C.m,gx,gy,(120+14*Math.sin(T*9))*z,(120+14*Math.sin(T*9))*z,.34); for(const o of[0,.5]){ const q=(T*1.3+o)%1; line1(oval(gx,gy,34+60*q),(5*(1-q)+.5)*z,q<.3?'#ffffff':C.l); }
+    for(let i=0;i<4;i++){ const an=T*1.5+i*TAU/4,l=()=>G.arc(gx,gy,62+3*Math.sin(T*9),an,an+.7); line1(l,8.4*z,INK); line1(l,4.6*z,i%2?'#ffffff':C.l); } fxSparks(gx,gy-30,-Math.PI/2,2.4,130,9,C,t,1.6); if(a<.2)fxFlare(gx,gy,125*(1-a*5),C,t); } }
+// Over everything: the falling hammer. With hints on also the lines and words of a first lesson: low = jump, high = crouch, column = get out.
 function bellAlert(b,t){ const w=b.next,p=g.p,tele=b.state==='tele',less=b.lesson;
-  if(tele&&w==='hammer'){ warnColumn(b,b.lock-BELL_COL,b.lock+BELL_COL,-SKY,t); const T=bellThrown(b,b.x,b.y-300); if(windK(b)>.84&&T)at(T[0],T[1],()=>part(bellSheet(b),BELLART.hammer,1599,946,T[2])); }
-  else if(tele){ const line=w==='low'?lowLine:highLine; b.lesson=0; for(const d of[-1,1])line(b,b.x+d*(w==='low'?30:70),d>0?g.hi:g.lo,t); b.lesson=less; } // the word stands over the hero instead of on the line
+  if(tele&&w==='hammer'){ if(hintsOn())warnColumn(b,b.lock-BELL_COL,b.lock+BELL_COL,-SKY,t); const T=bellThrown(b,b.x,b.y-300),u=windK(b); if(u>.84&&T){ const C=bellC(b); for(let i=0;i<7;i++){ const x=T[0]+(i-3)*30,l=120+150*fxr(i+(t*30|0)); paint1(i%2?C.m:C.l,poly(x-6,T[1]-190,x,T[1]-190-l,x+6,T[1]-190)); } at(T[0],T[1],()=>part(bellSheet(b),BELLART.hammer,1599,946,T[2])); } }
+  if(!hintsOn())return; if(tele&&w!=='hammer'){ const line=w==='low'?lowLine:highLine; b.lesson=0; for(const d of[-1,1])line(b,b.x+d*(w==='low'?30:70),d>0?g.hi:g.lo,t); b.lesson=less; } // the word stands over the hero instead of on the line
   const how=w==='high'&&!save.bell, s=how&&(tele||b.state==='high')?touch.on?'Crouch! Pull the stick down':'Crouch! Hold S':tele&&less&&w!=='hammer'?w==='low'?'Jump!':'Crouch!':''; if(s){ const x0=Math.max(g.lo,cam),x1=Math.min(g.hi,cam+vw),z=s.length*9+20; text(s,clamp(p.x,x0+z,x1-z),FLOOR-168,40,how?'#ffd23f':'#ffffff'); } }
