@@ -287,6 +287,7 @@ You asked to improve what exists before adding more.
 - **Boss health** in ten layers. A 60 second boss cannot die: after the last layer golden ones follow.
 - **No words for dodging.** The wind-up is visible in the scene. Options can switch the words back on.
 - **Animations.** Six ultimates and six skills, each with its own key poses (`casts.js`); boss beams, craters and guns drawn anew (`beamfx.js`, `gunfx.js`).
+- **Sound.** New in this round, replacing the takes described under round 12: drum and bass with metal guitars (fight and rage 172 BPM, stage 145, menu 105), rifle shots for Daybreak and Reed, new shouted voices, an announcer. Details: `art-source/audio/README.md`. Nobody has listened to it yet.
 - **Count in and out.** Three, two, one, go; at the end a word, bars and a short piece of music.
 
 ## Next, depending on your feedback
