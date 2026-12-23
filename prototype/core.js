@@ -20,7 +20,7 @@ function setWorld(w){ if(w!==W||solid.length!==w/CELL*CH){ W=w; CW=w/CELL; solid
 const at1=(arr,x,y)=>{ const i=x/CELL|0,j=y/CELL|0; return i<0||j<0||i>=CW||j>=CH?0:arr[j*CW+i]; };
 // Places. A boss brings its own platforms (BOSS[id].layout, one screen); stages and online maps add themselves to LEVELS: {w, layout:[[x,y,w,h],...]}
 const LEVELS={}, levelOf=id=>LEVELS[id]||{w:1760,layout:BOSS[id].layout}, placeOf=sel=>sel.level||sel.boss;
-function buildTerrain(id){ const L=levelOf(id); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h,kind=1]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=kind; if(!sim)drawTerrain(id); }
+function buildTerrain(id,where){ const L=levelOf(id); if(!sim&&typeof setPlace==='function')setPlace(L.place||where||'quay'); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h,kind=1]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=kind; if(!sim)drawTerrain(id); }
 // The painted ground is kept in tiles, so a place may be as wide as it likes: a phone cannot hold one canvas of 8,000 units. Only what is in view is painted, and the farthest tile is used again.
 const TILE=880, LAP=3, TS=1.5, FREE=-999; let tiles=[], tileOf=null;
 function drawTerrain(id){ tileOf=levelOf(id); for(const q of tiles)q.i=FREE; }
@@ -34,7 +34,7 @@ const input={x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult
 const enemy=(id,o={})=>({id,x:BOSS[id].x,y:BOSS[id].y,vx:0,vy:0,f:-1,state:'idle',t:1.4,walk:0,squash:0,flash:0,next:null,k:0,eat:0,bit:0,hp:null,...o,max:o.hp||null,mk:{wound:null,haunt:null,crystal:null,burst:null}});
 // Runs fn with another enemy in focus
 function onto(e,fn){ const was=g.b; g.b=e; try{ return fn(); } finally{ g.b=was; } }
-function newGame(sel){ const team=sel.team.map(([id,w])=>({id,w:pick(WEAPONS,w),cd:0,en:0,n:0,hp:0,max:0,dead:false,tune:sel.level==='breakwater'?{}:sel.tune?sel.tune[id]||EVEN:tuneFor(id)})); for(const m of team)m.hp=m.max=maxHp(m.id,team); buildTerrain(placeOf(sel)); const b=enemy(sel.boss);
+function newGame(sel){ const team=sel.team.map(([id,w])=>({id,w:pick(WEAPONS,w),cd:0,en:0,n:0,hp:0,max:0,dead:false,tune:sel.level==='breakwater'?{}:sel.tune?sel.tune[id]||EVEN:tuneFor(id)})); for(const m of team)m.hp=m.max=maxHp(m.id,team); buildTerrain(placeOf(sel),sel.place); const b=enemy(sel.boss);
   g={sel:{...sel},hard:sel.hard??save.hard,team,a:0,w:team[0].w,c:sel.core,swapT:0,swaps:0,ults:0,t:0,ready:COUNT*3,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,goo:0,st:{},mx:{},...Object.fromEntries(Object.keys(EFF).map(k=>[k,0])),dream:0,sleep:0,relay:0,since:0,noon:null,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
     p:{x:380,y:FLOOR,vx:0,vy:0,face:1,ground:true,coyote:0,buf:0,air:1,dash:0,dcd:0,inv:0,ko:0,cd:0,n:0,aim:0,squash:0,phase:0,talk:0,kick:0,power:0,low:0,duck:0,drop:0},
     b,b0:b,mobs:[b],outro:null,count:0}; // b: the enemy in focus, the one auto aim and skills go for. mobs: all of them

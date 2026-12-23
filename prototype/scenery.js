@@ -5,16 +5,16 @@ const DAY={ id:'anime',name:'Anime',font:'"Jersey 25"',ink:'#1c1420',sand:'#1d1a
   shape(f,p,lw){ if(f){ paint1(f,p); if(lw>=2&&isHex(f))lit(p,[lw>4?[-4,-8,15,this.dark(f)]:[-1,-2.2,4.6,this.dark(f)]]); } if(lw)line1(p,Math.max(2.4,lw*.9),INK); },
   dark:memo(c=>mix(c,'#3a2858',.34)),
   platform(x,y,w,h){ if(!ART.ready)return paint1('#8b6a4a',()=>G.rect(x,y,w,h)); const o=(x+y)/10%2|0?0:466, s=(h+5)/323, E=520, W1=w+8, need=W1/s, L=[]; let k=1; // two ends, and the panel with the moon if there is room
-    if(need>1500){ L.push([130,650],[905,1655],[1910,2430]); k=need/(E*2+750); } else if(need>1130){ const m=need-E*2; L.push([130,650],[1280-m/2,1280+m/2],[1910,2430]); } else { L.push([130,650],[1910,2430]); k=need/(E*2); }
-    at(x-4,y-3,()=>{ let q=0; for(const[a,b]of L){ part('stage',[a,145+o,b+2,470+o],a-q,145+o,s); q+=b-a; } },0,k,1); },
+    if(need>1500){ L.push([130,650],[905,1655],[1910,2430]); k=need/(E*2+750); } else if(need>1130){ const m=need-E*2; L.push([130,650],[1280-m/2,1280+m/2],[1910,2430]); } else { L.push([130,650],[1910,2430]); k=need/(E*2); } const sheet=stageSheet();
+    at(x-4,y-3,()=>{ let q=0; for(const[a,b]of L){ part(sheet,[a,145+o,b+2,470+o],a-q,145+o,s); q+=b-a; } },0,k,1); },
   // The quay is cut in the middle of two pillars and mirrored, so the joins never show.
-  ground(g,w,y,h,from=0,to=w){ g.fillStyle=this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.floor(from/(L-1)),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part('stage',b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part('stage',b,b[0],b[1],s)); } };
+  ground(g,w,y,h,from=0,to=w){ const sheet=stageSheet(); g.fillStyle=PLACES[shownPlace()].sand||this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.floor(from/(L-1)),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part(sheet,b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part(sheet,b,b[0],b[1],s)); } };
 /* ---------- scenery: four painted layers. The further away, the paler, and the less it moves ---------- */
 const LAYERS=[['bg-sky',.05,0],['bg-far',.14,.004],['bg-mid',.3,.012],['bg-near',.55,.03]]; // name, how much it follows, up and down
 let lookX=880, lookY=0;
 // Layers scaled once to the pixels they cover on screen, so every frame is a plain copy
 const sized={}; function layerOf(n){ const z=px?1/px:scale, q=sized[n]; if(q&&q.z===z)return q.c; const c=q?q.c:document.createElement('canvas'); c.width=Math.round(BW*z); c.height=Math.round(BH*z); const k=c.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(ART['anime-'+n].near[0],0,0,c.width,c.height); sized[n]={z,c}; return c; }
-function drawScenery(c,t,w,top){ // c works in world units, x=0 is the left edge of the screen
+function drawScenery(c,t,w,top){ if(shownPlace()!=='quay')return drawPlace(c,t,w); // c works in world units, x=0 is the left edge of the screen
   if(!ART.ready){ c.fillStyle='#8fbfdc'; c.fillRect(0,-SKY,w,BH); return; }
   LAYERS.forEach(([n,k,v],i)=>{ const im=layerOf(n), sn=q=>{ const z=px||1/scale; return Math.round(q/z)*z; }, x=sn((w-BW)/2-(lookX-Math.min(W,1760)/2)*k*(W>1760?.62:.34)), y=sn(-SKY+lookY*v), bw=Math.floor(BW/(px||1/scale))*(px||1/scale); for(let j=Math.floor(-x/bw);x+j*bw<w;j++)if(j%2){ c.save(); c.translate(x+(j+1)*bw,0); c.scale(-1,1); c.drawImage(im,0,y,BW,BH); c.restore(); } else c.drawImage(im,x+j*bw,y,BW,BH); // every second copy is mirrored, so the joins never show
 
