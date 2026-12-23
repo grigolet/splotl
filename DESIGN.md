@@ -274,6 +274,21 @@ Bot, Normal, 60 s (`checks/balance.py`, 30 runs starters, 20 runs advanced):
 - **Options:** sliders for music, effects and voices.
 - Made and measured by `art-source/audio` and `checks/audio.py`, played by `sound.js`, tested by `checks/sound.py`. Cost $1.24. Nobody has listened to it yet: loudness and choice of takes need an ear.
 
+## Round 13: a real combat system, and a fight you can read
+
+You asked to improve what exists before adding more.
+
+- **View.** The arena stands higher, more of it is visible, the buttons lie below the ground line. The camera has weight: running moves the hero ahead, stopping brings them back to the middle.
+- **Buttons.** No dash; its place is kept for a bonus skill. Small buttons next to the portraits call a waiting hero and start the ultimate at once.
+- **Attributes.** ATK, DEF, HP, DEF Pen, Crit Rate, Crit DMG, Close and Long DMG, Fire Rate; twenty free points per hero on the Tuning page. See `docs/council/round13/decision.md`.
+- **Marks.** Wound, Haunt and Crystal strengthen everyone and stay. Burst became a mark of the damage weapons.
+- **Effects over time.** Every skill and ultimate leaves an effect of 5 to 11 s. All of them are squares at the bottom (`EFF` in data.js): gold frame = time left, blue line = a shorter part of it, pale = its hero is away.
+- **Texts** in numbered points with coloured attributes. Same colour adds, different colours multiply.
+- **Boss health** in ten layers. A 60 second boss cannot die: after the last layer golden ones follow.
+- **No words for dodging.** The wind-up is visible in the scene. Options can switch the words back on.
+- **Animations.** Six ultimates and six skills, each with its own key poses (`casts.js`); boss beams, craters and guns drawn anew (`beamfx.js`, `gunfx.js`).
+- **Count in and out.** Three, two, one, go; at the end a word, bars and a short piece of music.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

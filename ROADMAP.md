@@ -3,9 +3,11 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Where we are (after round 12)
-Done: the look, a server of our own, six heroes with a team picker, stage 1 with small enemies and its boss The Ninth Bell, recorded music, effects and voices, 1v1 and 3v3 against the computer and online by room code.
-Open: damage as in MSA (step 1, lane A), a fixed address for the server, balance of Versus with real people, a second stage and the sunset map.
+## Where we are (after round 13)
+
+Six heroes, seven weapons, four cores, four bosses, stage 1, Versus with friends or bots, recorded sound. Round 13 rebuilt the combat system (attributes, tuning, marks, effects over time), the view and the animations.
+
+Next: your impressions of the combat system, then one review of the cores; a bonus skill for the free button; stage 2 at sunset; a fixed web address; Versus balance with real people.
 
 ## Step 0: make room for several agents (one agent, first)
 - Save the project in git, so every agent works on its own copy.
