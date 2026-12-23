@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,skillfx:.75,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,skillfx:.75,school:.5,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 function half(c){ const n=document.createElement('canvas'); n.width=Math.max(1,c.width>>1); n.height=Math.max(1,c.height>>1); const k=n.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(c,0,0,n.width,n.height); return n; }
 function loadArt(done){ const mip=c=>[c,half(c),half(half(c))]; Promise.all(FILES.map(n=>new Promise((ok,no)=>{ const i=new Image(), kind=n.slice(6); i.onload=()=>{ const c=document.createElement('canvas'); c.width=i.width; c.height=i.height; c.getContext('2d').drawImage(i,0,0); let far=null; if(CAST.includes(kind)||kind==='crab'||kind==='gulp'||kind==='monolith'||kind==='bell'||kind==='mobs'){ far=document.createElement('canvas'); far.width=c.width; far.height=c.height; const k=far.getContext('2d'); k.drawImage(c,0,0); k.globalCompositeOperation='source-atop'; k.fillStyle='rgba(34,24,66,.34)'; k.fillRect(0,0,c.width,c.height); far=mip(far); } ART[n]={k:KS[kind]||.3,near:kind[2]==='-'?[c]:mip(c),far}; ok(); }; i.onerror=()=>no(Error('Could not load '+n)); i.src='img/'+n+'.webp'; }))).then(()=>{ART.ready=true;done();}).catch(e=>{ART.error=e.message;console.warn(e.message);done();}); }
 // Icons: one drawn sheet, 4 columns x 5 rows. size: how large it is drawn, in the units of the caller.
@@ -49,6 +49,7 @@ const DRAWN=[
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
 const ARMS={ tide:{art:[pad(32,136,1258,650),275,560,790,560,1256,403]}, lantern:{art:[pad(1299,138,2540,650),1549,560,2082,563,2539,397]}, prism:{art:[pad(1292,786,2548,1274),1560,1192,2085,1184,2547,989]},
   day:{sheet:'arsenal2',art:[pad(28,230,1242,656),360,540,734,540,1200,379]}, facet:{sheet:'arsenal2',art:[pad(1309,163,2535,656),1640,540,2014,540,2530,379]}, reed:{sheet:'arsenal2',art:[pad(28,964,1257,1336),360,1218,734,1218,1250,1024]},
+  pistol:{sheet:'school',s:.052,art:[[106,240,658,590],196,452,392,420,640,328]},
   world:{s:.056,art:[pad(22,870,1258,1378),275,1280,816,1291,1256,1128],core:[648,1128,88]} };
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3)*HZ*1.12; };
 function weaponArt(id,s=.0425){ const b=ARMS[id].art[0]; if(ART.ready)part(ARMS[id].sheet||'arsenal',b,(b[0]+b[2])/2,(b[1]+b[3])/2,s); }

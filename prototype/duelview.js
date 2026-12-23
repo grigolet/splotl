@@ -5,7 +5,7 @@
 // Crates and the bridge: they stop every shot, so they look heavier than platforms
 function drawCover(x,y,w,h){ const crate=w<100; paint1(INK,()=>G.rect(x-4,y-4,w+8,h+8)); paint1(crate?'#7d4f35':'#59658c',()=>G.rect(x,y,w,h)); paint1(crate?'#b57a4a':'#8e9cc4',()=>G.rect(x,y,w,7)); paint1(crate?'#54321f':'#3c4568',()=>G.rect(x,y+h-6,w,6));
   if(crate){ line1(()=>{G.moveTo(x+6,y+12);G.lineTo(x+w-6,y+h-10);G.moveTo(x+w-6,y+12);G.lineTo(x+6,y+h-10)},6,'#54321f'); line1(()=>G.rect(x+3,y+3,w-6,h-6),4,'#d19a5f'); } else for(let i=x+76;i<x+w;i+=76)line1(()=>{G.moveTo(i,y+6);G.lineTo(i,y+h)},4,'#3c4568'); }
-function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(g.w.id)-6; // a shot shows once it has left the barrel
+function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); } }
 const TEAMC=['#6fd0ff','#ff8a7a'], sideC=v=>v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red
 function drawOthers(t){ const mine=g,m=g.pvp; if(m.relay)drawBells(t); for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });

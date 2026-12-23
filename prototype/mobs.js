@@ -52,7 +52,7 @@ function warnLine(b,x0,x1,y,up,t){ const k=windK(b),d=Math.sign(x1-x0)||1,l=Math
   const n=Math.max(1,Math.floor(l/150)); for(let i=0;i<n;i++)chev(x0+d*l*(i+.5)/n,y+(up?-1:1)*(up?26:-26)+(up?-1:1)*((t*1.6)%1)*10,13,up?0:Math.PI); lesson(b,up?'Jump!':'Crouch!',x0+d*Math.min(l*.5,260),y-54); }
 const lowLine=(b,x0,x1,t)=>warnLine(b,x0,x1,FLOOR-14,true,t), highLine=(b,x0,x1,t)=>warnLine(b,x0,x1,FLOOR-LINEY,false,t);
 function warnColumn(b,x0,x1,y0,t){ const k=windK(b),w=x1-x0,m=(x0+x1)/2,o=G.globalAlpha; G.globalAlpha=.24+.1*Math.sin(t*26); paint1(RED,()=>G.rect(x0,y0,w,FLOOR-y0)); G.globalAlpha=.5; paint1(RED,()=>G.rect(m-w*k/2,y0,w*k,FLOOR-y0)); G.globalAlpha=o;
-  for(const x of[x0,x1])for(const[z,c]of[[12,INK],[6,RED]])line1(()=>{G.moveTo(x,y0);G.lineTo(x,FLOOR);},z,c); for(const d of[-1,1])chev(m+d*(w/2+24+((t*1.6)%1)*10),FLOOR-52,13,d*Math.PI/2); line1(()=>G.ellipse(m,FLOOR,w/2,9,0,0,TAU),5,RED); lesson(b,'Dash!',m,Math.max(y0,FLOOR-190)-24); }
+  for(const x of[x0,x1])for(const[z,c]of[[12,INK],[6,RED]])line1(()=>{G.moveTo(x,y0);G.lineTo(x,FLOOR);},z,c); for(const d of[-1,1])chev(m+d*(w/2+24+((t*1.6)%1)*10),FLOOR-52,13,d*Math.PI/2); line1(()=>G.ellipse(m,FLOOR,w/2,9,0,0,TAU),5,RED); lesson(b,'Away!',m,Math.max(y0,FLOOR-190)-24); }
 
 /* ---------- Skid: a wedge on two feet that folds and slides ---------- */
 const mobShared={ mob:1, body:[], tip:'Get behind the shield!', die:mobDie, foe:mobFoe };

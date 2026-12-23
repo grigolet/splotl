@@ -12,7 +12,8 @@ function gain(s){ const e=effort(s); energize(e); if(g.c==='over'&&(g.goo+=e*10/
 function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); let any=false;
   for(const e of g.mobs){ if(e.gone||e===hit||shut(e))continue; const q=parts(e).find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q)onto(e,()=>{ const m=bossMid(); s.part=q.k==='weak'?0:q.k; s.cry=0; s.area=1; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); any=true; }); } return any; }
 // Is the next shot the charged one?
-const countsUp=w=>w.id!=='reed'; // Reed has nothing to charge
+const lookOf=w=>w.look||w.id; // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
+const countsUp=w=>w.id!=='reed'&&!w.look; // Reed has nothing to charge
 const vortexIn=m=>Math.max(0,(m.vortex??-99)+m.w.vortex.wait-g.t);
 const charge=m=>m.w.beam?Math.min(1,((m.halo||0)+1)/m.w.every,1-Math.max(0,(m.haloT??-99)+m.w.wait-g.t)/m.w.wait):m.w.every?Math.min(1,(m.n+1)/m.w.every):m.w.hits?((m.cut||0)+1)/hitsFor(m):!countsUp(m.w)?0:Math.min(g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0,1-vortexIn(m)/m.w.vortex.wait);
 const hitsFor=m=>m.id==='oren'&&m.w.id==='facet'?N.edge.hits:m.w.hits;
@@ -26,7 +27,7 @@ function shoot(m,w,C,a,hv,e,S,i=0,count=1){ const p=g.p, an=a+(count>1&&w.home?(
 function fire(){ const p=g.p,w=g.w,m=me(),hv=g.c==='heavy',a=p.aim; p.n++; const echo=g.c==='echo'&&p.n%CORE.echo.every===0, C=loaded(m)?w.ch:null; m.n=C?0:m.n+(hv?CORE.heavy.marks:1); const S=kit(m); S.x=p.x; if(echo)give('rhythm'); if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
   if(w.beam){ beamTick(m,w,hv,echo,S); p.kick=Math.max(p.kick,.12+rnd(.1)); p.big=false; p.vx-=Math.cos(a)*w.kick*.5; if(p.n%2)sfx('prism'); return; } const count=C&&C.n||w.n;
   for(let e=0;e<(echo?2:1);e++)for(let i=0;i<count;i++)shoot(m,w,C,a,hv,e,S,i,count);
-  p.kick=1; const k=w.kick*(hv?1.6:1)*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+w.id); if(C||w.kick>100)shake(C?5:3); }
+  p.kick=1; const k=w.kick*(hv?1.6:1)*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
 // Moves a shot. Returns what it meets: ground, platform or cover. Shots that leave the arena are simply gone.
 function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; return at1(solid,s.x,s.y+s.r*.4); }
 // What a hit looks like, and what it leaves on the enemy
