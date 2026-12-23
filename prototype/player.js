@@ -23,4 +23,4 @@ function updatePlayer(dt){ const p=g.p; for(const k of['coyote','buf','dash','gh
   p.phase+=Math.abs(p.vx)*dt*.05; 
   p.aim=aimAt(); if(input.fire||input.aim!==null)p.face=Math.cos(p.aim)<0?-1:1; else if(Math.abs(ix)>.1)p.face=Math.sign(ix);
   p.cd-=dt; if(ok&&input.fire&&p.cd<=0){ p.cd=Math.max(0,p.cd+1/(g.w.rate*(g.c==='heavy'?.5:1)*(g.rose>0?1+N.roseRate:1))); if(p.cd<=0||p.cd>2)p.cd=1/g.w.rate; fire(); } else if(p.cd<0)p.cd=0;
-  if(input.swap>=0){ const i=input.swap; input.swap=-1; swapTo(i); } if(input.buddy){input.buddy=false;if(ok)useSkill();} if(input.ult){input.ult=false;if(ok)useUlt();} }
+  if(input.swap>=0){ const i=input.swap; input.swap=-1; swapTo(i); } if(input.combo>=0){ g.want={i:input.combo,t:.9}; input.combo=-1; } if(g.want){ if((g.want.t-=dt)<=0)g.want=null; else if(callUlt(g.want.i))g.want=null; } if(input.buddy){input.buddy=false;if(ok)useSkill();} if(input.ult){input.ult=false;if(ok)useUlt();} }

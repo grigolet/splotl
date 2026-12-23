@@ -7,7 +7,7 @@ with P() as p:
     b=p.chromium.launch(); errs=[]
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,device_scale_factor=2); g=c.new_page(); g.set_default_timeout(9000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.on('response',lambda r:errs.append(r.url) if r.status>399 else 0)
     g.goto(URL); g.evaluate("localStorage.splotl=JSON.stringify({round:9,look:'animepix',hero:'rsaya',boss:'puff',core:'turf',team:['rsaya','rnyra','rlumi'],guns:{rnyra:'bees'},voice:2,goo:1,runs:[{boss:'crab',team:['rsaya'],core:'echo',s:7000}],ctl:{jump:{s:1.2},h0:{x:300,y:350}}})"); g.reload(); g.wait_for_function("ART.ready"); g.evaluate("l=>{nextLook(l);menu()}",LOOK)
-    print('old save',g.evaluate("[save.boss,save.core,save.runs.length,save.ctl.jump.s,save.ctl.h0.x,Object.keys(save).join()]"))
+    print('old save',g.evaluate("[save.boss,save.core,save.runs.length,Object.keys(save.ctl).length,save.lay,Object.keys(save).join()]"))
     g.click('#open-lumi'); g.click('#tab-gun'); g.click('#gun-prism'); g.click('#see-nyra'); print('weapon kept',g.evaluate("[gunOf('lumi'),save.view,document.querySelectorAll('.pair.on').length]")); g.click('#heroback'); g.click('#mode-boss'); g.click('#boss-gulp'); g.click('#core-close'); g.click('#core-echo'); g.click('#go'); g.wait_for_timeout(1500); k=c.new_cdp_session(g)
     def tap(key):
         x,y=g.evaluate("k=>(q=>[q.x*css,q.y*css])(layout().find(q=>q.k===k))",key); k.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':5}]}); g.wait_for_timeout(60); k.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})

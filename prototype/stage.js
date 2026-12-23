@@ -28,7 +28,7 @@ const bossName=e=>(BOSSES.find(o=>o.id===e.id)||BOSS[e.id]).name, mmss=t=>Math.f
 function newStage(id,from,sel){ const L=LEVELS[id]; newGame({...loadout(),...sel,boss:'none',level:id}); const none=g.b, i=from?from.i:0, x=i?L.scenes[i-1].hi-240:200; none.gone=1; g.mobs=[]; g.p.x=x; g.timed=false; g.falls=0; g.taken=0;
   g.stage={L,i,phase:'walk',t:0,none,queue:[],wait:0,way:0,wave:-1,gate:0,opened:-9,healed:0,look:1,cam:{x:0,v:0,soft:.5},seen:g.team.map(m=>[m.hp,m.dead])}; const S=g.stage;
   if(from){ for(const k of['t','falls','taken','hits','bursts','doubles','ults','dodges','score'])g[k]=from[k]; g.src={...from.src}; g.team.forEach((m,j)=>{ const q=from.team[j]; if(q&&q.id===m.id){ m.hp=Math.max(q.hp,m.max*.6); m.en=q.en; } }); S.healed=from.healed; } // everyone stands again, with at least 60% health; time and falls stay
-  g.lo=i?L.scenes[i-1].lo:0; g.hi=L.scenes[i].hi; seat(); S.cam.x=clamp(x-vw/2+170,0,Math.max(0,W-vw)); lookX=S.cam.x+vw/2; g.msg=null; S.seen=g.team.map(m=>[m.hp,m.dead]); return g; }
+  g.lo=i?L.scenes[i-1].lo:0; g.hi=L.scenes[i].hi; seat(); S.cam.x=clamp(x-vw/2,...camBox(0,W)); g.ready=from?.7:COUNT*3; g.b0={}; lookX=S.cam.x+vw/2; g.msg=null; S.seen=g.team.map(m=>[m.hp,m.dead]); return g; }
 function startStage(from){ initAudio(); stageCheck=from||null; newStage(STAGE1,from); release(); beat=0; state='play'; camF=g.stage.cam.x; CREW.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
 const play=()=>save.mode==='stage'?startStage():start(), again=()=>g.stage?startStage(g.over!==null?stageCheck:null):start();
 
@@ -62,13 +62,11 @@ function updateStage(dt){ const S=g.stage,L=S.L,p=g.p,A=L.scenes[S.i]; glideCam(
   if(unseen())seat(); }
 
 /* ---------- the camera ---------- */
-// Outside an arena it follows softly and looks a little ahead. On entering it glides to the middle in 1.6 s, taking over the speed it had; then the arena owns it.
-// On a narrow screen (a phone held upright) the arena is wider than the view: then it follows the hero inside the arena.
+// It follows the hero with weight, as in every fight (camGo in view.js). In an arena it may look only a little past the gates.
 const damp=(c,to,T,dt,cap)=>{ const o=2/T,x=o*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=clamp(c.x-to,-cap*T,cap*T),q=(c.v+o*d)*dt,goal=c.x-d; c.v=(c.v-o*q)*e; c.x=goal+(d+q)*e; };
-function glideCam(dt){ const S=g.stage,c=S.cam,p=g.p,max=Math.max(0,W-vw),A=S.L.scenes[S.i];
-  if(S.locked&&vw>=A.hi-A.lo){ const to=clamp((A.lo+A.hi)/2-vw/2,0,max); if(c.k<1){ c.k=Math.min(1,c.k+dt/GLIDE); const k=c.k,a=k*k; c.x=c.x0*(1+2*k)*(1-k)*(1-k)+c.v0*GLIDE*k*(1-k)*(1-k)+to*a*(3-2*k); c.v=0; } else c.x=to; return; }
-  if(Math.abs(p.vx)>60)S.look+=(Math.sign(p.vx)-S.look)*Math.min(1,dt*1.5); c.soft+=(.5-c.soft)*Math.min(1,dt*1.1); let to=p.x-vw/2+S.look*Math.min(210,vw*.14); if(S.locked)to=clamp(to,A.lo-60,A.hi+60-vw); damp(c,clamp(to,0,max),c.soft,dt,620); }
-const stageCam=()=>clamp(g.stage.cam.x,0,Math.max(0,W-vw));
+function glideCam(dt){ const S=g.stage,c=S.cam,p=g.p,A=S.L.scenes[S.i];
+  c.soft+=(CAMT-c.soft)*Math.min(1,dt*1.1); const[a,b]=S.locked?camBox(A.lo,A.hi):camBox(0,W); damp(c,clamp(p.x-vw/2,a,b),S.locked&&S.phase==='glide'?.9:c.soft,dt,900); }
+const stageCam=()=>g.stage.cam.x;
 
 /* ---------- drawing ---------- */
 const hexMix=(a,b,k)=>{ const p=hex(a),q=hex(b); return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*k).toString(16).padStart(2,'0')).join(''); };
@@ -89,12 +87,12 @@ function drawStage(t){ const S=g.stage,L=S.L; if(S.locked){ const k=clamp((g.t-S
   if(L.heal&&Math.abs(L.heal-cam-vw/2)<vw){ const x=L.heal,on=!S.healed; if(on)for(const[w,a]of[[74,.16],[44,.22],[16,.4]])alpha(a+.03*Math.sin(t*3),()=>beam(x,-SKY-40,FLOOR,w,'#fff0b8')); alpha(on?1:.45,()=>{ line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),7,INK); line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),3.6,'#ffe08a'); }); if(on)for(let i=0;i<5;i++){ const q=(turn(t)*.35+i/5)%1; alpha(Math.min(1,(1-q)*2),()=>{ const X=x+Math.sin(i*2.4+t)*42,Y=FLOOR-20-q*250; paint1('#c48222',star4(X,Y,19,0,.38)); paint1(i%2?'#ffe08a':'#ffffff',star4(X,Y,14,0,.36)); }); } } }
 // Clock, one diamond per arena, the way on, and the health of the boss
 function stageHud(t){ const S=g.stage,n=S.L.scenes.length; plate(hw/2-60,10,120,58); text(mmss(g.t),hw/2,38,26,'#fff'); for(let i=0;i<n;i++){ const x=hw/2+(i-(n-1)/2)*24,on=i<S.i||S.won; paint1(INK,gem(x,54,7.5)); paint1(on?'#ffd23f':i===S.i&&S.locked?'#c25ee2':'#6d6878',gem(x,54,5)); }
-  const b=g.mobs.find(e=>BOSS[e.id].big&&e.hp!==null&&!e.gone); if(b){ const w=Math.min(620,hw*.44),x=hw/2-w/2,y=88,k=clamp(b.hp/b.max,0,1); S.lag=Math.max(k,(S.lag??1)-.004); text(bossName(b),x,y+3,24,'#fff','left'); paint1(INK,()=>G.rect(x-4,y+8,w+8,20)); paint1('#3a2030',()=>G.rect(x,y+12,w,12)); paint1('#ffe08a',()=>G.rect(x,y+12,w*S.lag,12)); paint1(k<.35?'#ff3030':'#c25ee2',()=>G.rect(x,y+12,w*k,12)); paint1(INK,()=>G.rect(x+w*.35-1,y+12,2,12)); }
+  bossBar();
   if(S.phase==='walk'&&S.i&&nobody()&&!S.queue.length&&g.over===null&&g.p.x<S.L.scenes[S.i].lo+100){ const x=hw*.7+(still?0:Math.sin(t*6)*9),y=250; at(x,y,()=>{ shape('#ffc12e',poly(-46,-15,4,-15,4,-36,48,0,4,36,4,15,-46,15),6); }); text('Go',x-8,y-44,40,'#fff'); } }
 
 /* ---------- result ---------- */
 const starsOf=(L,t,falls)=>[true,falls===0,t<=L.target], starRow=(q,z=30)=>pic(q.length*36,34,()=>q.forEach((on,i)=>shape(on?'#ffd23f':'#4a4666',star4((i-(q.length-1)/2)*36,0,16,0,.42),3)),'stars');
-function stageDone(){ state='done'; release(); show('done'); const S=g.stage,L=S.L,lost=g.over!==null,A=L.scenes[S.i]; if(lost)sfx('fall'); else{ sfx('end'); say('yay'); } const q=starsOf(L,g.t,g.falls),n=q.filter(Boolean).length,best=save.stages[L.id]; let fresh=false;
+function stageDone(){ state='done'; release(); show('done'); const S=g.stage,L=S.L,lost=g.over!==null,A=L.scenes[S.i]; const q=starsOf(L,g.t,g.falls),n=q.filter(Boolean).length,best=save.stages[L.id]; let fresh=false;
   if(!lost){ fresh=!best||g.t<best.t; save.stages[L.id]={t:fresh?g.t:best.t,falls:Math.min(g.falls,best?best.falls:99),stars:Math.max(n,best?best.stars:0)}; store(); }
   $('verdict').textContent=lost?`Your team fell: ${A.name}`:`${L.sub} cleared: ${L.name}`; $('score').replaceChildren(mmss(g.t),...(lost?[]:[starRow(q)])); const falls=g.falls===1?'1 hero fell':g.falls?g.falls+' heroes fell':'Nobody fell';
   $('versus').textContent=lost?(stageCheck?`From the gate you go on with ${mmss(stageCheck.t)} on the clock.`:'Beat an arena to reach a gate.'):`${falls}. ${fresh?best?'New best time!':'First time through!':'Your best is '+mmss(best.t)+'.'} ${n<3?q[1]?`Third star: under ${mmss(L.target)}.`:'A star for a run where nobody falls.':'All three stars!'}`;

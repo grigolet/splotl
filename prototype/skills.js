@@ -23,6 +23,8 @@ function useUlt(){ const m=me(),p=g.p,id=m.id,H=HEROES[id]; if(m.en<ENERGY||p.ko
   if(id==='ilvara')g.sword={t:0}; if(id==='lumi')g.sleep=g.pvp?PVP.sleep:LAST.sleep; if(id==='oren')g.rose=LAST.rose; if(id==='tali')g.haven=LAST.haven; if(id==='rhea'){ const c=bossMid(); g.noon={t:0,x:c.x,y:c.y}; }
   if(id==='nyra'){ g.full=LAST.full; for(const q of g.team)heal(q,N.fullHeal); const f=!g.dawn&&!g.pvp&&g.team.find(q=>q.dead); if(f){ g.dawn=1; f.dead=false; f.hp=N.dawn; g.msg={t:1.4,s:HEROES[f.id].name+' is back!'}; } } }
 function swapTo(i,forced){ const p=g.p,m=g.team[i]; if(i===g.a||!m||m.dead||(!forced&&(g.swapT>0||p.ko>0||g.ready>0)))return; if(!sim)enterFx(i); if(!forced&&me().id==='tali'&&g.relay<=0&&m.hp<m.max){ heal(m,N.relay); g.relay=N.relayCd; if(!sim)mendFx(i,1); } g.a=i; g.swapT=g.pvp?PVP.swap:SWAP; g.w=m.w; p.cd=Math.max(p.cd,.12); p.inv=Math.max(p.inv,g.pvp?.2:.3); p.squash=-.3; g.swaps++; burst(p.x,p.y-45,HEROES[m.id].col,8,340); sfx('swap'); }
+// The small button next to a waiting hero: she comes in and her ultimate starts at once
+function callUlt(i){ const m=g.team[i]; if(!m||m.dead||m.en<ENERGY)return true; if(g.p.ko>0||g.ready>0)return false; if(i!==g.a){ if(g.swapT>0)return false; swapTo(i); if(g.a!==i)return false; } useUlt(); return true; }
 // Energy for ultimates: a little with time, more with hits. The bench gets 70%.
 function energize(n){ g.team.forEach((m,i)=>{ if(!m.dead)m.en=Math.min(ENERGY,m.en+n*(i===g.a?1:.7)); }); }
 // Every extra point of damage is credited to the hero who caused it.

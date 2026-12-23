@@ -5,7 +5,7 @@
 const PVP={time:120,close:80,closing:14,dmg:.17,help:.3,haven:.35,hit:28,ult:45,heal:.5,swap:2,sleep:2,sleepDmg:.2,slow:.25,range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 const inView=(v,fn)=>{ const was=g; g=v; try{ return fn(); } finally{ g=was; } };
-const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,fire:false,aim:null});
+const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null});
 let match=null; // the one being played here
 
 BOSS.rival={ x:0,y:0,mid:0,top:-78,body:[],tip:'',shadow:()=>0,layout:[],
@@ -27,7 +27,7 @@ const softer=d=>d*(g.haven>0?1-PVP.haven:1); // Tali's Sanctuary, weaker between
 function stepMatch(m,dt){ const keep=g, held={...input}; m.tick++; if(m.ready>0)m.ready-=dt; else if(!m.over)m.t+=dt;
   if(m.relay)stepRelay(m,dt); else if(m.t>PVP.close){ const L=LEVELS.breakwater.w,k=Math.min(1,(m.t-PVP.close)/PVP.closing),in2=(L-1420)/2*k; m.walls=[in2,L-in2]; }
   m.views.forEach((v,i)=>{ g=v; v.lo=m.walls[0]; v.hi=m.walls[1]; for(const e of v.mobs){ e.x=e.v.p.x; e.y=e.v.p.y-44; e.gone=e.v.p.ko>0?1:0; e.left=9; e.took=Math.max(0,(e.took||0)-dt*PVP.hit*9); if(e.gone)for(const k in e.mk)e.mk[k]=null; }
-    if(v.bot&&!m.remote)(m.relay?thinkRelay:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.relay){ relayInput(m,v,input); v.wasFire=input.fire; if(carrying(v))input.fire=false; } if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=-1; });
+    if(v.bot&&!m.remote)(m.relay?thinkRelay:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.relay){ relayInput(m,v,input); v.wasFire=input.fire; if(carrying(v))input.fire=false; } if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
   g=keep; Object.assign(input,held); hitstop=slow=0;
   if(!m.relay&&!m.over&&!m.remote){ const s=[0,1].map(side=>{ const T=m.views.filter(v=>v.side===side).flatMap(v=>v.team); return{live:T.filter(q=>!q.dead).length,hp:T.reduce((a,q)=>a+q.hp/q.max,0)}; });
     if(!s[0].live||!s[1].live||m.t>=PVP.time){ const d=s[0].live-s[1].live||s[0].hp-s[1].hp; m.over={side:Math.abs(d)<.01?-1:d>0?0:1,why:m.t>=PVP.time?'time':'ko'}; } } }
@@ -43,7 +43,7 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
     const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
-  for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.dcd<=0&&Math.random()<.45)q.dash=true; else if(p.ground)q.jump=true; } }
+  for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.ground)q.jump=true; } }
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<900&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */

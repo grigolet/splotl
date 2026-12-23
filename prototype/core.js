@@ -7,10 +7,10 @@ let g=null;
 const gunH=p=>GUNY-26*(p.duck||0), touches=(x,y,r,p=g.p)=>{ const lo=p.y-22+4*(p.low||0),hi=p.y-62+28*(p.low||0); return Math.hypot(x-p.x,y-clamp(y,hi,lo))<r; };
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=11; // RULES: runs from other rules are not comparable
-let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},runs:[]};
+let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,ctl:{},lay:0,runs:[]};
 try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look}=o; save={...save,ctl,mute,auto,vol,look:look==='anime'?'anime':'animepix',...o.round&&{team:[...ADVANCED],view:ADVANCED[0]}}; } else save={...save,...o}; }catch(e){} // older saves keep only buttons and options, and the team everyone had then
 save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
-save.round=RULES;
+save.round=RULES; if(save.lay!==13){ save.ctl={}; save.lay=13; } // the buttons have new places since round 13
 const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
 const accent=()=>HEROES[me().id].col;
 
@@ -22,23 +22,23 @@ const at1=(arr,x,y)=>{ const i=x/CELL|0,j=y/CELL|0; return i<0||j<0||i>=CW||j>=C
 const LEVELS={}, levelOf=id=>LEVELS[id]||{w:1760,layout:BOSS[id].layout}, placeOf=sel=>sel.level||sel.boss;
 function buildTerrain(id){ const L=levelOf(id); setWorld(L.w); solid.fill(0); for(let j=FLOOR/CELL;j<CH;j++)solid.fill(2,j*CW,(j+1)*CW); for(const[x,y,w,h,kind=1]of L.layout)for(let i=Math.ceil(x/CELL);i<(x+w)/CELL;i++)for(let j=Math.ceil(y/CELL);j<(y+h)/CELL;j++)solid[j*CW+i]=kind; if(!sim)drawTerrain(id); }
 // The painted ground is kept in tiles, so a place may be as wide as it likes: a phone cannot hold one canvas of 8,000 units. Only what is in view is painted, and the farthest tile is used again.
-const TILE=880, LAP=3, TS=1.5; let tiles=[], tileOf=null;
-function drawTerrain(id){ tileOf=levelOf(id); for(const q of tiles)q.i=-1; }
-function paintTile(q,i){ if(!q.c){ q.c=document.createElement('canvas'); q.c.width=(TILE+LAP*2)*TS; q.c.height=H*TS; } q.i=i; q.art=ART.ready; const k=q.c.getContext('2d'),o=G,x0=i*TILE-LAP,x1=x0+TILE+LAP*2; G=k; k.setTransform(1,0,0,1,0,0); k.clearRect(0,0,q.c.width,q.c.height); k.setTransform(TS,0,0,TS,-x0*TS,0); if(typeof drawProps==='function')drawProps(tileOf,x0,x1); LK.ground(k,W,FLOOR,H,x0,x1); for(const[x,y,w,h,kind]of tileOf.layout)if(x<x1+20&&x+w>x0-20)(kind===3?drawCover:LK.platform)(x,y,w,h); G=o; }
-function drawGround(c,x0,x1){ const a=Math.max(0,Math.floor(x0/TILE)),b=Math.min(Math.ceil(W/TILE)-1,Math.floor(x1/TILE)),mid=(a+b)/2; for(let i=a;i<=b;i++){ let q=tiles.find(q=>q.i===i); if(!q||q.art!==ART.ready){ if(!q){ if(tiles.length<b-a+2)tiles.push(q={i:-1}); else q=tiles.reduce((m,n)=>n.i<0||m.i>=0&&Math.abs(n.i-mid)>Math.abs(m.i-mid)?n:m); } paintTile(q,i); } c.drawImage(q.c,i*TILE-LAP,0,TILE+LAP*2,H); } }
+const TILE=880, LAP=3, TS=1.5, FREE=-999; let tiles=[], tileOf=null;
+function drawTerrain(id){ tileOf=levelOf(id); for(const q of tiles)q.i=FREE; }
+function paintTile(q,i){ if(!q.c){ q.c=document.createElement('canvas'); q.c.width=(TILE+LAP*2)*TS; q.c.height=H*TS; } q.i=i; q.art=ART.ready; const k=q.c.getContext('2d'),o=G,x0=i*TILE-LAP,x1=x0+TILE+LAP*2; G=k; k.setTransform(1,0,0,1,0,0); k.clearRect(0,0,q.c.width,q.c.height); k.setTransform(TS,0,0,TS,-x0*TS,0); if(typeof drawProps==='function')drawProps(tileOf,x0,x1); LK.ground(k,Infinity,FLOOR,H,x0,x1); for(const[x,y,w,h,kind]of tileOf.layout)if(x<x1+20&&x+w>x0-20)(kind===3?drawCover:LK.platform)(x,y,w,h); G=o; }
+function drawGround(c,x0,x1){ const a=Math.floor(x0/TILE),b=Math.floor(x1/TILE),mid=(a+b)/2; for(let i=a;i<=b;i++){ let q=tiles.find(q=>q.i===i); if(!q||q.art!==ART.ready){ if(!q){ if(tiles.length<b-a+2)tiles.push(q={i:FREE}); else q=tiles.reduce((m,n)=>n.i===FREE||m.i!==FREE&&Math.abs(n.i-mid)>Math.abs(m.i-mid)?n:m); } paintTile(q,i); } c.drawImage(q.c,i*TILE-LAP,0,TILE+LAP*2,H); } }
 
 /* ---------- game state ---------- */
 let state='menu', sim=false, hitstop=0, slow=0;
-const input={x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,fire:false,aim:null};
+const input={x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null};
 // An enemy, large or small. Without hp it cannot die (the 60 second fights). Marks stay on the enemy that got them.
 const enemy=(id,o={})=>({id,x:BOSS[id].x,y:BOSS[id].y,vx:0,vy:0,f:-1,state:'idle',t:1.4,walk:0,squash:0,flash:0,next:null,k:0,eat:0,bit:0,hp:null,...o,max:o.hp||null,mk:{wound:null,haunt:null,crystal:null}});
 // Runs fn with another enemy in focus
 function onto(e,fn){ const was=g.b; g.b=e; try{ return fn(); } finally{ g.b=was; } }
 function newGame(sel){ const team=sel.team.map(([id,w])=>({id,w:pick(WEAPONS,w),cd:0,en:0,n:0,hp:0,max:0,dead:false})); for(const m of team)m.hp=m.max=maxHp(m.id,team); buildTerrain(placeOf(sel)); const b=enemy(sel.boss);
-  g={sel:{...sel},hard:sel.hard??save.hard,team,a:0,w:team[0].w,c:sel.core,swapT:0,swaps:0,ults:0,t:0,ready:1,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,goo:0,verdict:0,nextBurst:0,moon:0,full:0,dream:0,sleep:0,rose:0,haven:0,relay:0,noon:null,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
+  g={sel:{...sel},hard:sel.hard??save.hard,team,a:0,w:team[0].w,c:sel.core,swapT:0,swaps:0,ults:0,t:0,ready:COUNT*3,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,goo:0,verdict:0,nextBurst:0,moon:0,full:0,dream:0,sleep:0,rose:0,haven:0,relay:0,noon:null,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
     p:{x:380,y:FLOOR,vx:0,vy:0,face:1,ground:true,coyote:0,buf:0,air:1,dash:0,dcd:0,inv:0,ko:0,cd:0,n:0,aim:0,squash:0,phase:0,talk:0,kick:0,power:0,low:0,duck:0,drop:0},
-    b,mobs:[b]}; // b: the enemy in focus, the one auto aim and skills go for. mobs: all of them
-  slow=hitstop=0; input.jump=input.dash=input.buddy=input.ult=false; input.swap=-1; }
+    b,b0:b,mobs:[b],outro:null,count:0}; // b: the enemy in focus, the one auto aim and skills go for. mobs: all of them
+  slow=hitstop=0; input.jump=input.dash=input.buddy=input.ult=false; input.swap=input.combo=-1; }
 function bit(x,y,vx,vy,c,r,life){ if(!sim&&g.bits.length<260)g.bits.push({x,y,vx,vy,c,r,life,max:life}); }
 const burst=(x,y,c,n,s)=>{ if(!sim)for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(s,s*.3);bit(x,y,Math.cos(a)*v,Math.sin(a)*v-60,c,rnd(9,3),rnd(.6,.3));} };
 const ring=(x,y,r,c,life=.3,kind='ring')=>{ if(!sim)g.rings.push({x,y,r,c,life,max:life,kind}); };

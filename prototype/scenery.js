@@ -8,7 +8,7 @@ const DAY={ id:'anime',name:'Anime',font:'"Jersey 25"',ink:'#1c1420',sand:'#1d1a
     if(need>1500){ L.push([130,650],[905,1655],[1910,2430]); k=need/(E*2+750); } else if(need>1130){ const m=need-E*2; L.push([130,650],[1280-m/2,1280+m/2],[1910,2430]); } else { L.push([130,650],[1910,2430]); k=need/(E*2); }
     at(x-4,y-3,()=>{ let q=0; for(const[a,b]of L){ part('stage',[a,145+o,b+2,470+o],a-q,145+o,s); q+=b-a; } },0,k,1); },
   // The quay is cut in the middle of two pillars and mirrored, so the joins never show.
-  ground(g,w,y,h,from=0,to=w){ g.fillStyle=this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.max(0,Math.floor(from/(L-1))),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part('stage',b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part('stage',b,b[0],b[1],s)); } };
+  ground(g,w,y,h,from=0,to=w){ g.fillStyle=this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.floor(from/(L-1)),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part('stage',b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part('stage',b,b[0],b[1],s)); } };
 /* ---------- scenery: four painted layers. The further away, the paler, and the less it moves ---------- */
 const LAYERS=[['bg-sky',.05,0],['bg-far',.14,.004],['bg-mid',.3,.012],['bg-near',.55,.03]]; // name, how much it follows, up and down
 let lookX=880, lookY=0;
