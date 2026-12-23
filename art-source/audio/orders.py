@@ -204,6 +204,8 @@ STAGES={
  'mob_lance':['Armoured knight lance charge, fast rushing metal whoosh rising to a sharp piercing steel ring.'+_M,1.1,4],
  'mob_song':['Ghostly female soprano behind a porcelain mask holding one single threatening tone, eerie, hollow, cold, slowly swelling, solo voice, no words.'+_M,1.8,4],
  'mob_orb':['Magic glass orb bursting, one bright airy pop with glittering splinters.'+_M,.7,4],
+ 'unload':['An empty rifle magazine is pulled out, short dry metal click and slide, close microphone.'+_M,.6,4],
+ 'reload':['A fresh rifle magazine snaps in and the bolt closes, two quick crisp metal clicks, weapon ready, close microphone.'+_M,.7,4],
  'pistol':['Single gunshot from a small light training pistol, short dry snappy pop, close microphone, almost no echo, real firearm recording',.5,6],
  'pickup':['Picking up a rifle, quick metal and leather grab followed by one crisp weapon ready click.'+_M,.8,4],
  'learn':['Soft bright success chime, two quick rising glass bell notes with a gentle sparkle, warm and friendly, short',1.2,4],

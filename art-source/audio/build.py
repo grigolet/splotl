@@ -25,6 +25,7 @@ USE={
  'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'lose':('n1',-15,4.2), 'beam':('0',-29,9),
  # round 14: servants of stages 2 to 5, prologue
  'mob_lid':('n1 n0',-23,.4), 'mob_burn':('n1 n2',-20.5,1.0), 'mob_dive':('n2 n3',-20.5,.75), 'mob_banner':('n4 n3',-19.5,1.1), 'mob_mortar':('n3 n1',-21,.45), 'mob_shell':('n2 n1',-18.5,.9), 'mob_gallop':('n0',-24.5,9), 'mob_lance':('n5 n0',-19,.85), 'mob_song':('n2',-18.5,1.75), 'mob_orb':('n6 n7',-22,.5),
+ 'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
  'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
 FAST='pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once

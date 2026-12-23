@@ -92,7 +92,7 @@ function startTrack(k,when,fade){ const b=AU.buf['m_'+k], M=AU.ix.music[k], s=ac
 function endTrack(q,when,fade){ if(!q)return; q.n.gain.cancelScheduledValues(when); q.n.gain.setValueAtTime(1,when); q.n.gain.linearRampToValueAtTime(0,when+fade); q.s.stop(when+fade+.05); q.s.onended=()=>q.n.disconnect(); }
 const dropTrack=q=>{ if(q&&q.k!=='menu'&&!needNow(AU.want).includes(q.k))delete AU.buf['m_'+q.k]; }; // out of memory; what still fades out holds on to its own sound
 function music(){ if(!ac||sim)return; if(state==='pause'||document.hidden){ if(ac.state==='running')ac.suspend(); return; } if(ac.state!=='running')return;
-  const p=g&&g.p; beamSound(state==='play'&&p&&mine()&&g.w.beam&&g.beam&&input.fire&&p.ko<=0&&g.ready<=0&&g.over===null); if(state==='play'&&g.rage>1&&AU.rage<2)sfx('rage'); AU.rage=state==='play'&&g?g.rage:0;
+  const p=g&&g.p; beamSound(state==='play'&&p&&mine()&&g.w.beam&&g.beam&&input.fire&&!reloading(me())&&p.ko<=0&&g.ready<=0&&g.over===null); if(state==='play'&&g.rage>1&&AU.rage<2)sfx('rage'); AU.rage=state==='play'&&g?g.rage:0;
   if(!AU.ready)return; const k=trackNow(), now=ac.currentTime, cur=AU.track; if(state==='play'&&beat===0){ beat=1; sfx('start'); if(cur&&cur.k===k){ endTrack(cur,now,.3); AU.track=null; } }
   if(k!==AU.want){ AU.want=k; const keep=needNow(k); keep.forEach(needTrack); for(const m of Object.keys(AU.buf))if(k&&m.startsWith('m_')){ const q=m.slice(2); if(!keep.includes(q)&&q!=='menu'&&!(AU.track&&AU.track.k===q))delete AU.buf[m]; } }
   if(AU.track&&AU.track.k===k)return; if(!k){ endTrack(AU.track,now,.6); AU.track=null; return; } if(!AU.buf['m_'+k]){ needTrack(k); if(AU.track&&k!=='rage'){ endTrack(AU.track,now,.8); dropTrack(AU.track); AU.track=null; } return; }

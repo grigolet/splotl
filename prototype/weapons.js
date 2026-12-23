@@ -12,6 +12,13 @@ function gain(s){ const e=effort(s); energize(e); if(g.c==='over'&&(g.goo+=e*10/
 // A blast: hurts every enemy it reaches and wipes out enemy shots. hit: the enemy that was already hit directly.
 function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&&dist(f.x,f.y,s.x,s.y)<R+f.r){ f.dead=1; burst(f.x,f.y,'#d8f6ff',5,220); } g.foes=g.foes.filter(f=>!f.dead); let any=false;
   for(const e of g.mobs){ if(e.gone||e===hit||shut(e))continue; const q=parts(e).find(q=>dist(q.x,q.y,s.x,s.y)<q.r+R); if(q)onto(e,()=>{ const m=bossMid(); s.part=q.k==='weak'?0:q.k; s.cry=0; s.area=1; damage(s.dmg*w.splash,(s.x+m.x)/2,(s.y+m.y)/2-14,s.src,s); gain(s); any=true; }); } return any; }
+/* ---------- ammunition ---------- */
+// An empty magazine reloads by itself. So does one that rests for a second (a shot stops that), and that of every hero on the bench.
+const reloading=m=>m.load>0;
+const startLoad=(m,own)=>{ m.load=m.w.load; m.topup=!!own; if(m===me())sfx('unload'); };
+function updateAmmo(dt){ for(const m of g.team){ if(m.dead)continue; const here=m===me(); if(m.load>0){ if(here&&m.topup&&m.ammo>0&&input.fire){ m.load=0; m.rest=0; continue; } if((m.load-=dt)<=0){ m.load=0; m.rest=0; m.ammo=m.w.mag; if(here)sfx('reload'); } } else if(m.ammo<=0)startLoad(m); else if(m.ammo<m.w.mag){ m.rest=here?(m.rest||0)+dt:9; if(m.rest>=RELOAD.rest)startLoad(m,1); } } }
+// Share of the time in which a weapon shoots, and does not reload
+const duty=(w,rate=1)=>{ const t=w.mag/(w.rate*rate); return t/(t+w.load); };
 // Is the next shot the charged one?
 const lookOf=w=>w.look||w.id; // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
 const countsUp=w=>w.id!=='reed'&&!w.look; // Reed has nothing to charge
@@ -25,7 +32,7 @@ function beamTick(m,w,hv,echo,S){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>
     m.halo=(m.halo||0)+(hv?CORE.heavy.marks:1); if(m.halo>=w.every&&(m.haloT??-99)+w.wait<=g.t){ m.halo=0; m.haloT=g.t; shoot(m,w,w.ch,g.p.aim,hv,0,S); g.p.big=true; sfx('big_prism'); } } }); }
 function shoot(m,w,C,a,hv,e,S,i=0,count=1){ const p=g.p, an=a+(count>1&&w.home?(i-.5)*w.spread:rnd(w.spread,-w.spread))+(e?.05:0), sp=w.speed*(C&&C.speed||1);
   g.shots.push({x:p.x+Math.cos(a)*34,y:p.y-gunH(p)+Math.sin(a)*34,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:(C&&C.r||w.r)*(hv?1.4:1),dmg:w.dmg*(C&&C.dmg||1)*(hv?CORE.heavy.mul:1)*(e?CORE.echo.mul:1),src:e?'core':'weapon',S,copy:!!e,age:-e*.09,life:C&&C.life||w.life,home:C&&C.home||w.home||0,thru:C&&C.thru!==undefined?C.thru:w.thru||0,ret:C&&C.ret||0,ch:!!C&&!e,hitT:0,big:hv,w,own:m.id,pass:0}); }
-function fire(){ const p=g.p,w=g.w,m=me(),hv=g.c==='heavy',a=p.aim; p.n++; const echo=g.c==='echo'&&p.n%CORE.echo.every===0, C=loaded(m)?w.ch:null; m.n=C?0:m.n+(hv?CORE.heavy.marks:1); const S=kit(m); S.x=p.x; if(echo)give('rhythm'); if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
+function fire(){ const p=g.p,w=g.w,m=me(),hv=g.c==='heavy',a=p.aim; p.n++; m.rest=0; m.ammo=Math.max(0,m.ammo-(hv?CORE.heavy.marks:1)); const echo=g.c==='echo'&&p.n%CORE.echo.every===0, C=loaded(m)?w.ch:null; m.n=C?0:m.n+(hv?CORE.heavy.marks:1); const S=kit(m); S.x=p.x; if(echo)give('rhythm'); if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
   if(w.beam){ beamTick(m,w,hv,echo,S); p.kick=Math.max(p.kick,.12+rnd(.1)); p.big=false; p.vx-=Math.cos(a)*w.kick*.5; if(p.n%2)sfx('prism'); return; } const count=C&&C.n||w.n;
   for(let e=0;e<(echo?2:1);e++)for(let i=0;i<count;i++)shoot(m,w,C,a,hv,e,S,i,count);
   p.kick=1; const k=w.kick*(hv?1.6:1)*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
@@ -45,7 +52,7 @@ function impact(s,w){ const id=w.id,R=id==='world'?(s.ch?w.ch.aoe:w.aoe):0; if(R
 function burstOpen(s,w){ if(w.aoe){ const R=s.ch?w.ch.aoe:w.aoe; blast(s,w,R); fx(w.id,s.ch?'big':'hit',s.x,s.y,R,.55); shake(5); sfx(s.ch?'boom_big':'boom'); } else fx(w.id,'hit',s.x,s.y,HIT[w.id]*.6,.2); s.dead=1; }
 function hitSound(part){ if(part==='armor'&&!sim&&!g.tip&&++g.blocked>12){ g.tip=1; g.msg={t:2,s:BOSS[g.b.id].tip}; } if(part==='weak')sfx('weak'); else sfx(part==='armor'?'clink':'hit'); }
 const HIT={tide:30,lantern:40,prism:52,day:34,facet:36,reed:24}; // how large a hit looks
-function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim){ const on=g.w.beam&&input.fire&&g.p.ko<=0&&g.ready<=0&&g.over===null; g.bw=(g.bw||0)+((on?1:0)-(g.bw||0))*Math.min(1,dt*(on?16:22)); if(on)g.beam={...beamLine(),w:g.c==='heavy'?15:10}; else if(g.bw<.03||!g.w.beam)g.beam=null; } for(const s of g.shots){ const w=s.w; s.age+=dt; if(s.age<0)continue; s.hitT-=dt; if(!sim){ s.tr=s.tr||[]; s.tt=(s.tt||0)-dt; if(s.tt<=0){ s.tt=.016; s.tr.push(s.x,s.y); if(s.tr.length>TRAIL[w.id]*2)s.tr.splice(0,2); } }
+function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim){ const on=g.w.beam&&input.fire&&!reloading(me())&&g.p.ko<=0&&g.ready<=0&&g.over===null; g.bw=(g.bw||0)+((on?1:0)-(g.bw||0))*Math.min(1,dt*(on?16:22)); if(on)g.beam={...beamLine(),w:g.c==='heavy'?15:10}; else if(g.bw<.03||!g.w.beam)g.beam=null; } for(const s of g.shots){ const w=s.w; s.age+=dt; if(s.age<0)continue; s.hitT-=dt; if(!sim){ s.tr=s.tr||[]; s.tt=(s.tt||0)-dt; if(s.tt<=0){ s.tt=.016; s.tr.push(s.x,s.y); if(s.tr.length>TRAIL[w.id]*2)s.tr.splice(0,2); } }
     if(s.home&&!(s.pass&&s.hitT>0)){ const to=cr?{x:cr[0],y:cr[1]}:mid, a=Math.atan2(to.y-s.y,to.x-s.x), v=Math.atan2(s.vy,s.vx), sp=Math.hypot(s.vx,s.vy), d=((a-v+Math.PI*3)%TAU)-Math.PI, n=v+clamp(d,-1,1)*Math.min(1,s.home*dt*(1+Math.min(3,s.age))); s.vx=Math.cos(n)*sp; s.vy=Math.sin(n)*sp; }
     if(s.ret){ if(s.age>s.ret){ if(!s.back){s.back=1;s.hitT=0;} const dx=g.p.x-s.x,dy=g.p.y-26-s.y,l=Math.hypot(dx,dy); if(l<34||s.age>3){s.dead=1;continue;} const sp=Math.min(1050,(s.age-s.ret)*2600); s.vx=dx/l*sp; s.vy=dy/l*sp; } else { s.vx*=1-dt*1.1; s.vy*=1-dt*1.1; } s.x+=s.vx*dt; s.y+=s.vy*dt; }
     else { const n=moveShot(s,dt); if(s.dead)continue; if(n&&!(s.home&&n===1)||w.aoe&&s.age>s.life){ burstOpen(s,w); continue; } } // flames and the drill squeeze past platforms

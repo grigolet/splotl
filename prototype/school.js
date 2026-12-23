@@ -4,7 +4,7 @@
 LEVELS.prologue={ id:'prologue', name:'The Ninth Toll', sub:'Prologue', w:8800, target:1e9, place:'quay', music:'prologue', school:1, won:'One bell down',
   scenes:[{name:'Prologue',lo:0,hi:8800,tint:['#ffb060',0],way:[],waves:[],layout:[],props:[['post',1700,1],['post',2540,1],['arch',3420,1],['post',4100,1],['pipes',4700,.9],['post',5250,1],['pipes',5900,1],['arch',6500,1.2],['post',7050,1]]}],
   layout:[[2240,420,220,46],[4130,420,220,46],[4790,420,220,46],[7330,416,220,46],[8260,416,220,46]] };
-const PISTOL={...pick(WEAPONS,'day'),name:'Cadet pistol',look:'pistol',dmg:.1,rate:3.2,every:0,ch:null,mark:null,per:1e9,focus:1e9,kick:18,add:{atk:20}};
+const PISTOL={...pick(WEAPONS,'day'),name:'Cadet pistol',look:'pistol',dmg:.1,rate:3.2,mag:12,load:1.1,every:0,ch:null,mark:null,per:1e9,focus:1e9,kick:18,add:{atk:20}};
 const BELLX=i=>520+i*150, NINTH=1980, STARTX=1800, INTRO=13.2, NPC={oren:5560,tali:6260}; // the eight bells, the ninth, where play begins, length of the scene, who waits where
 const locked=k=>!!(g&&g.lesson&&g.lesson.no[k]), byKey=(t,k)=>touch.on?t:k;
 const seat3=id=>g.team.findIndex(m=>m.id===id), dummyAt=(x,o={})=>{ const e=enemy('dummy',{x,y:FLOOR-108,f:-1,...o}); g.mobs.push(e); if(!sim)burst(x,FLOOR-40,'#f7dc9a',10,240); return e; };
