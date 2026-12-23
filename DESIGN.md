@@ -298,11 +298,27 @@ You asked to improve what exists before adding more.
 - **Chapter 1** (`LEVELSRC` in stage.js): five stages, own places (`places.js`), own music, four new servants and two new elites (`mobs2.js`). The third is the hard one, the fifth is the Monolith.
 - **Council:** `docs/council/round14/`. The new cores are only a proposal.
 
+## Ammunition, buttons, workshop
+
+- **Every weapon has a magazine** (`mag`, `load` in data.js). Empty: it reloads by itself, 1.3 to 1.9 s. A second without a shot tops it up, a new shot stops that. Heroes on the bench reload too, so a swap at the right moment costs nothing. Big Shot uses two rounds a shot; copies of Echo use none. Daybreak and Worldender hit 19% and 7% harder in exchange, so a fight ends with about the same damage as before.
+- **The fire button shows the weapon in hand**, the ring is the magazine, the number the rounds left. While reloading, the ring fills up again and the barrel sinks. On a computer the same disc stands next to E and Q.
+- **Buttons** have their own transparency next to their size (`save.ctl[k].o`). The stick appears under the thumb and stays there until it is let go.
+- **Marks** stand in the corner of every weapon in the choice, and in the little demo.
+- **Workshop** (`lab.html`): the rule files of the game run in a closed box (`lab-box.js`) with some numbers changed, so every formula is the one of the game. Named versions, a damage estimate for a chosen situation, what 10% more of each attribute would add, a bonus that does not exist yet, and whole fights played by the computer in the background (`lab-work.js`). It changes nothing in the game: "Copy changes" gives the text to hand over.
+
+## Living heroes: selection screen, introductions, weight in the fight
+
+- **The painted heroes breathe** on the start page and on the hero page (`portraits.js`): shoulders rise, the head follows late, hair and cloth sway, they blink, light and specks in their colour drift behind them. A small shader moves only what may move (`img/live-weights.png`: red lifts, green is the head, blue sways); faces and weapons keep their shape.
+- **An introduction of their own**, 1.4 to 1.6 s, ten drawings each: Ilvara calls her blades, Nyra lifts the moon, Lumi spins before the dream clock, Rhea salutes the sunrise, Oren draws a ring and opens a rose window, Tali bows and turns among petals. A light runs over the last drawing and leaves the painting. It plays when a hero page opens, once for each hero on the start page, and again on a tap on the figure. With reduced motion the pictures stand still; without WebGL as well.
+- **Weight in the fight** (`moves.js`): a real turn over a front view, leaning into a run and braking, crouch and dust on landing, hair and cloth on springs, drawn frames for hit and fall, casts begun while running or in the air are leaps, a swap ends in a landing. Only the eye: the rules (`sim`) never read it.
+- Made by `art-source/anim.py` from `art-source/anim/`, checked by `checks/intros.py` and `checks/moves.py`. Pictures: `docs/intros.png`, `docs/moves.png`. Cost $1.57.
+
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
 
 ## Files
 
-- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `sound.js`, `looks.js`, `art.js` helpers.
+- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `moves.js` weight, turning, hits and falls, `portraits.js` the living heroes of the menus, `sound.js`, `looks.js`, `art.js` helpers.
 - `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.

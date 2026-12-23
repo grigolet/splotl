@@ -3,6 +3,7 @@ import os,sys,re,glob
 # two files must not use one name: a second function silently replaces the first
 seen={}; twice=[]
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../prototype/*.js'))):
+    if os.path.basename(f).startswith('lab'): continue # the workshop is a page of its own
     for m in re.finditer(r'^(?:async )?function (\w+)|^(?:const|let) (\w+)',open(f).read(),re.M):
         n=m[1] or m[2]
         if n in seen: twice.append('%s in %s and %s'%(n,seen[n],os.path.basename(f)))
