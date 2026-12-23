@@ -1,4 +1,5 @@
 # What was asked for: name -> [prompt, seconds, takes]. Voices: hero -> [preset voice, stability, {word: line}]. Music: name -> prompt.
+# Entries that a later round replaced stay here as a record: build.py says which take is used.
 S=', cinematic fantasy game sound effect, clean, isolated, no music'
 FX={
  # weapons: shot, charged shot, impact
@@ -87,20 +88,51 @@ FX={
 }
 STYLE={'win':1,'lose':1,'bell':1,'start':1} # these may be musical
 def prompt(n): return FX[n][0]+(', cinematic fantasy game sound, clean' if n in STYLE else S)
+# Voices: words of the game. The file of a line is <hero>.<word><number>.<take>. Lines of round 13 (enter, skill, ult, fall, hurt and the announcer) have takes n0, n1...; dodge and win are older.
+# NAMED lists the lines that contain the name of a skill or an ultimate: drop them if a name changes (SKIPLINE in sound.js, no rebuild needed).
 VOICE={
- 'ilvara':['Alice',.3,{'enter':['[commanding] Kneel before me!','[commanding] The crown has come.'],'skill':["[shouts] Crown's Verdict!"],'ult':['[shouts] Final Decree!'],'hurt':['[angry] Tch!','[angry] Insolence!'],'dodge':['[cold] Too slow.'],'fall':['[weakly] This is not over.'],'win':['[proud] As I decreed.']}],
- 'nyra':['Sarah',.5,{'enter':['[calm] The moon watches.','[calm] I foresaw this.'],'skill':['[firm] Moon Veil!'],'ult':['[shouts] Full Moon!'],'hurt':['[pained] Agh!','[firm] Hold steady!'],'dodge':['[calm] I saw that.'],'fall':['[weakly] The light fades.'],'win':['[calm] As the stars foretold.']}],
- 'lumi':['Lily',.4,{'enter':['[mischievous] Time to dream.','[mischievous] Did I oversleep?'],'skill':['[mysterious] Dream Hour!'],'ult':['[shouts] Endless Night!'],'hurt':['[annoyed] Ow!','[annoyed] How rude!'],'dodge':['[amused] Only a dream.'],'fall':['[sleepy] So tired.'],'win':['[amused] Sleep well, monster.']}],
- 'rhea':['Jessica',.3,{'enter':['[excited] Cadet Rhea, reporting!','[excited] My turn!'],'skill':['[shouts] Sunstroke!'],'ult':['[shouts] High Noon!'],'hurt':['[angry] Hey!','[determined] I can take it!'],'dodge':['[excited] Missed me!'],'fall':['[weakly] Sorry, team.'],'win':['[excited] Victory at dawn!']}],
- 'oren':['George',.4,{'enter':["[warm] Let's get to work.",'[warm] Steady hands.'],'skill':['[firm] Cut Glass!'],'ult':['[shouts] Rose Window!'],'hurt':['[pained] Oof!','[annoyed] Careful, now!'],'dodge':['[dry] Not a scratch.'],'fall':['[weakly] I am shattered.'],'win':['[warm] Fine work, everyone.']}],
- 'tali':['Matilda',.5,{'enter':['[firm] The shrine stands.','[warm] I am with you.'],'skill':['[firm] Mend!'],'ult':['[shouts] Sanctuary!'],'hurt':['[pained] Agh!','[firm] I hold firm!'],'dodge':['[calm] Like the wind.'],'fall':['[weakly] Keep the flame.'],'win':['[warm] Rest well, friends.']}],
+ 'ilvara':['Alice',.3,{'enter':['[commanding, fast] Kneel!','[commanding, fast] My turn!','[commanding, fast] Bow down!','[commanding, fast] Stand aside!'],
+   'skill':["[shouting aggressively] CROWN'S VERDICT!",'[shouting aggressively] JUDGED!','[shouting aggressively] HAH! SUBMIT!'],
+   'ult':['[screaming a furious battle cry] HYAAAAAAH!','[shouting at full force] HAAAH! FINAL DECREE!','[roaring with rage] FINAL DECREE!!','[screaming with rage] KNEEL, ALL OF YOU!'],
+   'fall':['[screams in pain] AAAARGH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Ugh!','[angry grunt] Tch!','[gasps in pain] Hah!'],
+   'dodge':['[cold] Too slow.'],'win':['[proud] As I decreed.']}],
+ 'nyra':['Sarah',.5,{'enter':['[firm, fast] Right here!','[firm, fast] Stand back!','[firm, fast] Moonrise!','[firm, fast] I see you!'],
+   'skill':['[shouting forcefully] MOON VEIL!','[shouting forcefully] SHIELDS UP!','[shouting forcefully] HAH! NOT TODAY!'],
+   'ult':['[screaming a battle cry] HAAAAAAAH!','[shouting at full force] HAAAH! FULL MOON!','[screaming with power] FULL MOON!!','[screaming with power] RISE AND BURN!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Agh!','[grunts in pain] Ngh!','[gasps in pain] Hah!'],
+   'dodge':['[calm] I saw that.'],'win':['[calm] As the stars foretold.']}],
+ 'lumi':['Lily',.4,{'enter':['[mischievous, fast] Boo!',"[mischievous, fast] Nap's over!",'[mischievous, fast] My turn!','[mischievous, fast] Wake up!'],
+   'skill':['[shouting wildly] DREAM HOUR!','[shouting wildly] SLOW DOWN!','[shouting wildly] HAH! SLEEP!'],
+   'ult':['[screaming a wild battle cry] YAAAAAAAH!','[shouting at full force] HAAAH! ENDLESS NIGHT!','[screaming madly] ENDLESS NIGHT!!','[screaming madly] LIGHTS OUT, ALL OF YOU!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] KYAAAH!'],'hurt':['[yelps in pain] Ow!','[grunts in pain] Ugh!','[gasps in pain] Eek!'],
+   'dodge':['[amused] Only a dream.'],'win':['[amused] Sleep well, monster.']}],
+ 'rhea':['Jessica',.3,{'enter':['[excited, fast] On it!','[excited, fast] My turn!',"[excited, fast] Let's go!",'[excited, fast] Rhea here!'],
+   'skill':['[shouting aggressively] SUNSTROKE!','[shouting aggressively] TAKE THIS!','[shouting aggressively] HAH! BURN!'],
+   'ult':['[screaming a furious battle cry] RAAAAAAAH!','[shouting at full force] HAAAH! HIGH NOON!','[screaming with fury] HIGH NOON!!','[screaming with fury] BURN IT ALL DOWN!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Ugh!','[grunts in pain] Agh!','[gasps in pain] Hah!'],
+   'dodge':['[excited] Missed me!'],'win':['[excited] Victory at dawn!']}],
+ 'oren':['George',.4,{'enter':['[gruff, fast] To work!','[gruff, fast] Step aside!','[gruff, fast] My turn!','[gruff, fast] Right, then!'],
+   'skill':['[shouting aggressively] CUT GLASS!','[shouting aggressively] SHATTER!','[shouting aggressively] HAH! BREAK!'],
+   'ult':['[roaring a battle cry] RAAAAAAAGH!','[shouting at full force] HAAAH! ROSE WINDOW!','[roaring with power] ROSE WINDOW!!','[roaring with power] GIVE THEM EVERYTHING!'],
+   'fall':['[screams in pain] AAAARGH!','[cries out in pain] NO! AAAGH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Oof!','[grunts in pain] Argh!','[grunts in pain] Ngh!'],
+   'dodge':['[dry] Not a scratch.'],'win':['[warm] Fine work, everyone.']}],
+ 'tali':['Matilda',.5,{'enter':['[firm, fast] Hold fast!','[firm, fast] Stand firm!','[firm, fast] With me!',"[firm, fast] I'm here!"],
+   'skill':['[shouting forcefully] MEND!','[shouting forcefully] GET UP!','[shouting forcefully] HAH! FIGHT ON!'],
+   'ult':['[screaming a battle cry] HAAAAAAAH!','[shouting at full force] HAAAH! SANCTUARY!','[screaming with power] SANCTUARY!!','[screaming with power] NO ONE FALLS!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Agh!','[grunts in pain] Ugh!','[gasps in pain] Hah!'],
+   'dodge':['[calm] Like the wind.'],'win':['[warm] Rest well, friends.']}],
 }
-M='Cinematic orchestral hybrid soundtrack for a modern anime action game, imperial fantasy harbour city. '
+NAMED=['skill0','ult1','ult2'] # the same for every hero
+ROUND13=('enter','skill','ult','fall','hurt'); STAB={'ult':0.,'fall':0.,'skill':.2,'hurt':.2} # low: more feeling, less control
+CALLER='Charlie'; A='[screaming like a ring announcer, fast] ' # five voices were compared (Brian, Bill, Callum, Charlotte, Charlie): this one shouts the highest and brightest, so a phone carries it
+CALL={'three':A+'THREE!','two':A+'TWO!','one':A+'ONE!','go':A+'GO!!','victory':A+'VICTORY!','time':A+'TIME!','defeated':A+'DEFEATED!','clear':A+'STAGE CLEAR!','record':A+'NEW RECORD!'}
+X=' Instrumental only: no vocals, no voice samples, no choir, no orchestra, no strings, no flute, no bells, no ethnic or folk instruments, no taiko. Modern, dry, loud and punchy studio mix that stays clear on a small phone speaker: strong mids, snappy snare, bass with audible growl. Starts immediately at full energy, no intro, no breakdown, no fade, no ending: constant energy from the first to the last second so it can be looped.'
 MUSIC={
- 'fight':M+'Boss battle theme, 136 BPM, D minor, steady tempo from start to finish. Driving taiko ensemble, punchy modern drums, deep synth bass, fast staccato strings ostinato, bold brass melody, plucked koto and guzheng riffs, dark wordless choir pads. Rich, powerful, heroic, polished studio production. Starts at full energy, no long intro, constant momentum, no breakdown. No chiptune, no EDM drop, no lead vocals.',
- 'rage':M+'Final phase of a boss battle, 136 BPM, D minor, steady tempo from start to finish. Maximum intensity: thundering double-time taiko, aggressive modern drums and distorted bass, frantic strings, blazing brass stabs, urgent epic wordless choir, shredding plucked strings. Desperate, furious, triumphant. Starts immediately at full power and never drops. No chiptune, no EDM drop, no lead vocals.',
- 'menu':M+'Calm title and menu theme, 84 BPM, D minor to F major, steady tempo. Gentle koto and harp arpeggios, warm strings, soft bamboo flute melody, airy wordless choir pads, light low drums, a view over a moonlit harbour. Noble, mysterious, elegant, intimate. No chiptune, no lead vocals, no big climax.',
- 'stage':M+'Adventure stage theme, 128 BPM, G minor, steady tempo from start to finish. Running through old quays at dawn: light taiko and modern groove, bouncing plucked strings, pizzicato and nimble strings, warm bass, hopeful flute and horn melody, soft choir pads. Adventurous, curious, bright and forward moving, lighter than a battle theme. No long intro, no chiptune, no EDM drop, no lead vocals.',
+ 'fight':'Aggressive drum and bass and breakbeat metal for a fast arena fight in a video game. Exactly 170 BPM, 4/4, strict steady tempo from start to finish, E minor. Relentless fast chopped breakbeat drums with hard snare on two and four, distorted palm-muted electric guitar riffs, snarling reese synth bass, short catchy synth lead stabs. Frenzied, adrenaline, urgent, cocky.'+X,
+ 'rage':'Final seconds of a fast arena fight in a video game: maximum intensity drum and bass metal. Exactly 170 BPM, 4/4, strict steady tempo from start to finish, E minor. Double-time breakbeat with pounding double kick drums and crash cymbals, wall of heavily distorted tremolo-picked electric guitars, screaming lead guitar, overdriven saw synth bass, alarm-like synth stabs on every bar. Furious, desperate, overwhelming, the densest and loudest part of the whole soundtrack.'+X,
+ 'rage2':'Extreme breakcore drum and bass mixed with thrash metal for the last twenty seconds of an arena fight in a video game. Exactly 172 BPM, 4/4, strict steady tempo from start to finish, E minor. Hyperactive sixteenth-note amen-style drum chops, blast beats and constant crash cymbals, two walls of screaming high-gain electric guitars with fast shredding lead in the high register, shrill distorted acid synth and siren stabs, clipped saw bass. Chaotic, white-hot, frantic, everything in the red, far more notes and more treble than a normal battle track.'+X,
+ 'menu':'Cool confident menu theme for a fighting video game: heavy groovy breakbeat and rock hybrid. Exactly 105 BPM, 4/4, strict steady tempo from start to finish, E minor. Fat head-nodding drums, gritty synth bass line, clean muted electric guitar licks with a few distorted power chords, dark analog synth pads low in the mix. Swagger, tension before a fight, relaxed but dangerous.'+X,
+ 'stage':'Running stage theme for an action video game: funky breakbeat rock. Exactly 145 BPM, 4/4, strict steady tempo from start to finish, E minor to G major. Tight funky breakbeat drums, slap and overdriven electric bass, choppy wah and crunch rhythm guitars, bright catchy synth lead hook, driving forward motion. Energetic, cheeky, unstoppable.'+X,
 }
 # Second round. The first wordings with "deep sub-bass" gave sounds that a phone cannot play (almost everything under 60 Hz) or that were nearly silent.
 AGAIN={
@@ -141,3 +173,21 @@ AGAIN.update({
  'gather':['Rocks scraping and floating up, gritty stone grinding with rising magical hum, loud',1.6,2],
  'rush':['Large armoured beast charging past, loud galloping rush of wind and stomps',1.5,2],
 })
+# Round 13: files .n0 and up. The starters fire real weapons, the end of a fight is modern rock and electronics, and there is a count.
+_G=' Dry, close, very fast attack, no sci-fi, no laser, no music'
+NEW={
+ 'day':['Single gunshot from an assault rifle, sharp loud supersonic crack with a punchy body and short tail.'+_G,.6,5],
+ 'reed':['Single shot from a small light carbine, dry snappy crack with the mechanical click of the bolt, very short.'+_G,.5,5],
+ 'facet':['Heavy crossbow fired, hard mechanical snap of the steel trigger and string, instantly followed by a short glass shard hit.'+_G,.6,5],
+ 'big_day':['Single shot from a heavy anti-materiel sniper rifle, massive bang with a hard crack and rolling echo.'+_G,1.6,4],
+ 'carbine':['Loud gunshot from a small semi-automatic pistol calibre carbine, one dry snappy bang, close microphone, almost no echo, real firearm recording',.5,5], # for reed: the takes above are only the click of the bolt
+ 'glass':['One small glass shard breaking on impact, short bright crisp glass hit, close, dry, real recording',.5,3], # lies under facet
+ 'gohit2':['Loud bright electric guitar power chord stab with snare and crash cymbal hit at the same moment, hard rock band accent, one single hit, ringing out',1.6,4],
+ 'count':['Countdown tick for a fighting game, one short hard electronic percussive blip with a metal click, single hit',.5,3],
+ 'gohit':['Fight start impact, one massive distorted electric guitar power chord stab together with a huge punchy drum and electronic bass hit, single hit',1.6,4],
+ 'start':['Quick electronic riser with a reversed cymbal ending in one hard punchy breakbeat drum hit, modern fighting game',1.4,3],
+ 'win':['Short victory jingle of a modern fighting game, triumphant distorted electric guitar power chords rising in E major, fast breakbeat drum fill, synth bass, ends on one big ringing final chord, rock band, instrumental',4.5,4],
+ 'lose':['Short defeat jingle of a modern fighting game, heavy distorted electric guitar chords falling step by step in E minor, slowing drums, detuned synth bass, ends on one dark low ringing chord, rock band, instrumental',4.2,4],
+ 'sting_clear':['Short stage clear jingle of a modern action game, funky electric guitar riff with slap bass and breakbeat drums, bright synth hook, ends on one tight happy final chord, instrumental',3.8,4],
+}
+STYLE.update({n:1 for n in('count','gohit','gohit2','start','win','lose','sting_clear')})

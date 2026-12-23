@@ -1,22 +1,24 @@
 // Sound: recorded effects, voices and music. The files are in audio/, made by art-source/audio (see the README there).
 // sfx(name,arg) plays an effect, say(word) lets the hero on the field speak, music() keeps music and beam in step with the game (every frame, harmless to call more often).
+// announce(word) lets the announcer speak: three two one go victory time defeated clear record.
 // Everything stays silent until the first tap, while a file is still loading and when a file is missing. The server loads this file too, so nothing here may need a browser at load time.
 let ac=null, out=null, beat=0; // beat=0 starts the music of the next fight from the top
 const AU={dir:'audio/',ix:null,shift:{},buf:{},live:[],last:{},turn:{},track:null,loading:{},want:'',words:{},sting:0};
 const VOL={music:.55,fx:.8,voice:.85}, volume=k=>clamp(save.vol&&save.vol[k]!=null?save.vol[k]:VOL[k],0,1), curve=v=>v*v*1.55; // sliders: what the ear calls half is about a quarter
 
 // Every effect in fx.mp3 can be played by its name. Here only what differs from the usual: v volume, gap shortest time between two (s), max how many at once, vary random pitch (part of 1), duck how far the music steps back, for how long
-const SFX={ world:{gap:.08}, tide:{gap:.05,max:4,vary:.09}, hit:{gap:.07,max:2,vary:.12}, hit_tide:{gap:.09,max:2,vary:.12}, weak:{gap:.09,max:2,vary:.06}, clink:{gap:.09,max:2,vary:.08}, lantern:{vary:.08}, haunt:{gap:.07,max:2,vary:.1}, reed:{gap:.05,max:3,vary:.03}, day:{gap:.05,max:3,vary:.04}, facet:{vary:.03}, shard:{gap:.06,max:3,vary:.08}, stone:{gap:.1,max:2},
-  boom:{gap:.06,max:3,vary:.07}, boom_big:{max:2,duck:[.6,.7]}, burst:{gap:.1,max:2,duck:[.65,.5]}, burst2:{max:1,duck:[.45,.9]}, decree:{max:2,duck:[.35,1.2],vary:0}, rage:{max:1,vary:0,duck:[.6,1.4]}, slam:{gap:.08,max:3}, fist:{gap:.08,max:3}, land:{gap:.12,max:1,vary:.1}, jump:{gap:.06,max:2,vary:.07}, spit:{gap:.2}, lamp:{gap:.08,max:3,vary:.1}, mob_die:{max:3}, mob_warn:{gap:.12,max:2}, tele:{gap:.15,max:2}, click:{vary:.02}, win:{vary:0,max:1}, lose:{vary:0,max:1}, start:{max:1}, pop:{max:2} };
+const SFX={ world:{gap:.08}, tide:{gap:.05,max:4,vary:.09}, hit:{gap:.07,max:2,vary:.12}, hit_tide:{gap:.09,max:2,vary:.12}, weak:{gap:.09,max:2,vary:.06}, clink:{gap:.09,max:2,vary:.08}, lantern:{vary:.08}, haunt:{gap:.07,max:2,vary:.1}, reed:{gap:.05,max:3,vary:.05}, day:{gap:.05,max:3,vary:.035}, facet:{vary:.04}, shard:{gap:.06,max:3,vary:.08}, stone:{gap:.1,max:2},
+  boom:{gap:.06,max:3,vary:.07}, boom_big:{max:2,duck:[.6,.7]}, burst:{gap:.1,max:2,duck:[.65,.5]}, burst2:{max:1,duck:[.45,.9]}, decree:{max:2,duck:[.35,1.2],vary:0}, rage:{max:1,vary:0,duck:[.6,1.4]}, slam:{gap:.08,max:3}, fist:{gap:.08,max:3}, land:{gap:.12,max:1,vary:.1}, jump:{gap:.06,max:2,vary:.07}, spit:{gap:.2}, lamp:{gap:.08,max:3,vary:.1}, mob_die:{max:3}, mob_warn:{gap:.12,max:2}, tele:{gap:.15,max:2}, click:{vary:.02}, win:{vary:0,max:1}, lose:{vary:0,max:1}, sting_clear:{vary:0,max:1}, count:{vary:0,max:1}, gohit:{vary:0,max:1,duck:[.6,.5]}, start:{max:1}, pop:{max:2} };
 const STEP=[.75,.84,1,1.122,1.26,1.5]; // chime(n): the more, the higher
 for(let i=0;i<5;i++)SFX['bell'+i]={is:'bell',rate:[.75,.841,.944,1.122,1.26][i],vary:0}; // the gates of a stage: five rising notes
 // The rest has no settings. They are listed because other files ask SFX whether a sound exists.
-for(const n of('beam beam_off beam_on big_day big_lantern big_prism big_tide big_world boom boom_big burst burst2 chime choke click clink crack_open crumble dash day decree dodge facet fall fist gate gather haunt hit hit_tide hurt inhale jump lamp land lantern lose mob_die mob_shot mob_shove mob_slide mob_strike mob_warn pop prismbeam rage reed rush shard skill_ilvara skill_lumi skill_nyra skill_oren skill_rhea skill_tali slam spit start stone swap tele tide toll_hammer toll_high toll_low ult_ilvara ult_lumi ult_nyra ult_oren ult_rhea ult_tali veil weak win world hit chime burst prism skill ult swap fall end').split(' '))SFX[n]=SFX[n]||{};
+for(const n of('beam beam_off beam_on big_day big_lantern big_prism big_tide big_world boom boom_big burst burst2 chime choke click clink count crack_open crumble dash day decree dodge facet fall fist gate gather gohit haunt hit hit_tide hurt inhale jump lamp land lantern lose mob_die mob_shot mob_shove mob_slide mob_strike mob_warn pop prismbeam rage reed rush shard skill_ilvara skill_lumi skill_nyra skill_oren skill_rhea skill_tali slam spit start sting_clear stone swap tele tide toll_hammer toll_high toll_low ult_ilvara ult_lumi ult_nyra ult_oren ult_rhea ult_tali veil weak win world hit chime burst prism skill ult swap fall end').split(' '))SFX[n]=SFX[n]||{};
 // Names that depend on the moment. Return the name to play (nothing: silence), and the pitch if it matters.
 const PICK={
-  hit:()=>({tide:'hit_tide',reed:'hit_tide',lantern:''})[g.w.id]??'hit', chime:n=>['chime',STEP[clamp(n|0,0,5)]], burst:two=>two?'burst2':'burst', prism:()=>'', // the beam is one long sound, see beamSound
+  hit:()=>({tide:'hit_tide',lantern:''})[g.w.id]??'hit', chime:n=>['chime',STEP[clamp(n|0,0,5)]], burst:two=>two?'burst2':'burst', prism:()=>'', // the beam is one long sound, see beamSound
   skill:()=>{ say('skill'); return 'skill_'+me().id; }, ult:()=>{ say('ult'); return 'ult_'+me().id; }, swap:()=>{ say('go'); return 'swap'; },
-  fall:()=>{ if(state==='done')return 'lose'; say('oops'); return 'fall'; }, end:()=>'win' };
+  fall:()=>{ if(state==='done')return 'lose'; say('oops'); return 'fall'; },
+  end:()=>g&&g.stage?'sting_clear':'win' };
 
 /* ---------- start and loading ---------- */
 function initAudio(){ if(ac){ wake(); return; } const A=window.AudioContext||window.webkitAudioContext; if(!A)return; try{ ac=new A({latencyHint:'interactive'}); const G=v=>{const n=ac.createGain();n.gain.value=v;return n;};
@@ -43,18 +45,33 @@ function sfx(name,arg){ if(!ac||sim)return; let rate=1, o=SFX[name]||{}; if(PICK
   if(!AU.buf.fx||ac.state!=='running')return; if(o.rate)rate=o.rate; let L=AU.ix.fx[o.is||name]; if(!L){ name=name.replace(/^(big|skill|ult)_.*/,(m,k)=>k==='big'?m.slice(4):'pop'); o=SFX[name]||{}; L=AU.ix.fx[name]; if(!L)return; }
   const now=ac.currentTime; if(now-(AU.last[name]??-9)<(o.gap||.03))return; const at=hearAt(); if(at[0]<=0)return; const same=AU.live.filter(q=>q.name===name); if(same.length>=(o.max||3))hush(same[0]); if(AU.live.length>30)hush(AU.live[0]);
   AU.last[name]=now; let i=Math.random()*L.length|0; if(L.length>1&&i===AU.turn[name])i=(i+1)%L.length; AU.turn[name]=i; const w=o.vary??.04; playClip('fx',L[i],{name,at,v:o.v,rate:rate*(1+(Math.random()*2-1)*w)});
-  if(name.startsWith('ult_')&&at[0]===1)duck(.4,1.7); else if(o.duck&&at[0]===1)duck(...o.duck); if(name==='win'||name==='lose')AU.sting=now+(name==='win'?3.6:3); }
+  if(name.startsWith('ult_')&&at[0]===1)duck(.4,1.7); else if(o.duck&&at[0]===1)duck(...o.duck); if(name==='win'||name==='lose'||name==='sting_clear')AU.sting=now+L[i][1]-.4; } // the menu music waits for the end of it
 function duck(to,len){ const a=AU.duck.gain,t=ac.currentTime; a.cancelScheduledValues(t); a.setTargetAtTime(to,t,.05); a.setTargetAtTime(1,t+len,.35); }
 // The Prism beam: a start, a loop that lasts as long as the beam, an end. music() switches it; other code may do so too.
 let beamOn=null; function beamSound(on){ if(!ac||!AU.buf.fx||!AU.ix.beam||!!on===!!beamOn)return; if(!on){ hush(beamOn,.09); beamOn=null; if(state==='play')sfx('beam_off'); return; }
   const c=AU.ix.fx.beam[0], a=c[0]+AU.ix.beam[0]+AU.shift.fx, s=ac.createBufferSource(), n=ac.createGain(), t=ac.currentTime; s.buffer=AU.buf.fx; s.loop=true; s.loopStart=a; s.loopEnd=a+AU.ix.beam[1]; n.gain.setValueAtTime(0,t); n.gain.setTargetAtTime(1,t,.05); s.connect(n); n.connect(AU.bus.fx); s.start(t,a+Math.random()*2); beamOn={s,n}; sfx('beam_on'); }
 
 /* ---------- voices ---------- */
-// word: [line in voice.mp3, importance, seconds before the same word may come again, chance]
-const TALK={ go:['enter',1,11,1], skill:['skill',2,6,1], ult:['ult',4,0,1], ouch:['hurt',1,6,.7], hah:['dodge',1,10,.6], oops:['fall',3,0,1], yay:['win',3,0,1] };
+// word: [line in voice.mp3, rank, seconds before the same word may come again, chance]. A higher rank interrupts a lower one. A swap always speaks, only a fall, an ultimate and the announcer are above it.
+const TALK={ go:['enter',2.5,0,1], skill:['skill',2,2,1], ult:['ult',4,0,1], ouch:['hurt',1,3,.85], hah:['dodge',1,10,.6], oops:['fall',4,0,1], yay:['win',3,0,1] };
+const SKIPLINE=[]; // lines never to play, such as 'ult1' (for every hero) or 'rhea.ult1'. Lines with the name of a skill or an ultimate in them: skill0, ult1, ult2
+const CALLER=9, COUNTING=['three','two','one','go']; // the announcer's rank
+const voiceLines=k=>(AU.ix.voice[k]||[]).map((c,i)=>i).filter(i=>!SKIPLINE.includes(k+i)&&!SKIPLINE.includes(k.split('.')[1]+i));
+function voicePick(k){ const I=voiceLines(k); if(!I.length)return-1; const J=I.length>1?I.filter(i=>i!==AU.turn[k]):I; return AU.turn[k]=J[Math.random()*J.length|0]; } // never the same line twice in a row
+const quietHeroes=()=>AU.live.filter(q=>q.rank&&q.rank<CALLER).forEach(q=>hush(q,.03)); // also a line that still waits for its turn
+const voiceNow=()=>AU.voice&&AU.voice.end>ac.currentTime+.05?AU.voice:null;
 function say(word,id){ if(!g||sim)return; const T=TALK[word]; if(!T)return; const own=mine(); if(!ac||!AU.buf.voice||ac.state!=='running'){ g.p.talk=.45; return; }
-  const h=id||me().id, L=AU.ix.voice[h+'.'+T[0]], now=ac.currentTime, busy=AU.voice&&AU.voice.end>now-.25?AU.voice:null, key=word+(own?'':g.i); if(!L)return; if(!own&&T[1]<4)return; if(busy&&busy.rank>=T[1]||now-(AU.words[key]??-99)<T[2]||T[1]===1&&now-(AU.spoke??-99)<4||Math.random()>T[3])return;
-  const at=hearAt(); if(at[0]<=0)return; if(busy)hush(busy); AU.words[key]=AU.spoke=now; const k=h+word, i=((AU.turn[k]??(Math.random()*L.length|0))+1)%L.length; AU.turn[k]=i; const q=playClip('voice',L[i],{name:'voice',at,wait:word==='yay'?.7:word==='ult'?.12:.04,rate:1}); q.rank=T[1]; AU.voice=q; g.p.talk=L[i][1]; if(own&&T[1]>1)duck(.55,L[i][1]); }
+  const h=id||me().id, now=ac.currentTime, busy=voiceNow(), key=word+(own?'':g.i); let wait=word==='yay'?.7:word==='ult'?.08:.02; if(!own&&T[1]<4)return;
+  const call=(AU.callEnd||0)-now; if(call>.05){ if(word!=='yay')return; wait=call+.1; } // nobody talks over the announcer
+  if(busy){ const left=busy.end-now; if(word==='go'&&busy.word==='go'&&busy.who===h&&now-busy.from<.5)return; // the same arrival reported twice
+    if(busy.rank===CALLER); else if(word==='skill'&&busy.word==='go'&&left<.85)wait=left+.02; // these wait for their turn
+    else if(busy.rank>T[1]||busy.rank===T[1]&&T[1]!==2.5&&T[1]!==4)return; }
+  if(now-(AU.words[key]??-99)<T[2]||T[1]===1&&now-(AU.spoke??-99)<1.2||Math.random()>T[3])return;
+  const at=hearAt(), k=h+'.'+T[0]; if(at[0]<=0)return; const i=voicePick(k); if(i<0)return; const c=AU.ix.voice[k][i]; if(busy&&wait<.71&&!(word==='skill'&&busy.word==='go'))quietHeroes(); AU.words[key]=AU.spoke=now;
+  const q=playClip('voice',c,{name:'voice',at,wait,rate:1}); q.rank=T[1]; q.word=word; q.who=h; q.from=now; AU.voice=q; g.p.talk=c[1]; if(own&&T[1]>1&&word!=='go')duck(word==='ult'||word==='oops'?.4:.55,c[1]+wait); }
+// The announcer stands above everybody. The count cuts itself short, the words at the end wait for each other ('victory', then 'record'). Returns the seconds until the word is over.
+function announce(word){ if(!ac||sim||!AU.buf.voice||ac.state!=='running')return 0; const L=AU.ix.voice['call.'+word]; if(!L)return 0; const now=ac.currentTime, busy=voiceNow(), late=busy&&busy.word==='yay'?busy.who:null, before=(AU.callEnd||0)>now?AU.caller:null, queue=before&&!COUNTING.includes(word)&&!COUNTING.includes(before.word), wait=queue?AU.callEnd-now+.12:.02;
+  quietHeroes(); if(before&&!queue)hush(before,.03); const c=L[voicePick('call.'+word)], q=playClip('voice',c,{name:'voice',wait,rate:1}); q.rank=CALLER; q.word=word; q.from=now; AU.voice=AU.caller=q; AU.callEnd=now+wait+c[1]; duck(.35,wait+c[1]); if(late)say('yay',late); return wait+c[1]; } // the hero's own word of victory comes after it
 
 /* ---------- music ---------- */
 // Which track fits. A stage has its own until a boss stands in it. g.track ('stage', 'fight', 'rage', 'menu') overrides all of this.
