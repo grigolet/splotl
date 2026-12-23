@@ -41,7 +41,7 @@ function starterInFront(q,k){ const x=q.x,y=q.y; if(q.id==='rhea'&&k<.6){ const 
 /* ---------- casting: the sign behind the hero ---------- */
 function starterCast(c,o,e,big,t){ const p=g.p; if(c.id==='rhea')at(p.x,p.y-56,()=>sunDisc(36*e*big,turn(t*.8),e),0,o,o);
   if(c.id==='oren')for(let i=0;i<(c.kind==='ult'?6:4);i++){ const n=c.kind==='ult'?6:4,a=i*TAU/n+turn(t*1.2)+TAU/8; at(p.x+Math.cos(a)*62*e*big,p.y-52+Math.sin(a)*62*e*big,()=>pane(9,16,GLASS.pale,GLASS.blue,2.6),a+TAU/4,o,o); }
-  if(c.id==='tali')for(const z of[1,.72])at(p.x,p.y-50,()=>hoop(66*e*big*z,3.4,z<1?JADE.pale:JADE.mid),0,o,o); }
+  if(c.id==='tali')at(p.x,p.y-50,()=>hoop(66*e*big,3,JADE.mid),0,o,o); }
 
 /* ---------- skills: called by the rules when something happens ---------- */
 function rayFx(x,y,a){ vis().ray={t:0,x,y,a}; }
@@ -58,10 +58,10 @@ function drawMend(t){ const q=vis().mend,p=g.p; if(!q||p.ko>0)return; const k=q.
 function drawNoon(t){ const q=g.noon; if(!q)return; const T=q.t,R=N.noonR,A=N.noonAt; at(q.x,q.y,()=>{ if(T<A){ const k=T/A,e=eo(k); line1(oval(0,0,R),8,DAWN.ink); line1(oval(0,0,R),4,DAWN.mid); for(let i=0;i<12;i++)at(0,0,()=>shape(i%2?DAWN.pale:DAWN.mid,poly(R-6,-15*e,R-6-96*e,0,R-6,15*e),2.8),i*TAU/12+turn(k*.5)); at(0,0,()=>sunDisc(16+34*e,-turn(k),.6)); }
     else { const k=ramp(T,A,1.25),e=eo(Math.min(1,k*3)); if(k<.55)alpha(1-k*1.8,()=>paint1(DAWN.pale,oval(0,0,R*(.4+.6*e)))); line1(oval(0,0,R*(.8+.22*e)),16*(1-k)+.5,DAWN.mid); sunDisc(R*.46*e*(1-k*k),turn(.5+k*.6),1+e*.9*(1-k),16); } }); }
 // Rose Window: it hangs in the sky while the team fires faster
-function drawRose(t){ const f=g.rose; if(f<=0)return; const T=N.rose-f, k=still?1:Math.min(1,T/.8), x=cam+vw*.56, y=190; alpha(Math.min(1,f*2)*(T<1.6?1:Math.max(.5,1-(T-1.6))),()=>at(x,y,()=>roseWindow(128,turn(t*.25),k))); }
+function drawRose(t){ const f=g.rose; if(f<=0)return; const T=N.rose-f, k=still?1:T<.7?.4*T/.7:Math.min(1,.4+.6*(T-.7)/.36), x=cam+vw*.56, y=190; alpha(Math.min(1,f*2)*(T<1.6?1:Math.max(.5,1-(T-1.6))),()=>at(x,y,()=>roseWindow(128,turn(t*.25),k))); }
 function drawRoseFoot(t){ const p=g.p,f=g.rose; if(f<=0||p.ko>0)return; const o=Math.min(1,f*2,(N.rose-f)*4); for(let i=0;i<6;i++){ const a=turn(t*3)+i*TAU/6; at(p.x+Math.cos(a)*50,p.y+4+Math.sin(a)*14,()=>shape(i%2?GLASS.blue:GLASS.mid,poly(0,-8,7,5,-7,5),2),0,o,o); } }
 // Sanctuary: a leaf of light round whoever fights, with two calm rings
-function drawHaven(t,front){ const p=g.p,f=g.haven; if(f<=0||p.ko>0)return; const T=N.haven-f, k=eo(Math.min(1,T*3)), o=Math.min(1,f*2)*(f<1&&!still&&Math.sin(t*22)>0?.6:1), y=p.y-62; if(!front)alpha(.34*o,()=>at(p.x,y,()=>paint1(JADE.mid,leaf(46,72)),0,k));
-  else { alpha(o,()=>at(p.x,y,()=>{ line1(leaf(46,72),6,JADE.ink); line1(leaf(46,72),3,JADE.pale); },0,k)); for(const d of[0,.5]){ const q=still?.5:(t*.5+d)%1; alpha(o*(1-q),()=>at(p.x,p.y+3,()=>hoop((30+56*q)*k,3,JADE.mid,.27))); } if(T<.5)at(p.x,y,()=>hoop(40+240*eo(T*2),7*(1-T*2)+.5,JADE.mid)); } }
+function drawHaven(t,front){ const p=g.p,f=g.haven; if(f<=0||p.ko>0)return; const T=N.haven-f, k=still||T>1.3?1:.3*eo(Math.min(1,T*4))+.7*pop(ramp(T,.8,1.15)), o=Math.min(1,f*2)*(f<1&&!still&&Math.sin(t*22)>0?.6:1), y=p.y-62; if(!front)alpha(.34*o,()=>at(p.x,y,()=>paint1(JADE.mid,leaf(46,72)),0,k));
+  else { alpha(o,()=>at(p.x,y,()=>{ line1(leaf(46,72),6,JADE.ink); line1(leaf(46,72),3,JADE.pale); },0,k)); for(const d of[0,.5]){ const q=still?.5:(t*.5+d)%1; alpha(o*(1-q),()=>at(p.x,p.y+3,()=>hoop((30+56*q)*k,3,JADE.mid,.27))); } if(T>.8&&T<1.35){ const j=(T-.8)/.55; at(p.x,p.y+4,()=>hoop(30+230*eo(j),8*(1-j)+.5,JADE.mid,.27)); for(let i=0;i<5;i++)alpha((1-j)*2,()=>at(p.x+(i-2)*24,p.y-130*eo(j)*(1-Math.abs(i-2)*.16),()=>paint1(i%2?JADE.pale:JADE.mid,leaf(3.4,17*(1-j*.6))))); }; } }
 const RAYT=.42, GLASST=.4, MENDT=.8;
 function starterFront(t){ drawRay(t); drawGlassIn(t); drawMend(t); drawHaven(t,1); drawNoon(t); }
