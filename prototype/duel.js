@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1,rhea:.9,nyra:.85,lumi:.65,oren:1.4,tali:1.4},range:620,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.1,rhea:1.1,nyra:.75,lumi:.5,oren:1.6,tali:1.6},range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 const inView=(v,fn)=>{ const was=g; g=v; try{ return fn(); } finally{ g=was; } };
 const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null});

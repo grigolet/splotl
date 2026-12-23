@@ -126,4 +126,3 @@ const HARD=[{name:'Normal',hit:1.2,speed:0},{name:'Hard',hit:1.6,speed:.15},{nam
 const FIRING=[['Hold to fire'],['Always firing']];
 const CHOKE=1600, RAGE=.4;
 
-Object.assign(N,{rayW:N.ray.w,rayL:N.ray.l,noonR:N.noon.r,noonAt:N.noon.at}); // TEMP until the animations are merged
