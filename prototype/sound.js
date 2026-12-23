@@ -36,7 +36,7 @@ async function loadAudio(){ try{ AU.ix=await(await grab('index.json')).json(); }
 // The lines of the prologue are a file of their own, fetched when somebody wants them. Calling it before the first tap is fine.
 function preloadLines(){ AU.wantLines=1; if(!ac||!AU.ready||!AU.ix.lines||AU.buf.lines||AU.loading.lines)return; AU.loading.lines=1; sheet('lines').catch(()=>{}).then(()=>{ AU.loading.lines=0; }); }
 // Music is large once unpacked, so only the tracks for the moment stay in memory
-const NEED={fight:['fight','rage']}, needNow=k=>NEED[k]||(k?[k]:[]);
+const NEED={fight:['fight','rage'],gate:['gate','rage']}, needNow=k=>NEED[k]||(k?[k]:[]);
 function needTrack(k){ if(AU.buf['m_'+k]||AU.loading[k]||!AU.ready||!AU.ix.music[k])return; AU.loading[k]=1; decode(k+'.mp3').then(b=>{ AU.loading[k]=0; if(k==='menu'||needNow(AU.want).includes(k))AU.buf['m_'+k]=b; },()=>{}); }
 
 /* ---------- effects ---------- */
@@ -87,7 +87,7 @@ function sayLine(id){ if(!ac||sim||!AU.ready||ac.state!=='running')return 0; con
 // Which track fits. A place has its own (LEVELS[id].music, a stage without one plays 'stage') until a boss stands in it. g.track (the name of any track) overrides all of this.
 function placeTrack(){ const L=g.stage?g.stage.L:g.sel&&LEVELS[g.sel.level], k=L&&L.music; return k&&AU.ix&&AU.ix.music[k]?k:g.stage?'stage':''; }
 const bossHere=()=>(g.mobs||[]).some(e=>!e.gone&&BOSSES.some(q=>q.id===e.id&&q.id!=='dummy'));
-function trackNow(){ if(state==='done')return ac.currentTime<AU.sting?'':'menu'; if(state!=='play'&&state!=='pause')return 'menu'; if(!g||g.outro)return ''; const m=typeof match!=='undefined'&&match, k=g.track||(!bossHere()&&placeTrack()||'fight'); return k==='fight'&&(g.rage>1||m&&m.t>(m.relay?150:80))?'rage':k; }
+function trackNow(){ if(state==='done')return ac.currentTime<AU.sting?'':'menu'; if(state!=='play'&&state!=='pause')return 'menu'; if(!g||g.outro)return ''; const m=typeof match!=='undefined'&&match, own=g.stage&&g.stage.L.boss, k=g.track||((!bossHere()||own)&&placeTrack()||'fight'); return (k==='fight'||own&&bossHere())&&(g.rage>1||m&&m.t>(m.relay?150:80))?'rage':k; }
 function startTrack(k,when,fade){ const b=AU.buf['m_'+k], M=AU.ix.music[k], s=ac.createBufferSource(), n=ac.createGain(); s.buffer=b; s.loop=true; s.loopStart=M.pre+(M.intro||0); s.loopEnd=s.loopStart+M.len; n.gain.setValueAtTime(0,when); n.gain.linearRampToValueAtTime(1,when+fade); s.connect(n); n.connect(AU.bus.music); s.start(when,M.pre); return{k,s,n,t:when}; }
 function endTrack(q,when,fade){ if(!q)return; q.n.gain.cancelScheduledValues(when); q.n.gain.setValueAtTime(1,when); q.n.gain.linearRampToValueAtTime(0,when+fade); q.s.stop(when+fade+.05); q.s.onended=()=>q.n.disconnect(); }
 const dropTrack=q=>{ if(q&&q.k!=='menu'&&!needNow(AU.want).includes(q.k))delete AU.buf['m_'+q.k]; }; // out of memory; what still fades out holds on to its own sound
