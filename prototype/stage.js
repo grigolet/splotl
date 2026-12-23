@@ -27,15 +27,15 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     waves:[[['door','R'],['censer','L']],[['vane',.5],['piper','L'],['censer','R'],['skid','R']],[['cantrix',.68]]],
     layout:[[-290,430,190,40],[150,430,240,46],[1010,430,240,46],[580,330,240,46]], props:[] } ] },
 
- foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, target:170, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
+ foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:1.3, target:170, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
   { name:'Slag Pit', lo:820, hi:2220, tint:['#ff5a30',0], way:[[420,'mortar','R',{x:1150}]],
     waves:[[['mortar','R'],['door','L']],[['herald','R'],['skid','R'],['skid','L'],['piper','R']],[['precentor',.7],['herald','L']]],
     layout:[[-320,430,190,40],[190,416,220,46],[990,416,220,46],[600,300,200,40]], props:[] },
   { name:'Casting Hall', lo:2670, hi:4070, tint:['#ff5a30',0], way:[],
-    waves:[[['herald','R'],['mortar','L'],['vane',.5],['censer','R']],[['marshal','R']]],
+    waves:[[['herald','R'],['mortar','L'],['vane',.5],['censer','R']],[['marshal','R'],['herald','L'],['skid','L']]],
     layout:[[130,420,240,46],[1030,420,240,46],[580,320,240,46]], props:[] },
   { name:'The Great Mould', lo:4520, hi:5920, tint:['#ff5a30',0], way:[],
-    waves:[[['marshal','R'],['piper','L']],[['cantrix',.7],['precentor',.25]]],
+    waves:[[['marshal','R'],['piper','L'],['vane',.5]],[['cantrix',.7],['precentor',.25]],[['marshal','L'],['mortar','R'],['herald','R']]],
     layout:[[-290,430,190,40],[130,420,240,46],[1030,420,240,46],[580,310,240,46]], props:[] } ] },
 
  ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, target:150, place:'ramparts', music:'ramparts', won:'The walls stand', heal:[5330], scenes:[
@@ -74,7 +74,7 @@ const seat=()=>{ const n=g.stage.none,p=g.p; n.x=p.x+p.face*420; n.y=p.y-70; g.b
 const nobody=()=>!g.mobs.some(e=>!e.gone);
 const unseen=()=>!g.mobs.some(e=>!e.gone&&!shut(e));
 const TOUGH=5; // health of the servants times this: heroes got much stronger with the attributes
-function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH});
+function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH*(S.L.tough||1)});
   e.state='enter'; e.f=-side; if(id==='chime'){ e.tx=x||c; e.x=e.tx; e.y=-190; e.drop=1; } else if(drop){ e.tx=e.x=x; e.y=-210; e.drop=1; } else { e.x=S.phase==='walk'?x+520:c+side*out; e.tx=x||(side<0?A.lo+110+rnd(70):A.hi-110-rnd(70)); } g.mobs.push(e); return e; }
 // The boss walks in. While it does, walkIn moves it instead of its own step. BOSS[id].enter(b,k,dt) may do it more beautifully (k: 0 to 1).
 const WALKIN=2.4;
