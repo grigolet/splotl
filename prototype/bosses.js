@@ -2,7 +2,7 @@
 // x, y: where it starts. mid: its middle, measured from y. top: where the marks are shown. layout: platforms [x,y,w,h].
 // parts(b): round hit areas {x,y,r,k:'weak'|'armor'|undefined}. step(b,dt,c): moves it; c={p,sp,side,fly}. draw(b,t): origin at b.x,b.y. foe(f,t): draws its projectiles.
 // body: states in which touching it hurts. warn(b,t): red areas before an attack. over(b,t): extra bars. shadow(b): width on the ground. tip: shown when shots keep hitting armour.
-// For enemies with health: hp, die(b), big: its health is shown at the top of the screen. guard(b,s): what armour leaves of shot s (0: no armour). alert(b,t): warnings drawn over everything, for mobs.js. enter(b,k,dt): walking into a stage.
+// For enemies with health: hp, die(b), big: its health is shown at the top of the screen. guard(b,s): what armour leaves of shot s (0: no armour). alert(b,t): warnings drawn over everything, for mobs.js. burst(b): a Burst went off on it. foeStep(f,dt,p): what its projectiles do besides flying. enter(b,k,dt): walking into a stage.
 // foe({...}) throws something: r radius, dmg, g gravity, turn homing, ground:1 runs along the floor, fly:1 passes platforms, life seconds.
 const BOSS={};
 const parts=(b=g.b)=>BOSS[b.id].parts(b);
@@ -27,7 +27,7 @@ function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.ha
   B.step(b,dt,{p,sp,side:Math.sign(p.x-b.x)||1,fly}); foretell(b);
   // walking or jumping through the boss is safe; only its body attacks hurt
   if(p.ko<=0&&B.body.includes(b.state)&&parts().some(q=>q.k!=='weak'&&touches(q.x,q.y,q.r+10)))hurt(40,b.x); }
-function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&touches(f.x,cy,f.r+14)){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }
+function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const F=BOSS[f.by].foeStep; if(F)F(f,dt,p); const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&touches(f.x,cy,f.r+14)){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }
     if(!f.ground&&(!f.fly&&at1(solid,f.x,f.y)||f.y>FLOOR)){ burst(f.x,f.y,'#c9b8f5',4,140); f.dead=1; } if(f.x<g.lo-60||f.x>g.hi+60||f.y<-1600||f.age>(f.life||7))f.dead=1; } g.foes=g.foes.filter(f=>!f.dead); }
 function flashOver(b,all){ all(); if(b.flash>0){ G.globalCompositeOperation='lighter'; G.globalAlpha=.4; all(); G.globalAlpha=1; G.globalCompositeOperation='source-over'; } }
 const drawBoss=(b,t)=>BOSS[b.id].draw(b,t);

@@ -37,7 +37,7 @@ function drawGone(e){ const T=BOSS[e.id].pieces&&e.max>400?1.5:.95,k=clamp(e.t/T
 // [box, joint x,y] on the drawn sheet (2560 x 1440)
 const MSHEET={ wedge:[[52,132,530,386],291,386], leg:[[670,78,912,430],757,158], pipe:[[1212,30,1344,472],1278,472], horn:[[1590,82,1958,432],1640,256], frame:[[2114,26,2476,474],2295,474], drop:[[184,514,358,914],270,540], hook:[[632,564,920,894],776,894],
   slab:[[1122,500,1432,924],1277,924], keg:[[1594,548,1952,872],1790,710], dart:[[2086,644,2506,778],2296,710], chest:[[36,962,504,1400],270,1400], pipes:[[614,1010,924,1380],769,1380], arm:[[1030,1050,1518,1332],1100,1186], tower:[[1600,928,1974,1416],1787,1416], shank:[[2160,948,2436,1406],2225,1005] };
-function mpart(n,x,y,s,a=0,far=0,sx=1,sy=sx){ const[b,px,py]=MSHEET[n]; at(x,y,()=>part('mobs',[b[0]-5,b[1]-5,b[2]+5,b[3]+5],px,py,s,far),a,sx,sy); }
+function mpart(n,x,y,s,a=0,far=0,sx=1,sy=sx){ const own=MSHEET[n],[b,px,py]=own||MSHEET2[n]; at(x,y,()=>part(own?'mobs':'mobs2',[b[0]-5,b[1]-5,b[2]+5,b[3]+5],px,py,s,far),a,sx,sy); }
 // Two legs: the hip stays, the foot swings and lifts. k: folded away
 const mobLegs=(b,x,y,w,s,k=0,n='leg')=>{ for(const[o,d,far]of[[Math.PI,w,1],[0,-w,0]]){ const a=b.walk*2.2+o,go=clamp(Math.abs(b.slow||0)/60,0,1); mpart(n,x+d,y-Math.max(0,Math.sin(a))*7*go,s,-Math.cos(a)*.5*go+k*1.1,far,1,1-k*.55); } };
 // Everything between here and the pieces is drawn facing right; turning goes through a narrow view, not a jump

@@ -6,7 +6,7 @@ O=${1:-$(mktemp -d)}; mkdir -p "$O"; export PORT=${PORT:-$(python3 -c 'import so
 (cd prototype; exec python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1) & S=$!; trap "kill $S" EXIT; sleep .7
 r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
 "$PY" checks/loads.py || exit 1
-(r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py; r stage.py "$O" bot) & (r pages.py "$O"; r draw.py "$O"; r touch.py "$O" animepix; "$PY" checks/stage.py "$O" mobs arenas >"$O/stage_pictures.py.log" 2>&1 || echo "CRASH stage pictures") & wait %2 %3
+(r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py; r stage.py "$O" bot) & (r pages.py "$O"; "$PY" checks/mobs2.py "$O" rules >"$O/mobs2.py.log" 2>&1 || echo "FAILED mobs2.py"; r draw.py "$O"; r touch.py "$O" animepix; "$PY" checks/stage.py "$O" mobs arenas >"$O/stage_pictures.py.log" 2>&1 || echo "CRASH stage pictures") & wait %2 %3
 r speed.py
 r sound.py "$O"; r audio.py
 (node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r relay.py "$O"; wait %4 2>/dev/null
