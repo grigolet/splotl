@@ -5,7 +5,7 @@
 //   how: 'L' or 'R' = walks in from that side, a number 0..1 = falls in at that share of the arena. extra: any field of the enemy (hp, now: attacks at once)
 //   layout: platforms [x from lo, y, w, h]. props: things behind the platforms [kind, x from lo, size]. tint: [colour, strength] of the light
 // Chapter 1 was decided by the council: docs/council/round14/decision.md
-const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:110, place:'quay', won:'The quay is yours', heal:[4230], scenes:[
+const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:100, place:'quay', won:'The quay is yours', heal:[4230], scenes:[
   { name:'Slipway', lo:820, hi:2220, tint:['#ffb060',0], way:[[330,'skid',.0,{x:1040}],[470,'skid',.0,{x:1330}]],
     waves:[[['skid','R'],['skid','R'],['skid','L']],[['skid','L'],['skid','R'],['chime',.5],['skid','R']]],
     layout:[[-330,440,190,40],[190,416,220,46],[990,416,220,46]], props:[['post',-560,1],['post',-120,1],['post',1530,1],['arch',700,1]] },
@@ -16,7 +16,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     waves:[[['door','R']],[['door','L'],['piper','R'],['skid','R'],['skid','L']],[['precentor',.72]]],
     layout:[[-290,430,190,40],[230,416,220,46],[950,416,220,46],[600,270,200,40]], props:[['pipes',120,1.15],['pipes',520,1],['pipes',860,1.25],['pipes',1240,.9],['post',-90,1]] } ] },
 
- causeway:{ name:'The Lantern Causeway', sub:'Stage 2', w:6160, target:130, place:'causeway', music:'causeway', won:'The market opens again', heal:[4230], scenes:[
+ causeway:{ name:'The Lantern Causeway', sub:'Stage 2', w:6160, target:125, place:'causeway', music:'causeway', won:'The market opens again', heal:[4230], scenes:[
   { name:'Lantern Gate', lo:820, hi:2220, tint:['#ff9a5a',.0], way:[[380,'skid','R',{x:900}],[560,'vane','R',{x:1250}]],
     waves:[[['censer','R'],['skid','L']],[['censer','L'],['skid','R'],['skid','L'],['piper','R']]],
     layout:[[-330,430,200,40],[120,430,260,46],[570,330,260,46],[1020,430,260,46]], props:[['lanternpole',-420,1],['festarch',640,1],['stall',250,1],['lanternpole',1180,1],['stall',1560,1]] },
@@ -27,7 +27,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     waves:[[['door','R'],['censer','L']],[['vane',.5],['piper','L'],['censer','R'],['skid','R']],[['cantrix',.68]]],
     layout:[[-290,430,190,40],[150,430,240,46],[1010,430,240,46],[580,330,240,46]], props:[['lanternpole',-300,1],['festarch',700,1.05],['stall',1180,1],['lanternpole',80,1]] } ] },
 
- foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:1.3, target:170, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
+ foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:1.3, target:160, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
   { name:'Slag Pit', lo:820, hi:2220, tint:['#ff5a30',.0], way:[[420,'mortar','R',{x:1150}]],
     waves:[[['mortar','R'],['door','L']],[['herald','R'],['skid','R'],['skid','L'],['piper','R']],[['precentor',.7],['herald','L']]],
     layout:[[-320,430,190,40],[190,416,220,46],[990,416,220,46],[600,300,200,40]], props:[['anvil',-330,1],['ladle',60,1],['anvil',1180,1],['mould',1530,1]] },
@@ -38,7 +38,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     waves:[[['marshal','R'],['piper','L'],['vane',.5]],[['cantrix',.7],['precentor',.25]],[['marshal','L'],['mortar','R'],['herald','R']]],
     layout:[[-290,430,190,40],[130,420,240,46],[1030,420,240,46],[580,310,240,46]], props:[['ladle',-300,1],['mould',60,1],['anvil',720,1],['mould',1340,1]] } ] },
 
- ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, target:150, place:'ramparts', music:'ramparts', won:'The walls stand', heal:[5330], scenes:[
+ ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, tough:1.15, target:130, place:'ramparts', music:'ramparts', won:'The walls stand', heal:[5330], scenes:[
   { name:'Banner Walk', lo:1240, hi:2640, tint:['#4a6ad0',.0], way:[[300,'skid','R',{x:760}],[420,'vane','R',{x:980}],[700,'piper','R',{x:1300}],[860,'skid','L',{x:800}]],
     waves:[[['door','R'],['mortar','L']],[['vane',.35],['vane',.65],['piper','R'],['skid','L']]],
     layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[['brazier',-820,1],['standard',-420,1],['brazier',90,1],['alarmbell',700,1],['brazier',1310,1]] },
@@ -49,7 +49,7 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     waves:[[['door','R'],['door','L'],['mortar','R']],[['herald','L'],['censer','R'],['vane',.5],['piper','L']],[['marshal','R'],['herald','L']]],
     layout:[[-290,430,190,40],[150,420,230,46],[1020,420,230,46],[590,300,220,40]], props:[['brazier',-250,1],['standard',120,1],['brazier',480,1],['brazier',920,1],['standard',1280,1]] } ] },
 
- gate:{ name:'The Old Stone', sub:'Boss', w:1760, target:80, place:'gate', music:'gate', boss:'monolith', hp:15000, won:'The old stone sleeps', scenes:[
+ gate:{ name:'The Old Stone', sub:'Boss', w:1760, target:105, place:'gate', music:'gate', boss:'monolith', hp:15000, won:'The old stone sleeps', scenes:[
   { name:'The Sea Gate', lo:0, hi:1760, tint:['#7a5ae0',0], way:[], waves:[[['boss']]], layout:[], props:[['runestone',150,1],['dolmen',620,1],['wreck',1180,1],['runestone',1590,1]] } ] } }; // one screen wide: the Monolith measures its attacks from the edges of the world
 // The boss brings the platforms of its own arena
 { const G1=LEVELSRC.gate.scenes[0]; G1.layout=BOSS.monolith.layout.map(q=>[...q]); }
