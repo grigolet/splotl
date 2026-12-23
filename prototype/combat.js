@@ -2,7 +2,7 @@
 // Everything in the same bracket is added first, then the brackets are multiplied. No hidden curves. Decided in docs/council/round13/.
 // A "part" is [attribute, value, who gave it]. Who: 'h:nyra' a hero's skill or talent, 'm:oren' a mark, 'core', 'spot', or '' the attacker's own.
 const tuneFor=id=>({...EVEN,...(save.tune&&save.tune[id])}), foeDef=b=>b.id==='rival'?Math.min(450,heroDef(b.v.team[b.v.a],b.v)):DEFS[b.id]??DEFMOB;
-const heroDef=(m,v=g)=>HEROES[m.id].def+(m.tune&&m.tune.vit||0)*VITDEF+(v.team.some(q=>q.id==='tali')?N.sturdy.def:0);
+const heroDef=(m,v=g)=>HEROES[m.id].def+(m.tune&&m.tune.vit||0)*VITDEF+(v.team.some(q=>q.id==='tali')?v.pvp?PVP.def:N.sturdy.def:0);
 const mate=id=>g.team.find(q=>q.id===id), giver=(m,id)=>m.id===id?'':'h:'+id;
 const lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
 function give(k,t=EFF[k].max,n=1){ const E=EFF[k]; g.mx[k]=g[k]=Math.max(t,g[k]||0); if(E.stack)g.st[k]=Math.min(E.stack,(g[k]>0&&g.st[k]||0)+n); }

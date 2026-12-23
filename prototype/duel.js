@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.17,help:.3,haven:.35,hit:28,ult:45,heal:.5,swap:2,sleep:2,sleepDmg:.2,slow:.25,range:620,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1,rhea:.9,nyra:.85,lumi:.65,oren:1.4,tali:1.4},range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 const inView=(v,fn)=>{ const was=g; g=v; try{ return fn(); } finally{ g=was; } };
 const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null});
@@ -15,10 +15,10 @@ const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 
 function newMatch(sels,opt={}){ const L=LEVELS.breakwater, m={me:opt.me||0,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
   sels.forEach((s,i)=>{ newGame({team:s.team,core:'none',boss:'rival',level:'breakwater',hard:0}); g.pvp=m; g.i=i; g.side=i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=L.start[g.side]; g.p.face=g.side?-1:1; m.views.push(g); m.ins.push(freshInput()); });
-  for(const v of m.views){ for(const q of v.team)q.hp=q.max=HEROES[q.id].hp; v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); g=m.views[opt.me||0]; return m; }
+  for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(HEROES[q.id].hp*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
-function pvpDamage(e,d,ult,kind){ d*=PVP.dmg*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v; if(d<=0||v.pvp.remote||v.pvp.over)return d;
+function pvpDamage(e,d,ult,kind,own){ d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
     d=softer(d); q.hp-=d; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.relay)p.ko=RELAY.back; else if(!alive().length)p.ko=999; } return d; }); }
@@ -39,7 +39,7 @@ function pvpAim(){ const p=g.p,y0=p.y-gunH(p); let best=null,bd=PVP.range; for(c
 /* ---------- a player played by the computer ---------- */
 function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire:0}), p=v.p, e=v.b, r=e.v.p, m=v.team[v.a]; q.jumpHeld=true; b.t-=dt; b.duck-=dt; if(p.ko>0||v.ready>0){ q.x=0; q.fire=false; return; }
   const dx=r.x-p.x,d=Math.abs(dx),s=Math.sign(dx)||1;
-  if(b.t<=0){ b.t=rnd(.55,.25); b.want=rnd(470,230); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
+  if(b.t<=0){ b.t=rnd(.55,.25); b.want=m.id==='rhea'?rnd(590,510):rnd(470,230); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
     const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
