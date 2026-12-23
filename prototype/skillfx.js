@@ -18,13 +18,13 @@ const beam=(x,y0,y1,w,c)=>paint1(c,()=>{G.moveTo(x-w*.8,y0);G.lineTo(x+w*.8,y0);
 
 /* ---------- state for the eye only ---------- */
 // Called just before the hero changes
-function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,s:{...p,hero:m.id,weapon:g.w.id,dash:false,cast:castNow(),plant:v.plant,flat:1,mood:m.dead?'ko':0}}; v.in={t:0,id:g.team[i].id,x:p.x,y:p.y,f:p.face}; v.cast=null; v.safe=.35; }
+function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,s:{...p,hero:m.id,weapon:g.w.id,dash:false,cast:castNow(),plant:v.plant,flat:1,mood:m.dead?'ko':0,mv:v.mv&&m.dead?{...v.mv,puffs:[]}:0}}; v.in={t:0,id:g.team[i].id,x:p.x,y:p.y,f:p.face}; v.cast=null; v.safe=.35; }
 function castFx(kind){ const v=vis(); castBegin(kind,me().id); v.safe=kind==='ult'?1:0; }
 function verdictFx(x,y){ vis().break={t:0,x,y}; burst(x,y,'#ffc12e',16,520); }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
 function updateSkillFx(dt){ const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
   for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['break',.5],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
-  v.safe=Math.max(0,v.safe-dt); castStep(dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&since('verdict')<1.1, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
+  v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&since('verdict')<1.1, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
   v.armed=armed;
   to('seal',armed,3.6,4); to('near',armed&&marks,5,3); to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.verdict>0||g.moon>0||g.full>0,4,4);
   v.spin+=dt*(g.dream>0?.55+13*(1-v.clock)**2:-9);
@@ -48,7 +48,7 @@ function drawArrivalFront(t){ const q=vis().in; if(!q||still)return; starterInFr
   if(q.id==='ilvara'&&k<.5){ const e=k*2; for(const d of[-1,1])paint1('#ffc12e',()=>{G.moveTo(x,y+4);G.lineTo(x+d*130*eo(e),y-1);G.lineTo(x,y-11*(1-e));G.closePath()}); }
   if(q.id==='nyra'&&k>.22){ const e=ramp(k,.22,1); at(x,y+6,()=>sx('splash',.2+.24*eo(e)),0,1,e<.55?1:Math.max(.02,(1-e)/.45)); }
   if(q.id==='lumi'&&k<.62)for(let i=0;i<7;i++){ const a=i*TAU/7+k*3,d=20+82*eo(k); shape(i%2?'#ffe75c':'#9fd162',star4(x+Math.cos(a)*d,y-60+Math.sin(a)*d*.85,24*(1-k*.9),a,.36),1.8); } }
-function drawFighter(p,t){ const v=vis(),q=v.in,id=me().id,s={...p,hero:id,look:Math.sin(p.aim),weapon:g.w.id,dash:p.dash>0,dk:v.dash,cast:castNow(),plant:v.plant,shoot:v.shoot,sway:v.sway,mood:p.ko>0?'ko':0}; if(p.inv>0&&p.ko<=0&&v.safe<=0&&(t*16|0)%2)return;
+function drawFighter(p,t){ const v=vis(),q=v.in,id=me().id,s={...p,hero:id,look:Math.sin(p.aim),weapon:g.w.id,dash:p.dash>0,dk:v.dash,cast:castNow(),plant:v.plant,shoot:v.shoot,sway:v.sway,mood:p.ko>0?'ko':0,mv:v.mv,come:q&&!still?q.t:9}; drawPuffs(); if(p.inv>0&&p.ko<=0&&v.safe<=0&&!(v.mv&&v.mv.hit)&&(t*16|0)%2)return;
   let x=p.x,y=p.y,r=0,z=1.12,w=1.12,k=1; if(q&&!still){ k=Math.min(1,q.t/.26); const e=eo(k); // only the picture is late: she already moves and fires from her real place
     if(q.id==='ilvara'){ x-=q.f*46*(1-e); w*=.35+.65*e; } if(q.id==='nyra')y-=62*(1-k)*(1-k*.4); if(STARTERS.includes(q.id))y-=24*(1-k)*(1-k); if(q.id==='lumi'){ z*=.25+.75*pop(k); w=z; r=q.f*-2.6*(1-e); y-=40*(1-e); } }
   if(p.ko<=0&&g.fxlist)at(p.x,p.y,()=>heroAura(auraList())); if(s.cast&&!s.mood)castGhosts(s,t,s.cast);

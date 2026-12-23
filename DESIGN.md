@@ -290,11 +290,18 @@ You asked to improve what exists before adding more.
 - **Sound.** New in this round, replacing the takes described under round 12: drum and bass with metal guitars (fight and rage 172 BPM, stage 145, menu 105), rifle shots for Daybreak and Reed, new shouted voices, an announcer. Details: `art-source/audio/README.md`. Nobody has listened to it yet.
 - **Count in and out.** Three, two, one, go; at the end a word, bars and a short piece of music.
 
+## Living heroes: selection screen, introductions, weight in the fight
+
+- **The painted heroes breathe** on the start page and on the hero page (`portraits.js`): shoulders rise, the head follows late, hair and cloth sway, they blink, light and specks in their colour drift behind them. A small shader moves only what may move (`img/live-weights.png`: red lifts, green is the head, blue sways); faces and weapons keep their shape.
+- **An introduction of their own**, 1.4 to 1.6 s, ten drawings each: Ilvara calls her blades, Nyra lifts the moon, Lumi spins before the dream clock, Rhea salutes the sunrise, Oren draws a ring and opens a rose window, Tali bows and turns among petals. A light runs over the last drawing and leaves the painting. It plays when a hero page opens, once for each hero on the start page, and again on a tap on the figure. With reduced motion the pictures stand still; without WebGL as well.
+- **Weight in the fight** (`moves.js`): a real turn over a front view, leaning into a run and braking, crouch and dust on landing, hair and cloth on springs, drawn frames for hit and fall, casts begun while running or in the air are leaps, a swap ends in a landing. Only the eye: the rules (`sim`) never read it.
+- Made by `art-source/anim.py` from `art-source/anim/`, checked by `checks/intros.py` and `checks/moves.py`. Pictures: `docs/intros.png`, `docs/moves.png`. Cost $1.57.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
 
 ## Files
 
-- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `sound.js`, `looks.js`, `art.js` helpers.
+- `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `moves.js` weight, turning, hits and falls, `portraits.js` the living heroes of the menus, `sound.js`, `looks.js`, `art.js` helpers.
 - `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.

@@ -1,0 +1,24 @@
+# prompts for the drawn fight frames of the small figures -> gm-<id>.json
+import json
+from PIL import Image
+HEAD="""Sprite animation frames for a side-scrolling 2D arcade game. Exactly the small stocky character of the reference picture, about four heads tall: same head size, same face, hair, clothes and colours, same thick dark outline, same flat cel colours with one hard shadow. The body is drawn as one natural piece: no visible joint circles at elbows and knees. Clothes fully closed and modest. Same scale in every frame: the head has always the size it has in the reference. The character has empty hands, no gun. Transparent background, no ground, no shadow, no effects, no text, nobody else. The enemy is always on the RIGHT. Leave free space around, nothing is cut off. 13 frames, each a crisp finished key pose, hair and cloth always trailing behind the movement:
+1: exactly the reference pose, side view facing right, both fists forward at the waist.
+2: turning round, three-quarter front view: the head is already turned towards us, the shoulders follow, fists together in front of the belt, feet apart, hair and cloth swinging.
+3: turning round, full front view: face and chest straight to us, fists together in front of the belt, weight low, feet apart, hair and cloth flung to one side.
+4: hit hard from the right: the head snaps back to the left, mouth open, eyes squeezed shut, belly caved in, arms flung forward to the right, one foot off the ground.
+5: knocked back through the air to the left: body bent like a bow, bottom first, arms and legs trailing to the right, hair blown to the right.
+6: defeated: knees give way, upper body falls far back to the left, arms loose, eyes shut.
+7: defeated: falling flat on the back in the air, body horizontal, head at the left, legs at the right higher than the head, arms up.
+8: defeated: the back hits the ground, head left, legs bounce up at the right, arms thrown out.
+9: defeated: lying flat on the back on the ground, head left, feet right, eyes shut, arms at the sides, hair spread on the ground.
+"""
+CAST=dict(
+ilvara=("one arm swept far back behind her, body turned away to the left, chin up, legs tucked in a jump","the whole arm thrown out to the right with a commanding pointing hand, body leaning into it, coat tails flying up behind","both hands gripping a long glowing golden sword high over her head, body arched back","she has cut downward to the right with the long golden sword, body folded over the cut, coat tails flying up"),
+nyra=("curled in the air, both arms low in front of her, head bowed","one leg stretched back like a dancer, one arm raised high to the right with open hand, face following it","curled in the air, arms crossed before the chest, sleeves wrapped round","floating stretched long, both arms high over the head in an open circle, face to the sky, sleeves flowing down"),
+lumi=("leaning back in the air, one hand holding the hat, the other finger drawn back low","one arm high winding a circle over her head with a pointing finger, hips swung to the side, knees together, playful smile","sitting sideways in the air, ankles crossed, both arms raised high like a conductor","sitting sideways in the air, leaning forward to the right, closing her outstretched hand to a fist, eyes half shut"),
+rhea=("knees pulled up in a jump, one fist pulled back to the hip, other flat hand forward, cape flying up","one arm punched out straight to the right, body stretched behind it, cape streaming back","knees pulled up in a jump, crisp military salute, cape flying up","chest thrown out, one fist punched straight up to the sky, legs stretched, mouth open in a shout, cape spread wide"),
+oren=("one arm wound up far back and low, like before skimming a stone, body twisted, legs tucked in a jump","underarm throw to the right just let go, open hand forward, body long and low behind it, apron flying","both arms pulled back to the chest, palm open and ready, knees pulled up","one big open palm pushed out to the right with the whole body behind it, confident grin, apron blown back"),
+tali=("both hands gathered to the heart, head bowed, knees tucked, sash trailing up","both open hands offered up and forward to the right, gentle smile, head back a little, sleeves streaming","both arms stretched high to the sky, body long, on tiptoe, sash rising","both palms pressed down below her, body leaning over them, robe and sash flying up like wings"))
+for h,(a,b,c,d) in CAST.items():
+    Image.open(f'pup-{h}.png').resize((768,768),Image.LANCZOS).save(f'pr-{h}.png')
+    json.dump(dict(prompt=HEAD+f"10: jumping, winding up a spell: {a}.\n11: jumping, the spell strikes: {b}.\n12: jumping, winding up the great spell: {c}.\n13: jumping, the great spell strikes: {d}.",images=[f'pr-{h}.png'],image_size=dict(width=512,height=512),quality='medium',output_format='gif',frame_count=13,frame_duration_ms=150,background='transparent',num_images=1),open(f'gm-{h}.json','w'))
