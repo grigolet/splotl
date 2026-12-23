@@ -17,40 +17,40 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, target:11
     layout:[[-290,430,190,40],[230,416,220,46],[950,416,220,46],[600,270,200,40]], props:[['pipes',120,1.15],['pipes',520,1],['pipes',860,1.25],['pipes',1240,.9],['post',-90,1]] } ] },
 
  causeway:{ name:'The Lantern Causeway', sub:'Stage 2', w:6160, target:130, place:'causeway', music:'causeway', won:'The market opens again', heal:[4230], scenes:[
-  { name:'Lantern Gate', lo:820, hi:2220, tint:['#ff9a5a',0], way:[[380,'skid','R',{x:900}],[560,'vane','R',{x:1250}]],
+  { name:'Lantern Gate', lo:820, hi:2220, tint:['#ff9a5a',.0], way:[[380,'skid','R',{x:900}],[560,'vane','R',{x:1250}]],
     waves:[[['censer','R'],['skid','L']],[['censer','L'],['skid','R'],['skid','L'],['piper','R']]],
-    layout:[[-330,430,200,40],[120,430,260,46],[570,330,260,46],[1020,430,260,46]], props:[] },
-  { name:'Silk Row', lo:2670, hi:4070, tint:['#ff9a5a',0], way:[[2350,'vane','R',{x:2950}]],
+    layout:[[-330,430,200,40],[120,430,260,46],[570,330,260,46],[1020,430,260,46]], props:[['lanternpole',-420,1],['festarch',640,1],['stall',250,1],['lanternpole',1180,1],['stall',1560,1]] },
+  { name:'Silk Row', lo:2670, hi:4070, tint:['#ff9a5a',0.08], way:[[2350,'vane','R',{x:2950}]],
     waves:[[['vane',.35],['vane',.7]],[['vane',.5],['piper','R'],['censer','L']],[['censer','R'],['vane',.3],['skid','L'],['piper','R']]],
-    layout:[[-260,440,190,40],[200,420,230,46],[970,420,230,46],[590,300,220,40]], props:[] },
-  { name:'Toll House', lo:4520, hi:5920, tint:['#ff9a5a',0], way:[],
+    layout:[[-260,440,190,40],[200,420,230,46],[970,420,230,46],[590,300,220,40]], props:[['stall',-340,1],['lanternpole',40,1],['stall',700,1],['lanternpole',1300,1]] },
+  { name:'Toll House', lo:4520, hi:5920, tint:['#ff9a5a',0.16], way:[],
     waves:[[['door','R'],['censer','L']],[['vane',.5],['piper','L'],['censer','R'],['skid','R']],[['cantrix',.68]]],
-    layout:[[-290,430,190,40],[150,430,240,46],[1010,430,240,46],[580,330,240,46]], props:[] } ] },
+    layout:[[-290,430,190,40],[150,430,240,46],[1010,430,240,46],[580,330,240,46]], props:[['lanternpole',-300,1],['festarch',700,1.05],['stall',1180,1],['lanternpole',80,1]] } ] },
 
  foundry:{ name:'The Iron Court', sub:'Stage 3, hard', w:6160, tough:1.3, target:170, place:'foundry', music:'foundry', won:'The fires go out', heal:[2420,4230], scenes:[
-  { name:'Slag Pit', lo:820, hi:2220, tint:['#ff5a30',0], way:[[420,'mortar','R',{x:1150}]],
+  { name:'Slag Pit', lo:820, hi:2220, tint:['#ff5a30',.0], way:[[420,'mortar','R',{x:1150}]],
     waves:[[['mortar','R'],['door','L']],[['herald','R'],['skid','R'],['skid','L'],['piper','R']],[['precentor',.7],['herald','L']]],
-    layout:[[-320,430,190,40],[190,416,220,46],[990,416,220,46],[600,300,200,40]], props:[] },
-  { name:'Casting Hall', lo:2670, hi:4070, tint:['#ff5a30',0], way:[],
+    layout:[[-320,430,190,40],[190,416,220,46],[990,416,220,46],[600,300,200,40]], props:[['anvil',-330,1],['ladle',60,1],['anvil',1180,1],['mould',1530,1]] },
+  { name:'Casting Hall', lo:2670, hi:4070, tint:['#ff5a30',0.08], way:[],
     waves:[[['herald','R'],['mortar','L'],['vane',.5],['censer','R']],[['marshal','R'],['herald','L'],['skid','L']]],
-    layout:[[130,420,240,46],[1030,420,240,46],[580,320,240,46]], props:[] },
-  { name:'The Great Mould', lo:4520, hi:5920, tint:['#ff5a30',0], way:[],
+    layout:[[130,420,240,46],[1030,420,240,46],[580,320,240,46]], props:[['mould',-320,1],['anvil',420,1],['ladle',1290,1]] },
+  { name:'The Great Mould', lo:4520, hi:5920, tint:['#ff5a30',0.14], way:[],
     waves:[[['marshal','R'],['piper','L'],['vane',.5]],[['cantrix',.7],['precentor',.25]],[['marshal','L'],['mortar','R'],['herald','R']]],
-    layout:[[-290,430,190,40],[130,420,240,46],[1030,420,240,46],[580,310,240,46]], props:[] } ] },
+    layout:[[-290,430,190,40],[130,420,240,46],[1030,420,240,46],[580,310,240,46]], props:[['ladle',-300,1],['mould',60,1],['anvil',720,1],['mould',1340,1]] } ] },
 
  ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, target:150, place:'ramparts', music:'ramparts', won:'The walls stand', heal:[5330], scenes:[
-  { name:'Banner Walk', lo:1240, hi:2640, tint:['#4a6ad0',0], way:[[300,'skid','R',{x:760}],[420,'vane','R',{x:980}],[700,'piper','R',{x:1300}],[860,'skid','L',{x:800}]],
+  { name:'Banner Walk', lo:1240, hi:2640, tint:['#4a6ad0',.0], way:[[300,'skid','R',{x:760}],[420,'vane','R',{x:980}],[700,'piper','R',{x:1300}],[860,'skid','L',{x:800}]],
     waves:[[['door','R'],['mortar','L']],[['vane',.35],['vane',.65],['piper','R'],['skid','L']]],
-    layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[] },
-  { name:'Clock Terrace', lo:3500, hi:4900, tint:['#4a6ad0',0], way:[[2820,'censer','R',{x:3260}],[3000,'vane','R',{x:3500}],[3160,'vane','L',{x:3100}]],
+    layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[['brazier',-820,1],['standard',-420,1],['brazier',90,1],['alarmbell',700,1],['brazier',1310,1]] },
+  { name:'Clock Terrace', lo:3500, hi:4900, tint:['#4a6ad0',0.08], way:[[2820,'censer','R',{x:3260}],[3000,'vane','R',{x:3500}],[3160,'vane','L',{x:3100}]],
     waves:[[['chime',.3],['chime',.7],['skid','R']],[['herald','R'],['vane',.5],['skid','L'],['piper','R']],[['mortar','L'],['censer','R'],['chime',.5]]],
-    layout:[[-560,430,200,40],[-240,340,190,40],[130,430,240,46],[1030,430,240,46],[590,310,220,40]], props:[] },
-  { name:'Citadel Gate', lo:5600, hi:7000, tint:['#4a6ad0',0], way:[],
+    layout:[[-560,430,200,40],[-240,340,190,40],[130,430,240,46],[1030,430,240,46],[590,310,220,40]], props:[['standard',-440,1],['brazier',40,1],['alarmbell',330,1],['standard',1000,1],['brazier',1340,1]] },
+  { name:'Citadel Gate', lo:5600, hi:7000, tint:['#4a6ad0',.0], way:[],
     waves:[[['door','R'],['door','L'],['mortar','R']],[['herald','L'],['censer','R'],['vane',.5],['piper','L']],[['marshal','R'],['herald','L']]],
-    layout:[[-290,430,190,40],[150,420,230,46],[1020,420,230,46],[590,300,220,40]], props:[] } ] },
+    layout:[[-290,430,190,40],[150,420,230,46],[1020,420,230,46],[590,300,220,40]], props:[['brazier',-250,1],['standard',120,1],['brazier',480,1],['brazier',920,1],['standard',1280,1]] } ] },
 
  gate:{ name:'The Old Stone', sub:'Boss', w:1760, target:80, place:'gate', music:'gate', boss:'monolith', hp:15000, won:'The old stone sleeps', scenes:[
-  { name:'The Sea Gate', lo:0, hi:1760, tint:['#7a5ae0',0], way:[], waves:[[['boss']]], layout:[], props:[] } ] } }; // one screen wide: the Monolith measures its attacks from the edges of the world
+  { name:'The Sea Gate', lo:0, hi:1760, tint:['#7a5ae0',0], way:[], waves:[[['boss']]], layout:[], props:[['runestone',150,1],['dolmen',620,1],['wreck',1180,1],['runestone',1590,1]] } ] } }; // one screen wide: the Monolith measures its attacks from the edges of the world
 // The boss brings the platforms of its own arena
 { const G1=LEVELSRC.gate.scenes[0]; G1.layout=BOSS.monolith.layout.map(q=>[...q]); }
 for(const id in LEVELSRC){ const L=LEVELSRC[id]; LEVELS[id]=Object.assign(L,{id,layout:L.scenes.flatMap(s=>s.layout.map(([x,...q])=>[s.lo+x,...q]))}); }

@@ -25,7 +25,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky+camY);
   const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
-  drawSkillSky(t); drawGround(c,cam,cam+vw); drawDeep(c,cam,cam+vw);
+  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
   for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e); }); const top=b.y+BOSS[b.id].top;
@@ -39,7 +39,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawMuzzle(p,t); drawSkillFront(t);
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
   for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
-  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,LK.pal):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); main.drawImage(img,0,0,low.width*px*scale,low.height*px*scale); c=main; G=main; c.setTransform(scale,0,0,scale,(sx-cam)*scale,(sy+oy)*scale); }
+  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); main.drawImage(img,0,0,low.width*px*scale,low.height*px*scale); c=main; G=main; c.setTransform(scale,0,0,scale,(sx-cam)*scale,(sy+oy)*scale); }
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
   for(const n of g.nums){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
@@ -47,8 +47,8 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
 
 /* ---------- the place around the fight ---------- */
 // Under the painted quay: dark stone that sinks into black. On a phone the thumbs rest here, so nothing important is drawn.
-function drawDeep(c,x0,x1){ const y0=H-4,y1=lowest+camY+20; if(y1<=y0)return; c.fillStyle=vgrad(c,y0,y0+230,'#2b2536','#1d1a2b','#14111d'); c.fillRect(x0-40,y0,x1-x0+80,y1-y0);
-  for(let j=0;j<4;j++){ const y=y0+6+j*52,h=46,w=168; if(y>y1)break; G.globalAlpha=.5-j*.13; for(let i=Math.floor((x0-60)/w);i*w<x1+60;i++){ const x=i*w+(j%2?w/2:0),r=((i*7+j*13)%5+5)%5; paint1(r===1?'#3a3247':r===3?'#241f30':'#2f293d',()=>G.rect(x+3,y+3,w-6,h-6)); paint1('#453c55',()=>G.rect(x+3,y+3,w-6,4)); } } G.globalAlpha=1; }
+function drawDeep(c,x0,x1){ const y0=H-4,y1=lowest+camY+20; if(y1<=y0)return; const D=deepOf(); c.fillStyle=vgrad(c,y0,y0+230,D[0],D[1],D[2]); c.fillRect(x0-40,y0,x1-x0+80,y1-y0);
+  for(let j=0;j<4;j++){ const y=y0+6+j*52,h=46,w=168; if(y>y1)break; G.globalAlpha=.5-j*.13; for(let i=Math.floor((x0-60)/w);i*w<x1+60;i++){ const x=i*w+(j%2?w/2:0),r=((i*7+j*13)%5+5)%5; paint1(r===1?D[3]:r===3?D[4]:D[5],()=>G.rect(x+3,y+3,w-6,h-6)); paint1(D[6],()=>G.rect(x+3,y+3,w-6,4)); } } G.globalAlpha=1; }
 // Where the arena ends: a curtain of light that shows itself when the hero comes near
 function drawEnds(t){ for(const[x,d]of[[0,-1],[W,1]]){ const k=clamp(1-(Math.abs(g.p.x-x)-60)/300,0,1); alpha(.35,()=>paint1('#ffe08a',()=>G.rect(x+d*5-3,FLOOR-26,6,26))); if(k<=0)continue; for(let i=0;i<4;i++)alpha(k*(.34-.075*i),()=>paint1(i?'#c25ee2':'#ecc8ff',()=>G.rect(x+(d>0?0:-1)*(i*16+14)+(d>0?i*16:0),FLOOR-330,i?16:6,330)));
     for(let i=0;i<5;i++){ const y=FLOOR-((i*70+(still?0:t*60))%330); alpha(k*.8,()=>paint1('#ffffff',star4(x+d*4,y,7,0,.4))); } } }
