@@ -8,6 +8,7 @@ const STATS={ atk:['ATK','ATK',.04,'Every hit, skill, ultimate and Burst is a pe
 const RELOAD={rest:1}; // seconds without a shot until the magazine is topped up. Heroes on the bench reload too
 const POINTS=20, POINTMAX=10, VITDEF=20, NEAR=500, CAPS={def:.6,pen:.6,cr:1,cd:3,vul:1.2,rof:1};
 const EVEN={atk:4,pen:4,cr:4,cd:4,close:1,long:1,rof:2,vit:0}; // what everyone starts with
+const PRESETS=[['Balanced',EVEN],['Critical',{atk:3,cr:8,cd:9}],['Piercing',{atk:7,pen:9,cr:2,cd:2}],['Rapid',{atk:4,pen:3,cr:3,cd:3,rof:7}],['Sturdy',{atk:5,pen:3,cr:2,cd:2,vit:8}]];
 const DEFS={bell:300,dummy:300,gulp:380,monolith:400,crab:450,precentor:300}, DEFMOB=200;
 const SPOT={weak:1.4,armor:.5,dizzy:1.3,crystal:1.18};
 const N={ // every number of the skills and talents

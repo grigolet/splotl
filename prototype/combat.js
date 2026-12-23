@@ -26,12 +26,14 @@ function against(m,w,o){ const L=[],M=g.mk,b=g.b, W=M.wound,F=M.haunt,C=M.crysta
   if(m.id==='rhea'&&(b.hp!==null?b.hp<b.max/2:g.timed?g.t>=DUR/2:0))L.push(['dmg',N.shadow,'']); return L; }
 const farNow=(m,x)=>{ const d=Math.abs(g.b.x-x); return m.far=d>NEAR+20?1:d<NEAR-20?0:m.far??(d>NEAR?1:0); };
 // Returns the damage, and writes down who caused how much of it. pow: part of ATK. S: a kit taken when the shot was fired. o: {part, cry, spot, burst, shot, nocrit, dmg: extra [DMG]}
-function reckon(pow,S,o){ const m=mate(S.id)||me(), P=g.pvp, A=[...S.L,...against(m,m.w,o)]; if(o.dmg)A.push(...o.dmg); if(o.shot)for(const q of S.L)if(q[0]==='wdmg')A.push(['dmg',q[1],q[2]]);
+// The brackets of one hit, before the dice: A all parts, F the multipliers, cr and cd the critical chance and damage. The workshop (lab.js) reads the same.
+function brackets(pow,S,o){ const m=mate(S.id)||me(), P=g.pvp, A=[...S.L,...against(m,m.w,o)]; if(o.dmg)A.push(...o.dmg); if(o.shot)for(const q of S.L)if(q[0]==='wdmg')A.push(['dmg',q[1],q[2]]);
   const far=farNow(m,S.x??g.p.x), sum=k=>total(A,k), F={}, own=S.id;
   F.atk=1+sum('atk'); F.dmg=1+sum('dmg'); const R=far?'long':'close'; F[R]=1+sum(R); F.vul=1+Math.min(P?.1+.12:CAPS.vul,sum('vul'));
   const def0=Math.min(CAPS.def,foeDef(g.b)/1000), cut=P?.25:1, left=Math.max(0,Math.min(CAPS.def,Math.max(0,foeDef(g.b)/1000-Math.min(cut,sum('shred'))))-Math.min(CAPS.pen,cut,sum('pen'))); F.pen=(1-left)/(1-def0);
-  const cr=clamp(sum('cr'),0,CAPS.cr), cd=Math.min(P?1:CAPS.cd,sum('cd')), crit=!o.nocrit&&Math.random()<cr; F.cr=crit?1+cd:1; const spot=o.spot||1;
-  const base=pow*S.atk*(1-def0), d=base*F.atk*F.dmg*F[R]*F.vul*F.pen*F.cr*spot, all=Math.log(Math.max(1.0001,d/base)), credit=(k,v)=>{ g.src[k]=(g.src[k]||0)+v; };
+  const cr=clamp(sum('cr'),0,CAPS.cr), cd=Math.min(P?1:CAPS.cd,sum('cd')); return{A,F,R,cr,cd,own,base:pow*S.atk*(1-def0),spot:o.spot||1}; }
+function reckon(pow,S,o){ const{A,F,R,cr,cd,own,base,spot}=brackets(pow,S,o), crit=!o.nocrit&&Math.random()<cr; F.cr=crit?1+cd:1;
+  const d=base*F.atk*F.dmg*F[R]*F.vul*F.pen*F.cr*spot, all=Math.log(Math.max(1.0001,d/base)), credit=(k,v)=>{ g.src[k]=(g.src[k]||0)+v; };
   // the share of each part: its bracket's share of the whole gain, then by size inside the bracket
   credit(o.as||'w:'+own,base); const gain=d-base; if(gain>0){ let rest=gain; const each=(f,keys)=>{ if(f<=1)return; const v=gain*Math.log(f)/all, L=A.filter(q=>keys.includes(q[0])&&q[1]>0), t=L.reduce((s,q)=>s+q[1]/(q[0]==='cr'?Math.max(.01,cr):q[0]==='cd'?Math.max(.01,cd):1),0); for(const q of L){ const e=v*q[1]/(q[0]==='cr'?Math.max(.01,cr):q[0]==='cd'?Math.max(.01,cd):1)/t; credit(q[2]||'w:'+own,e); rest-=e; } };
     each(F.atk,['atk']); each(F.dmg,['dmg']); each(F[R],[R]); each(F.vul,['vul']); each(F.pen,['pen','shred']); each(F.cr,['cr','cd']); credit(spot>1?(o.cry?'m:'+(g.mk.crystal?g.mk.crystal.by:own):'spot'):'w:'+own,rest); } else credit('w:'+own,gain);

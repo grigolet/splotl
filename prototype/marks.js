@@ -9,8 +9,9 @@ function addMark(kind,by,x,y,k=1,S){ const M=MARKS[kind],c=bossMid(),b=g.b,owner
   if(kind==='burst'){ m.n+=k; if(m.n>=M.max){ const rest=Math.min(M.max-1,m.n-M.max); setOff(by,M.max,S); const q=g.mk.burst; if(q){ q.n=rest; if(!rest)g.mk.burst=null; } } return; }
   for(;k>0&&m.n<M.max;k--){ m.n++; m.pts.push([clamp(dx+rnd(34,-34),-85,85),clamp(dy+rnd(34,-34),-60,60),rnd(TAU)]); } }
 // A Burst with n stacks. The support marks add to it and stay.
-function setOff(by,n,S){ const m=mate(by); if(!m||g.b.gone)return 0; S=S||kit(m); const B=MARKS.burst,c=bossMid(),L=PREP.filter(k=>g.mk[k]),two=L.length>1, dmg=[]; let pow=B.pow*n; for(const k of L){ pow+=MARKS[k].pulse*g.mk[k].n; dmg.push(['dmg',B.res,'m:'+g.mk[k].by]); }
-  if(m.w.id==='world')dmg.push(['pen',m.w.pas[1].pen,'']); if(by==='ilvara'&&m.w.id==='world')dmg.push(['dmg',N.toll.burst,'']); if(by==='rhea')dmg.push(['dmg',N.sunburst.burst,'']); const dreamt=has('lumi')&&by!=='lumi'&&(g.hour>0||g.night>0); if(dreamt)dmg.push(['dmg',N.echo.burst,'h:lumi']);
+function burstParts(m,n){ const by=m.id,B=MARKS.burst,L=PREP.filter(k=>g.mk[k]),dmg=[]; let pow=B.pow*n; for(const k of L){ pow+=MARKS[k].pulse*g.mk[k].n; dmg.push(['dmg',B.res,'m:'+g.mk[k].by]); }
+  if(m.w.id==='world')dmg.push(['pen',m.w.pas[1].pen,'']); if(by==='ilvara'&&m.w.id==='world')dmg.push(['dmg',N.toll.burst,'']); if(by==='rhea')dmg.push(['dmg',N.sunburst.burst,'']); const dreamt=has('lumi')&&by!=='lumi'&&(g.hour>0||g.night>0); if(dreamt)dmg.push(['dmg',N.echo.burst,'h:lumi']); return{pow,dmg,L,dreamt}; }
+function setOff(by,n,S){ const m=mate(by); if(!m||g.b.gone)return 0; S=S||kit(m); const B=MARKS.burst,c=bossMid(),{pow,dmg,L,dreamt}=burstParts(m,n),two=L.length>1;
   const d=damage(pow,c.x,c.y-46,'mark',null,by,{S,burst:1,dmg}); g.bursts++; if(two)g.doubles++;
   if(dreamt&&g.mk.haunt&&!g.mk.haunt.long){ const h=g.mk.haunt; h.long=1; h.t+=N.echo.haunt; h.max=Math.max(h.max,h.t); }
   if((g.taxT||0)<=g.t){ const e=by==='ilvara'?N.tax:by==='rhea'?N.sunburst.en:0; if(e){ g.taxT=g.t+1; charge1(m,e); } }
