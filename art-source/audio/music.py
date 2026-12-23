@@ -5,7 +5,9 @@ from fal import T; RAW=os.environ.get('RAW',T+'audio-raw'); Q=44100
 # take, beats per minute, bars in the loop, (correction of the "one" in beats, when the snare is not on two and four). fight and rage must have the same speed: the change happens on the bar
 CUT={ 'fight':('fight.n0',172,64), 'rage':('rage.n0',172,32), 'menu':('menu.n1',105,32), 'stage':('stage.n1',145,48,-1),
  # Round 14. The generator does not always keep the tempo it is asked for: these are the speeds found in the takes. foundry is played slower afterwards (SLOW), which also makes it deeper.
- 'causeway':('causeway.n2',150,48), 'foundry':('foundry.n1',172.03,48), 'ramparts':('ramparts.n1',162,48), 'prologue':('prologue.n1',120,32), 'gate':('gate.n1',140,40) }
+ 'causeway':('causeway.n2',150,48), 'foundry':('foundry.n1',172.03,48), 'ramparts':('ramparts.n1',162,48), 'prologue':('prologue.n1',120,32), 'gate':('gate.n1',140,40),
+ # Round 16, the 60-second stages
+ 'blitz':('blitz.n1',180,48), 'blitz2':('blitz2.n1',160,40) }
 SLOW={'foundry':166/172.03}; INTRO={'prologue':12} # INTRO: everything before the loop is kept and played once; the loop begins at this bar at the latest
 def spec(m,h,N=1024): # mean of 6 bands per step
     F=np.lib.stride_tricks.sliding_window_view(m,N)[::h]; w=np.hanning(N).astype('f'); L=[]

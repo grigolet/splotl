@@ -10,6 +10,9 @@ ok=lambda n:not names or n in names
 if kind=='fx':
     for n,(_,s,k) in FX.items():
         if ok(n): add(n,'fal-ai/elevenlabs/sound-effects/v2',dict(text=prompt(n),duration_seconds=s,prompt_influence=.5,loop=n=='beam'),k+more)
+if kind=='fx':
+    for h,t in CRY.items():
+        if ok('rage_'+h) or ok('cry'): add('rage_'+h,'fal-ai/elevenlabs/sound-effects/v2',dict(text=CRYTEXT.format(t),duration_seconds=1.6,prompt_influence=.6),5+more,'b')
 if kind=='voice':
     for h,(v,st,W) in VOICE.items():
         for w,L in W.items():
@@ -19,6 +22,9 @@ if kind=='voice':
     for h,L in PICK.items():
         for j,t in enumerate(L):
             if ok(f'{h}.pick{j}') or ok('pick'): add(f'{h}.pick{j}',TTS,dict(text=t,voice=VOICE[h][0],stability=0.),4+more,'n')
+    for h,L in CALM.items():
+        for j,t in enumerate(L):
+            if ok(f'{h}.calm{j}') or ok('calm'): add(f'{h}.calm{j}',TTS,dict(text=t,voice=VOICE[h][0],stability=.5),3+more,'n')
     for w,t in CALL.items():
         if ok('call.'+w) or ok('call'): add('call.'+w,TTS,dict(text=t,voice=CALLER,stability=0.),3+more,'n')
 if kind=='line':

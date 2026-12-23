@@ -50,7 +50,7 @@ const M={torso:[114,29,647,473],slab:[836,9,1154,480],split:[1404,8,1758,474],sh
 const monoC=b=>g.rage>1&&b.state!=='menu'?FXP.pink:FXP.cyan;
 const monoGlow=b=>g.rage>1&&b.state!=='menu'?['#ff4fb8','#ffc4e6']:['#35e0cf','#d4fff8'];
 // From the last 20 seconds on its light is magenta. The second set of pictures is made once, from the first, when the boss is first drawn (so not in the middle of a fight).
-function monoSheet(b){ if(!ART['anime-monolith2']){ const A=sheetOf('monolith'),pink=o=>{ const c=document.createElement('canvas'); c.width=o.width; c.height=o.height; const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
+function monoSheet(b){ if(!ART['anime-monolith2']){ const A=sheetOf('monolith'),pink=o=>{ const c=keep(o.width,o.height); const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
     for(let i=0;i<q.length;i+=4){ const r=q[i],v=Math.max(q[i+1],q[i+2]); if(q[i+3]&&q[i+1]>r+16&&q[i+2]>r+16){ q[i]=Math.min(255,v*1.14); q[i+1]=r; q[i+2]=v*.82; } } k.putImageData(d,0,0); return[c,half(c),half(half(c))]; }; ART['anime-monolith2']={k:A.k,near:pink(A.near[0]),far:pink(A.far[0])}; } return g.rage<2?'monolith':'monolith2'; }
 function drawMonolith(b,t){ if(!ART.ready)return; const S=monoSheet(b),[C,L]=monoGlow(b),st=b.state,tele=st==='tele',turn=b.turn??b.f,z=Math.abs(turn)<.16?.16*(turn<0?-1:1):turn,ap=b.apart||0,e=ap*ap*(3-2*ap),orb=b.orb||0,H=fistsOf(b),beam=st==='beam',far=e>.5?1:0;
   const gone=st==='gone',dk=gone?b.t:0,fall=gone?Math.max(0,dk-.7):0; if(gone&&dk>1.5){ if(!b.boom&&!sim){ b.boom=1; shake(18); sfx('boom_big'); fxImpact(b.x,150,monoC(b),1.4); } return fxDying(0,0,130,monoC(b),dk,1.5); }

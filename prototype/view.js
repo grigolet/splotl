@@ -4,14 +4,23 @@ const FLOORAT={touch:.71,keys:.8}, thumbs=()=>typeof touch==='undefined'?matchMe
 const cv=$('c'), cx=cv.getContext('2d'), VIEW=1720, VIEWH=850, SKY=140, BW=2145, BH=H+SKY; let px=0, vw=1600, scale=1, cam=0, camF=0, css=1, wcss=1, sky=100, hw=1385, hh=H, lowest=H, camY=0;
 function resize(){ const d=Math.min(2,devicePixelRatio||1), w=innerWidth,h=innerHeight,tall=w/h<1.1; cv.width=w*d; cv.height=h*d; css=tall?Math.max(w/1000,h/1900):Math.min(h/H,w/1385); hw=w/css; hh=h/css; wcss=tall?css:Math.min(h/VIEWH,w/VIEW); if(LK.pixel){ const s0=wcss*d; px=Math.max(1,Math.round(LK.pixel*s0))/s0; } else px=0; scale=wcss*d; vw=w/wcss; const vh=h/wcss; sky=tall?clamp((vh-H)*.4,0,SKY):clamp(vh*FLOORAT[thumbs()?'touch':'keys']-FLOOR,0,SKY); lowest=vh-sky; seenBy=thumbs(); setLook(save.look,true); }
 let low=null, hudLow=null, seenBy=null;
+// The browser reset the graphics chip: every canvas on it is empty now, also those kept from earlier. Painted pictures live in ordinary memory (keep in cutout.js); all that was made from them is thrown away here and drawn again.
+const CHIP={n:0,at:-1e4}; function graphicsLost(){ const now=performance.now(); if(now-CHIP.at<250)return; CHIP.at=now; CHIP.n++; low=hudLow=null; tiles.length=0; for(const n in sized)delete sized[n];
+  setTimeout(()=>{ if(!snapper)snapper=undefined; if(!bender)bender=undefined; low=hudLow=null; tiles.length=0; for(const n in sized)delete sized[n]; document.querySelectorAll('canvas.px').forEach(c=>c.done=0); paintPics(); },500); }
+for(const e of['contextlost','contextrestored'])cv.addEventListener(e,graphicsLost);
+// A dot on the chip: if it is gone when the page is seen again, everything else on the chip is gone too
+const dot=document.createElement('canvas'); dot.width=dot.height=300; const setDot=()=>{ const k=dot.getContext('2d'); k.fillStyle='#fff'; k.fillRect(0,0,300,300); }, dotGone=()=>{ const n=document.createElement('canvas'); n.width=n.height=1; const k=n.getContext('2d',{willReadFrequently:true}); k.drawImage(dot,0,0,1,1); return k.getImageData(0,0,1,1).data[3]<200; }; setDot();
+const lookAgain=()=>{ if(!document.hidden&&dotGone()){ graphicsLost(); setDot(); } }; for(const e of['focus','pageshow'])addEventListener(e,()=>setTimeout(lookAgain,120)); document.addEventListener('visibilitychange',()=>setTimeout(lookAgain,120));
 function setLook(id,sized){ LK=pick(LOOKS,id); INK=LK.ink; if(!sized){resize();return;} if(document.fonts)document.fonts.load('20px '+LK.font).catch(()=>{}); if(g)drawTerrain(placeOf(g.sel)); }
 function nextLook(id){ save.look=id||LOOKS[(LOOKS.indexOf(LK)+1)%LOOKS.length].id; store(); setLook(save.look); }
 addEventListener('resize',resize); resize();
 // While the buttons are drawn small, their letters wait in a queue and are written at full sharpness afterwards.
 let later=null;
 function text(s,x,y,size,fill,align='center'){ if(later){ later.push([[s,x,y,size,fill,align],G.getTransform(),G.globalAlpha]); return; } s+=''; size*=1.14; G.font=size+'px '+LK.font+',sans-serif'; G.textAlign=align; G.lineJoin='round'; G.lineWidth=size*.22; G.strokeStyle=INK; G.strokeText(s,x,y); G.fillStyle=fill; G.fillText(s,x,y); }
-function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko>0)return; const s={x:p.x+Math.cos(p.aim)*34,y:p.y-gunH(p)+Math.sin(p.aim)*34,vx:Math.cos(p.aim)*w.speed,vy:Math.sin(p.aim)*w.speed,r:w.r}; const ps=targets(); G.fillStyle='#fff'; G.strokeStyle=INK; G.lineWidth=2; const max=w.beam?.55:Math.min(.6,w.life); let n=0;
-  for(let t=0;t<max;t+=DT){ const h=moveShot(s,DT,w); if(h)break; const hit=ps.find(q=>dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(++n%5===0||hit){ G.beginPath(); G.arc(s.x,s.y,hit?11:4*(1-t/max*.5),0,TAU); G.fillStyle=hit?(hit.k==='weak'?'#ffd23f':hit.k==='armor'?'#97a5b5':'#fff'):'#fff'; G.stroke(); G.fill(); } if(hit)break; } }
+function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko>0)return; const s={x:p.x+Math.cos(p.aim)*34,y:p.y-gunH(p)+Math.sin(p.aim)*34,vx:Math.cos(p.aim)*w.speed,vy:Math.sin(p.aim)*w.speed,r:w.r}; const ps=targets(); G.fillStyle='#fff'; G.strokeStyle=INK; G.lineWidth=2; const max=w.beam?.55:Math.min(.6,w.life),x0=s.x,y0=s.y; let n=0,on=null,D=0;
+  for(let t=0;t<max;t+=DT){ const h=moveShot(s,DT,w); D=dist(s.x,s.y,x0,y0); if(h&&(!(w.beam||w.home)||s.y>FLOOR)||D>620)break; const hit=ps.find(q=>dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(++n%5===0||hit){ G.beginPath(); G.arc(s.x,s.y,hit?11:4*(1-t/max*.5),0,TAU); G.fillStyle=hit?(hit.k==='weak'?'#ffd23f':hit.k==='armor'?'#97a5b5':'#fff'):'#fff'; G.stroke(); G.fill(); } if(hit){ on=hit; break; } } crosshair(x0,y0,p.aim,D,on); }
+// Where the shot will arrive. It slides along the line instead of jumping
+const CROSS={d:300}; function crosshair(x0,y0,a,d,on){ CROSS.d+=(clamp(d,60,620)-CROSS.d)*.3; const x=x0+Math.cos(a)*CROSS.d,y=y0+Math.sin(a)*CROSS.d,r=on?17:21,c=on?'#ffd23f':'#ffffff'; for(const[w,k]of[[8,INK],[3.6,c]]){ line1(oval(x,y,r),w,k); line1(()=>{ for(let i=0;i<4;i++){ const b=i*TAU/4,u=Math.cos(b),v=Math.sin(b); G.moveTo(x+u*(r-7),y+v*(r-7)); G.lineTo(x+u*(r+11),y+v*(r+11)); } },w,k); } paint1(INK,oval(x,y,5)); paint1(c,oval(x,y,3)); }
 function drawBit(q){ const k=q.r*(.4+.6*q.life/q.max); if(px){ const z=Math.max(2,k*1.6); G.fillStyle=q.c; G.fillRect(q.x-z/2,q.y-z/2,z,z); } else paint1(q.c,oval(q.x,q.y,k)); }
 const under=(x,y)=>{ for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
 // The camera keeps the hero in the middle, but with weight: running, the hero gets ahead of it; standing, it slowly catches up. It may look EDGE beyond a wall, so nobody hides under a thumb in a corner.
@@ -24,25 +33,27 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky+camY);
-  const sx=sn(rnd(g.shake,-g.shake)),sy=sn(rnd(g.shake,-g.shake)); c.setTransform(k,0,0,k,sx*k,(sy+oy)*k); if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
+  const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; { const Z=px?null:closer(),z=Z?Z.z:1; c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
   drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
-  drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
-  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); }); const top=b.y+BOSS[b.id].top;
-  if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t); if(g.c==='over'&&g.goo>.2&&b.id!=='none'){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
+  drawSkillFar(t); drawLastFar(); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
+  for(const e of g.mobs)onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); });
+  if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t);
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t));
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
   drawFighter(p,t);
   if(state!=='menu'&&!(g.stage&&g.stage.intro))heroBar(p);
   drawShots(t);
-  drawMuzzle(p,t); drawSkillFront(t);
+  drawMuzzle(p,t); drawSkillFront(t); drawSparks();
+  for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; // what we throw around lies under what can hurt us
+  drawLast();
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
-  for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
-  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); main.drawImage(img,0,0,low.width*px*scale,low.height*px*scale); c=main; G=main; c.setTransform(scale,0,0,scale,(sx-cam)*scale,(sy+oy)*scale); }
+  for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
+  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const Z=closer(),z=Z?Z.z:1,ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0; main.drawImage(img,ox,oz,low.width*px*scale*z,low.height*px*scale*z); c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
-  for(const n of g.nums){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
+  for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
   if(state!=='menu')drawHud(t); }
 
 /* ---------- the place around the fight ---------- */

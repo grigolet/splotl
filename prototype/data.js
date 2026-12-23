@@ -107,14 +107,22 @@ const HEROES={
 const STARTERS=['rhea','oren','tali'], ADVANCED=['ilvara','nyra','lumi'];
 const CREW=[...STARTERS,...ADVANCED];
 /* ---------- cores ---------- */
-const CORE={ echo:{every:4,mul:1.2,rof:.08,max:2,dur:5}, over:{pow:2.4,secs:6,pen:.12,dur:5}, heavy:{rate:.5,mul:2.2,marks:2,dmg:.15}, close:{each:.07,max:5,dur:4,lose:2} };
+// Six cores per hero: four of one set and two of another. Two cores of a set give its attribute, four its effect as well. No luck, no levels. Decided in docs/council/round16/
+// Damage sets work for the wearer, on the field. Support sets work for the team, also while the wearer waits; the same one twice counts once.
+const CORE={ tempo:{rof:.2,dmg:.04,max:6,dur:5}, deadeye:{cr:.15,cd:.08,max:5,dur:5}, hunter:{dmg:.15,each:.06}, rush:{rof:.1,dmg:.35,dur:8},
+  catalyst:{en:6,dmg:.1,dur:8}, volley:{shots:5,pen:.05,dmg:.03,max:6,dur:6}, chorus:{dmg:.06,max:3,dur:10}, baton:{rof:.15,dmg:.1,dur:8} };
 const CORES=[
-  {id:'echo',name:'Echo',desc:`Every ${CORE.echo.every}th shot: a copy with ${pc(CORE.echo.mul)} damage. Fire Rate +${pc(CORE.echo.rof)} for ${CORE.echo.dur} s, up to ${CORE.echo.max} times.`,text:`Every ${CORE.echo.every}th shot fires a copy that does ${pc(CORE.echo.mul)} of its damage. Copies apply no marks.|Each copy gives +${pc(CORE.echo.rof)} [Fire Rate] for ${CORE.echo.dur} s, up to ${CORE.echo.max} times.`},
-  {id:'over',name:'Overload',desc:`About every ${CORE.over.secs} s of fire: ${pc(CORE.over.pow)} of ATK, DEF Pen +${pc(CORE.over.pen)} for ${CORE.over.dur} s.`,text:`Hits fill a bar over the enemy, about ${CORE.over.secs} s of steady fire with any weapon.|Full, it blasts for ${pc(CORE.over.pow)} of [ATK] and gives +${pc(CORE.over.pen)} [DEF Pen] for ${CORE.over.dur} s.`},
-  {id:'heavy',name:'Big Shot',desc:`Fire Rate x${CORE.heavy.rate}. Each shot x${CORE.heavy.mul}, DMG +${pc(CORE.heavy.dmg)}, counts ${CORE.heavy.marks} times for marks.`,text:`Half as many shots, each does ${pc(CORE.heavy.mul)} of its damage and has +${pc(CORE.heavy.dmg)} [DMG].|Each shot and hit counts ${CORE.heavy.marks} times for charged shots and marks.`},
-  {id:'close',name:'Close Call',desc:`Close DMG +${pc(CORE.close.each)} per second within ${mt(NEAR)}, up to ${pc(CORE.close.each*CORE.close.max)}. A hit costs ${CORE.close.lose} stacks.`,text:`Every second within ${mt(NEAR)} of an enemy: 1 stack for ${CORE.close.dur} s, up to ${CORE.close.max}.|Each stack gives +${pc(CORE.close.each)} [Close DMG].|Being hit costs ${CORE.close.lose} stacks.`} ];
+  {id:'tempo',name:'Tempo',kind:'DPS',two:{atk:8},text:`+${pc(CORE.tempo.rof)} [Fire Rate].|Each hit: +${pc(CORE.tempo.dmg)} [DMG] for ${CORE.tempo.dur} s. Stacks up to ${CORE.tempo.max} times.`},
+  {id:'deadeye',name:'Deadeye',kind:'DPS',two:{cr:.08},text:`+${pc(CORE.deadeye.cr)} [Crit Rate].|Each critical hit: +${pc(CORE.deadeye.cd)} [Crit DMG] for ${CORE.deadeye.dur} s. Stacks up to ${CORE.deadeye.max} times.`},
+  {id:'hunter',name:'Hunter',kind:'DPS',two:{pen:.07},text:`+${pc(CORE.hunter.dmg)} [DMG].|+${pc(CORE.hunter.each)} [DMG] more for each kind of mark on the enemy, up to 4.`},
+  {id:'rush',name:'Rush',kind:'DPS',two:{cd:.16},text:`+${pc(CORE.rush.rof)} [Fire Rate].|After your skill or ultimate: +${pc(CORE.rush.dmg)} [DMG] for ${CORE.rush.dur} s.`},
+  {id:'catalyst',name:'Catalyst',kind:'Support',two:{hp:20},text:`When anyone in the team uses a skill, all ultimates fill by ${CORE.catalyst.en}%.|The team gets +${pc(CORE.catalyst.dmg)} [DMG] for ${CORE.catalyst.dur} s.`},
+  {id:'volley',name:'Volley',kind:'Support',two:{pen:.05},text:`Every ${CORE.volley.shots} shots of the team: +${pc(CORE.volley.pen)} [DEF Pen] and +${pc(CORE.volley.dmg)} [DMG] for the team for ${CORE.volley.dur} s. Stacks up to ${CORE.volley.max} times.`},
+  {id:'chorus',name:'Chorus',kind:'Support',two:{def:60},text:`Each [Burst]: +${pc(CORE.chorus.dmg)} [DMG] for the team for ${CORE.chorus.dur} s. Stacks up to ${CORE.chorus.max} times.`},
+  {id:'baton',name:'Baton',kind:'Support',two:{hp:20},text:`A hero who swaps in gets +${pc(CORE.baton.rof)} [Fire Rate] and +${pc(CORE.baton.dmg)} [DMG] for ${CORE.baton.dur} s.`} ];
+const WORN={ rhea:['tempo','deadeye'], oren:['volley','hunter'], tali:['catalyst','chorus'], ilvara:['rush','hunter'], nyra:['chorus','volley'], lumi:['volley','deadeye'] }; // what each one wears at the start
 /* ---------- effects that last: the squares at the bottom ---------- */
-// The name is also the timer in the fight: g.moon counts down. self: only for that hero, only on the field. add: attributes. if: a condition on the hero m
+// The name is also the timer in the fight: g.moon counts down. own: only while a hero who wears that core fights. now: only for the hero on the field. self: only for that hero, only on the field. add: attributes. if: a condition on the hero m
 const EFF={
   verdict:{by:'ilvara',self:1,icon:'s_ilvara',max:N.verdict.dur,add:{dmg:N.verdict.dmg}}, reign:{by:'ilvara',self:1,icon:'u_ilvara',max:N.decree.dur,add:{},note:`Bursts +${pc(N.decree.hot)} DMG`},
   solar:{by:'rhea',self:1,icon:'s_rhea',max:N.ray.dur,add:{dmg:N.ray.dmg,rof:N.ray.rof}}, blaze:{by:'rhea',self:1,icon:'u_rhea',max:N.noon.dur,add:{rof:N.noon.rof},talent:[3,{rof:N.noon.more}]},
@@ -123,14 +131,15 @@ const EFF={
   glass:{by:'oren',icon:'s_oren',max:N.glass.dur,add:{xcr:N.glass.xcr}}, rose:{by:'oren',icon:'u_oren',max:N.rose.dur,add:{rof:N.rose.rof,dmg:N.rose.dmg}},
   ward:{by:'tali',icon:'s_tali',max:N.mend.dur,add:{dmg:N.mend.dmg}}, haven:{by:'tali',icon:'u_tali',max:N.haven.dur,add:{dmg:N.haven.dmg},if:m=>m.hp/m.max>N.haven.over},
   focus:{gun:'day',icon:'fire',max:5,add:{}},
-  rhythm:{core:'echo',icon:'echo',max:CORE.echo.dur,stack:CORE.echo.max,add:{rof:CORE.echo.rof}}, charged:{core:'over',icon:'over',max:CORE.over.dur,add:{pen:CORE.over.pen}}, near:{core:'close',icon:'close',max:CORE.close.dur,stack:CORE.close.max,add:{close:CORE.close.each}} };
-const BARHP=180000; // ten layers together
+  tempo:{core:'tempo',own:1,icon:'tempo',max:CORE.tempo.dur,stack:CORE.tempo.max,add:{dmg:CORE.tempo.dmg}}, deadeye:{core:'deadeye',own:1,icon:'deadeye',max:CORE.deadeye.dur,stack:CORE.deadeye.max,add:{cd:CORE.deadeye.cd}}, rush:{core:'rush',own:1,icon:'rush',max:CORE.rush.dur,add:{dmg:CORE.rush.dmg}},
+  catalyst:{core:'catalyst',icon:'catalyst',max:CORE.catalyst.dur,add:{dmg:CORE.catalyst.dmg}}, volley:{core:'volley',icon:'volley',max:CORE.volley.dur,stack:CORE.volley.max,add:{pen:CORE.volley.pen,dmg:CORE.volley.dmg}}, chorus:{core:'chorus',icon:'chorus',max:CORE.chorus.dur,stack:CORE.chorus.max,add:{dmg:CORE.chorus.dmg}}, baton:{core:'baton',now:1,icon:'baton',max:CORE.baton.dur,add:{rof:CORE.baton.rof,dmg:CORE.baton.dmg}} };
+const BARHP=210000; // ten layers together
 const BOSSES=[
-  {id:'bell',name:'The Ninth Bell',desc:'Eight bells called the harbour to work. The ninth got up and walked away.',medals:[70000,110000,150000],bar:BARHP},
-  {id:'monolith',name:'The Monolith',desc:'It stood in the harbour before there was a harbour. Now it has woken up.',medals:[70000,110000,150000],bar:BARHP},
-  {id:'crab',name:'Sir Pinchalot',desc:'He won his title in a duel, his shell in a card game.',medals:[70000,110000,150000],bar:BARHP},
-  {id:'gulp',name:'Baron Gulp',desc:'The Baron came up from the deep for dinner. He has not finished yet.',medals:[70000,110000,150000],bar:BARHP},
-  {id:'dummy',name:'Training Dummy',desc:'Straw, a bucket and a bad mood.',medals:[80000,125000,175000],bar:BARHP} ];
+  {id:'bell',name:'The Ninth Bell',desc:'Eight bells called the harbour to work. The ninth got up and walked away.',medals:[80000,130000,180000],bar:BARHP},
+  {id:'monolith',name:'The Monolith',desc:'It stood in the harbour before there was a harbour. Now it has woken up.',medals:[80000,130000,180000],bar:BARHP},
+  {id:'crab',name:'Sir Pinchalot',desc:'He won his title in a duel, his shell in a card game.',medals:[80000,130000,180000],bar:BARHP},
+  {id:'gulp',name:'Baron Gulp',desc:'The Baron came up from the deep for dinner. He has not finished yet.',medals:[80000,130000,180000],bar:BARHP},
+  {id:'dummy',name:'Training Dummy',desc:'Straw, a bucket and a bad mood.',medals:[100000,150000,210000],bar:BARHP} ];
 const HARD=[{name:'Normal',hit:1.2,speed:0},{name:'Hard',hit:1.6,speed:.15},{name:'Brutal',hit:2.1,speed:.3}]; // boss strength: how hard and how fast
 const FIRING=[['Hold to fire'],['Always firing']];
 const CHOKE=1600, RAGE=.4;

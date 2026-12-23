@@ -38,7 +38,8 @@ l=ix['loops']['mob_gallop']; a,d=ix['fx']['mob_gallop'][0]; c=x[int((a+s)*Q):][:
 e=lambda y:np.sqrt((y[:len(y)//2205*2205].reshape(-1,2205)**2).mean(1)); m=e(two[n//2:n//2+2*n]); print(f'gallop: a stride of {l:.2f} s, quietest 50 ms {20*np.log10(m.min()/m.max()):.1f} dB, at the join {20*np.log10(e(two[n-3300:n+3300]).max()/m.max()):.1f} dB')
 if not .5<l<2 or not l<d<l+.1: fail('gallop: stride',l,d)
 if e(two[n-3300:n+3300]).max()<m.max()*.15: fail('gallop: a hole at the join')
-x,s=sheet('voice'); sys.path.insert(0,H+'/../art-source/audio'); from orders import VOICE,CALL,LINES,PICK; vc=0; LONG={'enter':.85,'skill':1.45,'ult':2.05,'fall':1.35,'hurt':.55}; level={}
+x,s=sheet('voice'); sys.path.insert(0,H+'/../art-source/audio'); from orders import VOICE,CALL,LINES,CALM; vc=0; VOICE={h:(a,b,{**W,'ult':W['ult'][3:]}) for h,(a,b,W) in VOICE.items()}; # of the ultimate only the sentence is used, the cries are apart (DROP, CRIES in build.py)
+LONG={'enter':.85,'skill':1.45,'ult':2.05,'fall':1.35,'hurt':.55}; level={}
 for h,(_,_,W) in VOICE.items():
     for w,T in W.items():
         for i,t in enumerate(T):
@@ -47,11 +48,16 @@ for h,(_,_,W) in VOICE.items():
             if not -22<r['loud']<-10.5: fail(h,w,i,'loudness',round(r['loud'],1))
             if r['peak']>.98: fail(h,w,i,'clipped')
             if r['lead']>90: fail(h,w,i,'silence in front',round(r['lead']),'ms')
-for h,L in PICK.items(): # the hero page: long, dense and loud
+for h in CALM: # the cries of rage
+    if len(ix['voice'].get(h+'.cry',[]))!=2: fail('cries of',h); continue
+    for i,(a,l) in enumerate(ix['voice'][h+'.cry']):
+        r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.cry.{i}',r); vc+=1; level.setdefault('cry',[]).append(r['loud'])
+        if not .9<l<1.5 or not -13<r['loud']<-10 or r['peak']>.98 or r['lead']>90: fail(h,'cry',i,f'{l:.2f} s',round(r['loud'],1),round(r['peak'],2),round(r['lead']),'ms')
+for h,L in CALM.items(): # the hero page: calm, never above the music of the menus (its loudest moments are -21 at the usual sliders)
     if len(ix['voice'].get(h+'.pick',[]))!=len(L): fail('hero page: lines of',h); continue
     for i,(a,l) in enumerate(ix['voice'][h+'.pick']):
         r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.pick.{i}',r); vc+=1; level.setdefault('pick',[]).append(r['loud'])
-        if not .9<l<5 or not -12.5<r['loud']<-9.5 or r['peak']>.98 or r['lead']>700: fail(h,'pick',i,f'{l:.2f} s',round(r['loud'],1),round(r['peak'],2),round(r['lead']),'ms')
+        if not .9<l<5 or not -23.5<r['loud']<-20.5 or r['peak']>.98 or r['lead']>700: fail(h,'pick',i,f'{l:.2f} s',round(r['loud'],1),round(r['peak'],2),round(r['lead']),'ms')
 for w in CALL: # the announcer
     if 'call.'+w not in ix['voice']: fail('announcer: no',w); continue
     for i,(a,l) in enumerate(ix['voice']['call.'+w]):
@@ -87,6 +93,6 @@ if edge['rage'][0]<edge['fight'][0]+2 or edge['rage'][1]<edge['fight'][1]+1: fai
 size=sum(os.path.getsize(D+f) for f in os.listdir(D))/1e6; print(f'{count} effects of {len(names)} names, {vc} voice lines, {len(ix["music"])} tracks, {size:.2f} MB')
 first=sum(os.path.getsize(D+f) for f in('index.json','fx.mp3','voice.mp3','menu.mp3'))/1e6; print(f'loaded at the start {first:.2f} MB; every other track and the prologue lines only when needed')
 if first>5: fail('over 5 MB at the start')
-if size>14: fail('over 14 MB')
+if size>16: fail('over 16 MB')
 for b in bad: print('FAIL',b)
 if not bad: print('ok audio')

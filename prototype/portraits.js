@@ -4,7 +4,7 @@
 //  breath: [seconds per breath, how far the shoulders rise, where the chest is x,y,radius]. sway: how far hair and cloth swing. float: hangs in the air and drifts
 const LIVELY={
  ilvara:{breath:[3.9,6.5,335,270,120],sway:15,float:0,glow:'#8a1f2c'}, nyra:{breath:[4.8,5,345,290,110],sway:19,float:9,glow:'#4f6fa8'}, lumi:{breath:[4.2,5,340,350,110],sway:14,float:7,glow:'#6b35a0'},
- rhea:{breath:[3.4,6.5,350,260,110],sway:20,float:0,glow:'#a06a1c'}, oren:{breath:[3.9,7,305,270,130],sway:9,float:0,glow:'#6a3f86'}, tali:{breath:[4.4,5,300,260,100],sway:14,float:0,glow:'#2a7a5c'} };
+ rhea:{breath:[3.0,7,320,390,110],sway:24,float:0,glow:'#a06a1c'}, oren:{breath:[3.9,7,305,270,130],sway:9,float:0,glow:'#6a3f86'}, tali:{breath:[4.4,5,300,260,100],sway:14,float:0,glow:'#2a7a5c'} };
 // The films of the entrances (art-source/films/): made for the hero page, their last picture is the painting, so the breathing figure takes over without a jump.
 // voice: when the hero speaks. sfx: [second, sound] of the fight that fits
 const FILM={ ilvara:{voice:.3},nyra:{voice:.3},lumi:{voice:.3},rhea:{voice:.3},oren:{voice:.3},tali:{voice:.3} }, FILMFADE=.4, FILMWAIT=2.5;
@@ -33,7 +33,7 @@ function getBender(){ if(bender!==undefined)return bender; bender=null; try{ con
   const tex=(src,near)=>{ const o=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,o); for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,near?gl.NEAREST:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,near?gl.NEAREST:gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b); if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); return o; };
   const lut=tex(null,1); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,lutFor('ui')); const scene=tex(null,1);
   const go=(P,W,H,a,b)=>{ if(c.width!==W||c.height!==H){ c.width=W; c.height=H; } gl.viewport(0,0,W,H); gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,b); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,a); gl.uniform1i(P.at('t'),0); gl.uniform1i(P.at('w'),1); };
-  c.addEventListener('webglcontextlost',()=>{ bender=null; });
+  c.addEventListener('webglcontextlost',()=>{ bender=null; graphicsLost(); });
   bender={c,tex,fig(W,H,T,M,U){ go(F,W,H,T,M); for(const n in U)gl['uniform'+U[n].length+'fv'](F.at(n),U[n]); gl.drawArrays(gl.TRIANGLES,0,3); return c; },
    snap(src){ go(S,src.width,src.height,scene,lut); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); gl.uniform2f(S.at('z'),src.width,src.height); gl.drawArrays(gl.TRIANGLES,0,3); return c; } }; }catch(e){ console.warn('portraits stand still',e); bender=null; } return bender; }
 
@@ -48,7 +48,7 @@ const filmEnd=q=>{ if(q.in&&q.in.on)filmTag().pause(); q.in=null; };
 // A portrait is one canvas that is used again and again, so nothing jumps when a page is built anew. frame: [left to right, top to bottom, zoom], like photo() in menu.js
 function portrait(id,where,...frame){ if(!getBender())return photo('img/full-'+id+'.webp',...frame); const key=where+id; let q=POR.all[key]; if(!q){ const c=el('canvas','photo live'); q=POR.all[key]={id,where,c,t:Math.random()*9,in:null,away:true,shown:0,gust:0,gustT:0,blink:2+Math.random()*3}; if(where==='po')c.onclick=()=>enterNow(q,1); } q.frame=frame; q.done=''; liveOf(id); bendMap(); if(!still&&where==='po')filmOf(id); requestAnimationFrame(()=>livePortraits(performance.now(),1)); return q.c; }
 function enterNow(q){ if(still||q.where!=='po')return; for(const k in POR.all)if(POR.all[k].in)filmEnd(POR.all[k]); q.in={t:0,wait:0,on:false}; if(AU.voice&&AU.voice.pick){ hush(AU.voice,.1); AU.voice=null; } }
-function heroSpeaks(id){ if(!ac||ac.state!=='running'||!AU.ix||!AU.buf.voice)return; const k=id+'.pick',i=voicePick(k); if(i<0)return; quietHeroes(); const c=AU.ix.voice[k][i],q=playClip('voice',c,{name:'voice',rate:1}); q.rank=3; q.who=id; q.pick=1; AU.voice=q; duck(.32,c[1]); }
+function heroSpeaks(id){ if(!ac||ac.state!=='running'||!AU.ix||!AU.buf.voice)return; const k=id+'.pick',i=voicePick(k); if(i<0)return; quietHeroes(); const c=AU.ix.voice[k][i],mu=curve(volume('music')), vo=curve(volume('voice')), v=mu>0&&vo>0?Math.min(1,mu/vo*curve(VOL.voice)/curve(VOL.music)):1, q=playClip('voice',c,{name:'voice',rate:1,v}); q.rank=3; q.who=id; q.pick=1; AU.voice=q; } // never louder than the music, wherever the two sliders stand
 
 /* ---------- every frame of the menus ---------- */
 // At most two portraits are drawn per frame of the screen: introductions first and at full speed, breathing figures take turns, each about 30 times a second.
@@ -68,7 +68,7 @@ function stepPortrait(q,dt){ q.t+=dt; q.gust*=Math.exp(-dt*1.9); q.gustT=(q.gust
   if(e.t<e.end){ q.t=0; q.blink=1.6; } else if(v.ended||e.t>=v.duration-.02){ e.out=(e.out||0)+dt; if(e.out>.1)filmEnd(q); } }
 const ease3=k=>k*k*(3-2*k);
 function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||!H)return; if(c.width!==W||c.height!==H){ c.width=W; c.height=H; c.style.imageRendering=px?'pixelated':'auto'; } const k0=POR.comp||(POR.comp=document.createElement('canvas')); if(k0.width!==W||k0.height!==H){ k0.width=W; k0.height=H; } const k=k0.getContext('2d'), o=G, V=LIVELY[id], col=HEROES[id].col, e=q.in, v=filmTag(), film=e&&e.on&&v.readyState>=2, fade=!e?1:film&&e.end>0?clamp((e.t-e.end)/(FILMFADE-.08),0,1):0;
-  const[fx=.5,fy=.1,zoom=1]=q.frame, s0=Math.max(W/840,H/1400)*zoom*1.4, X0=(W-600*s0)*fx, Y0=fy<0?-fy*H:(H-1000*s0)*fy; // the place of the figure, as photo() would put it
+  const[fx=.5,fy=.1,zoom=1]=q.frame, whole=q.where==='po', room=H*(1-(q.low||0)), s0=whole?Math.min(W/600,room/1000):Math.max(W/840,H/1400)*zoom*1.4, X0=(W-600*s0)*(whole?.5:fx), Y0=whole?Math.max(0,room-1010*s0):fy<0?-fy*H:(H-1000*s0)*fy; // the hero page shows the whole figure from head to feet above the name; the panels of the menu show a part of it, as photo() would
   const s=s0,x0=X0,y0=Y0;
   G=k; k.setTransform(1,0,0,1,0,0); k.globalAlpha=1; k.imageSmoothingEnabled=true; k.imageSmoothingQuality='high';
   // behind: the old dark ground, and a slow light in the colour of the hero
@@ -78,7 +78,7 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
     const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[id].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
     const fig=B.fig(W,H,q.pic.t,map.t,{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[id],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[id].eye?LIVE[id].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[id].eye?[LIVE[id].eye[4],LIVE[id].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
-  place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); if(y0>0)k.drawImage(v,0,0,v.videoWidth,3,0,-y0/s-1,600,y0/s+2); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; const out=c.getContext('2d'); out.imageSmoothingEnabled=false; out.drawImage(px?B.snap(k0):k0,0,0); }
+  place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); const vw=v.videoWidth,vh=v.videoHeight; if(y0>0)k.drawImage(v,0,0,vw,3,0,-y0/s-1,600,y0/s+2); const under=(H-y0)/s-1000; if(under>0)k.drawImage(v,0,vh-3,vw,3,0,999,600,under+2); if(x0>1)for(const[a,b]of[[0,-x0/s-1],[vw-3,599]])k.drawImage(v,a,0,3,vh,b,0,x0/s+2,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; const out=c.getContext('2d'); out.imageSmoothingEnabled=false; out.drawImage(px?B.snap(k0):k0,0,0); }
 const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali'.split(' ').map((h,i)=>[h,i]));
 
 /* ---------- what floats round a figure, always ---------- */

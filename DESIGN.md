@@ -325,6 +325,17 @@ You asked to improve what exists before adding more.
 - **Oren throws his glass**: `throwGlass`, `flyGlass` in skills.js. It flies in a straight line and can miss.
 - **The introduction is slower:** 23 steps, new enemies come alone first and then in groups (`waves`), a rest after each step, about six minutes. No titles over the fight any more.
 
+## Round 16: sixty seconds, cores, last blow
+
+- **Sixty seconds** (`rush.js`): 2 chapters of 6 stages, all open for now. Everything must fall within `LIMIT`; stages 3 and 5 have more elites, 6 is the boss. Stars: cleared, nobody fell, under 45 s. Music `blitz` (180 beats per minute) and `blitz2`.
+- **Cores** (`CORE`, `CORES` in data.js): 4 of one set and 2 of another. Four sets for damage, four for support; the 4-piece effect is the reason to wear them. Not in online play.
+- **Last blow** (`lastBlow`, `stepLast` in game.js, `punch.js`): the world stops for elites, bosses and the last enemy, the announcer waits.
+- **Black pictures:** all drawings lived only in the memory of the graphics chip, and a browser may empty it (little memory, sleep, another app). They are kept in normal memory now and put back (`keep` in cutout.js, `graphicsLost` in view.js, `checks/lost.py`).
+- **Stances, flames, sparks, kick:** `STANCE`, `RECOIL`, `stand` in cutout.js, `PUNCH` in punch.js. Council: `docs/council/round16/`.
+- **Hanging in the air:** Rhea and Oren stop falling while they throw (`HANG` in player.js, `p.hang`). A dash or a hit ends it.
+- **Films:** the camera flies now. Rhea has a new painting: fists up, torn cape, no salute, no badge. The hero page shows the whole figure.
+- **Voices:** hero page calm and never louder than the music (`CALM`); at an ultimate two times out of three a cry of rage without words from the model for sound effects (`CRY`), else a sentence.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

@@ -25,7 +25,7 @@ with P() as p:
     g.click('#go'); g.wait_for_timeout(2700); a=J(); T('touchStart',[(1,a[0],a[1])]); g.wait_for_timeout(120); print('moved jump works',g.evaluate("[touch.jump!==null,g.p.vy]")); T('touchEnd',[])
     c.close()
     c,g=page(390,844,True); g.screenshot(path=O+'/c_pmenu.png'); g.evaluate("start()"); g.wait_for_timeout(1500); g.screenshot(path=O+'/c_play.png'); c.close()
-    c,g=page(1280,760,False); g.click('#core-heavy'); g.screenshot(path=O+'/d_menu.png'); g.click('#go'); g.wait_for_timeout(2700)
+    c,g=page(1280,760,False); g.screenshot(path=O+'/d_menu.png'); g.click('#go'); g.wait_for_timeout(2700)
     g.keyboard.down('d'); g.wait_for_timeout(300); g.keyboard.up('d'); g.mouse.move(500,150); g.mouse.down(); g.wait_for_timeout(900); g.screenshot(path=O+'/d_play.png')
     print('desk',g.evaluate("[g.p.x,g.p.n,input.aim]")); g.keyboard.press('Escape'); print(g.evaluate("state")); g.click('#resume'); print(g.evaluate("state"))
     print('draw ms (software)',g.evaluate("()=>{const t=performance.now();for(let i=0;i<60;i++)draw(t);return (performance.now()-t)/60}"))

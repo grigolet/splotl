@@ -44,7 +44,7 @@ const STEPS=[
 const STEPOF=id=>STEPS.findIndex(q=>q.id===id);
 
 function startSchool(from){ initAudio(); if(typeof preloadLines==='function')preloadLines(); newSchool(from&&from.school||0); stageCheck=null; release(); beat=0; state='play'; camF=g.stage.cam.x; STARTERS.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
-function newSchool(at=0){ const L=LEVELS.prologue, late=at>=STEPOF('mix'); newGame({boss:'none',level:'prologue',core:'none',hard:0,team:late?STARTERS.map(id=>[id,HEROES[id].sig]):[['rhea','day']]}); const none=g.b; none.gone=1; g.mobs=[]; g.timed=false; g.falls=0; g.taken=0; g.ready=0; g.count=0; g.cheer=0; g.soft=.45;
+function newSchool(at=0){ const L=LEVELS.prologue, late=at>=STEPOF('mix'); newGame({boss:'none',level:'prologue',hard:0,team:late?STARTERS.map(id=>[id,HEROES[id].sig]):[['rhea','day']]}); const none=g.b; none.gone=1; g.mobs=[]; g.timed=false; g.falls=0; g.taken=0; g.ready=0; g.count=0; g.cheer=0; g.soft=.45;
   g.stage={L,i:0,phase:'walk',t:0,none,queue:[],waves:[],wait:0,gate:0,opened:-9,healed:0,cam:{x:0,v:0,soft:.7},seen:g.team.map(m=>[m.hp,m.dead]),step:-1,st:0,flags:[],met:{},intro:at?null:{t:0,k:0},say:null}; const S=g.stage;
   g.lesson={no:{stick:1,jump:1,fire:1,buddy:1,ult:1},pulse:''}; if(!at){ g.team[0].w=g.w=PISTOL; g.team[0].ammo=PISTOL.mag; g.p.x=880; S.cam.x=BELLX(0)-vw*.3; } else { g.lesson.no={}; g.p.x=late?7200:STARTX; S.cam.x=clamp(g.p.x-vw/2,0,W); if(late){ S.met={oren:1,tali:1}; g.lesson=null; } }
   g.lo=at?7000:NINTH-420; g.hi=at?8640:2160; g.b0={}; lookX=S.cam.x+vw/2; seat(); if(at)nextStep(at); return g; }

@@ -255,3 +255,20 @@ PICK={
  'oren':['[growling, low] I have broken bigger things... [roaring] THAN YOU!','[roaring with rage] EVERYTHING SHATTERS!'],
  'tali':['[low, dangerous] No one falls... [shouting at full force] WHILE I STAND!','[shouting with power] THE RIVER DOES NOT YIELD! HAAAH!'],
 }
+
+# Round 16. The shouts at the end of the lines of the hero page sounded acted: the hero page now speaks calmly, and a cry of rage is a sound of its own, only in the fight.
+# Files voice/<hero>.calm<i>.n<take>.mp3
+CALM={
+ 'ilvara':['[calm, cold, quiet] Kneel. It will hurt less.','[calm, proud, low] The throne was never empty.'],
+ 'nyra':['[soft, dark, calm] The tide always comes back.','[calm, cold] Look up. The moon already knows.'],
+ 'lumi':['[whispering, amused] Your time is up, little ones.','[bored, playful, quiet] Wake me when it gets interesting.'],
+ 'rhea':['[low, determined, quiet] I walked through that fire. I can do it again.','[low, tired, determined] One more sunrise. That is all I need.'],
+ 'oren':['[low, gravelly, calm] Everything breaks. I just choose where.','[warm, low, calm] Measure twice. Strike once.'],
+ 'tali':['[calm, warm, firm] No one falls while I stand.','[quiet, calm] Still water runs deepest.'],
+}
+# Cries of rage from the model for sound effects, not from the speaking voices. Files fx/rage_<hero>.b<take>.mp3
+CRY={'ilvara':'deep adult woman, proud warrior queen','nyra':'adult woman with a clear strong voice','lumi':'young adult woman, mad and shrill, half laughing','rhea':'adult woman, hoarse, tired and furious soldier','oren':'big adult man with a deep gravelly voice','tali':'adult woman with a warm strong voice'}
+CRYTEXT='Real {}, furious battle roar with full force from the chest and torn throat, one single long attack shout, rough, breaking with rage, close microphone, dry, loud, no music, no words'
+RUSH_X=' Instrumental only: no vocals, no voice samples, no choir, no orchestra. Modern, dry, loud and punchy studio mix that stays clear on a small phone speaker: strong mids, snappy snare, bass with audible growl. Starts immediately at full energy, no intro, no breakdown, no fade, no ending: constant energy from the first to the last second so it can be looped.'
+MUSIC['blitz']='Time attack theme for a frantic run and gun action video game: explosive hardcore punk rock and rave breakbeat hybrid. Exactly 176 BPM, 4/4, strict steady tempo from start to finish, F sharp minor. Galloping live drums with constant driving ride and snare rolls, fast down-picked distorted guitar riff, a very catchy shrill synth lead melody that keeps climbing, pumping overdriven bass, short siren stabs. Euphoric, reckless, pure adrenaline, a race against the clock.'+RUSH_X
+MUSIC['blitz2']='Adrenaline chase music for an arcade action video game: hard techno and big beat with metal guitars. Exactly 160 BPM, 4/4, strict steady tempo from start to finish, D minor. Pounding distorted four-on-the-floor kick, rolling acid bass line, sixteenth-note hi-hats, chugging syncopated electric guitar hook, bright rave synth stabs answering the guitar, big snare fills every eight bars. Unstoppable, sweaty, heart racing, triumphant.'+RUSH_X

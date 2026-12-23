@@ -5,9 +5,9 @@ Lanes inside a step can run at the same time, one agent per lane, because each l
 
 ## Where we are (after round 15)
 
-An introduction, chapter 1 with five stages, six heroes, seven weapons, four cores, five bosses, ten servants and elites, Versus with friends or bots.
+An introduction, chapter 1 with five stages, two chapters of six 60-second stages, six heroes, seven weapons, eight core sets, five bosses, ten servants and elites, Versus with friends or bots.
 
-Next: the new cores (six slots, sets of two and four, eight sets are designed in `docs/council/round15/decision.md`) once the user has chosen; a bonus skill for the free button; a fixed web address; Versus balance with real people; chapter 2.
+Next: balance of the 60-second stages and the cores after the user has played them; a bonus skill for the free button; a fixed web address; Versus balance with real people; chapter 2.
 
 ## Step 0: make room for several agents (one agent, first)
 - Save the project in git, so every agent works on its own copy.

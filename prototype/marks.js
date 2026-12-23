@@ -12,7 +12,7 @@ function addMark(kind,by,x,y,k=1,S){ const M=MARKS[kind],c=bossMid(),b=g.b,owner
 function burstParts(m,n){ const by=m.id,B=MARKS.burst,L=PREP.filter(k=>g.mk[k]),dmg=[]; let pow=B.pow*n; for(const k of L){ pow+=MARKS[k].pulse*g.mk[k].n; dmg.push(['dmg',B.res,'m:'+g.mk[k].by]); }
   if(m.w.id==='world')dmg.push(['pen',m.w.pas[1].pen,'']); if(by==='ilvara'&&m.w.id==='world')dmg.push(['dmg',N.toll.burst,'']); if(by==='ilvara'&&g.reign>0)dmg.push(['dmg',N.decree.hot,'']); const dreamt=has('lumi')&&by!=='lumi'&&(g.hour>0||g.night>0); if(dreamt)dmg.push(['dmg',N.echo.burst,'h:lumi']); return{pow,dmg,L,dreamt}; }
 function setOff(by,n,S){ const m=mate(by); if(!m||g.b.gone)return 0; S=S||kit(m); const B=MARKS.burst,c=bossMid(),{pow,dmg,L,dreamt}=burstParts(m,n),two=L.length>1;
-  const d=damage(pow,c.x,c.y-46,'mark',null,by,{S,burst:1,dmg}); g.bursts++; if(two)g.doubles++;
+  const d=damage(pow,c.x,c.y-46,'mark',null,by,{S,burst:1,dmg}); g.bursts++; if(two)g.doubles++; if(teamWears('chorus'))give('chorus');
   if(dreamt&&g.mk.haunt&&!g.mk.haunt.long){ const h=g.mk.haunt; h.long=1; h.t+=N.echo.haunt; h.max=Math.max(h.max,h.t); }
   if((g.taxT||0)<=g.t){ const e=by==='ilvara'&&knows(by,2)?N.tax:0; if(e){ g.taxT=g.t+1; charge1(m,e); } }
   if(by!=='nyra'&&has('nyra')&&(g.moon>0||g.full>0)&&(g.lanceT||0)<=g.t&&!g.b.gone){ g.lanceT=g.t+N.lance.cd; const A=kit(me()); damage(N.lance.pow,c.x+30,c.y-80,'help',null,me().id,{S:A,as:'h:nyra'}); if(!sim)lanceFx(c.x,c.y); }

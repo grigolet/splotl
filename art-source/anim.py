@@ -19,15 +19,17 @@ def banner(n):
     a=np.array(Image.open(f'{here}/anime/full-{n}.webp').convert('RGB')).astype(np.float32)
     if n in('rhea','oren','tali'): m=a.mean(-1,keepdims=True); a=np.clip(m+(a-m)*(1+.3*np.clip((m-40)/40,0,1)),0,255)
     return a
+HOLE={'rhea':5000}   # smaller places of the colour of the ground are folds of her clothes
 def figure(n):   # the background is a smooth dark grey, and a light line runs round the figure
     a=banner(n); lo=a.min(-1); hi=a.max(-1); m=a.mean(-1); s=N.gaussian_filter(m,1.5); rough=np.sqrt(np.maximum(N.gaussian_filter(m*m,2)-N.gaussian_filter(m,2)**2,0))
     bg=(s>24)&(s<84)&(hi-lo<24)&(a[...,2]>=a[...,0]-2)&(rough<5); l,k=N.label(bg); z=np.bincount(l.ravel()); edge=set(np.r_[l[0],l[-1],l[:,0],l[:,-1]])-{0}
-    big=[i for i in range(1,k+1) if i in edge and z[i]>500]; hole=[i for i in range(1,k+1) if i not in edge and z[i]>380 and rough[l==i].mean()<2.2]; print(n,'holes',[(int(z[i]),[int(v) for v in N.center_of_mass(l==i)][::-1]) for i in hole])
+    big=[i for i in range(1,k+1) if i in edge and z[i]>500]; hole=[i for i in range(1,k+1) if i not in edge and z[i]>HOLE.get(n,380) and rough[l==i].mean()<2.2]; print(n,'holes',[(int(z[i]),[int(v) for v in N.center_of_mass(l==i)][::-1]) for i in hole])
     out=np.isin(l,big+hole); out=N.binary_dilation(out,iterations=3)&(m<150); l2,k2=N.label(~out); z=np.bincount(l2.ravel()); z[0]=0; fig=np.isin(l2,[i for i in range(1,k2+1) if z[i]>1500])
     al=np.clip(N.gaussian_filter(fig.astype(np.float32),1.1)*2.2-.75,0,1); return np.dstack([a,al*255])
 def bleed(f):   # colour under the clear parts, so that no dark fringe appears
     al=f[...,3]>200; i=N.distance_transform_edt(~al,return_distances=False,return_indices=True); f=f.copy(); f[...,:3]=np.where(al[...,None],f[...,:3],f[i[0],i[1],:3]); return f
-FACE=dict(ilvara=(362,140),lumi=(345,210),rhea=(332,120),oren=(290,110),tali=(328,140))
+FACE=dict(  # rhea has no eyelids since her new pose of round 16
+ ilvara=(362,140),lumi=(345,210),oren=(290,110),tali=(328,140))
 def lids(n):   # what differs between open and closed eyes, with soft edges
     if n not in FACE: return None
     F=[f[...,:3] for f in frames(f'{SRC}/blink-{n}.gif')]; x,y=FACE[n]; k=WF/600; s=round(320/1.92*k); d=N.gaussian_filter(np.abs(F[2]-F[0]).max(-1),5); d[:150]=0; d[450:]=0; d[:,:120]=0; d[:,520:]=0; m=d>18; l,c=N.label(N.binary_dilation(m,iterations=10)); z=np.bincount(l.ravel()); z[0]=0; m=np.isin(l,[i for i in range(1,c+1) if z[i]>.25*z.max()]); al=np.clip(N.gaussian_filter(N.binary_dilation(m,iterations=4).astype(np.float32),7)*1.6-.2,0,1)*255
@@ -53,7 +55,7 @@ W=dict(
  ilvara=dict(lift=(300,430),head=(362,120,86),sway=[[(265,235,.1),(110,330,.7),(45,520,1),70],[(300,150,0),(235,200,.4),35],[(405,140,0),(415,235,.35),26],[(225,500,0),(150,700,.7),(80,860,1),95],[(455,500,0),(500,700,.7),(530,850,1),65]],stiff=[[(255,460),(225,740),(210,960),48],[(395,460),(410,740),(440,960),48],[(362,150),62],[(120,215),(240,240),45]]),
  nyra=dict(lift=(320,470),head=(330,135,86),sway=[[(180,180,.2),(95,330,.7),(45,490,1),48],[(270,110,0),(120,170,.6),50],[(230,330,0),(130,480,.6),(80,600,1),62],[(445,300,0),(530,430,.6),(540,600,1),55],[(240,540,0),(130,700,1),85],[(420,560,0),(455,720,.9),60],[(345,430,.1),(355,590,.5),38]],stiff=[[(325,165),60],[(355,265),(420,250),44],[(290,740),(295,950),44]]),
  lumi=dict(lift=(330,480),head=(345,170,120),sway=[[(230,60,0),(140,60,.6),(118,175,1),34],[(200,260,.1),(75,360,.8),(40,490,1),72],[(420,240,.1),(540,330,.8),(555,480,1),60],[(230,520,0),(130,690,.7),(110,830,1),95],[(480,540,.1),(515,590,.5),40]],stiff=[[(345,205),66],[(100,240),45],[(420,240),40],[(400,420),(500,740),46],[(370,500),(310,930),46]]),
- rhea=dict(lift=(250,400),head=(330,110,80),sway=[[(280,205,0),(160,290,.7),(55,340,1),62],[(230,290,.2),(130,390,1),40],[(260,80,.1),(228,150,.7),34],[(250,440,0),(245,470,.35),40]],stiff=[[(340,125),44],[(390,85),(460,170),50],[(200,360),(185,540),40]]),
+ rhea=dict(lift=(340,500),head=(360,200,100),sway=[[(320,305,0),(170,260,.6),(65,185,1),60],[(290,320,0),(120,290,.7),(30,280,1),60],[(230,340,.1),(120,350,.7),(45,390,1),44],[(300,170,.1),(220,170,.8),40],[(290,215,.1),(215,210,.7),30],[(330,480,0),(330,545,.35),40]],stiff=[[(372,248),58],[(440,370),(490,370),(485,290),46],[(240,360),(180,430),(125,510),42]]),
  oren=dict(lift=(260,440),head=(280,95,84),sway=[[(280,470,0),(170,690,.8),95],[(300,470,0),(300,690,.6),70],[(330,470,0),(415,690,.8),70],[(365,395,.1),(385,490,.8),26]],stiff=[[(285,110),70],[(400,120),(450,290),52],[(170,430),(240,410),45]]),
  tali=dict(lift=(260,390),head=(320,120,84),sway=[[(245,95,.1),(225,160,.9),28],[(190,410,0),(95,520,.6),(70,640,1),42],[(400,440,0),(440,540,.8),(420,640,1),36],[(270,500,0),(200,650,.5),(130,735,1),80],[(380,520,0),(400,735,.7),60],[(220,400,.1),(240,470,.6),34],[(375,390,.1),(400,430,.3),20]],stiff=[[(328,145),58],[(300,385),46],[(425,390),36],[(275,830),(275,960),40]]))
 def weights():

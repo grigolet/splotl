@@ -28,14 +28,17 @@ Rebuild: `. ~/.local/share/splotl-tools/env.sh`, then `RAW=<folder with fx, voic
 | `foundry` | 3, furnace | 166 | the darkest and heaviest | foundry.n1, slowed from 172 (and so deeper), anvils and a low choir laid over it by `music.forge` |
 | `ramparts` | 4, night castle | 162 | fast strings, horns | ramparts.n1 |
 | `gate` | 5, before the boss | 140 | half-time, brooding | gate.n1 |
+| `blitz` | 60 s, chapter 1 | 180 | hardcore punk and rave breakbeat, climbing synth lead | blitz.n1 |
+| `blitz2` | 60 s, chapter 2 | 160 | hard techno with metal guitars | blitz2.n1 |
 | `prologue` | first morning | 120 | 20 s sparse with bells and lute, played once (`intro` in index.json), then the loop | prologue.n1 |
 
 The generator misses the asked tempo by up to 6 beats: measure over a wide range before entering a speed in `CUT`.
 
 ## Voices
-- **`pick`**, one fierce line of 2 to 4 s when a hero is opened in the menu (`PICK` in `orders.py`, eight takes each, measured with `picks.py`, chosen in `PICKED` in `build.py`): 3 dB louder than the calls of the fight, with a hall behind them; the music steps back meanwhile.
-- Words per hero: `enter` 4 (under .8 s), `skill` 3, `ult` 4, `fall` 3, `hurt` 3, `dodge` 1, `win` 1.
-- **Lines with a name in them:** `skill0` (name of the skill), `ult1` and `ult2` (name of the ultimate), the same numbers for every hero. `ult0` is a pure battle cry, `skill1`, `skill2` and `ult3` are other words. If a name changes, put `'ult1'` or `'rhea.ult1'` into `SKIPLINE` in `sound.js`: nothing has to be built again.
+- **`pick`**, a calm line when a hero is opened in the menu (`CALM` in `orders.py`, takes in `PICKED` in `build.py`). Its loudest moment is as loud as the loudest moment of the menu music at the usual sliders (-22 before the sliders), and `heroSpeaks` follows the music slider down. The music does not step back. The fierce lines of round 15 (`PICK`) ended in shouts that sounded acted.
+- **`cry`**, a cry of rage without words for the ultimate (`CRY` in `orders.py`, takes in `CRIES`). Made by the model for sound effects: CLAP hears "a furious warrior screaming a battle cry" at .40 to .48, against .04 to .32 for most cries of the speaking voices. `say('ult')` plays a cry two times out of three, else `ult`.
+- Words per hero: `enter` 4 (under .8 s), `skill` 3, `ult` 1 (of 4 bought, `DROP`), `fall` 3, `hurt` 3, `dodge` 1, `win` 1.
+- **Lines with a name in them:** `skill0` (name of the skill), the same number for every hero. If a name changes, put `'skill0'` or `'rhea.skill0'` into `SKIPLINE` in `sound.js`: nothing has to be built again.
 - Announcer: `call.three two one go victory time defeated clear record`, played by `announce(word)`.
 - Who may interrupt whom: announcer, then ultimate and fall, victory, entering line, skill, grunts. Every swap speaks. A skill pressed right after a swap waits for the entering line.
 - `voice()` in `build.py` shortens pauses, speeds long lines up a little without changing the pitch, and adds edge.

@@ -10,7 +10,7 @@ const fxT=t=>still?0:t;
 const eff=(life,fn)=>{ if(sim)return; const L=g.rings; if(L.length>=34){ const i=L.findIndex(q=>q.fn); if(i<0)return; L.splice(i,1); } L.push({fn,x:0,y:0,r:0,life,max:life}); }; // at 40 the hits of the guns would stay away (fx in core.js), so the oldest makes room
 
 /* ---------- small pictures, painted once ---------- */
-const FXS={}, fxPic=(id,w,h,fn)=>{ let c=FXS[id]; if(!c){ c=FXS[id]=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); } return c; };
+const FXS={}, fxPic=(id,w,h,fn)=>{ let c=FXS[id]; if(!c){ c=FXS[id]=keep(w,h); fn(c.getContext('2d'),w,h); } return c; };
 function fxGlow(c,x,y,rx,ry=rx,a=1){ if(a<=.02||rx<1)return; const s=fxPic('g'+c,128,128,k=>{ const l=k.createRadialGradient(64,64,0,64,64,64); [[0,1],[.25,.8],[.55,.34],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,128,128); }); const o=G.globalAlpha; G.globalAlpha=o*Math.min(1,a); G.drawImage(s,x-rx,y-ry,rx*2,ry*2); G.globalAlpha=o; }
 // A soft band along x, and the stream inside a beam: long flakes of light that repeat after 256
 const fxBand=c=>fxPic('b'+c,2,64,k=>{ const l=k.createLinearGradient(0,0,0,64); [[0,0],[.22,.22],[.38,.6],[.62,.6],[.78,.22],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,2,64); });

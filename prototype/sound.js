@@ -2,7 +2,7 @@
 // sfx(name,arg) plays an effect, say(word) lets the hero on the field speak, music() keeps music and beam in step with the game (every frame, harmless to call more often).
 // announce(word) lets the announcer speak: three two one go victory time defeated clear record.
 // sayLine(id) speaks a line of the prologue (rhea_1 ... tali_2) and returns its seconds, or 0 when it cannot; preloadLines() loads them beforehand.
-// A place brings its own music with LEVELS[id].music: stage (the usual), causeway, foundry, ramparts, gate, prologue. Each file is loaded when it is needed.
+// A place brings its own music with LEVELS[id].music: stage (the usual), causeway, foundry, ramparts, gate, prologue, blitz and blitz2 (the 60-second stages). Each file is loaded when it is needed.
 // Everything stays silent until the first tap, while a file is still loading and when a file is missing. The server loads this file too, so nothing here may need a browser at load time.
 let ac=null, out=null, beat=0; // beat=0 starts the music of the next fight from the top
 const AU={dir:'audio/',ix:null,shift:{},buf:{},live:[],last:{},turn:{},track:null,loading:{},want:'',words:{},sting:0,wantLines:0};
@@ -36,7 +36,7 @@ async function loadAudio(){ try{ AU.ix=await(await grab('index.json')).json(); }
 // The lines of the prologue are a file of their own, fetched when somebody wants them. Calling it before the first tap is fine.
 function preloadLines(){ AU.wantLines=1; if(!ac||!AU.ready||!AU.ix.lines||AU.buf.lines||AU.loading.lines)return; AU.loading.lines=1; sheet('lines').catch(()=>{}).then(()=>{ AU.loading.lines=0; }); }
 // Music is large once unpacked, so only the tracks for the moment stay in memory
-const NEED={fight:['fight','rage'],gate:['gate','rage']}, needNow=k=>NEED[k]||(k?[k]:[]);
+const NEED={fight:['fight','rage'],blitz:['blitz','rage'],blitz2:['blitz2','rage'],gate:['gate','rage']}, needNow=k=>NEED[k]||(k?[k]:[]);
 function needTrack(k){ if(AU.buf['m_'+k]||AU.loading[k]||!AU.ready||!AU.ix.music[k])return; AU.loading[k]=1; decode(k+'.mp3').then(b=>{ AU.loading[k]=0; if(k==='menu'||needNow(AU.want).includes(k))AU.buf['m_'+k]=b; },()=>{}); }
 
 /* ---------- effects ---------- */
@@ -57,9 +57,10 @@ let beamOn=null; function beamSound(on){ if(!ac||!AU.buf.fx||!AU.ix.beam||!!on==
   const c=AU.ix.fx.beam[0], a=c[0]+AU.ix.beam[0]+AU.shift.fx, s=ac.createBufferSource(), n=ac.createGain(), t=ac.currentTime; s.buffer=AU.buf.fx; s.loop=true; s.loopStart=a; s.loopEnd=a+AU.ix.beam[1]; n.gain.setValueAtTime(0,t); n.gain.setTargetAtTime(1,t,.05); s.connect(n); n.connect(AU.bus.fx); s.start(t,a+Math.random()*2); beamOn={s,n}; sfx('beam_on'); }
 
 /* ---------- voices ---------- */
+// An ultimate: two times out of three a cry of rage without words (<hero>.cry), else the sentence.
 // word: [line in voice.mp3, rank, seconds before the same word may come again, chance]. A higher rank interrupts a lower one. A swap always speaks, only a fall, an ultimate and the announcer are above it.
 const TALK={ go:['enter',2.5,0,1], skill:['skill',2,2,1], ult:['ult',4,0,1], ouch:['hurt',1,3,.85], hah:['dodge',1,10,.6], oops:['fall',4,0,1], yay:['win',3,0,1] };
-const SKIPLINE=[]; // lines never to play, such as 'ult1' (for every hero) or 'rhea.ult1'. Lines with the name of a skill or an ultimate in them: skill0, ult1, ult2
+const SKIPLINE=[]; // lines never to play, such as 'skill0' (for every hero, the line with the name of the skill) or 'rhea.skill0'
 const CALLER=9, COUNTING=['three','two','one','go']; // the announcer's rank
 const voiceLines=k=>(AU.ix.voice[k]||[]).map((c,i)=>i).filter(i=>!SKIPLINE.includes(k+i)&&!SKIPLINE.includes(k.split('.')[1]+i));
 function voicePick(k){ const I=voiceLines(k); if(!I.length)return-1; const J=I.length>1?I.filter(i=>i!==AU.turn[k]):I; return AU.turn[k]=J[Math.random()*J.length|0]; } // never the same line twice in a row
@@ -72,7 +73,7 @@ function say(word,id){ if(!g||sim)return; const T=TALK[word]; if(!T)return; cons
     if(busy.rank===CALLER); else if(word==='skill'&&busy.word==='go'&&left<.85)wait=left+.02; // these wait for their turn
     else if(busy.rank>T[1]||busy.rank===T[1]&&T[1]!==2.5&&T[1]!==4)return; }
   if(now-(AU.words[key]??-99)<T[2]||T[1]===1&&now-(AU.spoke??-99)<1.2||Math.random()>T[3])return;
-  const at=hearAt(), k=h+'.'+T[0]; if(at[0]<=0)return; const i=voicePick(k); if(i<0)return; const c=AU.ix.voice[k][i]; if(busy&&wait<.71&&!(word==='skill'&&busy.word==='go'))quietHeroes(); AU.words[key]=AU.spoke=now;
+  const at=hearAt(), k=h+'.'+(word==='ult'&&AU.ix.voice[h+'.cry']&&(AU.cries=(AU.cries||0)+1)%3?'cry':T[0]); if(at[0]<=0)return; const i=voicePick(k); if(i<0)return; const c=AU.ix.voice[k][i]; if(busy&&wait<.71&&!(word==='skill'&&busy.word==='go'))quietHeroes(); AU.words[key]=AU.spoke=now;
   const q=playClip('voice',c,{name:'voice',at,wait,rate:1}); q.rank=T[1]; q.word=word; q.who=h; q.from=now; AU.voice=q; g.p.talk=c[1]; if(own&&T[1]>1&&word!=='go')duck(word==='ult'||word==='oops'?.4:.55,c[1]+wait); }
 // The announcer stands above everybody. The count cuts itself short, the words at the end wait for each other ('victory', then 'record'). Returns the seconds until the word is over.
 function announce(word){ if(!ac||sim||!AU.buf.voice||ac.state!=='running')return 0; const L=AU.ix.voice['call.'+word]; if(!L)return 0; const now=ac.currentTime, busy=voiceNow(), late=busy&&busy.word==='yay'?busy.who:null, before=(AU.callEnd||0)>now?AU.caller:null, queue=before&&!COUNTING.includes(word)&&!COUNTING.includes(before.word), wait=queue?AU.callEnd-now+.12:.02;

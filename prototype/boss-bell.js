@@ -36,7 +36,7 @@ const BELLART={body:[56,17,593,487],open:[696,17,1233,487],crown:[1317,69,1882,4
 const bellC=b=>b.red&&b.state!=='menu'?FXP.red:FXP.violet;
 const bellGlow=b=>b.red&&b.state!=='menu'?['#e8333c','#ffd0b0']:['#b04cff','#ecc8ff'];
 // The red set of pictures is made once from the violet one, when a bell is drawn for the first time
-function bellSheet(b){ if(!ART['anime-bell2']){ const A=sheetOf('bell'),red=o=>{ const c=document.createElement('canvas'); c.width=o.width; c.height=o.height; const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
+function bellSheet(b){ if(!ART['anime-bell2']){ const A=sheetOf('bell'),red=o=>{ const c=keep(o.width,o.height); const k=c.getContext('2d'); k.drawImage(o,0,0); const d=k.getImageData(0,0,c.width,c.height),q=d.data;
     for(let i=0;i<q.length;i+=4){ const r=q[i],e=q[i+1],v=q[i+2]; if(q[i+3]&&v>e+45&&r>e+20){ q[i]=Math.min(255,v*1.05); q[i+1]=Math.min(255,e*.8+20); q[i+2]=Math.min(255,e*.75+30); } } k.putImageData(d,0,0); return[c,half(c),half(half(c))]; }; ART['anime-bell2']={k:A.k,near:red(A.near[0]),far:red(A.far[0])}; } return b.red?'bell2':'bell'; }
 const bellEase=(v,a,b)=>{ const k=clamp((v-a)/(b-a),0,1); return k*k*(3-2*k); };
 // A chain of whole links between two points

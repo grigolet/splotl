@@ -22,7 +22,7 @@ function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,
 function castFx(kind){ const v=vis(); castBegin(kind,me().id); v.safe=kind==='ult'?1:0; }
 function verdictFx(x,y){ vis().break={t:0,x,y}; burst(x,y,'#ffc12e',16,520); }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
-function updateSkillFx(dt){ const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
+function updateSkillFx(dt){ punchStep(dt); const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
   for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['break',.5],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
   v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&since('verdict')<1.1, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
   v.armed=armed;

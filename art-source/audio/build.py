@@ -54,9 +54,11 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
 # ---------- voices ----------
 SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.skill2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
 CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0','record':'2'} # the announcer
-PICKED={'ilvara':'0 0','nyra':'0 0','lumi':'1 1','rhea':'0 3','oren':'2 2','tali':'1 1'} # hero page: the take of each line with the widest and highest voice (picks.py)
+PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
+CRIES={'ilvara':'4 3','nyra':'3 2','lumi':'4 2','rhea':'4 3','oren':'2 0','tali':'4 3'} # cries of rage for the ultimates: the takes a listener model (ear.py, CLAP) hears most clearly as a scream of rage: .40 to .48, the spoken ones of round 14 had .04 to .32
+DROP={'ult':(0,1,2)} # lines of a fight that are not used: every spoken cry before or round the name of an ultimate sounded acted (round 16). Only the sentence is left, the cry comes from CRIES
 #    word: loudness, longest length, how much edge (0 to 1), fastest speeding up
-SAY={'pick':(-10.8,4.4,1.0,1.08),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.9,.8,1.15),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
+SAY={'pick':(-22,4.4,0,1),'cry':(-11.5,1.45,.2,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.9,.8,1.15),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
 def squeeze(x,db=-32,keep=.05): # shorten the pauses inside a line to 50 ms
     lv=level(x); q=lv<lv.max()+db; on=np.where(~q)[0]; a,b=on[0],on[-1]; out=[]; i=a; k=int(keep*Q)
     e=np.flatnonzero(np.diff(np.concatenate([[0],q[a:b+1].astype(int),[0]]))).reshape(-1,2)+a
@@ -71,11 +73,11 @@ def voice(x,w):
     target,long,edge,quick=SAY.get(w,(-12,2.0,.6,1.15)); x=sosfilt(butter(2,110,'hp',fs=Q,output='sos'),np.concatenate([np.zeros(600),x,np.zeros(600)])); x=x/abs(x).max()
     if w=='hurt': # the first cry only, not the breath after it
         lv=level(x); lv=avg(lv+140,882)-140; p=int(np.argmax(lv>lv.max()-10)); low=np.flatnonzero(lv[p:]<lv.max()-26); x=x[:p+int(low[0])+800] if len(low) else x
-    x=squeeze(x) if w not in('dodge','win') else x
+    x=squeeze(x,-34,.3) if w=='pick' else squeeze(x) if w not in('dodge','win','cry') else x
     k=min(quick,max(1,len(x)/Q/long)); x=faster(x,k) if k>1.02 else x
     if edge: p=sosfiltfilt(butter(2,[1500,5500],'bp',fs=Q,output='sos'),x); x=x+edge*.9*p; e=np.sqrt(np.maximum(0,avg(x**2,882))); g=(e/(e.max()+1e-9)+.03)**(-.35*edge); x=x*g; x=x/abs(x).max(); x=np.tanh(x*(1+1.6*edge))/np.tanh(1+1.6*edge) # forward, dense, a bit rough
     if w.startswith('call.') or w=='pick': # the hall of an arena; the hero page gets a bigger one
-        n=int((.9 if w=='pick' else .42)*Q); rng=np.random.default_rng(3); h=rng.normal(size=n)*np.exp(-np.arange(n)/Q/(.22 if w=='pick' else .11)); h=sosfilt(butter(1,[400,4200],'bp',fs=Q,output='sos'),h); h/=np.sqrt((h**2).sum()); h[:int(.012*Q)]=0; z=np.concatenate([x,np.zeros(n)]); r=np.fft.irfft(np.fft.rfft(z,2*len(z))*np.fft.rfft(h,2*len(z)))[:len(z)]; x=z+.3*r; long+=.3
+        n=int((.9 if w=='pick' else .42)*Q); rng=np.random.default_rng(3); h=rng.normal(size=n)*np.exp(-np.arange(n)/Q/(.22 if w=='pick' else .11)); h=sosfilt(butter(1,[400,4200],'bp',fs=Q,output='sos'),h); h/=np.sqrt((h**2).sum()); h[:int(.012*Q)]=0; z=np.concatenate([x,np.zeros(n)]); r=np.fft.irfft(np.fft.rfft(z,2*len(z))*np.fft.rfft(h,2*len(z)))[:len(z)]; x=z+(.16 if w=='pick' else .3)*r; long+=.3
     return shape(x,target,long+.02,-30,-38 if w!='pick' and not w.startswith('call.') else -34,.01)
 # ---------- weapons that are put together ----------
 def fast(x,k): i=np.arange(0,len(x)-1,k); return np.interp(i,np.arange(len(x)),x)
@@ -121,9 +123,12 @@ def voices(index):
     for h,(_,_,W) in VOICE.items():
         for w,L in W.items():
             for j,line in enumerate(L):
+                if j in DROP.get(w,()): continue
                 n=f'{h}.{w}{j}'; old=w not in ROUND13; x=read(f"{RAW}/voice/{n}.{(0 if old else 'n1' if n in SECOND else 'n0')}.mp3"); v.append((h+'.'+w,voice(x,w)))
     for h,t in PICKED.items():
-        for j,k in enumerate(t.split()): v.append((h+'.pick',voice(read(f'{RAW}/voice/{h}.pick{j}.n{k}.mp3'),'pick')))
+        for j,k in enumerate(t.split()): v.append((h+'.pick',voice(read(f'{RAW}/voice/{h}.calm{j}.n{k}.mp3'),'pick')))
+    for h,t in CRIES.items():
+        for k in t.split(): v.append((h+'.cry',voice(read(f'{RAW}/fx/rage_{h}.b{k}.mp3'),'cry')))
     for w,T_ in CALLS.items():
         for t in T_.split(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call.{w}.n{t}.mp3'),'call.'+w)))
     index['voice']=sprite(v,'voice',80)
@@ -135,5 +140,5 @@ def track(index,n):
     y=music.phone(y,LOWS[n]); rms=-.691+10*np.log10((kfilter(y[:,0])**2).mean()+(kfilter(y[:,1])**2).mean()); g=10**((MUS[n]-rms)/20); lim=lambda y:np.stack([limit(y[:,0],.8),limit(y[:,1],.8)],1); y=lim(y*g); first=lim(first*g) if len(first) else first; p=int(.25*Q)
     mp3(np.concatenate([np.zeros((p,2)) if len(first) else y[-p:],first,y,y[:p]]),n,112,2); index['music'][n]={'pre':.25,'len':len(y)/Q,'beat':len(y)/Q/bars/4 if n in ROUND14 else 60/music.CUT[n][1]}
     if len(first): index['music'][n]['intro']=len(first)/Q
-ROUND14='causeway foundry ramparts prologue gate'.split(); LOWS={'menu':.5,'fight':.7,'rage':.75,'stage':.6,'causeway':.6,'foundry':.7,'ramparts':.65,'prologue':.6,'gate':.65}; MUS={'menu':-18,'fight':-15.5,'rage':-13.8,'stage':-16.5,'causeway':-16.5,'foundry':-15.8,'ramparts':-16.2,'prologue':-17.5,'gate':-16.2}
+ROUND14='blitz blitz2 causeway foundry ramparts prologue gate'.split(); LOWS={'menu':.5,'fight':.7,'rage':.75,'stage':.6,'causeway':.6,'foundry':.7,'ramparts':.65,'prologue':.6,'gate':.65,'blitz':.65,'blitz2':.7}; MUS={'menu':-18,'fight':-15.5,'rage':-13.8,'stage':-16.5,'causeway':-16.5,'foundry':-15.8,'ramparts':-16.2,'prologue':-17.5,'gate':-16.2,'blitz':-15.2,'blitz2':-15.2}
 main()

@@ -6,8 +6,9 @@
 function drawCover(x,y,w,h){ const crate=w<100; paint1(INK,()=>G.rect(x-4,y-4,w+8,h+8)); paint1(crate?'#7d4f35':'#59658c',()=>G.rect(x,y,w,h)); paint1(crate?'#b57a4a':'#8e9cc4',()=>G.rect(x,y,w,7)); paint1(crate?'#54321f':'#3c4568',()=>G.rect(x,y+h-6,w,6));
   if(crate){ line1(()=>{G.moveTo(x+6,y+12);G.lineTo(x+w-6,y+h-10);G.moveTo(x+w-6,y+12);G.lineTo(x+6,y+h-10)},6,'#54321f'); line1(()=>G.rect(x+3,y+3,w-6,h-6),4,'#d19a5f'); } else for(let i=x+76;i<x+w;i+=76)line1(()=>{G.moveTo(i,y+6);G.lineTo(i,y+h)},4,'#3c4568'); }
 function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)drawTrail(s); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
-  for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); } }
+  for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; shotNo=s.no??=(SHOTS.n=(SHOTS.n+1)%512); at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1)); } }
 const TEAMC=['#6fd0ff','#ff8a7a'], sideC=v=>v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red
+const SHOTS={n:0};
 function drawOthers(t){ const mine=g,m=g.pvp; if(m.relay)drawBells(t); for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });
       if(p.ko<=0){ const c=sideC(v); paint1(INK,()=>G.rect(p.x-37,p.y-101,74,13)); paint1('#4a2230',()=>G.rect(p.x-34,p.y-98,68,7)); paint1(c,()=>G.rect(p.x-34,p.y-98,68*q.hp/q.max,7)); } }
     if(v.side!==mine.side)for(const e of v.mobs)if(e.v===mine&&mine.p.ko<=0)inView(v,()=>onto(e,()=>{ drawMarks(t); drawMarkRow(e.x,e.y+BOSS.rival.top,t); })); }
@@ -20,7 +21,7 @@ function duelHud(t){ if(g.pvp.relay)return relayHud(t); const m=g.pvp,left=Math.
   text(e.name||'Rival',x0,92,19,'#ffd0c8','left'); if(m.t>PVP.close-1&&m.t<PVP.close+3)text('The walls are closing!',hw/2,150,34,'#ffe9a8'); if(m.net&&m.net.lost)text('Connection lost. Trying again...',hw/2,220,32,'#ff8a7a'); if(m.ready>0)text(Math.ceil(m.ready),hw/2,262,66,'#ffd23f'); }
 
 /* ---------- playing ---------- */
-const myTeam=()=>loadout().team;
+const myTeam=()=>loadout().team.map(q=>q.slice(0,2)); // cores do not count between players
 let duelSet={bot:1}; // what "Again" starts
 function beginMatch(m){ match=m; match.done=0; camF=clamp(g.p.x-vw/2,0,Math.max(0,W-vw)); release(); beat=0; state='play'; CREW.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); last=performance.now(); acc=0; }
 function duelBot(){ duelSet={bot:1}; hangUp(); initAudio(); const ids=Object.keys(HEROES),dps=ids.filter(i=>HEROES[i].role==='DPS'),sup=ids.filter(i=>HEROES[i].role!=='DPS').sort(()=>Math.random()-.5); const T=[dps[Math.random()*dps.length|0],...sup.slice(0,2)].map(i=>[i,HEROES[i].sig]); beginMatch(newMatch([{team:myTeam(),name:save.name||'You'},{team:T,name:'Computer',bot:1}])); }
