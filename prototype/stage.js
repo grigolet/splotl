@@ -88,7 +88,7 @@ function drawStage(t){ const S=g.stage,L=S.L; if(S.locked){ const k=clamp((g.t-S
   if(L.heal&&Math.abs(L.heal-cam-vw/2)<vw){ const x=L.heal,on=!S.healed; if(on)for(const[w,a]of[[74,.16],[44,.22],[16,.4]])alpha(a+.03*Math.sin(t*3),()=>beam(x,-SKY-40,FLOOR,w,'#fff0b8')); alpha(on?1:.45,()=>{ line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),7,INK); line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),3.6,'#ffe08a'); }); if(on)for(let i=0;i<5;i++){ const q=(turn(t)*.35+i/5)%1; alpha(Math.min(1,(1-q)*2),()=>{ const X=x+Math.sin(i*2.4+t)*42,Y=FLOOR-20-q*250; paint1('#c48222',star4(X,Y,19,0,.38)); paint1(i%2?'#ffe08a':'#ffffff',star4(X,Y,14,0,.36)); }); } } }
 // Clock, one diamond per arena, the way on, and the health of the boss
 function stageHud(t){ const S=g.stage,n=S.L.scenes.length; plate(hw/2-60,10,120,58); text(mmss(g.t),hw/2,38,26,'#fff'); for(let i=0;i<n;i++){ const x=hw/2+(i-(n-1)/2)*24,on=i<S.i||S.won; paint1(INK,gem(x,54,7.5)); paint1(on?'#ffd23f':i===S.i&&S.locked?'#c25ee2':'#6d6878',gem(x,54,5)); }
-  bossBar();
+  bossBar(t);
   if(S.phase==='walk'&&S.i&&nobody()&&!S.queue.length&&g.over===null&&g.p.x<S.L.scenes[S.i].lo+100){ const x=hw*.7+(still?0:Math.sin(t*6)*9),y=250; at(x,y,()=>{ shape('#ffc12e',poly(-46,-15,4,-15,4,-36,48,0,4,36,4,15,-46,15),6); }); text('Go',x-8,y-44,40,'#fff'); } }
 
 /* ---------- result ---------- */

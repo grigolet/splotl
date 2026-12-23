@@ -28,7 +28,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawSkillSky(t); drawGround(c,cam,cam+vw); drawDeep(c,cam,cam+vw);
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
-  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e); }); const top=b.y+BOSS[b.id].top;
+  for(const e of g.mobs)onto(e,()=>{ at(e.x,e.y,()=>drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e); }); const top=b.y+BOSS[b.id].top;
   if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t); if(g.c==='over'&&g.goo>.2&&b.id!=='none'){ shape('#1c1b26',rr(b.x-62,top+22,124,12,6),2.5); paint1('#ff9d2e',rr(b.x-60,top+24,Math.max(8,120*g.goo/10),8,4)); }
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t));
   drawSkillBack(t); for(const q of g.rings)drawRing(q);

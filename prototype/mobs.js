@@ -2,7 +2,7 @@
 // Only attacks hurt, never touching. A wind-up is always the state 'tele'; what it means is seen in the world, behind the hero (over):
 // the ground shivers = jump, light is drawn in at head height = crouch, a shadow or a front that presses the air = get away. With hints on, alert() draws lines and words as well.
 const MOBT=.92, LINEY=66, SLIDE=320, DARTV=700; // MOBT: enemies run at .92 of real time (game.js), so real seconds are multiplied by it
-const hintsOn=()=>!!save.hints; // the words and red lines of a first lesson: off unless the options switch them on. Everyone else reads the wind-up itself
+const hintsOn=()=>!!(g&&g.lesson); // the words and red lines: only in the introduction. Everywhere else the wind-up is read, not told
 const cue=(n,a)=>{ if(typeof SFX!=='undefined'&&SFX[n])sfx(n,a); }; // sounds that may not exist yet
 const sec=s=>s*MOBT;
 // Who may attack. At most two wind-ups at once, and a low and a high attack never reach the player within 1.2 s of each other.

@@ -7,7 +7,7 @@ let g=null;
 const gunH=p=>GUNY-26*(p.duck||0), touches=(x,y,r,p=g.p)=>{ const lo=p.y-22+4*(p.low||0),hi=p.y-62+28*(p.low||0); return Math.hypot(x-p.x,y-clamp(y,hi,lo))<r; };
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=13; // RULES: runs from other rules are not comparable
-let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,tune:{},comeback:0,hints:0,ctl:{},lay:0,runs:[]};
+let save={boss:'monolith',core:'echo',team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,tune:{},comeback:0,ctl:{},lay:0,runs:[]};
 try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look,team,guns,core,view,name}=o; save={...save,ctl,mute,auto,vol,look:look==='anime'?'anime':'animepix',...o.round>=11?{team,guns:guns||{},core,view,name}:o.round?{team:[...ADVANCED],view:ADVANCED[0]}:{}}; } else save={...save,...o}; }catch(e){} // older saves keep buttons, options and the team; their records belong to other rules
 save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
 save.round=RULES; if(save.lay!==13){ save.ctl={}; save.lay=13; } // the buttons have new places since round 13

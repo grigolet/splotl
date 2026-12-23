@@ -6,7 +6,7 @@ BOSS.gulp={ x:1300,y:290,near:380,mid:0,top:-158,body:['swoop'],shadow:b=>clamp(
   step(b,dt,{p,sp,side,fly}){ const low=()=>clamp(p.y-46,190,FLOOR-98);
   if(b.state==='idle'){ b.f=side; fly(clamp(p.x-side*390,170,W-170),250+Math.sin(g.t*1.7)*40); if(b.t<=0){ nextMove(b,['gulp','lamps','swoop']); b.eat=0; bossState('tele',(b.next==='lamps'?.5:.95)/sp); } }
   else if(b.state==='tele'){ if(b.next==='swoop'){ if(b.t>.3)fly(b.f>0?150:W-150,low(),2.6); if(b.t<=.32&&!b.lock){ b.lock=1; } b.f=b.x<W/2?1:-1; } else { b.f=side; fly(clamp(p.x-side*300,170,W-170),b.next==='gulp'?low()-20:260); }
-    if(b.t<=0){ b.lock=0; if(b.next==='gulp'){ bossState('gulp',2.3); sfx('inhale'); if(!sim&&!g.tip2&&hintsOn()){ g.tip2=1; g.msg={t:1.8,s:'Shoot him while he inhales!'}; } } else bossState(b.next,b.next==='lamps'?1.2:4); } }
+    if(b.t<=0){ b.lock=0; if(b.next==='gulp'){ bossState('gulp',2.3); sfx('inhale'); } else bossState(b.next,b.next==='lamps'?1.2:4); } }
   else if(b.state==='gulp'){ const mx=b.x+MOUTH[0]*b.f,my=b.y+MOUTH[1],d=dist(mx,my,p.x,p.y-30); b.bit-=dt; if(p.ko<=0&&p.dash<=0&&(p.x-b.x)*b.f>-20&&d<760){ p.x+=Math.sign(mx-p.x)*Math.min(Math.abs(mx-p.x),(185+g.rage*35)*dt*(1.25-d/1000)); if(!p.ground)p.vy+=(my-(p.y-30))*dt*2.2; }
     if(!sim&&Math.random()<.5){ const a=rnd(.9,-.9)+(b.f>0?0:Math.PI),q=rnd(420,200); bit(mx+Math.cos(a)*q,my+Math.sin(a)*q,-Math.cos(a)*q*2.2,-Math.sin(a)*q*2.2-200,'#dff4ff',5,.42); }
     if(d<74&&b.bit<=0&&p.ko<=0){ if(hurt(45,mx-b.f*60)){ b.bit=1; b.squash=.5; sfx('slam'); } }
