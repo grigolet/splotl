@@ -1,7 +1,8 @@
-# build.py [loops|fx]: turns the bought takes into prototype/audio (fx.mp3, voice.mp3, one file per music track, index.json). "loops" cuts the music loops again, "fx" leaves the music as it is.
+# build.py [fx] [voice] [lines] [music] [track...] [loops]: turns the bought takes into prototype/audio (fx.mp3, voice.mp3, lines.mp3, one file per music track, index.json).
+# Without names it builds everything; with names only these parts, the other files stay as they are. "music foundry" builds one track. "loops" cuts the loops out of the takes again.
 import sys,os,json,subprocess,numpy as np,soundfile as sf,imageio_ffmpeg; from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
-from fal import T; from orders import VOICE,ROUND13; import music
+from fal import T; from orders import VOICE,ROUND13,LINES; import music
 RAW=os.environ.get('RAW',T+'audio-raw'); OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../prototype/audio'); Q=44100; os.makedirs(OUT,exist_ok=True)
 FF=imageio_ffmpeg.get_ffmpeg_exe()
 # name: takes to use, loudness (loudest 200 ms, dB, K weighted), longest length in seconds, o: other settings
@@ -22,8 +23,11 @@ USE={
  'toll_low':('0',-15,2.7), 'toll_high':('0',-16,2.0), 'toll_hammer':('0',-14.5,2.2), 'crack_open':('0',-17,1.6),
  'mob_warn':('0 1',-24,.6), 'mob_shot':('b0 b1',-25,.3), 'mob_slide':('0',-24,.7), 'mob_shove':('b0',-22,.6), 'mob_strike':('0',-20,.8), 'mob_die':('0 1',-22,.8), 'gate':('b0',-20,1.6), 'bell':('b1',-19,2.4),
  'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'lose':('n1',-15,4.2), 'beam':('0',-29,9),
+ # round 14: servants of stages 2 to 5, prologue
+ 'mob_lid':('n1 n0',-23,.4), 'mob_burn':('n1 n2',-20.5,1.0), 'mob_dive':('n2 n3',-20.5,.75), 'mob_banner':('n4 n3',-19.5,1.1), 'mob_mortar':('n3 n1',-21,.45), 'mob_shell':('n2 n1',-18.5,.9), 'mob_gallop':('n0',-24.5,9), 'mob_lance':('n5 n0',-19,.85), 'mob_song':('n2',-18.5,1.75), 'mob_orb':('n6 n7',-22,.5),
+ 'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
-FAST='big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
+FAST='pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
     y=lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x); return lfilter([1,-2,1],[1,-1.98916967,.98919160],y)
@@ -76,6 +80,11 @@ def fast(x,k): i=np.arange(0,len(x)-1,k); return np.interp(i,np.arange(len(x)),x
 def carbine(j): # a light automatic carbine: the crack of a shot, higher and shorter than Rhea's rifle, with the click of the bolt
     a,k=(('day.n0',1.24),('carbine.n1',1.12),('day.n0',1.32),('day.n1',1.2))[j]; x=read(f'{RAW}/fx/{a}.mp3'); x=x[int(np.argmax(level(x)>level(x).max()-14)):]; x=fast(x,k); x=sosfilt(butter(2,230,'hp',fs=Q,output='sos'),x)[:int(.2*Q)]; b=read(f'{RAW}/fx/reed.n{j%2}.mp3')[:len(x)-1300]; x=x/abs(x).max(); x[1300:1300+len(b)]+=.3*b/abs(b).max(); return x*np.exp(-np.arange(len(x))/Q/.06)
 def start_hit(): a=read(f'{RAW}/fx/gohit2.n1.mp3'); b=read(f'{RAW}/fx/gohit.n1.mp3'); at=lambda x:x[max(0,int(np.argmax(level(x)>level(x).max()-12))-60):]; a,b=at(a),at(b); n=min(len(a),len(b)); return a[:n]/abs(a).max()+.7*b[:n]/abs(b).max()
+def stride(x): # the clockwork horse: the piece whose end sounds most like its beginning, with 60 ms more that fade out under the next one. Started again after its length (index.loops), it gallops on evenly
+    e=np.log(np.sqrt(avg(x**2,Q//100))[::441]+1e-4); e=e-e.mean(); best=max((np.corrcoef(e[a:a+30],e[a+l:a+l+30])[0,1],-a,l) for a in range(12,40) for l in range(80,len(e)-a-30)); a,l=-best[1]*441,best[2]*441; p=int(.06*Q); y=x[a:a+l+p].copy(); u=np.linspace(0,1,p); y[:p]*=np.sin(u*np.pi/2); y[-p:]*=np.cos(u*np.pi/2); print('gallop: %.2f s, match %.2f'%(l/Q,best[0])); return y,l/Q
+SAID={'rhea_1':'n1','rhea_2':'n1','rhea_3':'n2','oren_1':'n3','oren_2':'n0','tali_1':'n0','tali_2':'n3','rhea_5':'n1','rhea_6':'n2'} # prologue lines: the take. All were understood word for word; chosen by clearness, brightness and pace
+def spoken(x,target): # like voice(), but nobody shouts here: pauses stay (at most .28 s), no edge
+    x=sosfilt(butter(2,110,'hp',fs=Q,output='sos'),np.concatenate([np.zeros(600),x,np.zeros(600)])); x=x/abs(x).max(); x=squeeze(x,-34,.28); x=x+.35*sosfiltfilt(butter(1,[1500,5500],'bp',fs=Q,output='sos'),x); e=np.sqrt(np.maximum(0,avg(x**2,1764))); x*=(e/(e.max()+1e-9)+.05)**-.25; return shape(x,target,4.5,-32,-38,.01)
 def mp3(x,name,rate,ch):
     tmp=f'{RAW}/{name}.wav'; sf.write(tmp,x,Q,subtype='FLOAT'); subprocess.run([FF,'-v','error','-y','-i',tmp,'-ac',str(ch),'-c:a','libmp3lame','-b:a',f'{rate}k','-map_metadata','-1',f'{OUT}/{name}.mp3'],check=True); os.remove(tmp)
 MARK=.1 # every sprite starts with a click at .1 s. Browsers shift mp3 files by different amounts; sound.js finds the click and corrects it
@@ -84,18 +93,29 @@ def sprite(clips,name,rate):
     for k,x in clips: ix.setdefault(k,[]).append([round(at,4),round(len(x)/Q,4)]); n=int(np.ceil((len(x)/Q+.06)*100)/100*Q); L.append(np.concatenate([x,np.zeros(n-len(x))])); at+=n/Q
     mp3(np.concatenate(L),name,rate,1); print(name,'%.1f s'%at,len(clips),'clips'); return ix
 def main():
-    index={'mark':MARK,'fx':{},'voice':{},'music':{}}; clips=[]
+    parts=[p for p in('fx','voice','lines','music') if p in sys.argv] or ['fx','voice','lines','music']; only=[n for n in music.CUT if n in sys.argv]; f=OUT+'/index.json'; index=json.load(open(f)) if os.path.exists(f) else {}; index['mark']=MARK
+    if 'fx' in parts: effects(index)
+    if 'voice' in parts: voices(index)
+    if 'lines' in parts: index['lines']={k:c[0] for k,c in sprite([(n,spoken(read(f'{RAW}/line/{n}.{t}.mp3'),-13.5 if n=='rhea_2' else -14.5 if n=='rhea_5' else -15.5)) for n,t in SAID.items()],'lines',80).items()}
+    if 'music' in parts: [track(index,n) for n in only or music.CUT]
+    json.dump(index,open(f,'w'),separators=(',',':')); print('total %.2f MB'%(sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))/1e6))
+def effects(index):
+    clips=[]
     for n,(takes,target,long) in USE.items():
         for t in takes.split():
             t,*under=t.split('&'); x=carbine(int(t[1])) if t[0]=='R' else start_hit() if t=='G' else read(f'{RAW}/fx/{n}.{t}.mp3') # 'b1&0': take 0 lies softly under take b1
             for u in under: y=read(f'{RAW}/fx/{u if "." in u else n+"."+u}.mp3'); i=int(np.argmax(level(x)>level(x).max()-6)) if '.' in u else 0; y=y[int(np.argmax(level(y)>level(y).max()-20)):] if i else y; k=min(len(x)-i,len(y)); x=x/abs(x).max(); x[i:i+k]+=.5*y[:k]/abs(y).max()
+            if n=='toll': x=fast(x,.68) # bigger, deeper and longer
             x=small(x)
+            if n=='mob_gallop': x,l=stride(x); index['loops']={n:round(l,4)}; clips.append((n,x*10**((target-loud(x))/20))); continue
             if n=='beam': # a loop of 4 s with a bit of itself before and after, so any cut of that length fits
                 s,l,f=int(.75*Q),int(3.6*Q),int(.7*Q); y=x[s:s+l].copy(); u=np.linspace(0,1,f); y[-f:]=y[-f:]*np.cos(u*np.pi/2)+x[s-f+0 if s>=f else 0:][:f]*np.sin(u*np.pi/2) if s>=f else y[-f:]
                 if s<f: raise SystemExit('beam: start too early')
                 e=np.sqrt(avg(np.tile(y**2,3),Q//4))[l:2*l]; y*=np.clip(np.median(e)/e,.5,2); y*=10**((target-loud(y))/20); p=int(.15*Q); clips.append((n,np.concatenate([y[-p:],y,y[:p]]))); index['beam']=[.15,l/Q]; continue
             clips.append((n,shape(x,target,long,-16 if n in FAST else -34)))
-    index['fx']=sprite(clips,'fx',96); v=[]
+    index['fx']=sprite(clips,'fx',96)
+def voices(index):
+    v=[]
     for h,(_,_,W) in VOICE.items():
         for w,L in W.items():
             for j,line in enumerate(L):
@@ -103,11 +123,13 @@ def main():
     for w,T_ in CALLS.items():
         for t in T_.split(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call.{w}.n{t}.mp3'),'call.'+w)))
     index['voice']=sprite(v,'voice',80)
-    for n in music.CUT:
-        if 'fx' in sys.argv: index['music']=json.load(open(OUT+'/index.json'))['music']; break
-        if 'loops' in sys.argv or not os.path.exists(f'{RAW}/loops/{n}.npy'): music.cut(n)
-        y=np.load(f'{RAW}/loops/{n}.npy').astype(float); y=music.harder(y,music.CUT[n][2]*4) if n=='rage' else y; y=music.phone(y,LOWS[n]); m=y.mean(1); rms=-.691+10*np.log10((kfilter(y[:,0])**2).mean()+(kfilter(y[:,1])**2).mean()); y*=10**((MUS[n]-rms)/20); y=np.stack([limit(y[:,0],.8),limit(y[:,1],.8)],1); p=int(.25*Q)
-        mp3(np.concatenate([y[-p:],y,y[:p]]),n,112,2); index['music'][n]={'pre':.25,'len':len(y)/Q,'beat':60/BPM[n]}
-    json.dump(index,open(OUT+'/index.json','w'),separators=(',',':')); print('total %.2f MB'%(sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))/1e6))
-LOWS={'menu':.5,'fight':.7,'rage':.75,'stage':.6}; MUS={'menu':-18,'fight':-15.5,'rage':-13.8,'stage':-16.5}; BPM={n:c[1] for n,c in music.CUT.items()}
+def track(index,n):
+    if 'loops' in sys.argv or not os.path.exists(f'{RAW}/loops/{n}.npy'): music.cut(n)
+    y=np.load(f'{RAW}/loops/{n}.npy').astype(float); bars=music.CUT[n][2]; y=music.harder(y,bars*4) if n=='rage' else music.forge(y,bars*4) if n=='foundry' else y; first=np.load(f'{RAW}/loops/{n}.intro.npy').astype(float) if n in music.INTRO else np.zeros((0,2))
+    if n in music.SLOW: k=music.SLOW[n]; N=int(round(len(y)/k)); z=np.concatenate([y,y[:9]]); y=np.stack([np.interp(np.arange(N)*len(y)/N,np.arange(len(z)),z[:,c]) for c in(0,1)],1)
+    if len(first): first=music.phone(np.concatenate([first,y]),LOWS[n])[:len(first)]
+    y=music.phone(y,LOWS[n]); rms=-.691+10*np.log10((kfilter(y[:,0])**2).mean()+(kfilter(y[:,1])**2).mean()); g=10**((MUS[n]-rms)/20); lim=lambda y:np.stack([limit(y[:,0],.8),limit(y[:,1],.8)],1); y=lim(y*g); first=lim(first*g) if len(first) else first; p=int(.25*Q)
+    mp3(np.concatenate([np.zeros((p,2)) if len(first) else y[-p:],first,y,y[:p]]),n,112,2); index['music'][n]={'pre':.25,'len':len(y)/Q,'beat':len(y)/Q/bars/4 if n in ROUND14 else 60/music.CUT[n][1]}
+    if len(first): index['music'][n]['intro']=len(first)/Q
+ROUND14='causeway foundry ramparts prologue gate'.split(); LOWS={'menu':.5,'fight':.7,'rage':.75,'stage':.6,'causeway':.6,'foundry':.7,'ramparts':.65,'prologue':.6,'gate':.65}; MUS={'menu':-18,'fight':-15.5,'rage':-13.8,'stage':-16.5,'causeway':-16.5,'foundry':-15.8,'ramparts':-16.2,'prologue':-17.5,'gate':-16.2}
 main()

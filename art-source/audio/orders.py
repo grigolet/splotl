@@ -191,3 +191,55 @@ NEW={
  'sting_clear':['Short stage clear jingle of a modern action game, funky electric guitar riff with slap bass and breakbeat drums, bright synth hook, ends on one tight happy final chord, instrumental',3.8,4],
 }
 STYLE.update({n:1 for n in('count','gohit','gohit2','start','win','lose','sting_clear')})
+# Round 14: the prologue and the servants of stages 2 to 5. Files .n0 and up as well.
+_M=' Loud, close, clear on a phone speaker'
+STAGES={
+ 'mob_lid':['Heavy cast iron lid popping open on its hinge, one short bright metallic clank with a tiny puff of steam.'+_M,.6,4],
+ 'mob_burn':['Glowing hot coal thrown onto stone, one crunchy thud, instantly bursting into flames with a fiery hiss and crackle.'+_M,1.2,4],
+ 'mob_dive':['Mechanical iron bird diving down fast, rushing metal wing blades slicing the air, falling whistling whoosh.'+_M,1.0,4],
+ 'mob_banner':['Large heavy cloth banner snapping open in the wind, one sharp fabric flap followed at once by one small bright gong strike.'+_M,1.6,4],
+ 'mob_mortar':['Hollow metal tube mortar launching a shell, one short coughing metallic thoomp.'+_M,.7,4],
+ 'mob_shell':['Mortar shell landing and exploding on stone, one punchy compact blast with scattering gravel and metal bits.'+_M,1.2,4],
+ 'mob_gallop':['Clockwork iron horse galloping at full speed on stone, fast even rhythm of metal hooves with ticking gears, steady, constant loudness.'+_M,2.0,4],
+ 'mob_lance':['Armoured knight lance charge, fast rushing metal whoosh rising to a sharp piercing steel ring.'+_M,1.1,4],
+ 'mob_song':['Ghostly female soprano behind a porcelain mask holding one single threatening tone, eerie, hollow, cold, slowly swelling, solo voice, no words.'+_M,1.8,4],
+ 'mob_orb':['Magic glass orb bursting, one bright airy pop with glittering splinters.'+_M,.7,4],
+ 'pistol':['Single gunshot from a small light training pistol, short dry snappy pop, close microphone, almost no echo, real firearm recording',.5,6],
+ 'pickup':['Picking up a rifle, quick metal and leather grab followed by one crisp weapon ready click.'+_M,.8,4],
+ 'learn':['Soft bright success chime, two quick rising glass bell notes with a gentle sparkle, warm and friendly, short',1.2,4],
+ 'toll':['One gigantic ancient bronze cathedral bell struck once, slow, majestic, rich bright overtones, very long ringing decay.'+_M,5.0,4],
+ 'chain_snap':['Huge iron chain snapping under tension, violent metal crack, links whipping and rattling, then a bronze bell tearing loose with a groaning clang.'+_M,2.2,4],
+}
+NEW.update(STAGES); STYLE.update({n:1 for n in('mob_song','learn','toll')})
+# Prologue: spoken, by the same voices. id: [hero, stability, line]. Files raw/line/<id>.n0.mp3 and up. They lie in their own file, lines.mp3, which is loaded only for the prologue.
+LINES={
+ 'rhea_1':['rhea',.3,"[quietly, stunned] The ninth bell... it's walking away."],
+ 'rhea_2':['rhea',.2,'[shouting after someone, outraged] That is our bell. Hey! Come back here!'],
+ 'rhea_3':['rhea',.3,'[confident, grinning] Daybreak. Now we are talking.'],
+ 'oren_1':['oren',.4,'[warm, gruff] You break things, I fix things. Call me in.'],
+ 'oren_2':['oren',.4,'[warm, gruff] The glass stays. Back to you!'],
+ 'tali_1':['tali',.5,'[caring, calm] You are hurt. Let me take over for a moment.'],
+ 'tali_2':['tali',.5,'[encouraging, calm] Now all three of us, one after the other.'],
+ 'rhea_5':['rhea',.3,'[determined, energetic] There it is. All together!'],
+ 'rhea_6':['rhea',.3,'[relieved, then serious] One bell down. The others are still ringing.'],
+}
+# Music of the prologue and of stages 2 to 5: the same drums and guitars, each with its own colour. .n0 and up.
+_C=' Instrumental only: no singing, no lyrics, no spoken words, no rap. Modern, dry, loud and punchy studio mix that stays clear on a small phone speaker: strong mids, snappy snare, bass with audible growl. Starts immediately at full energy, no intro, no breakdown, no fade, no ending: constant energy from the first to the last second so it can be looped.'
+MUSIC.update({
+ 'causeway':'Running stage theme for an action video game, a lantern market on a high bridge at sunset: drum and bass with metal guitars and medieval market colour. Exactly 150 BPM, 4/4, strict steady tempo from start to finish, A harmonic minor. Fast tight breakbeat with snare on two and four, layered with driving hand percussion (darbuka, frame drum, finger cymbals), palm-muted distorted guitars, growling electric bass. A nimble plucked oud riff and a buzzing hurdy-gurdy melody trade the catchy lead hook. Warm, driving, daring, on the run.'+_C,
+ 'foundry':'Hard stage theme for an action video game, a royal iron foundry with roaring furnaces: heavy industrial drum and bass metal. Exactly 166 BPM, 4/4, strict steady tempo from start to finish, D minor. Pounding breakbeat with hard snare on two and four, rhythmic anvil strikes and clanking metal percussion as part of the beat, very low down-tuned chugging distorted guitars, grinding distorted synth bass, dark low male choir humming long wordless notes and low brass far behind. Brutal, hot, merciless, machine-like.'+_C,
+ 'ramparts':'Stage theme for an action video game, castle walls on a moonlit night under fire: tense orchestral drum and bass metal. Exactly 160 BPM, 4/4, strict steady tempo from start to finish, B minor. Fast rolling breakbeat with snare on two and four, relentless sixteenth-note staccato strings ostinato, bold french horn melody, tight palm-muted distorted electric guitars, growling bass, short bright harpsichord accents. Cold, urgent, heroic, breathless.'+_C,
+ 'prologue':'Opening theme of an action video game, the first morning in a harbour town: hopeful light breakbeat rock with bells. Exactly 118 BPM, 4/4, strict steady tempo from start to finish, G major. The first eight bars are sparse: only soft tubular bells and a plucked lute melody over a quiet hand drum. Then light crisp breakbeat drums, warm electric bass, clean and slightly crunchy electric guitars and gentle strings join and stay with even energy to the end. Bright, curious, brave, hopeful. Instrumental only: no singing, no lyrics, no choir. Dry clear studio mix that stays clear on a small phone speaker. No breakdown, no fade, no ending, so the later part can be looped.',
+ 'gate':'Stage theme for an action video game, an ancient sea gate below a castle on a violet night just before the final boss: dark ominous half-time drum and bass metal. Exactly 140 BPM, 4/4, strict steady tempo from start to finish, C sharp minor. Heavy half-time breakbeat with big snare on beat three, deep growling reese bass, slow crushing distorted guitar riffs, uneasy tremolo strings, distant dark bell strokes on the first beat of a phrase, cold glassy synth arpeggio. Brooding, huge, threatening, marching forward.'+_C,
+})
+MUSIC['foundry2']='Heavy industrial metal and drum and bass stage theme for an action video game: a giant iron forge full of fire. Exactly 164 BPM, 4/4, strict steady tempo from start to finish, D minor. In the foreground all the time: loud ringing blacksmith anvil hits on every second beat and clanking chains and hammers as percussion. Pounding breakbeat with double kick, down-tuned chugging distorted guitars, grinding distorted synth bass, deep monastic male choir holding dark wordless chords, low brass stabs. Brutal, hot, merciless, slow riffs over fast drums.'+_C # the first wording gave neither anvils nor choir
+NEW.update({ # second wordings
+ 'mob_banner':['Flag snapping loudly in a gust of wind, crisp cloth flap and flutter, then one small bright brass gong hit, close, no rumble.',1.4,8],
+ 'mob_lance':['Sword and armour rushing past at high speed, sharp metallic whoosh ending in a bright ringing blade scrape.'+_M,1.0,8],
+ 'pistol':['One loud bang from a toy-sized cap pistol, sharp crisp crack, bright, very short, close microphone, outdoor',.5,10],
+ 'mob_orb':['Glass ball shattering with a magical pop and sparkling splinters, loud, bright, one burst.'+_M,.7,8],
+ 'monks':['Low male monastic choir singing one single long unison note on oh, dark, steady, powerful basses and baritones, no melody, no words, stone hall',9.0,5], # so does this, tuned to the key
+ 'anvil':['Blacksmith hammer striking a large anvil once, loud bright ringing metal clang, dry, close',1.0,4], # laid over the music of the foundry
+})
+STYLE['monks']=1
+STAGES.update({n:NEW[n] for n in('monks','mob_banner','mob_lance','pistol','mob_orb','anvil')})
