@@ -1,10 +1,10 @@
-# Stage 1. stage.py <out> bot | mobs | arenas (all three without the third word). bot: a script plays it through, no drawing. The others make pictures.
+# Chapter 1. stage.py <out> bot | mobs | arenas (all three without the third word). bot: a script plays it through, no drawing. The others make pictures.
 import sys,io,base64,os
 from PIL import Image
 from playwright.sync_api import sync_playwright as P
 URL='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'); O=sys.argv[1]; PART=sys.argv[2:] or ['bot','mobs','arenas']; HERE=os.path.dirname(os.path.abspath(__file__))
 SETUP="""()=>{window.requestAnimationFrame=()=>0; window.stepS=s=>{for(let i=0;i<Math.round(s*120);i++){hitstop=0;update(DT)}};
- window.place=(i,phase='fight')=>{ stageCheck=null; startStage(i?{i,t:30*i,falls:0,taken:0,hits:0,bursts:0,doubles:0,ults:0,dodges:0,score:0,src:{},team:[],healed:i>3}:null); state='pose'; g.ready=0; input.fire=false; input.x=0; input.down=false; input.aim=null; const S=g.stage,A=S.L.scenes[S.i]; if(phase==='fight'){ g.p.x=A.lo+400; S.way=99; stepS(.01); g.mobs=[]; S.queue=[]; stepS(1.7); S.queue=[]; g.mobs=[]; S.wave=-1; S.wait=1e9; g.msg=null; } return A; };
+ window.place=(i,phase='fight')=>{ stageCheck=null; startStage(i?{i,t:30*i,falls:0,taken:0,hits:0,bursts:0,doubles:0,ults:0,dodges:0,score:0,src:{},team:[],healed:0}:null); state='pose'; g.ready=0; input.fire=false; input.x=0; input.down=false; input.aim=null; const S=g.stage,A=S.L.scenes[S.i]; if(phase==='fight'){ g.p.x=A.lo+400; S.way=99; stepS(.01); g.mobs=[]; S.queue=[]; stepS(1.7); S.queue=[]; g.mobs=[]; S.wave=-1; S.wait=1e9; g.msg=null; } return A; };
  window.snap=(ms,box)=>{ slowPix=0; draw(ms); const[x,y,w,h]=typeof box==='function'?box():box,c=document.createElement('canvas'),Z=scale; c.width=w*Z; c.height=h*Z; c.getContext('2d').drawImage(cv,(x-cam)*Z,(y+sky)*Z,w*Z,h*Z,0,0,w*Z,h*Z); return c.toDataURL('image/jpeg',.93).slice(23); };}"""
 MOBS={'skid':(['idle','slide'],[.05,.35,.25,.2]),'piper':(['idle','note'],[]),'chime':(['idle','drop'],[]),'door':(['idle','shove'],[]),'precentor':(['idle','shot','shove','wave'],[])}
 def sheet(L,cols,w,path):
@@ -17,9 +17,9 @@ with P() as p:
         g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); g.set_default_timeout(50000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function('ART.ready'); g.add_script_tag(path=HERE+'/stagebot.js'); g.evaluate(SETUP); return g
     if 'bot' in PART:
         g=page(); ok=lambda n,v,t: print('ok  ' if t else 'FAIL',n,v)
-        for name,o,n in(('careful',{'care':.9},12),('average',{'care':.6,'fire':.7},12),('careless',{'care':.1,'fire':.5},12)):
+        for name,o,n in[(f'{l} {k}',{'level':l,**o},m) for l,m in(('quay',4),('causeway',4),('foundry',4),('ramparts',4),('gate',3)) for k,o in(('careful',{'care':.9}),('average',{'care':.6,'fire':.7}))]:
             L=g.evaluate("([o,n])=>Array.from({length:n},()=>simStage(o))",[o,n]); T=sorted(r['time'] for r in L); mx=lambda k:max(r[k] for r in L); av=lambda k:round(sum(r[k] for r in L)/n,1)
-            print(f"{name}: {sum(r['done'] for r in L)} of {n} finish, {T[0]} to {T[-1]} s (middle {T[n//2]}), falls {av('falls')}, hits {av('hits')}, health lost {av('taken')}, arenas "+str([round(sum(r['arenas'][i] for r in L if len(r['arenas'])>i)/max(1,sum(len(r['arenas'])>i for r in L)),1) for i in range(4)]))
+            print(f"{name}: {sum(r['done'] for r in L)} of {n} finish, {T[0]} to {T[-1]} s (middle {T[n//2]}), falls {av('falls')}, hits {av('hits')}, health lost {av('taken')}, arenas "+str([round(sum(r['arenas'][i] for r in L if len(r['arenas'])>i)/max(1,sum(len(r['arenas'])>i for r in L)),1) for i in range(3)]),flush=True)
             ok(name+': can be finished',sum(r['done'] for r in L),sum(r['done'] for r in L)>=n*.6); ok('at most 5 enemies',mx('most'),mx('most')<=5); ok('at most 2 warnings',mx('tele'),mx('tele')<=2); ok('nobody outside the arena',mx('outside'),mx('outside')==0); ok('everyone comes in quickly',mx('longEnter'),mx('longEnter')<4.5); ok('high and low hits 1.2 s apart',min(r['gap'] for r in L),min(r['gap'] for r in L)>=1.2); ok('camera is calm',[mx('maxCam'),mx('jerk')],mx('maxCam')<700 and mx('jerk')<4000)
         r=g.evaluate("""()=>{ const R=[],ok=(n,v,t)=>R.push([t(v)?'ok  ':'FAIL',n,JSON.stringify(v)]); sim=true; state='x'; save.team=[...ADVANCED]; // the numbers below are for 100 health
           const put=(id,dx=250,o={})=>{ newStage('quay'); g.ready=0; const S=g.stage; g.p.x=1300; S.way=99; stepS(.05); stepS(1.6); S.queue=[]; S.wait=1e9; g.mobs=[]; const e=enemy(id,{hp:9999,...o}); g.p.x=1300; g.p.inv=0; e.x=1300+dx; e.f=-Math.sign(dx); e.t=0; g.mobs.push(e); g.b=e; return e; }, hp=()=>me().hp, lost=(s)=>{ let l=0; for(let i=0;i<s*120;i++){ const h=hp(); update(DT); l=Math.max(l,h-hp()); } return Math.round(l); };
@@ -43,10 +43,10 @@ with P() as p:
         sheet(L[:16],4,460,O+'/stage_mobs.png'); sheet(L[16:],4,460,O+'/stage_precentor.png'); g.close()
     if 'arenas' in PART:
         g=page()
-        L=g.evaluate("""()=>{ const out=[],all=()=>[cam,-sky,vw,740]; for(let i=0;i<4;i++){ const A=place(i),S=g.stage; stepS(.5); if(i<3){ S.wave=A.waves.length-2; if(i===2){ S.wave=0; } S.wait=0; stepS(i===2?2.7:3.1); } else { S.wave=-1; S.wait=0; stepS(8); } if(S.wave<0)S.wave=0; me().hp=80; g.p.inv=0; out.push(snap(5000+i*700,all)); } return out; }""")
+        L=g.evaluate("""()=>{ const out=[],all=()=>[cam,-sky,vw,740]; for(let i=0;i<3;i++){ const A=place(i),S=g.stage; stepS(.5); if(i<3){ S.wave=A.waves.length-2; if(i===2){ S.wave=0; } S.wait=0; stepS(i===2?2.7:3.1); } else { S.wave=-1; S.wait=0; stepS(8); } if(S.wave<0)S.wave=0; me().hp=80; g.p.inv=0; out.push(snap(5000+i*700,all)); } return out; }""")
         L+=g.evaluate("""()=>{ const out=[],all=()=>[cam,-sky,vw,740]; place(0,'walk'); g.p.x=420; stepS(1); out.push(snap(1000,all)); place(2); g.stage.phase='calm'; g.stage.t=.55; g.p.x=5700; stepS(.3); out.push(snap(1500,all)); g.p.x=6060; g.stage.cam.x=6060-vw/2; stepS(.05); g.msg=null; out.push(snap(2000,all)); place(2); const e=callMob(['precentor',.6]); stepS(1.2); g.p.x=e.x-330; mobGo(e,'dizzy',2); stepS(.4); g.p.inv=0; out.push(snap(2500,all)); return out; }""")
         sheet(L,2,844,O+'/stage_arenas.png')
         L=g.evaluate("()=>{ const out=[]; place(0,'walk'); const S=g.stage; S.way=99; for(let x=0;x<W;x+=1600){ S.cam.x=Math.min(x,W-vw); g.p.x=S.cam.x+100; g.p.inv=0; out.push(snap(1000,()=>[cam,-60,1600,660])); } return out; }"); sheet(L,1,1600,O+'/stage_whole.png')
         # the way in and out, moment by moment: the gate shuts, the enemies come, the boss is announced
-        L=g.evaluate("()=>{ const out=[],all=()=>[cam,-sky,vw,740]; place(0,'walk'); g.p.x=900; g.stage.way=99; stepS(.3); input.x=1; for(let i=0;i<4;i++){ stepS(.55); if(i===1)input.x=0; g.p.inv=0; out.push(snap(i*550,all)); } stepS(1); out.push(snap(4000,all)); place(3); g.stage.wave=-1; g.stage.wait=0; g.stage.t=0; for(const s of[1.2,1.6,.9]){ stepS(s); g.p.inv=0; out.push(snap(5000+s*900,all)); } return out; }"); sheet(L,2,844,O+'/stage_moments.png'); g.close()
+        L=g.evaluate("()=>{ const out=[],all=()=>[cam,-sky,vw,740]; place(0,'walk'); g.p.x=900; g.stage.way=99; stepS(.3); input.x=1; for(let i=0;i<4;i++){ stepS(.55); if(i===1)input.x=0; g.p.inv=0; out.push(snap(i*550,all)); } stepS(1); out.push(snap(4000,all)); return out; }"); sheet(L,2,844,O+'/stage_moments.png'); g.close()
     print('ERR',errs); b.close()

@@ -290,6 +290,14 @@ You asked to improve what exists before adding more.
 - **Sound.** New in this round, replacing the takes described under round 12: drum and bass with metal guitars (fight and rage 172 BPM, stage 145, menu 105), rifle shots for Daybreak and Reed, new shouted voices, an announcer. Details: `art-source/audio/README.md`. Nobody has listened to it yet.
 - **Count in and out.** Three, two, one, go; at the end a word, bars and a short piece of music.
 
+## Round 14: an introduction, a chapter, and no more advice
+
+- **Nobody is told how to play any more.** All advice left the texts (heroes, weapons, bosses, guide, tuning, training dummy). Texts state quantities, distances are in metres (50 units = 1 m, a hero is about 1.75 m tall). The one place that explains is the introduction.
+- **Boss bar** 30% narrower and half as high; the marks of the boss stand below it instead of on the boss. A tap on a mark or on one of the squares at the bottom says what it is (`explain` in hud.js). Jump, faces, sound and pause are smaller. Measured against the reference game: its heroes are about 15% of the screen high, ours 13%.
+- **Introduction "The Ninth Toll"** (`school.js`): 13 s of scene, then 19 steps in a table `STEPS`, one new thing each, until the Ninth Bell. Every step has words, a pulsing button and a condition for "learned". `checks/school.py` plays it with a pupil who only follows the pulse.
+- **Chapter 1** (`LEVELSRC` in stage.js): five stages, own places (`places.js`), own music, four new servants and two new elites (`mobs2.js`). The third is the hard one, the fifth is the Monolith.
+- **Council:** `docs/council/round14/`. The new cores are only a proposal.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
