@@ -21,7 +21,7 @@ BOSS.bell={ x:1300,y:FLOOR,near:300,mid:-205,top:-425,big:1,body:[],shadow:()=>1
       const nx=BELL_ORDER[(BELL_ORDER.indexOf(w)+1)%3];
       if(b.t<=0&&b.x>g.lo+140&&b.x<g.hi-140&&(nx==='low'||bellPassed(b))&&bellMay(b,nx,q)){ b.seen=g.hits; b.lock=p.x; b.arm=side; mobWind(b,nx,BELL_WARN[nx]/q); if(!SFX.mob_warn)sfx('tele'); } }
     else if(st==='tele'){ if(b.t<=0){ if(w==='low'){ b.two=red; go('low',red?1.4:.4); bellRing(b); } else if(w==='high'){ go('high',.6); sfx('toll_high'); }
-        else { go('dizzy',BELL_OPEN); shake(16); sfx('toll_hammer'); sfx('crack_open'); sim||bellHammerFx(b); if(p.ko<=0&&Math.abs(p.x-b.lock)<BELL_COL)hurt(24,b.lock); } } }
+        else { go('dizzy',BELL_OPEN); shake(16); sfx('toll_hammer'); sfx('crack_open'); sim||bellHammerFx(b); if(p.ko<=0&&Math.abs(p.x-b.lock)<BELL_COL)hurt(24,b.lock,1); } } }
     else if(st==='low'){ const was=b.k; b.k+=dt/MOBT; if(b.two&&was<1&&b.k>=1)bellRing(b); if(b.t<=0)go('idle',red?.2:BELL_PAUSE); }
     else if(st==='high'){ if(p.ko<=0&&touches(p.x,b.y-BELL_BEAM,BELL_HALF+2))hurt(20,b.x); if(p.low)b.k=1; if(b.t<=0){ if(!sim&&b.k&&g.hits===b.seen&&!save.bell){ save.bell=1; store(); } sim||bellBeamEnd(b); go('idle',BELL_PAUSE); } } // save.bell: has crouched under it once, needs no hint any more
     else if(b.t<=0)go('idle',BELL_PAUSE); },

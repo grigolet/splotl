@@ -33,7 +33,7 @@ BOSS.monolith={ x:1300,y:290,near:400,mid:0,top:-232,body:[],shadow:b=>b.state==
     for(const h of H){ h.t-=dt; const to=(x,y,k)=>{ const m=Math.min(1,dt*k); h.x+=(x-h.x)*m; h.y+=(y-h.y)*m; }, out=st!=='slam', f=b.f;
       if(h.s==='track'){ to(clamp(p.x+p.vx*.38,60,W-60),92,9); if(out)h.s='back'; else if(h.t<=0){ h.s='hang'; h.t=.3/sp; sfx('tele'); } }
       else if(h.s==='hang'){ h.y-=dt*60; if(out)h.s='back'; else if(h.t<=0)h.s='drop'; }
-      else if(h.s==='drop'){ h.y+=1950*dt; if(p.ko<=0&&touches(h.x,h.y+16,72))hurt(42,h.x); if(h.y>=FISTY){ h.y=FISTY; h.s='stuck'; h.t=.6/sp; shake(13); sfx('fist'); sim||fxImpact(h.x,86,monoC(b),1.7); for(const q of[-1,1])foe({k:'wave',ground:1,x:h.x+q*60,y:FLOOR,vx:q*470*sp,vy:0,r:22}); } }
+      else if(h.s==='drop'){ h.y+=1950*dt; if(p.ko<=0&&touches(h.x,h.y+16,72))hurt(42,h.x,1); if(h.y>=FISTY){ h.y=FISTY; h.s='stuck'; h.t=.6/sp; shake(13); sfx('fist'); sim||fxImpact(h.x,86,monoC(b),1.7); for(const q of[-1,1])foe({k:'wave',ground:1,x:h.x+q*60,y:FLOOR,vx:q*470*sp,vy:0,r:22}); } }
       else if(h.s==='stuck'){ if(h.t<=-.35||h.t<=0&&(out||b.k>=2+g.rage))h.s='back'; }
       else { const w=b.next,q=st==='storm'?[h.k*62,0]:st==='dizzy'?[h.k*205,-40]:h.k<0&&(st==='beam'||st==='tele'&&w==='beam')?[-f*112,-SLAB+20]:st==='tele'&&w==='slam'?[h.k*130,-130]:st==='shards'||st==='tele'&&w==='shards'?(h.k>0?[f*168,-70]:[Math.cos(b.guard)*98,Math.sin(b.guard)*98]):h.k>0?[Math.cos(b.guard)*98,Math.sin(b.guard)*98]:[-f*128,64];
         to(b.x+q[0],b.y+q[1],h.s==='back'?7:12); if(h.s==='back'&&dist(h.x,h.y,b.x+q[0],b.y+q[1])<34)h.s='home'; } } },

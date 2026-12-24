@@ -2,7 +2,8 @@
 // Where the ground lies on the screen: on a phone at 71% of the height, so both thumbs have their place below it. Elsewhere lower.
 const FLOORAT={touch:.71,keys:.8}, thumbs=()=>typeof touch==='undefined'?matchMedia('(pointer:coarse)').matches:touch.on;
 const cv=$('c'), cx=cv.getContext('2d'), VIEW=1720, VIEWH=850, SKY=140, BW=2145, BH=H+SKY; let px=0, vw=1600, scale=1, cam=0, camF=0, css=1, wcss=1, sky=100, hw=1385, hh=H, lowest=H, camY=0;
-function resize(){ const d=Math.min(2,devicePixelRatio||1), w=innerWidth,h=innerHeight,tall=w/h<1.1; cv.width=w*d; cv.height=h*d; css=tall?Math.max(w/1000,h/1900):Math.min(h/H,w/1385); hw=w/css; hh=h/css; wcss=tall?css:Math.min(h/VIEWH,w/VIEW); if(LK.pixel){ const s0=wcss*d; px=Math.max(1,Math.round(LK.pixel*s0))/s0; } else px=0; scale=wcss*d; vw=w/wcss; const vh=h/wcss; sky=tall?clamp((vh-H)*.4,0,SKY):clamp(vh*FLOORAT[thumbs()?'touch':'keys']-FLOOR,0,SKY); lowest=vh-sky; seenBy=thumbs(); setLook(save.look,true); }
+// The pixels are the same everywhere: one covers LK.pixel units of the world on every screen. The picture is drawn small, enlarged by a whole number, and the browser fits that canvas to the screen.
+function resize(){ const d=Math.min(3,devicePixelRatio||1), w=innerWidth,h=innerHeight,tall=w/h<1.1; css=tall?Math.max(w/1000,h/1900):Math.min(h/H,w/1385); hw=w/css; hh=h/css; wcss=tall?css:Math.min(h/VIEWH,w/VIEW); if(LK.pixel){ px=LK.pixel; scale=clamp(Math.ceil(px*wcss*d-.25),1,4)/px; } else { px=0; scale=wcss*Math.min(2,d); } cv.width=Math.round(w/wcss*scale); cv.height=Math.round(h/wcss*scale); vw=w/wcss; const vh=h/wcss; sky=tall?clamp((vh-H)*.4,0,SKY):clamp(vh*FLOORAT[thumbs()?'touch':'keys']-FLOOR,0,SKY); lowest=vh-sky; seenBy=thumbs(); setLook(save.look,true); }
 let low=null, hudLow=null, seenBy=null;
 // The browser reset the graphics chip: every canvas on it is empty now, also those kept from earlier. Painted pictures live in ordinary memory (keep in cutout.js); all that was made from them is thrown away here and drawn again.
 const CHIP={n:0,at:-1e4}; function graphicsLost(){ const now=performance.now(); if(now-CHIP.at<250)return; CHIP.at=now; CHIP.n++; low=hudLow=null; tiles.length=0; for(const n in sized)delete sized[n];
@@ -31,15 +32,15 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   if(g.stage)camF=stageCam(); else { if(eye.g!==g.b0||state==='menu'){ eye.g=g.b0; const[a,z]=camBox(0,W); eye.x=clamp(p.x-vw/2,a,z); eye.v=0; } // upright phones see little: there the camera leans towards the enemy
     camGo(eye,0,W,dtc,vw<W*.7&&!g.pvp?p.x*.62+b.x*.38:p.x); camF=eye.x; } cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
   camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
-  if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; c.imageSmoothingEnabled=false; }
+  if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky+camY);
-  const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; { const Z=px?null:closer(),z=Z?Z.z:1; c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
-  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw);
+  const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; const Z=closer(),z=Z?Z.z:1; if(px)c.imageSmoothingEnabled=z>1; { c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
+  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(px)c.imageSmoothingEnabled=false;
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); drawLastFar(); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
   for(const e of g.mobs)onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); });
   if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t);
-  for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t));
+  for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(!g.pvp)stunSigns(t);
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
   drawFighter(p,t);
@@ -50,7 +51,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawLast();
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
   for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
-  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const Z=closer(),z=Z?Z.z:1,ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0; main.drawImage(img,ox,oz,low.width*px*scale*z,low.height*px*scale*z); c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
+  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0,n=Math.round(px*scale); main.drawImage(img,0,0,low.width*n,low.height*n); /* closer or not, a pixel stays a pixel */ c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
   for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;

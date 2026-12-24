@@ -355,6 +355,14 @@ You asked to improve what exists before adding more.
 - **Victory** (`triumph.js`, `windata.js`, `img/win-*.webp`): one drawn animation for each hero, facing the player, 3.4 s, on the game scene, only the active hero. Made by `art-source/wins.py` from films; prompts and stills in `art-source/wins/`.
 - **Enemy DEF** (`defTimes`, `foeLine` in combat.js): two sliders, enemies and bosses, 50 to 400 % of their DEF, at most 900. In Options and in the pause window, effective at once. Not in Versus, not on the dummy.
 
+## Round 19: same pixels everywhere, stun, ultimates ready
+
+- **Pixels** (`resize` in view.js): one pixel covers 1.45 units of the world on every screen. The picture is drawn that small, enlarged by a whole number, and the browser fits the canvas. Before, it was 1.09 on a phone and 1.79 on a 1080p PC. Coming closer (victory, last blow) no longer enlarges the pixels. Menu pictures use the same size (`menuPix`, `crisp`).
+- **Stun** (rules `stun.js`, drawing `stunfx.js`): Oren's Cut Glass and Nyra's Moon Veil stun for 1 s, then the enemy is safe for 6 s. A wind-up is cancelled; a boss, or an enemy in the air, ends its attack first. Door, Herald, Marshal's lance, the crab's landing, the bell's hammer and the Monolith's fists stun the hero for 1 s, at most every 5 s; nothing else hits meanwhile and swapping sets free. Stars circle over an enemy before such a blow. Every enemy reels in its own way (`REEL`), every hero has a drawn animation (`art-source/daze.py`, `img/daze-*.webp`). Not in Versus.
+- **Ultimates** are ready at the start of bosses and hard stages (`fullStart` in core.js). After an ultimate or a swap nobody can swap for 1.15 s (`ULTT`), shown on the faces.
+- **Daybreak:** the five painted rays are gone; the muzzle glows (`emberFx` in cutout.js).
+- **Progress:** the player's thoughts and the council's answers in `docs/council/round19/` (start with `feedback.md`).
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

@@ -5,7 +5,7 @@ body{margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font:400 
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 h1,h2,p{margin:0;font-weight:inherit}b{font-weight:400;color:#ffe9a8}[hidden]{display:none!important}
 h1{font-size:38px;line-height:1;text-shadow:3px 3px 0 var(--ink)}h2{font-size:23px;line-height:1.1;margin-bottom:4px;color:var(--gold)}
-canvas.px,canvas.armpic,#demo{image-rendering:pixelated;display:block}
+canvas.px,canvas.armpic,#demo{display:block}
 /* menus lie over the scenery of the fight */
 .sheet{position:fixed;inset:0;overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px;background:rgba(21,19,34,.74)}
 #menu{background:linear-gradient(rgba(21,19,34,.8),rgba(21,19,34,.45) 30%,rgba(21,19,34,.45))}

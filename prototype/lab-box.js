@@ -1,6 +1,6 @@
 // The workshop's copy of the game: the very same rule files, run in a closed box without screen or sound, with some numbers changed.
 // loadBox() fetches the files once. makeBox(files, edits) builds a game with those edits: {'WEAPONS.day.dmg': .3, 'N.ray.pow': 2, ...}. Used by the page (lab.js) and by the worker (lab-work.js).
-const BOXFILES='data looks art sound core shots bosses boss-monolith boss-crab boss-bell boss-gulp boss-dummy mobs combat weapons marks skills player game relay duel bot'.split(' ');
+const BOXFILES='data looks art sound core shots bosses stun boss-monolith boss-crab boss-bell boss-gulp boss-dummy mobs combat weapons marks skills player game relay duel bot'.split(' ');
 const loadBox=()=>Promise.all(BOXFILES.map(f=>fetch(f+'.js').then(r=>{ if(!r.ok)throw Error(f+'.js: '+r.status); return r.text(); })));
 // Texts and talents are written while data.js runs, so the edits go in between its parts
 const SEAMS=[['/* ---------- marks ---------- */','N','SPOT','BODY','FOES','RELOAD'],['/* ---------- weapons ---------- */','MARKS'],['/* ---------- heroes ---------- */','WEAPONS'],['const STARTERS=','HEROES'],['const CORES=[','CORE']];

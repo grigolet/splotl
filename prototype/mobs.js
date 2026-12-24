@@ -16,7 +16,7 @@ const meets=(b,v,w)=>{ const d=Math.abs(g.p.x-b.x),edge=Math.abs((b.f>0?g.hi:g.l
 const mobWind=(b,next,s)=>{ b.next=next; b.state='tele'; b.t=b.full=sec(s); b.k=0; b.hit=0; b.wind=(b.wind||0)+1; g.taught=g.taught||{}; const w=BOSS[b.id].shape[next]; b.lesson=(g.taught[w]=(g.taught[w]||0)+1)<=3; cue('mob_warn',w); };
 const mobGo=(b,state,s)=>{ b.state=state; b.t=b.full=sec(s); b.k=0; };
 const windK=b=>clamp(1-b.t/b.full,0,1), side1=b=>Math.sign(g.p.x-b.x)||1, inside=(x,m=36)=>clamp(x,g.lo+m,g.hi-m);
-const strike=(b,d)=>{ if(!b.hit&&g.p.ko<=0&&hurt(d,b.x-b.f*30))b.hit=1; };
+const strike=(b,d,st)=>{ if(!b.hit&&g.p.ko<=0&&hurt(d,b.x-b.f*30,st))b.hit=1; };
 function dust(x,n=8,v=260,y=FLOOR){ if(!sim)for(let i=0;i<n;i++){ const d=i%2?1:-1; bit(x+d*rnd(26),y-3,d*rnd(v,v*.3),-rnd(130,20),i%3?'#f7dc9a':'#c4ab71',rnd(12,6),rnd(.55,.3)); } }
 // Coming in: walking from outside to b.tx, or falling from the sky
 function mobEnter(b,dt,v){ b.t=9; if(b.drop){ if(!b.vy)b.vy=60; b.vy+=2300*dt; b.y+=b.vy*dt; if(b.y>=FLOOR){ b.y=FLOOR; b.vy=0; b.drop=0; b.sq=.6; const big=b.max>400; dust(b.x,big?18:10,big?520:300); ring(b.x,FLOOR-4,big?90:46,'#fff2c9',.28); shake(big?14:3); cue('mob_slide'); if(big)sfx('slam'); mobGo(b,'idle',big?.5:rnd(.4,.1)); } return; }
@@ -113,7 +113,7 @@ BOSS.door={ ...mobShared, name:'Door', hp:200, dmg:16, x:900,y:FLOOR, mid:-62, t
     if(st==='enter')return mobEnter(b,dt,260);
     if(st==='idle'){ holdFace(b,dt,.45); mobWalk(b,dt,(d>130?b.f*135*sp:0)+apart(b,120)); b.x=inside(b.x,60); if(b.t<=0&&d>0&&d<215&&p.y>FLOOR-160&&mayStrike(b,'col',1,1.3))mobWind(b,'shove',1); }
     else if(st==='tele'){ b.vx*=1-dt*9; if(b.t<=0){ mobGo(b,'shove',.28); b.from=b.x; cue('mob_shove'); dust(b.x-b.f*30,8,300); } }
-    else if(st==='shove'){ const k=1-Math.max(0,b.t)/b.full; b.x=inside(b.from+b.f*SHOVE*k*(2-k),60); const e=(p.x-b.x)*b.f; if(e>-10&&e<82&&p.y>FLOOR-104)strike(b,16); if(b.t<=0){ b.vx=0; b.sq=-.35; dust(b.x+b.f*50,8,260); shake(4); mobGo(b,'rest',.95); b.late=0; } }
+    else if(st==='shove'){ const k=1-Math.max(0,b.t)/b.full; b.x=inside(b.from+b.f*SHOVE*k*(2-k),60); const e=(p.x-b.x)*b.f; if(e>-10&&e<82&&p.y>FLOOR-104)strike(b,16,1); if(b.t<=0){ b.vx=0; b.sq=-.35; dust(b.x+b.f*50,8,260); shake(4); mobGo(b,'rest',.95); b.late=0; } }
     else if(b.t<=0)mobGo(b,'idle',rnd(1.3,.7)/sp); },
   over(b,t){ if(b.gone||b.state!=='tele')return; const C=FXP.violet; fxShove(b.x+b.f*58,inside(b.x+b.f*(SHOVE+82),4),118,C,windK(b),t); fxGlint(b.x+b.f*58,b.y-64,70,b,C); },
   alert(b,t){ if(hintsOn()&&b.state==='tele'){ const a=b.x+b.f*20,c=inside(b.x+b.f*(SHOVE+82),4); warnColumn(b,Math.min(a,c),Math.max(a,c),FLOOR-118,t); } },

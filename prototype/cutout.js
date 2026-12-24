@@ -51,11 +51,14 @@ const DRAWN=[
 // art: [box, grip x,y, front handle x,y, muzzle x,y]. core: middle x,y and radius of the glowing chamber.
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
 const ARMS={ tide:{art:[pad(32,136,1258,650),275,560,790,560,1256,403]}, lantern:{art:[pad(1299,138,2540,650),1549,560,2082,563,2539,397]}, prism:{art:[pad(1292,786,2548,1274),1560,1192,2085,1184,2547,989]},
-  day:{sheet:'arsenal2',art:[pad(28,230,1242,656),360,540,734,540,1200,379]}, facet:{sheet:'arsenal2',art:[pad(1309,163,2535,656),1640,540,2014,540,2530,379]}, reed:{sheet:'arsenal2',art:[pad(28,964,1257,1336),360,1218,734,1218,1250,1024]},
+  day:{sheet:'arsenal2',art:[pad(28,230,1242,656),360,540,734,540,1200,379],ember:[1112,379]}, facet:{sheet:'arsenal2',art:[pad(1309,163,2535,656),1640,540,2014,540,2530,379]}, reed:{sheet:'arsenal2',art:[pad(28,964,1257,1336),360,1218,734,1218,1250,1024]},
   pistol:{sheet:'school',s:.052,art:[[106,240,658,590],196,452,392,420,640,328]},
   world:{s:.056,art:[pad(22,870,1258,1378),275,1280,816,1291,1256,1128],core:[648,1128,88]} };
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3)*HZ*1.12; };
-function weaponArt(id,s=.0425){ const b=ARMS[id].art[0]; if(ART.ready)part(ARMS[id].sheet||'arsenal',b,(b[0]+b[2])/2,(b[1]+b[3])/2,s); }
+function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
+// The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
+function emberFx(x,y,r,t,k){ const p=.5+.5*Math.sin(t*3.1); fxGlow('#ffb02e',x+r*.25,y,r*(1.5+.35*p+k),r*(1.15+.3*p+.7*k),.55+.25*p); fxGlow('#fff6d0',x+r*.2,y,r*(.62+.14*p+.4*k),r*(.62+.14*p+.4*k),.75); const q=(t*.55)%1; if(q<.45)alpha(Math.sin(q/.45*Math.PI),()=>line1(()=>G.arc(x-r*.12,y,r*.36,-1.4+q*4.4,-.7+q*4.4),r*.13,'#ffffff'));
+  for(let i=0;i<4;i++){ const u=(t*.6+i*.27)%1,a=Math.sin(i*2.4+Math.floor(t*.6+i*.27)*1.7)*.9; alpha(Math.min(1,u*5)*(1-u),()=>paint1(i%2?'#fff0b8':'#ffc12e',oval(x+r*(.4+u*1.1),y+r*(a*.6-u*.5),r*.1*(1.3-u)))); } }
 function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*dir, run=s.ground&&Math.abs(s.vx)>30, br=Math.sin(t*2.6);
   if(s.mood==='ko')return{hip:-8,lean:-.3,feet:[[21,-1,-.9],[27,0,-1.1]],br:br*1.6};
   if(s.dash)return{hip:-L+9,lean:.5,feet:[[-23,-5,.9],[21,-1,-.15]],br:0};
@@ -105,7 +108,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   G.save(); { const e=Math.exp(stretch(s)); G.scale(s.face*z/Math.sqrt(e),z*e); } { const f=flipNow(s); if(f){ G.translate(0,-33); G.rotate(f); G.translate(0,33); } }
   if(c){ const u=Math.cos(c.turn), e=Math.exp(c.sq); G.translate(0,-c.fly*pl); castAround(h,C,X,P.hip,0); G.save(); if(c.rot){ G.translate(0,-30); G.rotate(c.rot); G.translate(0,30); } G.scale(Math.sign(u||1)*(.5+.5*Math.abs(u))/Math.sqrt(e),e); }
   const loose=(o,a,y,b=0)=>at(o[4],o[5]+y,()=>bendPart(h.sheet,o[0],o[1],o[2],o[3],b),a+(o[6]||0));
-  const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
+  const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); if(ry.ember&&!s.flat)emberFx((ry.ember[0]-w[1])*gs,(ry.ember[1]-w[2])*gs,150*gs,t,s.kick||0); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
   // a hand is on the weapon, or where the cast puts it
   const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
   const reach=1-(steepK&&la>0?.4*steepK:0), free=hand(R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;

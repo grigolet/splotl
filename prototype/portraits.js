@@ -52,7 +52,7 @@ function heroSpeaks(id){ if(!ac||ac.state!=='running'||!AU.ix||!AU.buf.voice)ret
 
 /* ---------- every frame of the menus ---------- */
 // At most two portraits are drawn per frame of the screen: introductions first and at full speed, breathing figures take turns, each about 30 times a second.
-function livePortraits(now,first){ const D=cv.width/innerWidth, n=px?Math.max(1,Math.round(px*scale)):1, L=[]; const map=bendMap();
+function livePortraits(now,first){ const D=cv.width/innerWidth, n=menuPix(), L=[]; const map=bendMap();
   for(const k in POR.all){ const q=POR.all[k],c=q.c; if(!c.isConnected||!c.clientWidth){ q.away=true; continue; } const pic=liveOf(q.id), dt=clamp((now-q.shown)/1000,0,.15);
     if(q.away){ q.away=false; if(!still)enterNow(q); } q.pic=pic; const w=Math.round(c.clientWidth*D/n),h=Math.round(c.clientHeight*D/n); q.w=w; q.h=h;
     if(still){ const key=w+'x'+h+LK.id+pic.ok+map.ok; if(q.done!==key){ q.done=key; q.t=0; paintPortrait(q,map); } continue; }
@@ -67,7 +67,7 @@ function stepPortrait(q,dt){ q.t+=dt; q.gust*=Math.exp(-dt*1.9); q.gustT=(q.gust
   if(v.readyState<2){ e.wait+=dt; if(e.wait>FILMWAIT+3)filmEnd(q); return; } e.t=v.currentTime; e.end=v.duration-FILMFADE; if(!e.said&&e.t>=FILM[q.id].voice){ e.said=true; heroSpeaks(q.id); }
   if(e.t<e.end){ q.t=0; q.blink=1.6; } else if(v.ended||e.t>=v.duration-.02){ e.out=(e.out||0)+dt; if(e.out>.1)filmEnd(q); } }
 const ease3=k=>k*k*(3-2*k);
-function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||!H)return; if(c.width!==W||c.height!==H){ c.width=W; c.height=H; c.style.imageRendering=px?'pixelated':'auto'; } const k0=POR.comp||(POR.comp=document.createElement('canvas')); if(k0.width!==W||k0.height!==H){ k0.width=W; k0.height=H; } const k=k0.getContext('2d'), o=G, V=LIVELY[id], col=HEROES[id].col, e=q.in, v=filmTag(), film=e&&e.on&&v.readyState>=2, fade=!e?1:film&&e.end>0?clamp((e.t-e.end)/(FILMFADE-.05),0,1):0;
+function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||!H)return; const k0=POR.comp||(POR.comp=document.createElement('canvas')); if(k0.width!==W||k0.height!==H){ k0.width=W; k0.height=H; } const k=k0.getContext('2d'), o=G, V=LIVELY[id], col=HEROES[id].col, e=q.in, v=filmTag(), film=e&&e.on&&v.readyState>=2, fade=!e?1:film&&e.end>0?clamp((e.t-e.end)/(FILMFADE-.05),0,1):0;
   const[fx=.5,fy=.1,zoom=1]=q.frame, whole=q.where==='po', room=H*(1-(q.low||0)), s0=whole?Math.min(W/600,room/1000):Math.max(W/840,H/1400)*zoom*1.4, X0=(W-600*s0)*(whole?.5:fx), Y0=whole?Math.max(0,room-1010*s0):fy<0?-fy*H:(H-1000*s0)*fy; // the hero page shows the whole figure from head to feet above the name; the panels of the menu show a part of it, as photo() would
   // A film fills the panel, whatever its shape; what does not fit is cut off at the sides. Under the last picture the painting stands in the same place, then the camera pulls back until the whole figure is seen.
   const pull=whole?film?0:q.pull=Math.min(1,(q.pull??1)+(q.dt||0)/PULL):1; if(film)q.pull=0; const near=Math.max(W/600,H/1000)*1.004, u=1-(1-pull)**3, s=near+(s0-near)*u, x0=(W-600*near)*.5*(1-u)+X0*u, y0=(H-1000*near)*.3*(1-u)+Y0*u;
@@ -79,7 +79,7 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
     const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[id].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
     const fig=B.fig(W,H,q.pic.t,map.t,{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[id],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[id].eye?LIVE[id].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[id].eye?[LIVE[id].eye[4],LIVE[id].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
-  place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; const out=c.getContext('2d'); out.imageSmoothingEnabled=false; out.drawImage(px?B.snap(k0):k0,0,0); }
+  place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
 const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali'.split(' ').map((h,i)=>[h,i]));
 
 /* ---------- what floats round a figure, always ---------- */
