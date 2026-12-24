@@ -347,6 +347,14 @@ You asked to improve what exists before adding more.
 - **60 seconds:** stages 1-3, 1-5 and 2-3 have 8 to 17 % tougher enemies. Bosses unchanged.
 - **Progress:** only planned. Council and proposal: `docs/council/round17/proposal.md`.
 
+## Round 18: bodies follow the aim, drawn victories, enemy DEF
+
+- **Aim** (`gunOff`, `gunOut`, `aimed` in cutout.js): at steep angles the whole body bends, the head looks along the barrel and the barrel lies on the line of the shot. Shots and rays start at the drawn barrel. The rules are unchanged.
+- **Casts that point somewhere** (Rhea, Oren, Ilvara's skill; `TOWARD` in casts.js) turn toward the target, also in the air.
+- **Health bar** (`headTop`, `barY`): sits above the highest drawn point of the head. `checks/bar.py` compares about 290 pictures of each hero.
+- **Victory** (`triumph.js`, `windata.js`, `img/win-*.webp`): one drawn animation for each hero, facing the player, 3.4 s, on the game scene, only the active hero. Made by `art-source/wins.py` from films; prompts and stills in `art-source/wins/`.
+- **Enemy DEF** (`defTimes`, `foeLine` in combat.js): two sliders, enemies and bosses, 50 to 400 % of their DEF, at most 900. In Options and in the pause window, effective at once. Not in Versus, not on the dummy.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

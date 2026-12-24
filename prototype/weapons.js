@@ -61,4 +61,5 @@ function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim
         if(s.ret)s.hitT=9; else if(w.through&&(s.met=s.met||[]).push(h.e)<=w.through)s.after=1; else if(s.pass<s.thru){ s.pass++; s.hitT=.36; if(!s.ch)s.dmg*=.7; s.life=Math.max(s.life,s.age+1.6); } else s.dead=1; }); }
     if(s.age>s.life&&!s.ret)s.dead=1; if(s.y<-300||s.y>H+50)s.dead=1; }
   g.shots=g.shots.filter(s=>!s.dead); }
-function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; return c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; }
+// When the last enemy falls, the weapon still points there for a moment instead of jumping to the horizon
+function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none'&&g.aimed&&g.t-g.aimed.t<.8)return g.aimed.a; if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; const a=c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; g.aimed={a,t:g.t}; return a; }

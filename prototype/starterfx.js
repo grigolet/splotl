@@ -44,7 +44,7 @@ function starterCast(c,o,e,big,t){ const p=g.p; if(c.id==='rhea')at(p.x,p.y-56,(
   if(c.id==='tali')at(p.x,p.y-50,()=>hoop(66*e*big,3,JADE.mid),0,o,o); }
 
 /* ---------- skills: called by the rules when something happens ---------- */
-function rayFx(x,y,a){ vis().ray={t:0,x,y,a}; }
+function rayFx(x,y,a){ const M=muzzle(lookOf(g.w))-30,o=gunOut(a); vis().ray={t:0,x:x+Math.cos(a)*M+o[0],y:y+Math.sin(a)*M+o[1],a}; } // out of the barrel
 function glassFx(x,y){ vis().glass={t:0,x,y}; }
 function mendFx(i,small){ vis().mend={t:0,i,small}; if(!small){ sfx('chime',3); } }
 // Sunstroke: one clean line that thins out, a half sun at the gun

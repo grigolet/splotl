@@ -74,11 +74,18 @@ function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const F=s.shoot|
   return{...P,br:b,hip:-L+H+b*.45+Math.max(0,s.squash)*24+(D.hip||0)*h,lean:S.lean+(D.lean||0)*h+(S.lean>0?.09:.13)*F,x:(D.x||0)*h+3.5*F,feet:[[S.f[0]+(D.x||0)*h*.2,S.f[1]*(1-F),S.f[2]*(1-F)],[S.b[0]-5*F,S.b[1]*(1-F),S.b[2]*(1-F)]],head:(D.head||0)*h+S.lean*.35,
     gx:(S.x+(D.gx||0)*h)*(1-F)+2*F,gy:(S.g-22+(D.gy||0)*h)*(1-F)-H*.85*F,ga:(S.a+(D.ga||0)*h)*(1-F)}; }
 
+// Aiming steeply is done with the whole body: down, the hips go back, the shoulders come over the weapon and the eyes follow the barrel; up, the back arches. e: 0 to 1, how steep, d: 1 down, -1 up.
+// gunOff: how far the weapon is then held away from the body [across the aim, along it], in units of the figure. Flash and shots start there too (shots.js).
+const level=a=>Math.atan2(Math.sin(a),Math.abs(Math.cos(a))), steep=a=>{ const l=level(a); return{d:l<0?-1:1,e:ease3(clamp((Math.abs(l)-.3)/.95,0,1))}; };
+const gunOff=a=>{ const q=steep(a); return q.d>0?[-13*q.e,12*q.e]:[8*q.e,2*q.e]; };
+// the same in the arena, from the middle of the hero
+const gunOut=a=>{ const[s,l]=gunOff(a),f=Math.cos(a)<0?-1:1,z=HZ*1.12; return[(Math.cos(a)*l-Math.sin(a)*s*f)*z,(Math.sin(a)*l+Math.cos(a)*s*f)*z]; };
+function aimed(P,s,w){ const{d,e}=steep(s.aim),k=e*w; if(k<=0)return P; return d>0?{...P,lean:P.lean*(1-.6*k)+.58*k,x:(P.x||0)-9*k,hip:P.hip+(s.ground?2.5*k:0),look:k,gd:k}:{...P,lean:P.lean*(1-.8*k)-.3*k,x:(P.x||0)-5*k,look:-k,gd:k}; }
 const blend=(a,b,k)=>{ const m=(x,y)=>x+(y-x)*k; return{long:m(a.long||1,b.long||1),x:m(a.x||0,b.x||0),gx:m(a.gx||0,b.gx||0),gy:m(a.gy||0,b.gy||0),ga:m(a.ga||0,b.ga||0),head:m(a.head||0,b.head||0),hip:m(a.hip,b.hip),lean:m(a.lean,b.lean),br:m(a.br,b.br),feet:a.feet.map((f,i)=>f.map((v,j)=>m(v,b.feet[i][j])))}; };
 function drawnPose(h,s,t){ const dk=s.dk??(s.dash?1:0), c=s.cast&&s.cast.p; let P=pose(h,{...s,dash:false},t); const L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; const idle=s.ground&&Math.abs(s.vx)<=30; if(idle)P=stand(h.id,P,s,L,t); const kb=(s.kick||0)*(RECOIL[s.weapon]||.8); if(kb>0){ P.lean-=.11*kb; P.x=(P.x||0)-2.6*kb; P.head=(P.head||0)+.07*kb; } // the shot pushes the shoulders back
   if(dk>0)P=blend(P,{hip:-L+5,lean:.4,feet:[[-18,-7,1],[17,-5,-.25]],br:0},dk);
   if(s.duck>0){ const r=Math.abs(s.vx)>20; P=blend(P,{hip:P.hip+16.5,lean:P.lean+.26,feet:r?P.feet.map(([x,y,a])=>[x*.8+2,y*.6,a]):[[13,0,0],[-10,0,.35]],br:P.br},s.duck*(s.ground?1:0)); }
-  if(c){ const pl=s.plant??1,w=c.lw*pl,m=(a,b)=>a+(b-a)*w; P={...P,x:c.x*pl+(P.x||0)*(1-pl),lean:P.lean*(1-.5*s.cast.k)+c.lean*(.7+.3*pl),hip:m(P.hip,-L+.1+P.br*.5)+c.hip*pl,feet:[[m(P.feet[0][0],c.ax),m(P.feet[0][1],c.ay),m(P.feet[0][2],0)],[m(P.feet[1][0],c.bx),m(P.feet[1][1],c.by),m(P.feet[1][2],0)]]}; } return s.mv?weigh(P,h,s):P; } // casts.js: legs of the cast on the ground (plant 1), of the movement otherwise
+  if(c){ const pl=s.plant??1,w=c.lw*pl,m=(a,b)=>a+(b-a)*w; P={...P,x:c.x*pl+(P.x||0)*(1-pl),lean:P.lean*(1-.5*s.cast.k)+c.lean*(.7+.3*pl),hip:m(P.hip,-L+.1+P.br*.5)+c.hip*pl,feet:[[m(P.feet[0][0],c.ax),m(P.feet[0][1],c.ay),m(P.feet[0][2],0)],[m(P.feet[1][0],c.bx),m(P.feet[1][1],c.by),m(P.feet[1][2],0)]]}; } if(s.mv)P=weigh(P,h,s); return aimed(P,s,(1-dk)*(c?1-Math.max(c.cw,c.nw,c.fw)*(1-(s.shoot||0)):1)); } // casts.js: legs of the cast on the ground (plant 1), of the movement otherwise
 // A part that bends: drawn in five strips, each turned a little further
 function bendPart(sheet,b,px,py,s,bend){ if(Math.abs(bend)<.04){ part(sheet,b,px,py,s); return; } const n=5,H=(b[3]-py)/n; G.save(); for(let i=0;i<n;i++){ const y=i?py+i*H:b[1]; part(sheet,[b[0],y,b[2],Math.min(b[3],py+(i+1)*H+14)],px,py+i*H,s); G.translate(0,H*s); G.rotate(bend/n); } G.restore(); }
 // Key poses drawn in one piece, for the moment an ultimate holds: [box, a point in it, where that point goes, seen from the feet]. Made by art-source/casts.py, six sheet pixels per unit
@@ -86,12 +93,14 @@ const POSES={ ilvara:[[[4,4,659,413],211,411,-6,0]], nyra:[[[667,4,1080,537],903
 function drawPose(h,c,since){ const q=POSES[h.id][c.art-1], b=.11*Math.exp(-since*13)*Math.cos(since*26), w=Math.sin(since*5); at(q[3],q[4],()=>{ G.transform(1,0,.02*w,1,0,0); part('casts',q[0],q[1],q[2],1/6); },0,1+b,1-b); } // it lands like rubber and then breathes
 function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=drawnPose(h,s,t), T=h.T, ko=s.mood==='ko', C=ko?null:s.cast, c=C&&C.p, pl=s.plant??1, sw=C&&s.sway||lag(s), trail=clamp((s.mv&&s.mv.puffs?s.mv.h:s.vx)*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0)), lift=clamp((s.mv&&s.mv.puffs?s.mv.u:s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), br=P.br, X=P.x||0;
   const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), kw=(s.kick||0)*(RECOIL[s.weapon]||.8), wa=la-P.lean+(P.ga||0)-kw*.13, k=2+4*kw-2*(1-Math.min(1,kw*4)), ry=ARMS[s.weapon], gs=ry.s||RS, sh=ry.sheet||'arsenal', w=ry.art;
-  let gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3+(P.gx||0), gy=-T+22-Math.sin(wa)*k-br*.4+(P.gy||0), ga=wa, gz=1; const turnBy=(a,x,y)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
+  let gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3+(P.gx||0), gy=-T+22-Math.sin(wa)*k-br*.4+(P.gy||0), ga=wa, gz=1; const steepK=P.gd||0; const turnBy=(a,x,y)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
+  if(steepK>0){ // the barrel lies on the line of the shot, held away from the body
+    const o=gunOff(s.aim), by=(w[6]-w[2])*gs, p=turnBy(la-kw*.13,-1-k,-by), piv=[-Math.sin(la)*o[0]+Math.cos(la)*o[1],-gunH({duck:s.duck||0})/(z*1.12)+Math.cos(la)*o[0]+Math.sin(la)*o[1]], to=turnBy(-P.lean,piv[0]+p[0]-X,piv[1]+p[1]-P.hip); gx+=(to[0]-gx)*steepK; gy+=(to[1]-gy)*steepK; ga+=(la-P.lean-kw*.13-ga)*steepK; }
   if(c&&c.cw>0){ const q=c.cw*(1-(s.shoot||0)), low=c.cy>14?1-pl:0, [cx,cy,ca]=low?[c.cx+(-15-c.cx)*low,c.cy+(-6-c.cy)*low,c.ca+(1.25-c.ca)*low]:[c.cx,c.cy,c.ca], /* laid on the ground, but on her back when she runs or jumps */ mx=((w[0][0]+w[0][2])/2-w[1])*gs,my=((w[0][1]+w[0][3])/2-w[2])*gs, a=turnBy(ga,mx,my),to=turnBy(-P.lean,cx-X,cy-h.leg-P.hip), X1=gx+a[0]+(to[0]-gx-a[0])*q,Y1=gy+a[1]+(to[1]-gy-a[1])*q; gz=1+(c.cz-1)*q; const da=-ca-P.lean-ga; ga+=(da-TAU*Math.round(da/TAU))*q; const b=turnBy(ga,mx*gz,my*gz); gx=X1-b[0]; gy=Y1-b[1]; } // the cast moves the weapon by its middle. While she shoots it hangs in its place and needs no hands
   if(c&&s.shoot){ const d=turnBy(-P.lean,0,c.fly*pl*s.shoot); gx+=d[0]; gy+=d[1]; } // the shots still leave from where they always do
   const R=(x,y)=>{ const p=turnBy(ga,x*gz,y*gz); return[gx+p[0],gy+p[1]]; };
   const [tb,nx,ny,hy,ts]=h.torso, sp=([x,y])=>[(x-nx)*ts,-T+(y-ny)*ts-br*.35], ns=sp(h.near), fs=sp(h.far), upper=fn=>at(X,P.hip,fn,P.lean), torsoY=T/((hy-ny)*ts), A=h.ua[5]+h.fa[5];
-  const arm=(from,to,far,l=1)=>{ const z=Math.max(1,(Math.hypot(to[0]-from[0],to[1]-from[1])+.3)/A), z1=c?Math.max(l,Math.min(z,1.6)):1, [ex,ey,hx,hy2]=joint(from[0],from[1],to[0],to[1],h.ua[5]*z1,h.fa[5]*z1,1); bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); bone(h.sheet,h.fa,ex,ey,hx,hy2,far); };
+  const arm=(from,to,far,l=1)=>{ const z=Math.max(1,(Math.hypot(to[0]-from[0],to[1]-from[1])+.3)/A), z1=c?Math.max(l,Math.min(z,1.6)):steepK>0?Math.min(z,1+.3*steepK):1, [ex,ey,hx,hy2]=joint(from[0],from[1],to[0],to[1],h.ua[5]*z1,h.fa[5]*z1,1); bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); bone(h.sheet,h.fa,ex,ey,hx,hy2,far); };
   const leg=(hx,f,far)=>{ hx+=X; const[fx,fy,r]=f,[kx,ky,ax,ay]=joint(hx,P.hip,fx-3-Math.sin(r)*3,fy-h.sole,h.th[5]*(P.long||1),h.sh[5]*(P.long||1),-1); bone(h.sheet,h.th,hx,P.hip-1,kx,ky,far); bone(h.sheet,h.sh,kx,ky,ax,ay,far); };
   G.save(); { const e=Math.exp(stretch(s)); G.scale(s.face*z/Math.sqrt(e),z*e); } { const f=flipNow(s); if(f){ G.translate(0,-33); G.rotate(f); G.translate(0,33); } }
   if(c){ const u=Math.cos(c.turn), e=Math.exp(c.sq); G.translate(0,-c.fly*pl); castAround(h,C,X,P.hip,0); G.save(); if(c.rot){ G.translate(0,-30); G.rotate(c.rot); G.translate(0,30); } G.scale(Math.sign(u||1)*(.5+.5*Math.abs(u))/Math.sqrt(e),e); }
@@ -99,14 +108,14 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
   // a hand is on the weapon, or where the cast puts it
   const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
-  const free=hand(R((w[3]-w[1])*gs,(w[4]-w[2])*gs),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;
+  const reach=1-(steepK&&la>0?.4*steepK:0), free=hand(R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;
   if(c&&c.art&&pl>.55){ const armed=(s.shoot||0)>.3; if(!armed)weapon(); G.restore(); G.save(); drawPose(h,c,C.t-castSince(C)); if(armed)weapon(); G.restore(); if(!s.flat)castTrails(h,C,pl); castAround(h,C,X,P.hip,1); G.restore(); return; }
   if(behind===1)weapon();
   upper(()=>{ if(h.hair)loose(h.hair,.05+trail*1.25+lift*1.6+sway*1.6-P.lean+sw.h,-T,clamp(sw.h*.7+sw.hv*.05,-.9,1.2)); });
   if(!front)upper(()=>arm(fs,ko?[13,-1]:free,1));
   if(h.tail)upper(()=>loose(h.tail,trail*.75+lift+sway-P.lean*(c?.75:.5)+sw.s*.6,0,sw.s*.5+clamp(sw.sv*.03,-.3,.3)));
   leg(4,P.feet[0],1); if(behind===2)weapon(); leg(-3.6,P.feet[1],0);
-  upper(()=>{ at(0,0,()=>part(h.sheet,tb,nx,hy,ts),0,1+br*.006,torsoY*(1+br*.012)); const f=h.faces[ko?2:s.dash||(c&&c.face)||s.talk>0||s.power>0||(!c&&s.kick>.02&&t%4<1.3)?1:0]; at(1,-T+1.5-br*.45,()=>part(h.sheet,f[0],f[1],f[2],f[3]),clamp(la*.4,-.32,.32)*(c?1-C.k:1)-P.lean*.75+(P.head||0)*(c?1-C.k:1)+(c?c.head:0)+(ko?.4:0)+(s.talk>0?Math.sin(s.talk*34)*.05:0)); });
+  upper(()=>{ at(0,0,()=>part(h.sheet,tb,nx,hy,ts),0,1+br*.006,torsoY*(1+br*.012)); const f=h.faces[ko?2:s.dash||(c&&c.face)||s.talk>0||s.power>0||(!c&&s.kick>.02&&t%4<1.3)?1:0]; at(1,-T+1.5-br*.45,()=>{ part(h.sheet,f[0],f[1],f[2],f[3]); headTop(s,(f[0][0]-f[1])*f[3],(f[0][1]-f[2])*f[3],(f[0][2]-f[1])*f[3]); },clamp(la*(.4+.12*steepK),-.32-.3*steepK,.32+.42*steepK)*(c?Math.max(1-C.k,steepK):1)-P.lean*(.75+.25*steepK)+(P.head||0)*(c?1-C.k:1)+(c?c.head:0)+(ko?.4:0)+(s.talk>0?Math.sin(s.talk*34)*.05:0)); });
   if(c&&!s.flat)castTrails(h,C,pl);
   if(!ko&&!behind)weapon();
   if(c&&c.prop>.05&&h.id==='ilvara')upper(()=>at(near[0],near[1],()=>castBlade(c.prop),-c.na-P.lean-Math.PI/2));
@@ -114,5 +123,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   upper(()=>arm(ns,ko?[-4,0]:near,0));
   if(c&&c.glow>.05&&!s.flat){ const H=castAnim(C.c).hand==='n'?near:free, a=C.t*2; upper(()=>at(H[0]+3,H[1]-3,()=>{ paint1(INK,star4(0,0,13*c.glow,a,.42)); paint1(CASTC[h.id],star4(0,0,10.6*c.glow,a,.4)); })); }
   if(c){ G.restore(); castAround(h,C,X,P.hip,1); } G.restore(); }
+// Remembers how high the hero reaches on the screen, so that the health bar never covers a face (heroBar in view.js)
+function headTop(s,x0,y0,x1){ if(s.flat||!s.mv||s.mv!==vis().mv)return; const m=G.getTransform(); vis().top=Math.min(m.b*x0+m.d*y0,m.b*x1+m.d*y0)+m.f; }
 function drawHero(s,t){ if(ART.ready)drawCutout(pick(DRAWN,s.hero),s,t); else paint1('rgba(255,255,255,.25)',oval(0,-38,16,36)); }
 const restPose=hero=>({hero,vx:0,face:1,ground:true,squash:0,phase:0,talk:0,kick:0,aim:-.12,mood:0,dash:false,weapon:gunOf(hero)});

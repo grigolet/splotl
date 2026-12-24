@@ -3,7 +3,7 @@ const COUNT=.82, OUTRO=2.3, cry=w=>{ if(!sim&&typeof announce==='function')annou
 // kind: time (60 seconds are over), victory, clear (stage), defeated. The fight stands still, the picture goes on for a moment, then the results come.
 // pose: when the heroes strike their pose (triumph.js). say: when the word comes. A boss without health falls here, the others already did (lastBlow)
 function startOutro(kind){ const bad=kind==='defeated'; g.outro={t:0,kind,say:bad?0:kind==='clear'?.1+WINT:kind==='victory'?LASTLEN.boss-.2+WINT:1.5,pose:kind==='clear'?.1:kind==='victory'?LASTLEN.boss-.2:null}; if(bad){ sayEnd(); return; } release(); g.foes=[]; g.shots=[]; if(kind==='victory')lastBlow(g.b,'boss'); else if(kind==='time'){ hitstop=.35; duck(.05,1.6); sfx('toll'); shake(10); const m=bossMid(); if(g.b.id!=='none')ring(m.x,m.y,260,'#fff0b8',.6); } }
-function sayEnd(){ const q=g.outro,bad=q.kind==='defeated'; q.said=1; cry(g.timeup?'time':q.kind); if(q.kind==='victory'||q.kind==='clear')say('yay'); sfx(bad?'lose':q.kind==='clear'?'sting_clear':'win'); if(!bad&&q.kind!=='time')shake(8); }
+function sayEnd(){ const q=g.outro,bad=q.kind==='defeated'; q.said=1; cry(g.timeup?'time':q.kind); if((q.kind==='victory'||q.kind==='clear')&&!g.win)say('yay'); sfx(bad?'lose':q.kind==='clear'?'sting_clear':'win'); if(!bad&&q.kind!=='time')shake(8); }
 /* ---------- the last blow ---------- */
 // An elite or a boss dies: time stands still, then crawls, while it breaks apart; then it blows up and time comes back. Only the speed of the picture changes (lastPace), so the clock of a stage waits too.
 // Seconds of the player's time. Decided in docs/council/round16/

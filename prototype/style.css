@@ -113,3 +113,6 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 .arm{height:clamp(112px,27vh,230px)}.armname{position:absolute;left:12px;top:8px;bottom:9px;display:flex;flex-direction:column;justify-content:space-between;line-height:1;pointer-events:none;text-shadow:2px 2px 0 var(--ink)}.armname b{font-size:26px}.armname i{font-style:normal;font-size:17px;color:#d9d2ee}
 @media(max-height:480px){.arm{gap:13px;margin:3px 3px 7px}.armname{left:9px;top:5px;bottom:6px}.armname b{font-size:20px}.armname i{font-size:14px}}
 @media(max-width:700px){.arm{grid-template-columns:1fr;height:auto}.arm .armpic{height:170px}#herotext .arm #demo{height:auto}}
+
+/* DEF of the enemies: in the options and in the pause */
+.defs .row{flex-wrap:wrap}.defs .def{flex:1 1 320px}.defs b{flex:0 0 62px;text-align:right}.defs span{flex:0 0 94px;white-space:nowrap}.defs small{white-space:nowrap;display:block;font-size:16px;opacity:.85}#paused{min-width:min(620px,94vw);max-height:96vh;overflow-y:auto}#pausedef{width:100%;text-align:left}#pausedef .def{flex-basis:240px}#pausedef input{min-width:0}#pausedef small{white-space:normal}#pausedef:empty{display:none}

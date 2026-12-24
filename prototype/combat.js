@@ -9,7 +9,7 @@ const magOf=m=>Math.max(1,Math.round(m.w.mag*(1+plus(m,'mag')))); // shots in th
 // What the team gets from two cores of a living hero. The same set twice counts once
 const teamGift=(T,k)=>CORES.reduce((s,c)=>s+(c.two[k]&&T.some(q=>!q.dead&&(q.cs||[]).includes(c.id))?c.two[k]:0),0);
 const heroDef=m=>gear(m,'def')+(g&&g.pvp&&has('tali')?PVP.def:0);
-const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, foeStat=b=>b.id==='rival'?rivalStat(b):FOES[b.id]||FOEMOB, foeDef=b=>foeStat(b).def;
+const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, FOECAP=.9, defTimes=(id,s=save)=>id==='dummy'||id==='orb'?1:(BOSSES.some(q=>q.id===id)?s.bdef:s.fdef)||1, foeLine=(id,k=defTimes(id))=>{ const E=FOES[id]||FOEMOB; return k===1?E:{...E,def:Math.min(FOECAP*1000,Math.round(E.def*k))}; }, foeStat=b=>b.id==='rival'?rivalStat(b):foeLine(b.id,defTimes(b.id,g)), foeDef=b=>foeStat(b).def;
 const knows=(id,n)=>true; // is talent n (1 to 3) of this hero active? Today all of them are
 const mate=id=>g.team.find(q=>q.id===id), giver=(m,id)=>m.id===id?'':'h:'+id;
 const lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
@@ -40,7 +40,7 @@ const farNow=(m,x)=>{ const d=Math.abs(g.b.x-x); return m.far=d>NEAR+20?1:d<NEAR
 function brackets(pow,S,o){ const m=mate(S.id)||me(), P=g.pvp, A=[...S.L,...against(m,m.w,o)]; if(o.dmg)A.push(...o.dmg); if(o.shot)for(const q of S.L)if(q[0]==='wdmg')A.push(['dmg',q[1],q[2]]);
   const far=farNow(m,S.x??g.p.x), sum=k=>total(A,k), F={}, own=S.id;
   F.atk=1+sum('atk'); F.dmg=1+sum('dmg'); const R=far?'long':'close'; F[R]=1+sum(R); F.vul=1+Math.min(P?.1+.12:CAPS.vul,sum('vul'));
-  const E=foeStat(g.b), D=E.def/1000, def0=Math.min(CAPS.def,D), cut=P?.25:1, left=Math.max(0,Math.min(CAPS.def,Math.max(0,D-Math.min(cut,sum('shred'))))-clamp(sum('pen')+sum('xpen')-E.rpen,0,Math.min(CAPS.pen,cut))); F.pen=(1-left)/(1-def0);
+  const E=foeStat(g.b), D=E.def/1000, cap=P?CAPS.def:FOECAP, def0=Math.min(cap,D), cut=P?.25:1, left=Math.max(0,Math.min(cap,Math.max(0,D-Math.min(cut,sum('shred'))))-clamp(sum('pen')+sum('xpen')-E.rpen,0,Math.min(CAPS.pen,cut))); F.pen=(1-left)/(1-def0);
   const cr=clamp(sum('cr')+sum('xcr')-E.rcr,0,CAPS.cr), cd=clamp(sum('cd')+sum('xcd')-E.rcd,0,P?1:CAPS.cd); return{A,F,R,cr,cd,own,base:pow*S.atk*(1-def0),spot:o.spot||1}; }
 function reckon(pow,S,o){ const{A,F,R,cr,cd,own,base,spot}=brackets(pow,S,o), crit=!o.nocrit&&Math.random()<cr; F.cr=crit?1+cd:1;
   const d=base*F.atk*F.dmg*F[R]*F.vul*F.pen*F.cr*spot, all=Math.log(Math.max(1.0001,d/base)), credit=(k,v)=>{ g.src[k]=(g.src[k]||0)+v; };
@@ -49,6 +49,6 @@ function reckon(pow,S,o){ const{A,F,R,cr,cd,own,base,spot}=brackets(pow,S,o), cr
     each(F.atk,['atk']); each(F.dmg,['dmg']); each(F[R],[R]); each(F.vul,['vul']); each(F.pen,['pen','xpen','shred']); each(F.cr,['cr','cd','xcr','xcd']); credit(spot>1?(o.cry?'m:'+(g.mk.crystal?g.mk.crystal.by:own):'spot'):'w:'+own,rest); } else credit('w:'+own,gain);
   return[d,crit]; }
 // For the menu: an average hit of this hero against that enemy (a line of FOES)
-function statSheet(id,gun,foe=FOES.dummy,far=1,cs){ const m={id,w:pick(WEAPONS,gun),cs},K=kit(m,1),s=k=>total(K.L,k),w=m.w, cr=clamp(s('cr')-foe.rcr,0,1),cd=Math.max(0,s('cd')-foe.rcd),left=Math.max(0,Math.min(CAPS.def,foe.def/1000)-clamp(s('pen')-foe.rpen,0,CAPS.pen)), rate=1+Math.min(CAPS.rof,s('rof')); let hit=K.atk*(1+s('dmg'))*(1+s(far?'long':'close'))*(1-left);
+function statSheet(id,gun,foe=FOES.dummy,far=1,cs){ const m={id,w:pick(WEAPONS,gun),cs},K=kit(m,1),s=k=>total(K.L,k),w=m.w, cr=clamp(s('cr')-foe.rcr,0,1),cd=Math.max(0,s('cd')-foe.rcd),left=Math.max(0,Math.min(FOECAP,foe.def/1000)-clamp(s('pen')-foe.rpen,0,CAPS.pen)), rate=1+Math.min(CAPS.rof,s('rof')); let hit=K.atk*(1+s('dmg'))*(1+s(far?'long':'close'))*(1-left);
   hit*=1+s('atk'); return{plain:hit*w.dmg,crit:hit*w.dmg*(1+cd),burst:hit*MARKS.burst.pow*MARKS.burst.max*(1+cr*cd),dps:hit*(1+cr*cd)*powerPerSecond(w)*rate*duty(w,rate,magOf(m))}; }
 function powerPerSecond(w){ const c=w.ch; if(w.id==='lantern')return w.dmg*1.7*w.n*w.rate+w.vortex.pow/w.vortex.wait; if(w.hits)return(w.dmg*(w.hits-1)+w.big)/w.hits*w.rate; if(w.beam)return w.dmg*w.rate+w.dmg*c.dmg*2/w.wait; if(!c)return w.dmg*w.rate; return((w.every-1)*w.dmg+w.dmg*c.dmg*(1+(c.thru||0)))/w.every*w.rate; }

@@ -58,7 +58,7 @@ function coreTab(T,id){ const W=coresOf(id), slots=el('div','slots6',...[0,0,0,0
 // The numbers below are an average hit against the chosen boss, without help from the team.
 let farOff=0;
 const valueOf=(k,v)=>STATS[k][1]==='n'?String(Math.round(v)):pc(v);
-function attributes(T,id,w){ const cs=coresOf(id),m={id,w,cs}, B=pick(BOSSES,save.boss), q=statSheet(id,w.id,FOES[B.id],farOff,cs), n=v=>Math.round(v).toLocaleString('en');
+function attributes(T,id,w){ const cs=coresOf(id),m={id,w,cs}, B=pick(BOSSES,save.boss), q=statSheet(id,w.id,foeLine(B.id),farOff,cs), n=v=>Math.round(v).toLocaleString('en');
   T.append(el('p','lead',`Every hero has ${BODY.hp} HP and 0 of everything else. The rest comes from what a hero wears. Now that is `,el('b','',w.name),` with 4 cores of ${setOf(cs[0]).name} and 2 of ${setOf(cs[1]).name}.`)); const grid=el('div','attrs'); T.append(grid);
   for(const k in STATS){ const v=gear(m,k),d=el('div',v?'attr':'attr none',el('span','',el('b','',STATS[k][0]),el('em','',valueOf(k,v))),el('small','',STATS[k][2])); d.style.setProperty('--t',TAGS[STATS[k][0]]||'#fff'); grid.append(d); }
   const row=el('div','presets'); [['Under 10 m',0],['Over 10 m',1]].forEach(([s,v])=>{ const b=press(el('button','',s),farOff===v); b.id='far'+v; b.onclick=()=>{ farOff=v; const y=T.scrollTop; hero(); T.scrollTop=y; $('far'+v).focus({preventScroll:true}); }; row.append(b); });
@@ -70,7 +70,7 @@ function demo(now){ const c=DEMO, wide=clamp(Math.round(300*c.clientWidth/Math.m
   paint1('#15131f',()=>G.rect(6,6,34,34)); at(23,23,MARKART[w.mark]); at(X1,72,()=>drawDummy({squash:hit*.4,flash:0},t),0,.5); at(40,130,()=>drawHero({...restPose(id),kick,aim:0,weapon:w.id,shoot:1},t),0,1); if(w.beam){ const on=t%2.6<2.1; drawBeam(X0,Y,0,X1-X0-26,8,on?1:Math.max(0,1-(t%2.6-2.1)*6),t,1); } else at(X0,Y,()=>drawFlash(w.id,w.id==='world'?(t/gap)%1:0,kick,big,t,Math.floor(t/gap)),0,.8);
   for(const q of L){ if(q[0]){ const e=1-(1-q[2])**3; at(X1-14,Y+(w.home?q[3]*16-8:0),()=>drawImpact(w.id,q[1]?'big':'hit',w.aoe?(q[1]?66:46):HIT[w.id]*(q[1]?1.7:.9),q[2],1)); } else at(q[2],q[3],()=>drawShot(w.id,q[1],t,0),0,(w.aoe?.6:.72)*(q[4]?-1:1),w.aoe?.6:.72); } }
 
-const foeTable=()=>{ const t=el('table','foes',el('tr','',...['','DEF','PEN RES','CRIT RES','CRIT DMG RES'].map(s=>el('th','',s)))); for(const k in FOES)if(k!=='dummy'&&k!=='orb'){ const E=FOES[k]; t.append(el('tr','',el('th','',(BOSSES.find(o=>o.id===k)||BOSS[k]).name),...[E.def,E.rpen,E.rcr,E.rcd].map((v,i)=>el('td',v?'':'none',i?pc(v):String(v))))); } return t; };
+const foeTable=()=>{ const t=el('table','foes',el('tr','',...['','DEF','PEN RES','CRIT RES','CRIT DMG RES'].map(s=>el('th','',s)))); for(const k in FOES)if(k!=='dummy'&&k!=='orb'){ const E=foeLine(k); t.append(el('tr','',el('th','',(BOSSES.find(o=>o.id===k)||BOSS[k]).name),...[E.def,E.rpen,E.rcr,E.rcd].map((v,i)=>el('td',v?'':'none',i?pc(v):String(v))))); } return t; };
 /* ---------- guide: the marks and the exact rules ---------- */
 function guide(){ state='menu'; show('guide');
   const rule=(k,d)=>el('div','line',el('small','',k),el('div','',...points(d)));
@@ -80,9 +80,12 @@ function guide(){ state='menu'; show('guide');
 
 /* ---------- options, start, pause ---------- */
 function options(){ state='menu'; show('options'); const root=$('opts'); root.replaceChildren(); const mk=(title,items,cur,set)=>{ const row=el('div','row'); items.forEach((it,i)=>{ const b=press(el('button','',it[0]),i===cur); b.id=title+i; b.onclick=()=>{set(i);store();options();$(b.id).focus();}; row.append(b); }); root.append(el('div','',el('h2','',title),row)); };
-  mk('Firing',FIRING,save.auto,i=>save.auto=i); mk('Automatic aim',[['Nearest enemy'],['Elites and bosses first']],save.lock?1:0,i=>save.lock=i); mk('Boss strength',HARD.map(o=>[o.name]),save.hard,i=>save.hard=i); mk('Look',LOOKS.map(o=>[o.name]),LOOKS.indexOf(LK),i=>nextLook(LOOKS[i].id)); mk('Skill texts',[['Short'],['Exact']],save.nums?1:0,i=>save.nums=i); root.append(volumeBox()); }
-function start(){ initAudio(); newGame(loadout()); release(); beat=0; state='play'; save.team.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
-function pause(){ release(); if(match&&match.net){ $('paused').hidden=false; return; } state='pause'; $('paused').hidden=false; } function resume(){ $('paused').hidden=true; state='play'; last=performance.now(); initAudio(); }
+  mk('Firing',FIRING,save.auto,i=>save.auto=i); mk('Automatic aim',[['Nearest enemy'],['Elites and bosses first']],save.lock?1:0,i=>save.lock=i); mk('Boss strength',HARD.map(o=>[o.name]),save.hard,i=>save.hard=i); mk('Look',LOOKS.map(o=>[o.name]),LOOKS.indexOf(LK),i=>nextLook(LOOKS[i].id)); mk('Skill texts',[['Short'],['Exact']],save.nums?1:0,i=>save.nums=i); root.append(defBox('o'),volumeBox()); }
+// How hard the enemies are to hurt: their DEF times this. Changes a running fight at once. Not between players and not on the dummy
+function defBox(where){ const box=el('div','volume defs'), row=el('div','row'); for(const[k,name,ids]of[['fdef','Enemy DEF',['skid','precentor']],['bdef','Boss DEF',[save.boss==='dummy'?'crab':save.boss]]]){ const i=el('input'), now=el('b'), say=el('small'); i.type='range'; i.min=50; i.max=400; i.step=10; i.value=(save[k]||1)*100; i.id=where+'-'+k; i.setAttribute('aria-label',name);
+    const tell=()=>{ now.textContent=Math.round(save[k]*100)+'%'; say.textContent=ids.map((id,n)=>{ const E=foeLine(id); return `${(BOSSES.find(q=>q.id===id)||BOSS[id]).name}: ${E.def}, takes ${Math.round(100-E.def/10)}%${n?'':' of a hit'}`; }).join('. '); }; save[k]=save[k]||1; tell(); i.oninput=()=>{ save[k]=i.value/100; if(g)g[k]=save[k]; tell(); }; i.onchange=store; row.append(el('div','def',el('label','',el('span','',name),i,now),say)); } box.append(row); return box; }
+function start(){ initAudio(); newGame(loadout()); release(); beat=0; state='play'; save.team.forEach(id=>{ bannerOf(id); winArt(id); }); show(null); document.activeElement&&document.activeElement.blur(); }
+function pause(){ release(); if(match&&match.net){ $('paused').hidden=false; $('pausedef').replaceChildren(); return; } $('pausedef').replaceChildren(...match?[]:[defBox('p')]); state='pause'; $('paused').hidden=false; } function resume(){ $('paused').hidden=true; state='play'; last=performance.now(); initAudio(); }
 
 /* ---------- results ---------- */
 // Who is still standing, and what did the damage

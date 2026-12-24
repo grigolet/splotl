@@ -104,8 +104,13 @@ const castMix=(a,b,k)=>{ const o={}; for(const n in b)o[n]=CSTEP[n]?(k<.5?a[n]:b
 
 /* ---------- running it ---------- */
 const castAnim=c=>CASTS[c.id][c.kind];
-function castBegin(kind,id){ const v=vis(),A=CASTS[id][kind],old=castNow(); v.cast={t:0,kind,max:A.d,id,from:old&&old.p,x:g.p.x,y:g.p.y}; v.ghosts=[]; if(!old)v.sway={h:0,hv:0,s:0,sv:0,last:null}; } // a second cast in the middle of the first flows out of its pose
-const castPose=(c,t)=>{ const p=castSample(castAnim(c),t); return c.from&&t<.12?castMix(c.from,p,CEASE.io(clamp(t/.12,0,1))):p; };
+const toNoon=()=>g.b.id==='none'?0:Math.atan2(bossMid().y-g.p.y+gunH(g.p),bossMid().x-g.p.x);
+function castBegin(kind,id){ const v=vis(),A=CASTS[id][kind],old=castNow(); v.cast={t:0,kind,max:A.d,id,from:old&&old.p,x:g.p.x,y:g.p.y,face:g.p.face,aim:g.p.aim,la:TOWARD[id]&&TOWARD[id][kind]?level(kind==='ult'&&id==='rhea'?toNoon():g.p.aim):0}; v.cast.steep=Math.abs(v.cast.la)>.4; v.ghosts=[]; if(!old)v.sway={h:0,hv:0,s:0,sv:0,last:null}; } // a second cast in the middle of the first flows out of its pose
+// Who throws, points or shoots in a cast does it where it goes: [from this second on, until, what turns: n or f a hand, g the weapon]. The keys above are drawn for a target straight ahead
+const TOWARD={ ilvara:{skill:[.13,.55,'f']}, oren:{skill:[.15,.55,'f'],ult:[.6,1.15,'n']}, rhea:{skill:[0,.5,''],ult:[.44,1.12,'g']} };
+function castAimed(c,t,p){ const A=TOWARD[c.id]&&TOWARD[c.id][c.kind]; if(!A||!c.la)return p; const k=ease3(clamp((t-A[0])/.07,0,1))*(1-ease3(clamp((t-A[1])/.16,0,1))),a=c.la*k; if(!k)return p; if(A[2]==='n'||A[2]==='f'){ p[A[2]+'a']-=a; p[A[2]==='n'?'fa':'na']-=a*.5; } if(A[2]==='g'){ p.ca-=a; p.cx-=6*Math.abs(Math.sin(a)); p.cy+=(a>0?6:-14)*Math.abs(Math.sin(a)); }
+  if(A[2]){ p.lean+=a*(a>0?.34:.3); p.head+=a*.3; } if(c.steep)p.art=0; return p; }
+const castPose=(c,t)=>{ const p=castAimed(c,t,castSample(castAnim(c),t)); return c.from&&t<.12?castMix(c.from,p,CEASE.io(clamp(t/.12,0,1))):p; };
 // The cast as the puppet needs it. k: 0 to 1, how much it is a cast at all
 function castNow(){ const c=vis().cast; if(!c||c.t>=c.max)return null; const k=Math.min(1,c.t/.09,(c.max-c.t)/.2); return{k:k*k*(3-2*k),q:c.t/c.max,t:c.t,ult:c.kind==='ult',id:c.id,p:castPose(c,c.t),c}; }
 // Each step: do the legs belong to the cast or to the movement, is she shooting, and where do hair and cloth swing
