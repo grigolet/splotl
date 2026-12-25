@@ -79,23 +79,23 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
   if(run)return{hip:-L+3.2+Math.cos(ph*2)*1.5+crouch,lean:.17*dir,feet:[stride(ph+Math.PI),stride(ph)],br:0,gy:Math.cos(ph*2+.9)*.9,ga:Math.sin(ph*2)*.025,long:1.04};
   return{hip:-L+1+br*.5+crouch,lean:.02,feet:[[-7,0,0],[7,0,0]],br}; }
 
-// How each one stands with a weapon: knees bent, ready to spring. H: how deep, lean, front and back foot [x,y,turn], g: height of the grip under the shoulder, a: weapon turned, br: breath [size, seconds].
-// every: seconds between small habits, and what happens then. Numbers from docs/council/round16/
-const STANCE={ rhea:{H:3.6,lean:.17,f:[12,0,0],b:[-12,0,0],g:22,a:.07,br:[1.4,1.8],every:3.6,do:{gy:-1.5,head:.12,lean:.05}}, oren:{H:3.4,lean:.09,f:[13,0,0],b:[-11,0,0],g:22,a:.1,br:[1.2,2.7],every:5.2,do:{gx:-2.4,hip:1.2,head:-.06}},
-  tali:{H:4.6,lean:.2,f:[11,0,0],b:[-14,0,0],g:23,a:.05,br:[1.6,1.5],every:3.1,do:{x:2.5,hip:-1.6,ga:.08}}, ilvara:{H:4,lean:.07,f:[14,0,0],b:[-12,0,0],g:23,a:.08,br:[1.3,3],every:4.8,do:{gy:-2.5,ga:-.1,head:-.1}},
-  nyra:{H:3.6,lean:.12,f:[14,0,0],b:[-11,0,0],g:23,a:.12,br:[1.5,2.4],every:5,do:{x:2.5,lean:.05,head:-.08}}, lumi:{H:3.8,lean:.06,f:[12,0,0],b:[-10,0,0],g:22,a:.06,br:[1.7,2],every:3.8,do:{hip:-1.5,head:.16,ga:-.1}} };
+// How each one stands: always ready to fire, knees bent, weapon on the target (round 24). H: how deep, lean, f and b: where the front and the back foot stand, g: height of the grip under the shoulder in a cast, br: breath [size, seconds]
+const STANCE={ rhea:{H:5,lean:.22,f:12,b:-13.5,g:22,br:[1.7,2.4]}, oren:{H:4.8,lean:.14,f:13,b:-12.5,g:22,br:[1.5,3]}, tali:{H:6,lean:.25,f:11,b:-15.5,g:23,br:[1.8,2.2]},
+  ilvara:{H:5.4,lean:.12,f:14,b:-13.5,g:23,br:[1.6,3.2]}, nyra:{H:5,lean:.17,f:14,b:-12.5,g:23,br:[1.7,2.8]}, lumi:{H:5.2,lean:.11,f:12,b:-11.5,g:22,br:[1.8,2.5]} };
 const RECOIL={reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
-function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const F=s.shoot||0, b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*F), u=(t%S.every)/.5, h=u<1?Math.sin(u*Math.PI)**2*Math.max(0,1-F*5):0, D=S.do, H=S.H+1.4*F;
-  return{...P,br:b,hip:-L+H+b*.45+Math.max(0,s.squash)*24+(D.hip||0)*h,lean:S.lean+(D.lean||0)*h+(S.lean>0?.05:.1)*F,x:(D.x||0)*h+1.5*F,feet:[[S.f[0]+(D.x||0)*h*.2,S.f[1]*(1-F),S.f[2]*(1-F)],[S.b[0]-1.5*F,S.b[1]*(1-F),S.b[2]*(1-F)]],head:(D.head||0)*h+S.lean*.35,
-    gx:(D.gx||0)*h,gy:S.g-22+(D.gy||0)*h,ga:(S.a+(D.ga||0)*h)*(1-F)}; }
+// Standing still she breathes: chest, head and weapon rise and sink. While she fires, hardly
+function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*(s.shoot||0));
+  return{...P,br:b,hip:-L+S.H+b*.3+Math.max(0,s.squash)*24,lean:S.lean-b*.012,x:1.5,feet:[[S.f,0,0],[S.b,0,0]],head:S.lean*.35+b*.012,gx:0,gy:S.g-22,ga:0}; }
 
 // Aiming steeply is done with the whole body: down, the hips go back, the shoulders come over the weapon and the eyes follow the barrel; up, the back arches. e: 0 to 1, how steep, d: 1 down, -1 up.
 // No limb is ever stretched: the weapon comes to the hands (round 21).
 // gunOff: how far the weapon is then held away from the body [across the aim, along it], in units of the figure. Flash and shots start there too (shots.js).
 const level=a=>Math.atan2(Math.sin(a),Math.abs(Math.cos(a))), steep=a=>{ const l=level(a); return{d:l<0?-1:1,e:ease3(clamp(l<0?(-l-.1)/1.1:(l-.3)/.95,0,1))}; };
-const gunOff=(a,id,duck=0)=>{ const q=steep(a),LIFT1=LIFT-(LOWER[id]||0)+5*duck; return q.d>0?[-LIFT1-2*q.e,12*q.e]:[6*q.e-LIFT1*Math.max(0,1+level(a)/.4),-4*q.e]; };
+// gunUp: kneeling and in the air the weapon is held higher, with the body
+const gunUp=p=>5*(p.duck||0)+(p.ground?0:6);
+const gunOff=(a,id,up=0)=>{ const q=steep(a),LIFT1=LIFT-(LOWER[id]||0)+up; return q.d>0?[-LIFT1-2*q.e,12*q.e]:[6*q.e-LIFT1*Math.max(0,1+level(a)/.4),-4*q.e]; };
 // the same in the arena, from the middle of the hero
-const gunOut=(a,id,duck)=>{ const[s,l]=gunOff(a,id,duck),f=Math.cos(a)<0?-1:1,z=HZ*1.12; return[(Math.cos(a)*l-Math.sin(a)*s*f)*z,(Math.sin(a)*l+Math.cos(a)*s*f)*z]; };
+const gunOut=(a,id,up)=>{ const[s,l]=gunOff(a,id,up),f=Math.cos(a)<0?-1:1,z=HZ*1.12; return[(Math.cos(a)*l-Math.sin(a)*s*f)*z,(Math.sin(a)*l+Math.cos(a)*s*f)*z]; };
 function aimed(P,s,w){ const{d,e}=steep(s.aim),k=e*w; if(k<=0)return P; return d>0?{...P,lean:P.lean*(1-.6*k)+.58*k,x:(P.x||0)-9*k,hip:P.hip+(s.ground?2.5*k:0),look:k,gd:k}:{...P,lean:P.lean*(1-.8*k)-.2*k,x:(P.x||0)-4*k,look:-k,gd:k}; }
 const blend=(a,b,k)=>{ const m=(x,y)=>x+(y-x)*k; return{long:m(a.long||1,b.long||1),x:m(a.x||0,b.x||0),gx:m(a.gx||0,b.gx||0),gy:m(a.gy||0,b.gy||0),ga:m(a.ga||0,b.ga||0),head:m(a.head||0,b.head||0),hip:m(a.hip,b.hip),lean:m(a.lean,b.lean),br:m(a.br,b.br),feet:a.feet.map((f,i)=>f.map((v,j)=>m(v,b.feet[i][j])))}; };
 function drawnPose(h,s,t){ const dk=s.dk??(s.dash?1:0), c=s.cast&&s.cast.p; let P=pose(h,{...s,dash:false},t); const L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; const idle=s.ground&&Math.abs(s.vx)<=30; if(idle)P=stand(h.id,P,s,L,t); const kb=(s.kick||0)*(RECOIL[s.weapon]||.8); if(kb>0){ P.lean-=.11*kb; P.x=(P.x||0)-2.6*kb; P.head=(P.head||0)+.07*kb; } // the shot pushes the shoulders back
@@ -116,9 +116,9 @@ const GLOVE={ilvara:['#37303f','#4d4458'],nyra:['#2f2c3f','#474459'],lumi:['#a79
 function fingers(id){ const[c,l]=GLOVE[id]; paint1(INK,()=>G.roundRect(-1.9,-4.3,6.3,8.6,2)); for(let i=0;i<4;i++){ const y=-3.5+i*1.78,x=i===0||i===3?.45:0; paint1(c,()=>G.roundRect(-1.2+x,y,4.8-x,1.68,.8)); paint1(l,()=>G.roundRect(-.6+x,y+.15,2.6-x,.55,.27)); } }
 function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=drawnPose(h,s,t), T=h.T, ko=s.mood==='ko', C=ko?null:s.cast, c=C&&C.p, pl=s.plant??1, sw=C&&s.sway||lag(s), trail=clamp((s.mv&&s.mv.puffs?s.mv.h:s.vx)*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0)), lift=clamp((s.mv&&s.mv.puffs?s.mv.u:s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), br=P.br, X=P.x||0;
   const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), kw=(s.kick||0)*(RECOIL[s.weapon]||.8), wa=la-P.lean+(P.ga||0)-kw*.13, k=2+4*kw-2*(1-Math.min(1,kw*4)), ry=ARMS[s.weapon], gs=ry.s||RS, sh=ry.sheet||'arsenal', w=ry.art;
-  let gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3+(P.gx||0), gy=-T+22-LIFT-3*(s.ground?s.duck||0:0)-Math.sin(wa)*k-br*.4+(P.gy||0), ga=wa, gz=1; const steepK=P.gd||0, lineK=c?steepK:Math.max(steepK,ease3(s.shoot||0)); gx+=HOLDX[s.weapon]||0; const turnBy=(a,x,y)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
-  if(lineK>0){ // while it fires, the barrel lies on the line of the shot; aiming steeply it is held away from the body
-    const o=gunOff(s.aim,s.weapon,s.duck), by=(w[6]-w[2])*gs, p=turnBy(la-kw*.13,-1-k+(HOLDX[s.weapon]||0),-by), piv=[-Math.sin(la)*o[0]+Math.cos(la)*o[1],-gunH({duck:s.duck||0})/(z*1.12)+Math.cos(la)*o[0]+Math.sin(la)*o[1]], to=turnBy(-P.lean,piv[0]+p[0]-X,piv[1]+p[1]-P.hip); gx+=(to[0]-gx)*lineK; gy+=(to[1]-gy)*lineK; ga+=(la-P.lean-kw*.13-ga)*lineK; }
+  let gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3+(P.gx||0), gy=-T+22-LIFT-3*(s.ground?s.duck||0:0)-Math.sin(wa)*k-br*.4+(P.gy||0), ga=wa, gz=1; const steepK=P.gd||0, lineK=c?Math.max(steepK,1-C.k):1; gx+=HOLDX[s.weapon]||0; const turnBy=(a,x,y)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
+  if(lineK>0){ // the barrel always lies on the line of the shot; aiming steeply it is held away from the body
+    const o=gunOff(s.aim,s.weapon,gunUp(s)), by=(w[6]-w[2])*gs, p=turnBy(la-kw*.13,-1-k+(HOLDX[s.weapon]||0),-by), piv=[-Math.sin(la)*o[0]+Math.cos(la)*o[1],-gunH({duck:s.duck||0})/(z*1.12)+Math.cos(la)*o[0]+Math.sin(la)*o[1]-(s.ground&&!ko?br*.55:0)], to=turnBy(-P.lean,piv[0]+p[0]-X,piv[1]+p[1]-P.hip); gx+=(to[0]-gx)*lineK; gy+=(to[1]-gy)*lineK; ga+=(la-P.lean-kw*.13-ga)*lineK; }
   if(c&&c.cw>0){ const q=c.cw*(1-(s.shoot||0)), low=c.cy>14?1-pl:0, [cx,cy,ca]=low?[c.cx+(-15-c.cx)*low,c.cy+(-6-c.cy)*low,c.ca+(1.25-c.ca)*low]:[c.cx,c.cy,c.ca], /* laid on the ground, but on her back when she runs or jumps */ mx=((w[0][0]+w[0][2])/2-w[1])*gs,my=((w[0][1]+w[0][3])/2-w[2])*gs, a=turnBy(ga,mx,my),to=turnBy(-P.lean,cx-X,cy-h.leg-P.hip), X1=gx+a[0]+(to[0]-gx-a[0])*q,Y1=gy+a[1]+(to[1]-gy-a[1])*q; gz=1+(c.cz-1)*q; const da=-ca-P.lean-ga; ga+=(da-TAU*Math.round(da/TAU))*q; const b=turnBy(ga,mx*gz,my*gz); gx=X1-b[0]; gy=Y1-b[1]; } // the cast moves the weapon by its middle. While she shoots it hangs in its place and needs no hands
   if(c&&s.shoot){ const d=turnBy(-P.lean,0,c.fly*pl*s.shoot); gx+=d[0]; gy+=d[1]; } // the shots still leave from where they always do
   const R=(x,y)=>{ const p=turnBy(ga,x*gz,y*gz); return[gx+p[0],gy+p[1]]; };

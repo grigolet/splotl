@@ -391,6 +391,11 @@ You asked to improve what exists before adding more.
 - **Weapons** are held lower, at the belt, where the fist of the drawn arm is. Of the far hand only the fingertips show in front of the handle.
 - The numbers `WRIST`, `reach` and `tilt` of round 22 are gone.
 
+## Round 24: one stance
+
+- **Standing** (`STANCE`, `stand` in cutout.js): the pose of an attack is the only one, also while running and without shooting. The barrel is always on the line of the shot. Standing still the hero breathes. The normal stance and its small habits are gone.
+- **Fairness:** a stun only forgets the attack it cancels (`stun.js`). Before, a shot already in the air was forgotten too, and an attack of the other height could follow too early (about 1 run in 100).
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
