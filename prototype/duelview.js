@@ -8,7 +8,7 @@ function drawCover(x,y,w,h){ const crate=w<100; paint1(INK,()=>G.rect(x-4,y-4,w+
 function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)fromGun(s,()=>drawTrail(s)); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; shotNo=s.no??=(SHOTS.n=(SHOTS.n+1)%512); fromGun(s,()=>at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1))); } }
 // A shot leaves the barrel where the barrel is drawn, and slides onto its real line within a sixth of a second
-function fromGun(s,fn){ const o=s.off??=gunOut(Math.atan2(s.vy,s.vx)),k=still?0:1-s.age/.17; if(k<=0||!o[0]&&!o[1])return fn(); G.save(); G.translate(o[0]*k,o[1]*k); fn(); G.restore(); }
+function fromGun(s,fn){ const o=s.off??=gunOut(Math.atan2(s.vy,s.vx),s.w&&s.w.id),k=still?0:1-s.age/.17; if(k<=0||!o[0]&&!o[1])return fn(); G.save(); G.translate(o[0]*k,o[1]*k); fn(); G.restore(); }
 const TEAMC=['#6fd0ff','#ff8a7a'], sideC=v=>v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red
 const SHOTS={n:0};
 function drawOthers(t){ const mine=g,m=g.pvp; if(m.relay)drawBells(t); for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });

@@ -294,7 +294,7 @@ You asked to improve what exists before adding more.
 
 - **Nobody is told how to play any more.** All advice left the texts (heroes, weapons, bosses, guide, tuning, training dummy). Texts state quantities, distances are in metres (50 units = 1 m, a hero is about 1.75 m tall). The one place that explains is the introduction.
 - **Boss bar** 30% narrower and half as high; the marks of the boss stand below it instead of on the boss. A tap on a mark or on one of the squares at the bottom says what it is (`explain` in hud.js). Jump, faces, sound and pause are smaller. Measured against the reference game: its heroes are about 15% of the screen high, ours 13%.
-- **Introduction "The Ninth Toll"** (`school.js`): 13 s of scene, then 19 steps in a table `STEPS`, one new thing each, until the Ninth Bell. Every step has words, a pulsing button and a condition for "learned". `checks/school.py` plays it with a pupil who only follows the pulse.
+- **Introduction "The Ninth Toll"** (`school.js`): 13 s of scene, then a row of steps in a table `STEPS`, one new thing each, until the Ninth Bell. Every step has words, a pulsing button and a condition for "learned". `checks/school.py` plays it with a pupil who only follows the pulse.
 - **Chapter 1** (`LEVELSRC` in stage.js): five stages, own places (`places.js`), own music, four new servants and two new elites (`mobs2.js`). The third is the hard one, the fifth is the Monolith.
 - **Council:** `docs/council/round14/`. The new cores are only a proposal.
 
@@ -377,6 +377,13 @@ You asked to improve what exists before adding more.
 - **Weapons** (`STOCK`, `HANDLE` in `art-source/build.py`, `ARMS` in cutout.js): the shoulder stocks are gone (starters) or half as long (great weapons), and the great weapons have their front handle closer. So a weapon begins at the hip, points forward and slightly down, and never shows above the shoulder. `gunOff` is smaller, the shoulders bend less far back.
 - **Crouching** is a kneel: one foot flat, one knee on the ground. **Pistol** (prologue): held out in both hands.
 - **Attributes:** one plain table. The buttons for the distance are gone; the damage numbers count the larger of Close and Long DMG and say so.
+
+## Round 22: one elbow, a hand on the handle, a shorter introduction
+
+- **Arms** (`WRIST`, `reach`, `tilt` in cutout.js): forearm and hand are one stiff piece, the elbow is the only joint. The weapon is held further back, so its rear lies under and behind the near arm (`HOLDX`, `LIFT`). Nyra's tall weapon is carried lower (`LOWER`).
+- **The far hand** (`fingers`, `GLOVE`): the palm lies behind the front handle, four fingers close round it and turn with it.
+- **Reloading** no longer lowers the barrel; it keeps pointing at the target.
+- **Introduction** (`STEPS` in school.js): 17 steps. Only Skids, all of one fight at once, on one fixed picture (`arena`, `ARENA`), and no fight without something new. Crouching is learned with a low flag instead of a second enemy. The cadet pistol never runs out (`free`). The test player needs 80 s to the boss instead of about 310 s. Flags stand in a shaft of light on a bright disc with an arrow (`drawFlag`).
 
 ## Next, depending on your feedback
 
