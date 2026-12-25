@@ -28,10 +28,10 @@ function drawPuffs(){ const m=vis().mv; if(!m)return; for(const o of m.puffs){ c
 
 /* ---------- in the air ---------- */
 // The first jump is a wide leap, the second one pulls both knees up and turns over. On the way down the legs open for the landing. f, b: front and back foot [x, y, turn]. Lumi and Oren begin with the knees (tuck)
-const AIR={ rhea:{f:[29,-17,-.1],b:[-30,-15,1.25],lean:.26}, oren:{f:[25,-19,.05],b:[-26,-12,1],lean:.18}, tali:{f:[23,-25,.15],b:[-30,-13,1.2],lean:.3}, ilvara:{f:[31,-12,-.2],b:[-26,-18,1.3],lean:.12}, nyra:{f:[33,-17,-.25],b:[-33,-19,1.45],lean:.1}, lumi:{f:[28,-20,0],b:[-29,-15,1.2],lean:.02,tuck:1} }; // legs reach further here than on the ground (long)
+const AIR={ rhea:{f:[16,-14,-.1],b:[-20,-9,.85],lean:.22}, oren:{f:[14,-15,.05],b:[-18,-8,.7],lean:.16}, tali:{f:[14,-17,.1],b:[-20,-8,.85],lean:.26}, ilvara:{f:[17,-11,-.15],b:[-18,-11,.9],lean:.1}, nyra:{f:[18,-13,-.2],b:[-20,-11,1],lean:.1}, lumi:{f:[15,-15,0],b:[-18,-10,.85],lean:.04,tuck:1} }; // within reach of the legs, so nothing is stretched
 const FLIP=.36, flipNow=s=>{ const m=s.mv; if(!m||!m.puffs||s.ground||s.mood||s.cast||s.duck||still||m.air<2||m.jump>=FLIP||(s.shoot||0)>.3)return 0; const k=m.jump/FLIP; return TAU*(k<.5?2*k*k:1-2*(1-k)*(1-k)); };
 function airPose(h,s){ const m=s.mv,L=h.leg,A=AIR[h.id],back=s.vx*s.face<-60?-1:1, u=ease3(clamp((s.vy+180)/760,0,1)), tuck=(m.air>1)!==!!A.tuck, k=ease3(clamp(m.jump/.1,0,1));
-  const wide={hip:-L-2,lean:A.lean*back,feet:[A.b,A.f],br:0,long:1.3}, knees={hip:-L-5,lean:.34*back,feet:[[-6,-23,.45],[13,-25,.1]],br:0}, down={hip:-L-2,lean:.06*back,feet:[[-23,-13,.8],[18,-7,-.3]],br:0,long:1.12};
+  const wide={hip:-L-2,lean:A.lean*back,feet:[A.b,A.f],br:0}, knees={hip:-L-5,lean:.34*back,feet:[[-7,-16,.5],[12,-19,.1]],br:0}, down={hip:-L-2,lean:.06*back,feet:[[-13,-8,.55],[11,-5,-.15]],br:0};
   let P=blend(tuck?knees:wide,down,u*.85); if(m.air>1)P=blend(tuck?wide:knees,P,k); else if(!m.air)P=down; if(back<0)P.feet=P.feet.map(([x,y,a])=>[-x,y,a>.6?-.2:a]).reverse(); return m.lead?{...P,feet:[P.feet[1],P.feet[0]]}:P; }
 
 /* ---------- the puppet gets weight ---------- */

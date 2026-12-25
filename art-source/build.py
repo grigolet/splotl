@@ -28,6 +28,23 @@ def split(b,name):   # b: the sheet with its shifted columns
     cell[:]=0; cell[:760,1730:2230]=1; m=Image.new('L',(b.shape[1],1440)); l=[(x+180,y) for x,y in HAND[name]]; ImageDraw.Draw(m).polygon(l+[(l[-1][0],759),(l[0][0],759)],fill=255); m=(np.array(m)>0)&cell
     big=grow(m,4 if name in OVER else 34)&cell; d=ROW3['hand']; ys,xs=np.where(big&(b[...,3]>0)); o[ys+d,xs]=b[ys,xs]; o[:1440][m&~grow(~m&cell,18) if name in OVER else m]=0
     return o
+# A shoulder stock pokes through the hero who holds the weapon at the hip (round 21). The starters lose theirs, the great weapons keep half of its length.
+# [left end, join, line along the back of the grip (stays), how much is left]
+STOCK=dict(arsenal=[(0,245,[(262,455),(180,665)],.5,110,670),(1275,1500,[(1535,460),(1455,665)],.5,110,670),(0,235,[(262,1180),(180,1390)],.5,850,1400),(1270,1520,[(1572,1075),(1480,1290)],.5,770,1290)],
+ arsenal2=[(0,0,o,0,200,700) for o in (0,1281)]+[(0,0,0,0,930,1400)])
+# The front handles of the great weapons come closer, within reach of an arm: [box, moved by]
+HANDLE=dict(arsenal=[(744,474,850,664,-105),(2030,476,2144,664,-120),(758,1200,874,1390,-110),(2036,1078,2150,1290,-125)],arsenal2=[])
+def stocks(b,name):
+    from PIL import ImageDraw
+    for i,(x0,j,line,k,y0,y1) in enumerate(STOCK[name]):
+        m=Image.new('L',(b.shape[1],b.shape[0]))
+        if k==0: d=678*(i==2); o=line; ImageDraw.Draw(m).polygon([(x+o,y+d) for x,y in [(0,205),(352,205),(352,325),(361,345),(363,380),(338,414),(336,446),(318,462),(298,505),(262,605),(248,662),(0,690)]],fill=255); b[np.array(m)>0]=0; continue
+        (ax,ay),(bx,by)=line; ImageDraw.Draw(m).polygon([(x0,y0),(j,y0),(j,ay),(ax,ay),(bx,by),(bx,y1),(x0,y1)] if ax<=j else [(x0,y0),(j,y0),(j,ay+(by-ay)*(ax-j)/(ax-bx)),(bx,by),(bx,y1),(x0,y1)],fill=255); m=np.array(m)>0
+        t=np.where(m[...,None],b,0).astype(np.float32); t[...,:3]*=t[...,3:]/255; b[m]=0; w=j-x0; n=round(w*k); q=t[y0:y1,x0:j]; q=np.stack([np.array(Image.fromarray(q[...,c]).resize((n,y1-y0),Image.LANCZOS)) for c in range(4)],-1); al=np.clip(q[...,3:],0,255); q[...,:3]=np.clip(q[...,:3]*255/np.maximum(al,1),0,255); q[...,3:]=al
+        z=b[y0:y1,j-n:j]; v=q[...,3]>z[...,3]; z[v]=q[v].astype(np.uint8)
+    for x0,y0,x1,y1,d in HANDLE[name]:
+        t=b[y0:y1,x0:x1].copy(); b[y0:y1,x0:x1]=0; z=b[y0:y1,x0+d:x1+d]; v=t[...,3]>128; z[v]=t[v]
+    return b
 def run(style,name):
     a=np.array(Image.open(f'{here}/{style}/{name}.webp').convert('RGBA')); p=f'{out}/{style}-{name}.webp'
     if name.startswith('bg-'):   # background layers. The further away, the more haze: (haze colour, strength, how far it is moved up in sheet pixels)
@@ -59,6 +76,7 @@ def run(style,name):
     else:
         for i,s in items: m=l[s]==i; b[s][m]=a[s][m]
     if hero and name in BOOT: b=split(b,name)
+    if name in STOCK: b=stocks(b,name)
     save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal','arsenal2') else 3 if name in('fx','skillfx') else 2 if name=='mobs' else 3 if name=='mobs2' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal','arsenal2') else .45 if name=='mobs' else .6 if name=='mobs2' else .6 if name in('crab','gulp','monolith','bell') else .75 if name=='skillfx' else .5),p)
 if __name__=='__main__':
     for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali arsenal arsenal2 icons2 full-rhea full-oren full-tali crab gulp monolith bell mobs mobs2 skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi boss-crab boss-gulp boss-monolith boss-bell'.split()]: run(*q.split('/'))

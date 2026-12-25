@@ -58,12 +58,12 @@ function ankle(h,[fx,fy,r]){ const B=h.boot,k=clamp(1+fy/9,0,1),c=(r>0?B.toe:B.h
 
 // art: [box, grip x,y, front handle x,y, muzzle x,y]. core: middle x,y and radius of the glowing chamber.
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
-const ARMS={ tide:{art:[pad(32,136,1258,650),275,560,790,560,1256,403]}, lantern:{art:[pad(1299,138,2540,650),1549,560,2082,563,2539,397]}, prism:{art:[pad(1292,786,2548,1274),1560,1192,2085,1184,2547,989]},
-  day:{sheet:'arsenal2',art:[pad(28,230,1242,656),360,540,734,540,1200,379],ember:[1112,379]}, facet:{sheet:'arsenal2',art:[pad(1309,163,2535,656),1640,540,2014,540,2530,379]}, reed:{sheet:'arsenal2',art:[pad(28,964,1257,1336),360,1218,734,1218,1250,1024]},
-  pistol:{sheet:'school',s:.052,art:[[106,240,658,590],196,452,392,420,640,328]},
-  world:{s:.056,art:[pad(22,870,1258,1378),275,1280,816,1291,1256,1128],core:[648,1128,88]} };
+const ARMS={ tide:{s:.053,art:[pad(122,136,1258,650),285,545,692,545,1256,403]}, lantern:{s:.053,art:[pad(1384,138,2540,650),1557,545,1968,545,2539,397]}, prism:{s:.053,art:[pad(1386,786,2548,1274),1568,1176,1968,1168,2547,989]},
+  day:{sheet:'arsenal2',art:[pad(250,230,1242,656),366,524,734,524,1200,379],ember:[1112,379]}, facet:{sheet:'arsenal2',art:[pad(1531,163,2535,656),1646,524,2014,524,2530,379]}, reed:{sheet:'arsenal2',art:[pad(250,964,1257,1336),366,1202,734,1202,1250,1024]},
+  pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,262,470,640,328]},
+  world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]} };
 // How far in front of the body the grip is held: the stock lies under the upper arm
-const HOLDX={tide:0,lantern:0,prism:0,world:0,day:3.5,facet:3.5,reed:3.5,pistol:9};
+const HOLDX={tide:0,lantern:0,prism:0,world:0,day:3.5,facet:3.5,reed:3.5,pistol:14};
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3+(HOLDX[id]||0))*HZ*1.12; };
 function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
 // The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
@@ -82,32 +82,33 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
 
 // How each one stands with a weapon: knees bent, ready to spring. H: how deep, lean, front and back foot [x,y,turn], g: height of the grip under the shoulder, x: weapon forward, a: weapon turned, br: breath [size, seconds].
 // every: seconds between small habits, and what happens then. Numbers from docs/council/round16/
-const STANCE={ rhea:{H:3.6,lean:.17,f:[12,0,0],b:[-12,0,0],g:22,x:3.5,a:-.03,br:[1.4,1.8],every:3.6,do:{gy:-1.5,head:.12,lean:.05}}, oren:{H:3.4,lean:.09,f:[13,0,0],b:[-11,0,0],g:22,x:3.5,a:.03,br:[1.2,2.7],every:5.2,do:{gx:-2.4,hip:1.2,head:-.06}},
-  tali:{H:4.6,lean:.2,f:[11,0,0],b:[-14,0,0],g:23,x:3.5,a:-.08,br:[1.6,1.5],every:3.1,do:{x:2.5,hip:-1.6,ga:.08}}, ilvara:{H:3.6,lean:-.03,f:[14,0,0],b:[-12,0,0],g:26,x:0,a:-.1,br:[1.3,3],every:4.8,do:{gy:-2.5,ga:-.1,head:-.1}},
-  nyra:{H:3.6,lean:.12,f:[14,0,0],b:[-11,0,0],g:26,x:0,a:0,br:[1.5,2.4],every:5,do:{x:2.5,lean:.05,head:-.08}}, lumi:{H:3.4,lean:-.05,f:[11,0,0],b:[-9,0,0],g:25,x:0,a:-.1,br:[1.7,2],every:3.8,do:{hip:-1.5,head:.16,ga:-.1}} };
+const STANCE={ rhea:{H:3.6,lean:.17,f:[12,0,0],b:[-12,0,0],g:22,x:3.5,a:.07,br:[1.4,1.8],every:3.6,do:{gy:-1.5,head:.12,lean:.05}}, oren:{H:3.4,lean:.09,f:[13,0,0],b:[-11,0,0],g:22,x:3.5,a:.1,br:[1.2,2.7],every:5.2,do:{gx:-2.4,hip:1.2,head:-.06}},
+  tali:{H:4.6,lean:.2,f:[11,0,0],b:[-14,0,0],g:23,x:3.5,a:.05,br:[1.6,1.5],every:3.1,do:{x:2.5,hip:-1.6,ga:.08}}, ilvara:{H:4,lean:.07,f:[14,0,0],b:[-12,0,0],g:23,x:0,a:.08,br:[1.3,3],every:4.8,do:{gy:-2.5,ga:-.1,head:-.1}},
+  nyra:{H:3.6,lean:.12,f:[14,0,0],b:[-11,0,0],g:23,x:0,a:.12,br:[1.5,2.4],every:5,do:{x:2.5,lean:.05,head:-.08}}, lumi:{H:3.8,lean:.06,f:[12,0,0],b:[-10,0,0],g:22,x:0,a:.06,br:[1.7,2],every:3.8,do:{hip:-1.5,head:.16,ga:-.1}} };
 const RECOIL={reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
 function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const F=s.shoot||0, b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*F), u=(t%S.every)/.5, h=u<1?Math.sin(u*Math.PI)**2*Math.max(0,1-F*5):0, D=S.do, H=S.H+1.4*F;
   return{...P,br:b,hip:-L+H+b*.45+Math.max(0,s.squash)*24+(D.hip||0)*h,lean:S.lean+(D.lean||0)*h+(S.lean>0?.05:.1)*F,x:(D.x||0)*h+1.5*F,feet:[[S.f[0]+(D.x||0)*h*.2,S.f[1]*(1-F),S.f[2]*(1-F)],[S.b[0]-1.5*F,S.b[1]*(1-F),S.b[2]*(1-F)]],head:(D.head||0)*h+S.lean*.35,
     gx:S.x+(D.gx||0)*h,gy:S.g-22+(D.gy||0)*h,ga:(S.a+(D.ga||0)*h)*(1-F)}; }
 
 // Aiming steeply is done with the whole body: down, the hips go back, the shoulders come over the weapon and the eyes follow the barrel; up, the back arches. e: 0 to 1, how steep, d: 1 down, -1 up.
+// No limb is ever stretched: the weapon comes to the hands (round 21).
 // gunOff: how far the weapon is then held away from the body [across the aim, along it], in units of the figure. Flash and shots start there too (shots.js).
-const level=a=>Math.atan2(Math.sin(a),Math.abs(Math.cos(a))), steep=a=>{ const l=level(a); return{d:l<0?-1:1,e:ease3(clamp((Math.abs(l)-.3)/.95,0,1))}; };
-const gunOff=a=>{ const q=steep(a); return q.d>0?[-5*q.e,15*q.e]:[8*q.e,2*q.e]; };
+const level=a=>Math.atan2(Math.sin(a),Math.abs(Math.cos(a))), steep=a=>{ const l=level(a); return{d:l<0?-1:1,e:ease3(clamp(l<0?(-l-.1)/1.1:(l-.3)/.95,0,1))}; };
+const gunOff=a=>{ const q=steep(a); return q.d>0?[-5*q.e,13*q.e]:[6*q.e,1*q.e]; };
 // the same in the arena, from the middle of the hero
 const gunOut=a=>{ const[s,l]=gunOff(a),f=Math.cos(a)<0?-1:1,z=HZ*1.12; return[(Math.cos(a)*l-Math.sin(a)*s*f)*z,(Math.sin(a)*l+Math.cos(a)*s*f)*z]; };
-function aimed(P,s,w){ const{d,e}=steep(s.aim),k=e*w; if(k<=0)return P; return d>0?{...P,lean:P.lean*(1-.6*k)+.58*k,x:(P.x||0)-9*k,hip:P.hip+(s.ground?2.5*k:0),look:k,gd:k}:{...P,lean:P.lean*(1-.8*k)-.3*k,x:(P.x||0)-5*k,look:-k,gd:k}; }
+function aimed(P,s,w){ const{d,e}=steep(s.aim),k=e*w; if(k<=0)return P; return d>0?{...P,lean:P.lean*(1-.6*k)+.58*k,x:(P.x||0)-9*k,hip:P.hip+(s.ground?2.5*k:0),look:k,gd:k}:{...P,lean:P.lean*(1-.8*k)-.2*k,x:(P.x||0)-4*k,look:-k,gd:k}; }
 const blend=(a,b,k)=>{ const m=(x,y)=>x+(y-x)*k; return{long:m(a.long||1,b.long||1),x:m(a.x||0,b.x||0),gx:m(a.gx||0,b.gx||0),gy:m(a.gy||0,b.gy||0),ga:m(a.ga||0,b.ga||0),head:m(a.head||0,b.head||0),hip:m(a.hip,b.hip),lean:m(a.lean,b.lean),br:m(a.br,b.br),feet:a.feet.map((f,i)=>f.map((v,j)=>m(v,b.feet[i][j])))}; };
 function drawnPose(h,s,t){ const dk=s.dk??(s.dash?1:0), c=s.cast&&s.cast.p; let P=pose(h,{...s,dash:false},t); const L=h.leg; if(s.mood==='ko')return{...P,hip:-9,feet:[[19,-1,-.9],[25,0,-1.1]]}; const idle=s.ground&&Math.abs(s.vx)<=30; if(idle)P=stand(h.id,P,s,L,t); const kb=(s.kick||0)*(RECOIL[s.weapon]||.8); if(kb>0){ P.lean-=.11*kb; P.x=(P.x||0)-2.6*kb; P.head=(P.head||0)+.07*kb; } // the shot pushes the shoulders back
   if(dk>0)P=blend(P,{hip:-L+5,lean:.4,feet:[[-18,-7,1],[17,-5,-.25]],br:0},dk);
-  if(s.duck>0){ const r=Math.abs(s.vx)>20; P=blend(P,{hip:P.hip+16.5,lean:P.lean+.26,feet:r?P.feet.map(([x,y,a])=>[x*.8+2,y*.6,a]):[[13,0,0],[-10,0,.35]],br:P.br},s.duck*(s.ground?1:0)); }
+  if(s.duck>0){ const r=Math.abs(s.vx)>20; P=blend(P,{hip:P.hip+10.5,lean:P.lean+.24,feet:r?P.feet.map(([x,y,a])=>[x*.8+2,y*.6,a]):[[13,0,0],[-22,0,.85]],br:P.br},s.duck*(s.ground?1:0)); }
   if(c){ const pl=s.plant??1,w=c.lw*pl,m=(a,b)=>a+(b-a)*w; P={...P,x:c.x*pl+(P.x||0)*(1-pl),lean:P.lean*(1-.5*s.cast.k)+c.lean*(.7+.3*pl),hip:m(P.hip,-L+.1+P.br*.5)+c.hip*pl,feet:[[m(P.feet[0][0],c.ax),m(P.feet[0][1],c.ay),m(P.feet[0][2],0)],[m(P.feet[1][0],c.bx),m(P.feet[1][1],c.by),m(P.feet[1][2],0)]]}; } if(s.mv)P=weigh(P,h,s); return aimed(P,s,(1-dk)*(c?1-Math.max(c.cw,c.nw,c.fw)*(1-(s.shoot||0)):1)); } // casts.js: legs of the cast on the ground (plant 1), of the movement otherwise
 // A part that bends: drawn in five strips, each turned a little further
 function bendPart(sheet,b,px,py,s,bend){ if(Math.abs(bend)<.04){ part(sheet,b,px,py,s); return; } const n=5,H=(b[3]-py)/n; G.save(); for(let i=0;i<n;i++){ const y=i?py+i*H:b[1]; part(sheet,[b[0],y,b[2],Math.min(b[3],py+(i+1)*H+14)],px,py+i*H,s); G.translate(0,H*s); G.rotate(bend/n); } G.restore(); }
 // Key poses drawn in one piece, for the moment an ultimate holds: [box, a point in it, where that point goes, seen from the feet]. Made by art-source/casts.py, six sheet pixels per unit
 const POSES={ ilvara:[[[4,4,659,413],211,411,-6,0]], nyra:[[[667,4,1080,537],903,281,-2,-28]], lumi:[[[1088,4,1453,457],1294,298,-2,-26],[[1461,4,1860,449],1707,287,-2,-26]], oren:[[[4,545,516,943],253,939,2,0]], tali:[[[524,545,918,879],692,876,0,0]] }; // Rhea has none: in the drawing she came out slimmer than the puppet
 function drawPose(h,c,since){ const q=POSES[h.id][c.art-1], b=.11*Math.exp(-since*13)*Math.cos(since*26), w=Math.sin(since*5); at(q[3],q[4],()=>{ G.transform(1,0,.02*w,1,0,0); part('casts',q[0],q[1],q[2],1/6); },0,1+b,1-b); } // it lands like rubber and then breathes
-const FISTS=[-.45,-.6], idleX=(s,P)=>P.gx?0:(HOLDX[s.weapon]||0); // how a fist lies on the grip and on the front handle
+const FISTS=[-.45,-.6], idleX=(s,P)=>s.weapon==='pistol'?(P.gx?6:12):P.gx?0:(HOLDX[s.weapon]||0); // how a fist lies on the grip and on the front handle
 function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=drawnPose(h,s,t), T=h.T, ko=s.mood==='ko', C=ko?null:s.cast, c=C&&C.p, pl=s.plant??1, sw=C&&s.sway||lag(s), trail=clamp((s.mv&&s.mv.puffs?s.mv.h:s.vx)*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0)), lift=clamp((s.mv&&s.mv.puffs?s.mv.u:s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), br=P.br, X=P.x||0;
   const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), kw=(s.kick||0)*(RECOIL[s.weapon]||.8), wa=la-P.lean+(P.ga||0)-kw*.13, k=2+4*kw-2*(1-Math.min(1,kw*4)), ry=ARMS[s.weapon], gs=ry.s||RS, sh=ry.sheet||'arsenal', w=ry.art;
   let gx=-3-Math.cos(wa)*k+Math.max(0,Math.sin(wa))*3+(P.gx||0), gy=-T+22-Math.sin(wa)*k-br*.4+(P.gy||0), ga=wa, gz=1; const steepK=P.gd||0, lineK=c?steepK:Math.max(steepK,ease3(s.shoot||0)); gx+=idleX(s,P); const turnBy=(a,x,y)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
@@ -119,7 +120,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   const [tb,nx,ny,hy,ts]=h.torso, sp=([x,y])=>[(x-nx)*ts,-T+(y-ny)*ts-br*.35], ns=sp(h.near), fs=sp(h.far), upper=fn=>at(X,P.hip,fn,P.lean), torsoY=T/((hy-ny)*ts), A=h.ua[5]+h.hand.full[5];
   // on: how firmly the hand lies on the weapon (0 to 1). There the fist keeps the direction of the weapon and the forearm turns at the wrist; free, hand and forearm are one line. only: 1 just the hand, 2 just the arm
   const HN=h.hand, handAt=(x,y,a,far)=>at(x,y,()=>part(h.sheet,HN.b,HN.x,HN.y,HN.s,far),a,1.12);
-  const arm=(from,to,far,l=1,on=0,only=0)=>{ const z=Math.max(1,(Math.hypot(to[0]-from[0],to[1]-from[1])+.3)/A), z1=c?Math.max(l,Math.min(z,1.6)):lineK>0||far?Math.min(z,1.3):Math.min(z,1.1), U=h.ua[5]*z1, F0=HN.full, L1=F0[5]*z1;
+  const arm=(from,to,far,l=1,on=0,only=0)=>{ const z=Math.max(1,(Math.hypot(to[0]-from[0],to[1]-from[1])+.3)/A), z1=c?Math.min(1.1,Math.max(l,z)):Math.min(z,1.06), U=h.ua[5]*z1, F0=HN.full, L1=F0[5]*z1;
     const[,,tx,ty]=joint(from[0],from[1],to[0],to[1],U,L1,1), [qx,qy]=joint(from[0],from[1],tx,ty,U,L1,1), rest=Math.atan2(ty-qy,tx-qx)-Math.atan2(F0[4]-F0[2],F0[3]-F0[1]), want=ga+(far?FISTS[1]:FISTS[0]); let d=want-rest; d-=TAU*Math.round(d/TAU); const a=rest+d*on, [ox,oy]=turnBy(a,HN.px*1.12,HN.py*1.12), l2=h.fa[5]*z1;
     const[ex,ey,wx,wy]=joint(from[0],from[1],tx-ox,ty-oy,U,l2,1), fist=()=>handAt(wx,wy,a,far); if(only===1){ fist(); return; } bone(h.sheet,h.ua,from[0],from[1],ex,ey,far); if(!HN.over&&!only)fist(); bone(h.sheet,h.fa,ex,ey,wx,wy,far); if(HN.over&&!only)fist(); };
   const BT=h.boot, leg=(hx,f,far)=>{ hx+=X; const q=[f[0],f[1],f[2]||(f[1]<-1?.045*Math.min(-f[1],14):0)], lg=P.long||1, [wx,wy]=ankle(h,q), [kx,ky,ax,ay]=joint(hx,P.hip,wx,wy,h.th[5]*lg,h.sh[5]*lg,-1), th=Math.atan2(ay-ky,ax-kx)-Math.PI/2, k=clamp(1+q[1]/9,0,1), r=q[2]*k+clamp(q[2],th-.35,th+.6)*(1-k);
@@ -129,8 +130,8 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   const loose=(o,a,y,b=0,sy=1)=>at(o[4],o[5]+y,()=>bendPart(h.sheet,o[0],o[1],o[2],o[3],b),a+(o[6]||0),1,sy);
   const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); if(ry.ember&&!s.flat)emberFx((ry.ember[0]-w[1])*gs,(ry.ember[1]-w[2])*gs,150*gs,t,s.kick||0); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
   // a hand is on the weapon, or where the cast puts it
-  const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
-  const reach=1-(steepK&&la>0?.4*steepK:0), free=hand(R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;
+  const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; r=Math.min(r,1.08); const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
+  const reach=1-(la>0?.4:.45)*steepK, free=hand(R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;
   if(c&&c.art&&pl>.55){ const armed=(s.shoot||0)>.3; if(!armed)weapon(); G.restore(); G.save(); drawPose(h,c,C.t-castSince(C)); if(armed)weapon(); G.restore(); if(!s.flat)castTrails(h,C,pl); castAround(h,C,X,P.hip,1); G.restore(); return; }
   if(behind===1)weapon();
   upper(()=>{ if(h.hair)loose(h.hair,.05+trail*1.25+lift*1.6+sway*1.6-P.lean+sw.h,-T,clamp(sw.h*.7+sw.hv*.05,-.9,1.2)); });

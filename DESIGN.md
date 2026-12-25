@@ -371,6 +371,13 @@ You asked to improve what exists before adding more.
 - **Dodges** are counted once per dash (they were always 0).
 - **Progress:** only planned. The whole plan with prices, times and links between the parts: `docs/council/round20/report.md`.
 
+## Round 21: compact arms, weapons held in front, attributes as a table
+
+- **No stretched limbs:** arms and legs keep their length (at most 6 % more, 10 % in a cast). What was too far away came closer instead: feet in the air (`AIR` in moves.js), fists on the weapon, hands of a cast.
+- **Weapons** (`STOCK`, `HANDLE` in `art-source/build.py`, `ARMS` in cutout.js): the shoulder stocks are gone (starters) or half as long (great weapons), and the great weapons have their front handle closer. So a weapon begins at the hip, points forward and slightly down, and never shows above the shoulder. `gunOff` is smaller, the shoulders bend less far back.
+- **Crouching** is a kneel: one foot flat, one knee on the ground. **Pistol** (prologue): held out in both hands.
+- **Attributes:** one plain table. The buttons for the distance are gone; the damage numbers count the larger of Close and Long DMG and say so.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

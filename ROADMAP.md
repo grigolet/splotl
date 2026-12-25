@@ -3,7 +3,7 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Where we are (after round 20)
+## Where we are (after round 21)
 
 An introduction, chapter 1 with five stages, two chapters of six 60-second stages, six heroes, seven weapons, twelve core sets, five bosses, ten servants and elites, Versus with friends or bots.
 

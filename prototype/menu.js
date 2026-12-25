@@ -59,13 +59,13 @@ function coreTab(T,id){ const W=coresOf(id), slots=el('div','slots6',...[0,0,0,0
 
 /* ---------- attributes: what the hero gets from what it wears ---------- */
 // The numbers below are an average hit against the chosen boss, without help from the team.
-let farOff=0;
 const valueOf=(k,v)=>STATS[k][1]==='n'?String(Math.round(v)):pc(v);
-function attributes(T,id,w){ const cs=coresOf(id),m={id,w,cs}, B=pick(BOSSES,save.boss), q=statSheet(id,w.id,foeLine(B.id),farOff,cs), n=v=>Math.round(v).toLocaleString('en');
-  T.append(el('p','lead',`Every hero has ${BODY.hp} HP and 0 of everything else. The rest comes from what a hero wears. Now that is `,el('b','',w.name),` with 4 cores of ${setOf(cs[0]).name} and 2 of ${setOf(cs[1]).name}.`)); const grid=el('div','attrs'); T.append(grid);
-  for(const k in STATS){ const v=gear(m,k),d=el('div',v?'attr':'attr none',el('span','',el('b','',STATS[k][0]),el('em','',valueOf(k,v))),el('small','',STATS[k][2])); d.style.setProperty('--t',TAGS[STATS[k][0]]||'#fff'); grid.append(d); }
-  const row=el('div','presets'); [['Under 10 m',0],['Over 10 m',1]].forEach(([s,v])=>{ const b=press(el('button','',s),farOff===v); b.id='far'+v; b.onclick=()=>{ farOff=v; const y=T.scrollTop; hero(); T.scrollTop=y; $('far'+v).focus({preventScroll:true}); }; row.append(b); });
-  T.append(el('h2','',`Against ${B.name}`),el('p','',foeWords(B.id).join(', ')+'.'),row,el('div','stats',...[['Normal hit',n(q.plain)],['Critical hit',n(q.crit)],...w.mark==='burst'?[['Full Burst',n(q.burst)]]:[],['Damage per second, only shots',n(q.dps)]].map(([k,v])=>el('span','',el('i','',k),el('b','',v))))); }
+function attributes(T,id,w){ const cs=coresOf(id),m={id,w,cs}, B=pick(BOSSES,save.boss), far=gear(m,'long')>=gear(m,'close')?1:0, dist=gear(m,far?'long':'close'), q=statSheet(id,w.id,foeLine(B.id),far,cs), n=v=>Math.round(v).toLocaleString('en');
+  const table=(cls,rows)=>el('table','attrs '+cls,...rows.map(([k,v,d,none])=>el('tr',none?'none':'',el('th','',k),el('td','',v),d===undefined?'':el('td','what',d))));
+  T.append(el('p','lead',`${BODY.hp} HP is the hero's own. The rest comes from ${w.name}, 4 cores of ${setOf(cs[0]).name} and 2 of ${setOf(cs[1]).name}.`),
+    table('own',Object.keys(STATS).map(k=>{ const v=gear(m,k); return[STATS[k][0],valueOf(k,v),STATS[k][2],!v]; })),
+    el('h2','',`Against ${B.name}`),el('p','',foeWords(B.id).join(', ')+'.'+(dist>0?` With ${STATS[far?'long':'close'][0]}.`:'')),
+    table('hits',[['Normal hit',n(q.plain)],['Critical hit',n(q.crit)],...w.mark==='burst'?[['Full Burst',n(q.burst)]]:[],['Damage per second, only shots',n(q.dps)]])); }
 // A small live demo: the hero fires the chosen weapon at the dummy, charged shot included
 let demoT=0, demoAt=0; const DEMO=$('demo'); DEMO.remove();
 function demo(now){ if(now-demoAt<30||!DEMO.clientWidth)return; demoAt=now; const D=cv.width/innerWidth,n=menuPix(),LW=Math.max(1,Math.round(DEMO.clientWidth*D/n)),LH=Math.max(1,Math.round(DEMO.clientHeight*D/n)),c={width:clamp(300*LW/LH,420,800)}; const k=armSheet('demo',LW,LH),t=now/1000-demoT,id=save.view,w=weapon(gunOf(id)),X0=40+muzzle(w.id),X1=c.width/2-50,o=G,Y=130-GUNY,gap=1/w.rate,fly=(X1-X0)/(w.speed*(w.aoe?.6:.42)); if(!ART.ready)return; G=k; k.setTransform(LW/(c.width/2),0,0,LW/(c.width/2),0,0); k.imageSmoothingQuality='high'; for(const n of['bg-sky','bg-far','bg-mid'])k.drawImage(ART['anime-'+n].near[0],560,190,1000,375,0,-6,400,150); G.save(); G.beginPath(); G.rect(0,120,400,30); G.clip(); LK.ground(k,400,126,150); G.restore();
