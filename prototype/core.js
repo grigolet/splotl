@@ -5,6 +5,10 @@ let W=1760, CW=W/CELL; // the width depends on the place: one screen for a boss,
 let g=null;
 // The body that can be hit: a line from the knees to the head. Crouching makes it short and low. gunH: height of the gun over the feet.
 const gunH=p=>GUNY-26*(p.duck||0), touches=(x,y,r,p=g.p)=>{ const lo=p.y-22+4*(p.low||0),hi=p.y-62+28*(p.low||0); return Math.hypot(x-p.x,y-clamp(y,hi,lo))<r; };
+// What cards and difficulties do to a run. They never touch the rules directly: tw asks whether a number is changed, hook tells that something happened.
+// g.tw[name]: a function (value, ...more) => value. g.on[event]: functions. g.kits: (hero) => parts for that hero's hits. g.foes2: (hero, o) => parts that depend on the enemy in focus. A part is [attribute, value]. Filled by sel.mods: functions (g) that newGame calls. Never between players.
+const tw=(k,v,...a)=>{ const f=g&&g.tw&&g.tw[k]; return f?f(v,...a):v; }, hook=(e,...a)=>{ const L=g&&g.on&&g.on[e]; if(L)for(const f of L)f(...a); };
+const change=(k,fn)=>{ const was=g.tw[k]; g.tw[k]=was?(v,...a)=>fn(was(v,...a),...a):fn; }, when=(e,fn)=>(g.on[e]||(g.on[e]=[])).push(fn); // used inside a mod: change('heal',v=>v*.6), when('burst',(enemy,by)=>...)
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,b=0)=>b+Math.random()*(a-b), dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=(list,id)=>list.find(o=>o.id===id)||list[0];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=16; // RULES: runs from other rules are not comparable
 let save={boss:'monolith',cores:{},team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,lock:1,comeback:0,ctl:{},lay:0,runs:[]};
@@ -36,10 +40,11 @@ const enemy=(id,o={})=>({id,x:BOSS[id].x,y:BOSS[id].y,vx:0,vy:0,f:-1,state:'idle
 function onto(e,fn){ const was=g.b; g.b=e; try{ return fn(); } finally{ g.b=was; } }
 // Boss fights and the hard stages begin with every ultimate ready
 const fullStart=sel=>{ const L=LEVELS[sel.level]; return !sel.pvp&&(L?!!(L.boss||L.hard):BOSSES.some(b=>b.id===sel.boss)); };
-function newGame(sel){ const team=sel.team.map(([id,w,cs])=>({id,w:pick(WEAPONS,w),cs:cs||[],cd:0,en:0,n:0,ammo:0,load:0,rest:0,hp:0,max:0,dead:false})); for(const m of team){ m.hp=m.max=maxHp(m); m.ammo=magOf(m); } buildTerrain(placeOf(sel),sel.place); const b=enemy(sel.boss);
+function newGame(sel){ const team=sel.team.map(([id,w,cs,myth,enh])=>({id,w:gunFor(w,myth),cs:cs||[],enh,cd:0,en:0,n:0,ammo:0,load:0,rest:0,hp:0,max:0,dead:false})); for(const m of team){ m.hp=m.max=maxHp(m); m.ammo=magOf(m); } buildTerrain(placeOf(sel),sel.place); const b=enemy(sel.boss);
   g={sel:{...sel},hard:sel.hard??save.hard,...tunesOf(sel),team,a:0,w:team[0].w,swapT:0,swaps:0,ults:0,t:0,ready:COUNT*3,over:null,score:0,src:{core:0,spot:0},line:Array(20).fill(0),shots:[],foes:[],bits:[],nums:[],rings:[],words:[],get mk(){return this.b.mk;},lo:0,hi:W,timed:!sel.level,bursts:0,doubles:0,rage:0,shake:0,vol:0,st:{},mx:{},...Object.fromEntries(Object.keys(EFF).map(k=>[k,0])),dream:0,sleep:0,relay:0,since:0,noon:null,late:[],glassy:[],lock:sel.lock??save.lock,shield:0,saved:0,hits:0,dodges:0,msg:null,blocked:0,
     p:{x:380,y:FLOOR,vx:0,vy:0,face:1,ground:true,coyote:0,buf:0,air:1,dash:0,dcd:0,inv:0,ko:0,cd:0,n:0,aim:0,squash:0,phase:0,talk:0,kick:0,power:0,low:0,duck:0,drop:0},
     b,b0:b,mobs:[b],outro:null,count:0}; // b: the enemy in focus, the one auto aim and skills go for. mobs: all of them
+  g.tw={}; g.on={}; g.kits=[]; g.foes2=[]; if(sel.mods){ for(const f of sel.mods)f(g); for(const m of team){ m.hp=m.max=Math.round(maxHp(m)*tw('maxhp',1)); m.ammo=magOf(m); } }
   if(fullStart(sel))for(const m of team)m.en=ENERGY;
   slow=hitstop=0; input.jump=input.dash=input.buddy=input.ult=false; input.swap=input.combo=-1; }
 function bit(x,y,vx,vy,c,r,life){ if(!sim&&g.bits.length<260)g.bits.push({x,y,vx,vy,c,r,life,max:life}); }

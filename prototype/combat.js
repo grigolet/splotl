@@ -4,16 +4,20 @@
 // xpen, xcr, xcd: what the enemy lost of its resistances to the three
 const setOf=id=>CORES.find(c=>c.id===id), four=m=>m.cs&&m.cs[0]||'', plus=(m,k)=>(m.cs||[]).reduce((s,id)=>s+(setOf(id)&&setOf(id).two[k]||0),0);
 const wears=(id,m)=>four(m)===id, teamWears=id=>g.team.some(m=>!m.dead&&wears(id,m)); // four cores of a set
-const gear=(m,k)=>BODY[k]+(m.w.add[k]||0)+plus(m,k); // an attribute of a hero, from everything equipped
-const magOf=m=>Math.max(1,Math.round(m.w.mag*(1+plus(m,'mag')))); // shots in the magazine of this hero
+const gear=(m,k)=>BODY[k]+(m.w.add[k]||0)+plus(m,k)+(m.enh&&FOCUS[m.id].stat===k?FOCUS[m.id].gift*m.enh:0);
+// The focus of a hero: one attribute that makes the hero better in steps. How many steps are reached. Not between players
+const focusN=m=>{ if(!m||m.enh===undefined||g&&g.pvp)return 0; const F=FOCUS[m.id]; return clamp(Math.floor((gear(m,F.stat)-F.from)/F.step+1e-6)+1,0,F.max); };
+// Legendary weapons are the ones in the table. The mythic one is the same weapon with more of some attributes
+const MYTHIC={}, gunFor=(id,myth)=>{ const w=pick(WEAPONS,id); if(!myth)return w; return MYTHIC[w.id]||(MYTHIC[w.id]=Object.assign(Object.create(w),{myth:1,add:Object.fromEntries([...new Set([...Object.keys(w.add),...Object.keys(w.more)])].map(k=>[k,(w.add[k]||0)+(w.more[k]||0)]))})); }; // an attribute of a hero, from everything equipped, and from bought enhancements (gift)
+const magOf=m=>Math.max(1,Math.round(tw('mag',m.w.mag*(1+plus(m,'mag')),m))); // shots in the magazine of this hero
 // What the team gets from two cores of a living hero. The same set twice counts once
 const teamGift=(T,k)=>CORES.reduce((s,c)=>s+(c.two[k]&&T.some(q=>!q.dead&&(q.cs||[]).includes(c.id))?c.two[k]:0),0);
 const heroDef=m=>gear(m,'def')+(g&&g.pvp&&has('tali')?PVP.def:0);
-const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, FOECAP=.9, foeTimes=(id,what,s=save)=>id==='dummy'||id==='orb'||id==='rival'?1:s[(BOSSES.some(q=>q.id===id)?'b':'f')+what]??1, foeLine=(id,k=foeTimes(id,'def'),q=foeTimes(id,'res'))=>{ const E=FOES[id]||FOEMOB,R=v=>Math.min(FOECAP,Math.round(v*q*1000)/1000); return k===1&&q===1?E:{...E,def:Math.min(FOECAP*1000,Math.round(E.def*k)),rpen:R(E.rpen),rcr:R(E.rcr),rcd:R(E.rcd)}; }, foeStat=b=>b.id==='rival'?rivalStat(b):foeLine(b.id,foeTimes(b.id,'def',g),foeTimes(b.id,'res',g)), foeDef=b=>foeStat(b).def;
+const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, FOECAP=.9, foeTimes=(id,what,s=save)=>id==='dummy'||id==='orb'||id==='rival'?1:s[(BOSSES.some(q=>q.id===id)?'b':'f')+what]??1, foeLine=(id,k=foeTimes(id,'def'),q=foeTimes(id,'res'))=>{ const E=FOES[id]||FOEMOB,R=v=>Math.min(FOECAP,Math.round(v*q*1000)/1000); return k===1&&q===1?E:{...E,def:Math.min(FOECAP*1000,Math.round(E.def*k)),rpen:R(E.rpen),rcr:R(E.rcr),rcd:R(E.rcd)}; }, foeStat=b=>{ if(b.id==='rival')return rivalStat(b); const E=foeLine(b.id,foeTimes(b.id,'def',g),foeTimes(b.id,'res',g)); return g.tw.foe?tw('foe',{...E}):E; }, foeDef=b=>foeStat(b).def;
 // The sliders of the options: health, DEF and resistances of all bosses (b) and of all other enemies (f), as a factor. They count at once, also for who is already on the field
 const TUNES=['bhp','bdef','bres','fhp','fdef'], tunesOf=(sel,s=save)=>Object.fromEntries(TUNES.map(k=>[k,sel[k]??s[k]??1])), isTuned=()=>TUNES.some(k=>g[k]!==1);
 function tune(k,v){ save[k]=v; if(!g||g.pvp)return; const was=g[k]; g[k]=v; if(k.slice(1)!=='hp'||v===was)return; for(const e of g.mobs)if(e.hp!==null&&!e.gone&&foeTimes(e.id,'hp',{fhp:0,bhp:0,[k]:2})===2){ e.hp*=v/was; e.max*=v/was; } }
-const knows=(id,n)=>true; // is talent n (1 to 3) of this hero active? Today all of them are
+const knows=(id,n)=>{ const m=g&&g.team&&g.team.find(q=>q.id===id); return!m||m.enh===undefined||m.enh>=n; }; // has this hero enhancement n (1 to 3)? Between players everyone has all three (enh is not set)
 const mate=id=>g.team.find(q=>q.id===id), giver=(m,id)=>m.id===id?'':'h:'+id;
 const lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
 function give(k,t=EFF[k].max,n=1){ const E=EFF[k]; if(E.stack)g.st[k]=Math.min(E.stack,(g[k]>0&&g.st[k]||0)+n); g.mx[k]=g[k]=Math.max(t,g[k]||0); }
@@ -25,7 +29,8 @@ function kit(m,bare){ const w=m.w,L=[], add=(o,who='',n=1)=>{ for(const k in o)L
   { const C=CORE[four(m)]; if(C)for(const k of{tempo:['rof'],deadeye:['cr'],hunter:['dmg'],rush:['rof'],siege:['atk'],arsenal:['rof']}[four(m)]||[])L.push([k,C[k],'core']); }
   if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(w.id==='day'&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
   if(bare)return{id:m.id,atk:gear(m,'atk'),L};
-  for(const k in EFF){ const n=stacks(k),E=EFF[k]; if(!n||E.gun||E.own&&!(m===me()&&wears(E.core,m))||E.now&&m!==me()||E.self&&E.by!==m.id||E.if&&!E.if(m))continue; add(E.add,E.core?'core':giver(m,E.by),n); if(E.talent&&knows(E.by,E.talent[0]))add(E.talent[1],giver(m,E.by)); }
+  for(const k in EFF){ const n=stacks(k),E=EFF[k]; if(!n||E.gun||E.own&&!(m===me()&&wears(E.core,m))||E.now&&m!==me()||E.self&&E.by!==m.id||E.if&&!E.if(m))continue; add(E.add,E.core?'core':giver(m,E.by),n); if(E.talent&&knows(E.by,E.talent[0]))add(E.talent[1],giver(m,E.by)); if(E.high&&focusN(mate(E.by))>=6)add(E.high,giver(m,E.by)); }
+  if(m.id==='rhea'){ const n=focusN(m); if(n)L.push(['cd',n*FOCUS.rhea.each,'']); } for(const f of g.kits)for(const[k,v]of f(m)||[])if(v)L.push([k,v,'run']);
   return{id:m.id,atk:gear(m,'atk'),L,x:g.p.x}; }
 const total=(L,k)=>L.reduce((s,q)=>q[0]===k?s+q[1]:s,0), fireRate=(m,bare)=>1+Math.min(CAPS.rof,total(kit(m,bare).L,'rof'));
 // What the enemy in focus adds: its marks, and everything that depends on them. o: {spot, burst, cry (the crystal was hit), weak}
@@ -36,7 +41,7 @@ function against(m,w,o){ const L=[],M=g.mk,b=g.b, W=M.wound,F=M.haunt,C=M.crysta
   for(const q of g.team){ const v=q.w,k=v.mark,n=k&&k!=='burst'&&M[k]?M[k].n:0; if(!n||n<v.need||q.dead)continue; let a=v.pas[1]; if(q.id==='oren'&&v.id==='facet')a={pen:N.edge.pen}; if(q.id==='tali'&&v.id==='reed')a={dmg:N.reed.dmg}; for(const z in a)if(!L.some(p=>p[3]===v.id&&p[0]===z))L.push([z,a[z],q===m?'':'h:'+q.id,v.id]); }
   if(wears('hunter',m)){ const n=Object.keys(M).filter(k=>M[k]).length; if(n)L.push(['dmg',CORE.hunter.each*n,'core']); }
   if(wears('siege',m)&&(isElite(b)||b.id==='dummy'))L.push(['dmg',CORE.siege.dmg,'core']);
-  if(C&&o.cry&&C.by==='oren'&&knows('oren',1))L.push(['dmg',N.good.dmg,giver(m,'oren')]); return L; }
+  if(C&&o.cry&&C.by==='oren'&&knows('oren',1))L.push(['dmg',N.good.dmg,giver(m,'oren')]); for(const f of g.foes2)for(const[k,v]of f(m,o)||[])if(v)L.push([k,v,'run']); return L; }
 const farNow=(m,x)=>{ const d=Math.abs(g.b.x-x); return m.far=d>NEAR+20?1:d<NEAR-20?0:m.far??(d>NEAR?1:0); };
 // Returns the damage, and writes down who caused how much of it. pow: part of ATK. S: a kit taken when the shot was fired. o: {part, cry, spot, burst, shot, nocrit, dmg: extra [DMG]}
 // The brackets of one hit, before the dice: A all parts, F the multipliers, cr and cd the critical chance and damage. The workshop (lab.js) reads the same.

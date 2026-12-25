@@ -13,5 +13,5 @@ function stunFoe(e,t=STUN.t){ if(g.pvp||noStun(e)||e.stunSafe>0||e.stunDue>0)ret
 // Runs before everything else an enemy does
 function stunStep(b,dt){ if(b.stunSafe>0)b.stunSafe-=dt; if(b.stunDue>0&&(b.stunDue-=dt)>=0){ const w=b.stunDue; b.stunDue=0; if(!stunFoe(b,b.stunFor))b.stunDue=0; else if(b.stunDue)b.stunDue=w; } }
 // Called by hurt() when a blow that stuns has landed
-function stunHero(){ const p=g.p; if(g.pvp||p.stunSafe>0)return; p.stun=STUN.hero; p.stunFull=STUN.hero; p.stunSafe=STUN.hero+STUN.safe; p.inv=Math.max(p.inv,STUN.hero+.3); p.dash=0; if(!sim)stunHeroFx(); }
+function stunHero(){ const p=g.p; if(g.pvp||p.stunSafe>0)return; if(tw('nostun',0))return; const T=tw('herostun',STUN.hero); p.stun=p.stunFull=T; p.stunSafe=T+STUN.safe; p.inv=Math.max(p.inv,T+.3); p.dash=0; if(!sim)stunHeroFx(); }
 const stunned=p=>p.stun>0;

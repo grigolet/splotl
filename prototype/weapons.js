@@ -1,9 +1,10 @@
 // Damage and the four weapons: firing, flying, hitting. Drawing is in shots.js.
 // kind: weapon | core | help (skills) | mark. s: the shot. by: the hero, for everything that is not a shot. o: see reckon in combat.js, and ult: counts as an ultimate
 function damage(pow,x,y,kind,s,by,o={}){ const own=s?s.own:by,m=mate(own)||me(); let S=o.S||s&&s.S||kit(m), spot=1,cry=0,weak=0;
-  if(s){ const k=s.part,B=BOSS[g.b.id],gd=B.guard,left=gd?gd(g.b,s):0; if(s.cry){ spot=SPOT.crystal; cry=1; } else if(left)spot=left; else if(k==='weak'){ spot=SPOT.weak; weak=1; } else if(g.b.state==='dizzy')spot=SPOT.dizzy; else if(k==='armor'&&!gd&&!s.sharp)spot=SPOT.armor; }
+  if(s){ const k=s.part,B=BOSS[g.b.id],gd=B.guard,left=gd?gd(g.b,s):0; if(s.cry){ spot=tw('crystal',SPOT.crystal+focusN(mate('oren'))*FOCUS.oren.each); cry=1; } else if(left)spot=left; else if(k==='weak'){ spot=SPOT.weak; weak=1; } else if(g.b.state==='dizzy')spot=SPOT.dizzy; else if(k==='armor'&&!gd&&!s.sharp)spot=SPOT.armor; }
   if(g.stage&&!g.pvp)spot*=wardCut(g.b); // a Herald's banner (mobs2.js)
   let[d,crit]=reckon(pow,S,{spot,cry,weak,shot:!!s,as:kind==='core'?'core':kind==='help'?'h:'+own:undefined,...o}); if(g.pvp){ d=pvpDamage(g.b,d,o.ult,kind,S.id); if(d<=0)return 0; } if(g.b.state==='gulp')g.b.eat+=d; if(g.b.hp!==null&&!g.b.gone&&(g.b.hp-=d)<=0)beaten(g.b); if(o.burst&&!g.b.gone){ stagger(g.b); if(BOSS[g.b.id].burst)BOSS[g.b.id].burst(g.b); }
+  if(s){ if(crit&&m.id==='rhea'&&focusN(m)){ const n=focusN(m); if(n>=3&&s.ch&&s.w.id==='day'&&!g.b.gone)addMark('burst','rhea',x,y,FOCUS.rhea.burst,S); if(n>=6)m.cd=Math.max(0,m.cd-FOCUS.rhea.cd); } hook('hit',g.b,s,crit,d); }
   g.score+=d; if(crit)g.crits=(g.crits||0)+1; if(s&&m===me()&&!g.pvp){ if(wears('tempo',m))give('tempo'); if(crit&&wears('deadeye',m))give('deadeye'); } g.line[Math.min(19,g.t/3|0)]+=d; const large=d>400; const n=sim?0:g.nums.find(n=>n.k===kind&&n.crit===crit&&n.age<.12&&g.t-n.born<.5&&!large); if(n){n.v+=d;n.age=0;} else if(!sim)g.nums.push({x:x+[0,-34,32,-16,50][(g.lane=(g.lane|0)+1)%5],y:y-[0,14,6,26,18][g.lane%5],v:d,age:0,born:g.t,k:kind,big:large,crit,part:cry||weak?'weak':s&&s.part});
   if(large&&!still)g.b.flash=.05; g.b.squash=Math.min(.5,g.b.squash+(large?.3:.05)); return d; }
 // Every weapon fills the ultimates at the same speed, however fast it shoots.
@@ -15,24 +16,24 @@ function blast(s,w,R,hit){ for(const f of g.foes)if(!f.ground&&(!f.hard||R>150)&
 /* ---------- ammunition ---------- */
 // An empty magazine reloads by itself. So does one that rests for a second (a shot stops that), and that of every hero on the bench.
 const reloading=m=>m.load>0;
-const startLoad=(m,own)=>{ m.load=m.w.load; m.topup=!!own; if(m===me())sfx('unload'); };
-function updateAmmo(dt){ for(const m of g.team){ if(m.dead)continue; const here=m===me(); if(m.load>0){ if(here&&m.topup&&m.ammo>0&&input.fire){ m.load=0; m.rest=0; continue; } if((m.load-=dt)<=0){ m.load=0; m.rest=0; m.ammo=magOf(m); if(wears('arsenal',m)&&here)give('arsenal'); if(here)sfx('reload'); } } else if(m.ammo<=0)startLoad(m); else if(m.ammo<magOf(m)){ m.rest=here?(m.rest||0)+dt:9; if(m.rest>=RELOAD.rest)startLoad(m,1); } } }
+const startLoad=(m,own)=>{ m.load=tw('load',m.w.load,m); m.topup=!!own; if(m===me())sfx('unload'); };
+function updateAmmo(dt){ for(const m of g.team){ if(m.dead)continue; const here=m===me(); if(m.load>0){ if(here&&m.topup&&m.ammo>0&&input.fire){ m.load=0; m.rest=0; continue; } if((m.load-=dt)<=0){ m.load=0; m.rest=0; m.ammo=magOf(m); hook('reload',m); if(wears('arsenal',m)&&here)give('arsenal'); if(here)sfx('reload'); } } else if(m.ammo<=0)startLoad(m); else if(m.ammo<magOf(m)){ m.rest=here?(m.rest||0)+dt:9; if(m.rest>=RELOAD.rest)startLoad(m,1); } } }
 // Share of the time in which a weapon shoots, and does not reload
 const duty=(w,rate=1,mag=w.mag)=>{ const t=mag/(w.rate*rate); return t/(t+w.load); };
 // Is the next shot the charged one?
 const lookOf=w=>w.look||w.id; // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
 const countsUp=w=>w.id!=='reed'&&!w.look; // Reed has nothing to charge
 const vortexIn=m=>Math.max(0,(m.vortex??-99)+m.w.vortex.wait-g.t);
-const charge=m=>m.w.beam?Math.min(1,((m.halo||0)+1)/m.w.every,1-Math.max(0,(m.haloT??-99)+m.w.wait-g.t)/m.w.wait):m.w.every?Math.min(1,(m.n+1)/m.w.every):m.w.hits?((m.cut||0)+1)/hitsFor(m):!countsUp(m.w)?0:Math.min(g.mk.haunt?g.mk.haunt.n/MARKS.haunt.max:0,1-vortexIn(m)/m.w.vortex.wait);
+const charge=m=>m.w.beam?Math.min(1,((m.halo||0)+1)/m.w.every,1-Math.max(0,(m.haloT??-99)+m.w.wait-g.t)/m.w.wait):m.w.every?Math.min(1,(m.n+1)/m.w.every):m.w.hits?((m.cut||0)+1)/hitsFor(m):!countsUp(m.w)?0:Math.min(g.mk.haunt?g.mk.haunt.n/maxOf('haunt'):0,1-vortexIn(m)/m.w.vortex.wait);
 const hitsFor=m=>m.id==='oren'&&m.w.id==='facet'?N.edge.hits:m.w.hits;
-const loaded=m=>m.w.beam?false:m.w.every?m.n+1>=m.w.every:m.w.id==='lantern'&&!!g.mk.haunt&&g.mk.haunt.n>=MARKS.haunt.max&&vortexIn(m)<=0;
+const loaded=m=>m.w.beam?false:m.w.every?m.n+1>=m.w.every:m.w.id==='lantern'&&!!g.mk.haunt&&g.mk.haunt.n>=maxOf('haunt')&&vortexIn(m)<=0;
 // The beam: from the barrel to the first thing it touches. Platforms do not stop light.
 function beamLine(){ const p=g.p,a=p.aim,cx=Math.cos(a),sy=Math.sin(a),x0=p.x,y0=p.y-gunH(p),ps=targets(); for(let d=20;d<g.w.beam;d+=7){ const x=x0+cx*d,y=y0+sy*d, h=ps.find(q=>dist(q.x,q.y,x,y)<q.r); if(h)return{x,y,len:d+14,hit:h,cry:h.cry}; if(y>FLOOR||x<0||x>W||at1(solid,x,y)===3)return{x,y,len:d,floor:1}; } return{len:g.w.beam}; }
 function beamTick(m,w,S){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>{ { const s={w,own:m.id,S,part:L.hit.k,cry:L.cry,x:L.x,y:L.y}; damage(w.dmg,L.x+rnd(8,-8),L.y-14,'weapon',s); gain(s); if(g.p.n%3===0)hitSound(L.hit.k); sim||g.p.n%2||hitSparks(L.x,L.y,g.p.aim,w.id);
     m.halo=(m.halo||0)+1; if(m.halo>=w.every&&(m.haloT??-99)+w.wait<=g.t){ m.halo=0; m.haloT=g.t; shoot(m,w,w.ch,g.p.aim,S); g.p.big=true; sfx('big_prism'); } } }); }
 function shoot(m,w,C,a,S,i=0,count=1){ const p=g.p, an=a+(count>1&&w.home?(i-.5)*w.spread:rnd(w.spread,-w.spread)), sp=w.speed*(C&&C.speed||1);
   g.shots.push({x:p.x+Math.cos(a)*34,y:p.y-gunH(p)+Math.sin(a)*34,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:(C&&C.r||w.r),dmg:w.dmg*(C&&C.dmg||1),src:'weapon',S,age:0,life:C&&C.life||w.life,home:C&&C.home||w.home||0,thru:C&&C.thru!==undefined?C.thru:w.thru||0,ret:C&&C.ret||0,ch:!!C,hitT:0,w,own:m.id,pass:0}); }
-function fire(){ const p=g.p,w=g.w,m=me(),a=p.aim; p.n++; m.rest=0; if(!w.free)m.ammo=Math.max(0,m.ammo-1); if(teamWears('volley')&&++g.vol%CORE.volley.shots===0)give('volley'); const C=loaded(m)?w.ch:null; m.n=C?0:m.n+1; const S=kit(m); S.x=p.x; if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
+function fire(){ const p=g.p,w=g.w,m=me(),a=p.aim; p.n++; m.rest=0; if(!w.free&&!tw('noammo',0))m.ammo=Math.max(0,m.ammo-1); if(teamWears('volley')&&++g.vol%CORE.volley.shots===0)give('volley'); const C=loaded(m)?w.ch:null; m.n=C?0:m.n+1; const S=kit(m); S.x=p.x; if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
   if(w.beam){ p.big=false; beamTick(m,w,S); p.kick=p.big?1:Math.max(p.kick,.12+rnd(.1)); p.vx-=Math.cos(a)*w.kick*.5; if(p.n%2)sfx('prism'); return; } const count=C&&C.n||w.n;
   for(let i=0;i<count;i++)shoot(m,w,C,a,S,i,count);
   p.kick=1; const k=w.kick*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
