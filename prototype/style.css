@@ -116,3 +116,8 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 
 /* DEF of the enemies: in the options and in the pause */
 .defs .row{flex-wrap:wrap}.defs .def{flex:1 1 320px}.defs b{flex:0 0 62px;text-align:right}.defs span{flex:0 0 94px;white-space:nowrap}.defs small{white-space:nowrap;display:block;font-size:16px;opacity:.85}#paused{min-width:min(620px,94vw);max-height:96vh;overflow-y:auto}#pausedef{width:100%;text-align:left}#pausedef .def{flex-basis:240px}#pausedef input{min-width:0}#pausedef small{white-space:normal}#pausedef:empty{display:none}
+
+.defs .fine{display:flex;align-items:center;gap:8px;font-size:20px}.defs .fine .one{flex:0 0 40px;width:40px;min-height:36px;height:36px;padding:0;font-size:24px;line-height:1}.defs .fine input{min-width:0}.defs .fine span{flex:0 0 88px}.defs .fine b{flex:0 0 52px}.pixbox:empty{display:none}.pixbox .pixpic{width:225px;height:135px;box-shadow:0 0 0 3px var(--rim),0 0 0 6px var(--ink)}
+#paused{justify-content:flex-start;min-width:min(760px,96vw)}#paused>.row{width:100%;align-items:center;flex-wrap:wrap}#paused h1{flex:1;margin:0}#paused>.row button{flex:0 0 auto}#pausedef .def{flex:1 1 100%}#pausedef .row{gap:4px 12px}
+/* the options are longer than a phone: the title row with Done stays while the rest scrolls */
+#options{padding-top:0}#options header{position:sticky;top:0;z-index:5;padding:12px 3px 10px;background:#33415c;box-shadow:0 0 0 100vmax #33415c;clip-path:inset(0 -100vmax)}

@@ -1,6 +1,6 @@
 // The hero on the field: health, moving, jumping, dashing.
 // Hits get 25% harder each time the boss gets angrier. Every hero has their own health. When one falls, the next one jumps in. When all three are down, the fight is over.
-function hurt(d,x,st){ d=Math.round(d*(1+RAGE*g.rage)*HARD[g.hard].hit*(g.haven>0?1-N.haven.cut:1)*(g.soft||1)*(1-Math.min(CAPS.def,heroDef(me())/1000))); const p=g.p,m=me(); if(p.ko>0||g.ready>0||g.over!==null)return false; if(p.dash>0||p.ghost>0)return false; if(p.inv>0)return false;
+function hurt(d,x,st){ d=Math.round(d*(1+RAGE*g.rage)*HARD[g.hard].hit*(g.haven>0?1-N.haven.cut:1)*(g.soft||1)*(1-Math.min(CAPS.def,heroDef(me())/1000))); const p=g.p,m=me(); if(p.ko>0||g.ready>0||g.over!==null)return false; if(p.dash>0||p.ghost>0){ if(!p.dodged){ p.dodged=1; g.dodges++; } return false; } if(p.inv>0)return false;
   if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=.6; return false; }
   d=throughGuard(m,d); if(d<=0){ p.inv=.6; sfx('clink'); return true; } m.hp-=d; g.hits++; p.inv=1; p.vx=Math.sign(p.x-x||1)*420; p.vy=-420; p.ground=false; p.squash=.5; p.hang=0; shake(8); hitstop=.05; sfx('hurt'); burst(p.x,p.y-30,'#fff',9,300);
   if(m.hp<=0){ m.hp=0; m.dead=true; m.fell=g.t; p.ko=1.3; sfx('fall'); if(alive().length)g.msg={t:1.4,s:HEROES[m.id].name+' is down!'}; else { g.over=2; g.msg={t:2,s:'Your team has fallen'}; } } else { say('ouch'); if(st)stunHero(); } return true; }

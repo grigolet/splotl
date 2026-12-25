@@ -121,7 +121,7 @@ function castStep(dt){ const v=vis(),p=g.p,c=v.cast, to=(k,on,r)=>v[k]=clamp((v[
   for(const[a,b,k,d,m]of[['h','hv',150,11,1],['s','sv',230,13,.8]]){ w[b]+=((aim*m-w[a])*k-w[b]*d)*dt; w[a]+=w[b]*dt; } }
 const castLift=()=>{ const c=castNow(); return c?c.p.fly*(vis().plant||0)*HZ*1.12:0; };
 // Where a casting hand is, seen from the figure's feet
-function castHand(h,q,pl,far){ const[,nx,ny,,ts]=h.torso,p=far?h.far:h.near,x=(p[0]-nx)*ts,y=-h.T+(p[1]-ny)*ts,a=q.lean*(.7+.3*pl),A=far?q.fa:q.na,R=(far?q.fr:q.nr)*(h.ua[5]+h.fa[5]); return[q.x*pl+Math.cos(a)*x-Math.sin(a)*y+Math.cos(A)*R,-h.leg+q.hip*pl+Math.sin(a)*x+Math.cos(a)*y-Math.sin(A)*R]; }
+function castHand(h,q,pl,far){ const[,nx,ny,,ts]=h.torso,p=far?h.far:h.near,x=(p[0]-nx)*ts,y=-h.T+(p[1]-ny)*ts,a=q.lean*(.7+.3*pl),A=far?q.fa:q.na,R=(far?q.fr:q.nr)*(h.ua[5]+h.hand.full[5]); return[q.x*pl+Math.cos(a)*x-Math.sin(a)*y+Math.cos(A)*R,-h.leg+q.hip*pl+Math.sin(a)*x+Math.cos(a)*y-Math.sin(A)*R]; }
 const castSince=C=>{ const l=castAnim(C.c).T.art||[]; let t=0; for(const p of l)if(p.t<=C.t)t=p.t; return t; }; // when the drawn pose began
 const castSmear=C=>castAnim(C.c).smear.filter(s=>C.t>=s[0]&&C.t<s[1]+.09);
 // The trail of a fast hand: a crescent along the way it came

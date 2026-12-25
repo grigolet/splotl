@@ -59,7 +59,7 @@ function callBtn(q,i,t,label){ const m=g.team[i]; if(m.dead||i===g.a)return; con
 /* ---------- the boss: ten layers of health, one over the other ---------- */
 // A 60 second boss cannot die: its ten layers together are the damage of the gold medal. Whoever gets through them starts again on golden layers.
 const LAYERC=['#e8333c','#f0662e','#f5a02e','#e8c832','#9fd142','#3fbf7a','#2fb6c9','#3f86e8','#7a5cf0','#c04cf0'];
-const barOf=b=>b.hp!==null?b.max:pick(BOSSES,b.id).bar, bossLeft=b=>b.hp!==null?b.hp:barOf(b)-g.score;
+const barOf=b=>b.hp!==null?b.max:pick(BOSSES,b.id).bar*foeTimes(b.id,'hp',g), bossLeft=b=>b.hp!==null?b.hp:barOf(b)-g.score;
 const bossNow=()=>g.pvp?null:g.stage?g.mobs.find(e=>BOSS[e.id].big&&e.hp!==null&&!e.gone)||null:g.b.id==='none'?null:g.b;
 // Narrow, close to the top edge. Its marks stand in a row below it, not on the boss (view.js leaves them out there).
 function bossBar(t){ const b=bossNow(); if(!b)return; const all=barOf(b),left=bossLeft(b),lay=all/10,w=Math.min(420,hw*.3),h=11,x=hw/2-w/2,y=g.stage?80:58; spots.push({x:x-70,y:y-16,w:w+110,h:h+24,kind:'foe',id:b.id}); b.lag=b.lag===undefined||b.lag<left?left:b.lag; if(b.lag-left>lay*2.5)b.lag=left+lay*2.5; b.hold=b.seenLeft===left?(b.hold||0)+1:0; b.seenLeft=left; b.lag=Math.max(left,b.lag-(b.lag-left)*(b.hold>14?.12:.018)-lay*.0012);

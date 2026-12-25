@@ -74,11 +74,11 @@ const seat=()=>{ const n=g.stage.none,p=g.p; n.x=p.x+p.face*420; n.y=p.y-70; g.b
 const nobody=()=>!g.mobs.some(e=>!e.gone);
 const unseen=()=>!g.mobs.some(e=>!e.gone&&!shut(e));
 const TOUGH=5, ELITE=1.25; // health of the servants times this, and of the elites again. Each stage has its own factor on top: tough
-function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=S.L.rush?w/2+50:Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH*(ELITES.includes(id)?ELITE:1)*(S.L.tough||1)});
+function callMob([id,how,o={}]){ const S=g.stage,A=S.L.scenes[S.i],w=A.hi-A.lo, side=how==='L'?-1:1, drop=typeof how==='number', x=o.x||(drop?A.lo+w*how:0), out=S.L.rush?w/2+50:Math.max(w/2+150,vw/2+80), c=(A.lo+A.hi)/2, e=enemy(id,{...o,hp:(o.hp||BOSS[id].hp)*TOUGH*(ELITES.includes(id)?ELITE:1)*(S.L.tough||1)*foeTimes(id,'hp',g)});
   e.state='enter'; e.f=-side; if(id==='chime'){ e.tx=x||c; e.x=e.tx; e.y=-190; e.drop=1; } else if(drop){ e.tx=e.x=x; e.y=-210; e.drop=1; } else { e.x=S.phase==='walk'?x+520:c+side*out; e.tx=x||(side<0?A.lo+110+rnd(70):A.hi-110-rnd(70)); } g.mobs.push(e); return e; }
 // The boss walks in. While it does, walkIn moves it instead of its own step. BOSS[id].enter(b,k,dt) may do it more beautifully (k: 0 to 1).
 const WALKIN=2.4;
-function callBoss(){ const S=g.stage,L=S.L,id=L.boss,A=S.L.scenes[S.i],e=enemy(id,{hp:L.hp*TOUGH}); e.home=Math.min(A.hi-340,A.lo+1160); e.x=A.hi+260; e.walkin=WALKIN; g.mobs.push(e); cue('bell3'); shake(8); return e; }
+function callBoss(){ const S=g.stage,L=S.L,id=L.boss,A=S.L.scenes[S.i],e=enemy(id,{hp:L.hp*TOUGH*foeTimes(id,'hp',g)}); e.home=Math.min(A.hi-340,A.lo+1160); e.x=A.hi+260; e.walkin=WALKIN; g.mobs.push(e); cue('bell3'); shake(8); return e; }
 function walkIn(b,dt){ const k0=1-b.walkin/WALKIN; b.walkin=Math.max(0,b.walkin-dt); const k=1-b.walkin/WALKIN,B=BOSS[b.id],A=g.stage.L.scenes[g.stage.i]; if(B.enter)B.enter(b,k,dt); else { const at=q=>A.hi+260+(b.home-A.hi-260)*(1-(1-q)**1.6); b.x=at(k); b.walk+=dt*11; b.f=-1; if((k*6|0)!==(k0*6|0)){ shake(5); dust(b.x,6,240); } } if(b.walkin<=0){ b.walkin=0; b.state='idle'; b.t=.9; } }
 // Everyone who still stands gets back to 60% health, and the fallen come back
 function mendAll(k=.6){ for(const m of g.team){ if(m.dead){ m.dead=false; m.hp=0; } m.hp=Math.max(m.hp,Math.round(m.max*k)); } g.msg={t:1.6,s:'The light mends your team'}; cue('gate'); if(!sim){ burst(g.p.x,g.p.y-40,'#ffe08a',20,420); nova&&ring(g.p.x,g.p.y-40,150,'#fff0b8',.5); } }

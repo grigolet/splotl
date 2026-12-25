@@ -363,6 +363,14 @@ You asked to improve what exists before adding more.
 - **Daybreak:** the five painted rays are gone; the muzzle glows (`emberFx` in cutout.js).
 - **Progress:** the player's thoughts and the council's answers in `docs/council/round19/` (start with `feedback.md`).
 
+## Round 20: feet and hands, pixel size, finer tuning
+
+- **Heroes** (`BOOT`, `HAND`, `split` in `art-source/build.py`; `ENDS`, `ankle`, `stride`, `STANCE`, `HOLDX`, `FISTS` in cutout.js): boots and hands are parts of their own, so every arm and leg has three joints (shoulder, elbow, wrist; hip, knee, ankle). A sole on the ground lies flat; in a run it lands on the heel and leaves over the toe. The weapon sits below the shoulder, both fists stay on it at every angle.
+- **Pixel size** (`pixNow` in view.js): one number for the whole game, 69 to 345 % of 1.45 units, in Options and in the pause window, kept on each device. A phone starts at 145 %, a PC at 100 %. The weapon demo is drawn like the fight.
+- **Tuning** (`TUNES`, `foeLine`, `tune` in combat.js): boss HP, DEF, RES and enemy HP, DEF in steps of 1 %, also in a running fight. A run with changed numbers (`tuned`) is only compared with other changed runs. A hit loses DEF / 1000 of its damage, so halving the DEF changes much less than halving HP (Ninth Bell: 70 % of a hit becomes 85 %).
+- **Dodges** are counted once per dash (they were always 0).
+- **Progress:** only planned. The whole plan with prices, times and links between the parts: `docs/council/round20/report.md`.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

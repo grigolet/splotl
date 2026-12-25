@@ -9,7 +9,10 @@ const magOf=m=>Math.max(1,Math.round(m.w.mag*(1+plus(m,'mag')))); // shots in th
 // What the team gets from two cores of a living hero. The same set twice counts once
 const teamGift=(T,k)=>CORES.reduce((s,c)=>s+(c.two[k]&&T.some(q=>!q.dead&&(q.cs||[]).includes(c.id))?c.two[k]:0),0);
 const heroDef=m=>gear(m,'def')+(g&&g.pvp&&has('tali')?PVP.def:0);
-const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, FOECAP=.9, defTimes=(id,s=save)=>id==='dummy'||id==='orb'?1:(BOSSES.some(q=>q.id===id)?s.bdef:s.fdef)||1, foeLine=(id,k=defTimes(id))=>{ const E=FOES[id]||FOEMOB; return k===1?E:{...E,def:Math.min(FOECAP*1000,Math.round(E.def*k))}; }, foeStat=b=>b.id==='rival'?rivalStat(b):foeLine(b.id,defTimes(b.id,g)), foeDef=b=>foeStat(b).def;
+const FOEKEYS=['def','rpen','rcr','rcd'], rivalStat=b=>{ const m=b.v.team[b.v.a],o=Object.fromEntries(FOEKEYS.map(k=>[k,gear(m,k)])); o.def=Math.min(450,o.def); return o; }, FOECAP=.9, foeTimes=(id,what,s=save)=>id==='dummy'||id==='orb'||id==='rival'?1:s[(BOSSES.some(q=>q.id===id)?'b':'f')+what]??1, foeLine=(id,k=foeTimes(id,'def'),q=foeTimes(id,'res'))=>{ const E=FOES[id]||FOEMOB,R=v=>Math.min(FOECAP,Math.round(v*q*1000)/1000); return k===1&&q===1?E:{...E,def:Math.min(FOECAP*1000,Math.round(E.def*k)),rpen:R(E.rpen),rcr:R(E.rcr),rcd:R(E.rcd)}; }, foeStat=b=>b.id==='rival'?rivalStat(b):foeLine(b.id,foeTimes(b.id,'def',g),foeTimes(b.id,'res',g)), foeDef=b=>foeStat(b).def;
+// The sliders of the options: health, DEF and resistances of all bosses (b) and of all other enemies (f), as a factor. They count at once, also for who is already on the field
+const TUNES=['bhp','bdef','bres','fhp','fdef'], tunesOf=(sel,s=save)=>Object.fromEntries(TUNES.map(k=>[k,sel[k]??s[k]??1])), isTuned=()=>TUNES.some(k=>g[k]!==1);
+function tune(k,v){ save[k]=v; if(!g||g.pvp)return; const was=g[k]; g[k]=v; if(k.slice(1)!=='hp'||v===was)return; for(const e of g.mobs)if(e.hp!==null&&!e.gone&&foeTimes(e.id,'hp',{fhp:0,bhp:0,[k]:2})===2){ e.hp*=v/was; e.max*=v/was; } }
 const knows=(id,n)=>true; // is talent n (1 to 3) of this hero active? Today all of them are
 const mate=id=>g.team.find(q=>q.id===id), giver=(m,id)=>m.id===id?'':'h:'+id;
 const lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
