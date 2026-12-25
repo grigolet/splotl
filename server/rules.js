@@ -6,4 +6,4 @@ module.exports=root=>{ const nothing=new Proxy(function(){},{get:(t,k)=>k===Symb
   const box={console,performance,matchMedia:()=>({matches:false}),document:nothing,localStorage:{},Image:function(){return nothing;},addEventListener(){},window:{},Path2D:function(){return nothing;}}; vm.createContext(box);
   const page=fs.readFileSync(path.join(root,'index.html'),'utf8'), extra=[...page.matchAll(/src="([\w-]+)\.js"/g)].map(m=>m[1]).filter(n=>/^(heroes|starters|net-rules)/.test(n)); // further rule files
   for(const f of [...FILES.slice(0,-2),...extra,'relay','duel'])vm.runInContext(fs.readFileSync(path.join(root,f+'.js'),'utf8'),box,{filename:f+'.js'});
-  vm.runInContext('sim=true; state="play"; globalThis.api={newMatch,stepMatch,snapMatch,freshInput,fillSix,HEROES,WEAPONS,PVP,DT};',box); return box.api; };
+  vm.runInContext('sim=true; state="play"; globalThis.api={newMatch,stepMatch,snapMatch,freshInput,fillSix,brawlBots,BRAWL,HEROES,WEAPONS,PVP,DT};',box); return box.api; };

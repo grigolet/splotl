@@ -1,8 +1,10 @@
 // Online fights: rooms with a four letter code. The server plays the real fight; browsers send only which buttons are held and show what comes back.
+// A room lives on between the rounds: everyone sets up their team, chooses to play or to watch, and presses Ready. When all players are ready, the next round starts.
 'use strict';
 const crypto=require('crypto'), {WebSocketServer}=require('ws');
-const LIMIT={rooms:20,wait:15*60e3,msgs:150,bytes:2048,perHost:12}, ABC='BCDFGHJKLMNPQRSTVWXZ';
+const LIMIT={rooms:20,seats:12,wait:30*60e3,away:120e3,msgs:150,bytes:2048}, ABC='BCDFGHJKLMNPQRSTVWXZ';
 module.exports=(server,R)=>{ const rooms=new Map(), wss=new WebSocketServer({noServer:true,maxPayload:LIMIT.bytes,perMessageDeflate:false}); let open=0;
+  const MODES={'1v1':{max:2,min:2,heroes:3},'3v3':{max:6,min:1,heroes:1},brawl:{max:R.BRAWL.max,min:2,heroes:3}};
   server.on('upgrade',(q,sock,head)=>{ let host=''; try{ host=new URL(q.headers.origin).host; }catch{} if(q.url!=='/play'||host!==q.headers.host||open>=LIMIT.rooms*8){ sock.destroy(); return; } wss.handleUpgrade(q,sock,head,ws=>hello(ws)); });
   const send=(ws,o)=>{ if(ws&&ws.readyState===1&&ws.bufferedAmount<1e5)ws.send(typeof o==='string'?o:JSON.stringify(o)); }, no=(ws,why)=>{ send(ws,{t:'no',why}); ws.close(); };
   const newCode=()=>{ let c; do c=Array.from({length:4},()=>ABC[crypto.randomInt(ABC.length)]).join(''); while(rooms.has(c)); return c; };
@@ -12,18 +14,41 @@ module.exports=(server,R)=>{ const rooms=new Map(), wss=new WebSocketServer({noS
   function hello(ws){ open++; ws.alive=true; let count=0,since=Date.now(); ws.on('pong',()=>ws.alive=true); ws.on('error',()=>{}); const late=setTimeout(()=>ws.room||ws.close(),8000);
     ws.on('close',()=>{ open--; clearTimeout(late); left(ws,false); });
     ws.on('message',raw=>{ const now=Date.now(); if(now-since>1000){ since=now; count=0; } if(++count>LIMIT.msgs){ ws.terminate(); return; } let d; try{ d=JSON.parse(raw); }catch{ return; } if(!d||typeof d!=='object')return; try{ hear(ws,d); }catch(e){ console.error('message',e.message); } }); }
-  function hear(ws,d){ const r=ws.room; if(d.t==='i'&&r&&r.m){ const q=r.m.ins[r.seats[ws.seat].v],o=d.o; if(!Array.isArray(o))return; const x=+o[0],a=o[4]; q.x=Number.isFinite(x)?Math.max(-1,Math.min(1,x)):0; q.down=!!o[1]; q.jumpHeld=!!o[2]; q.fire=!!o[3]; q.aim=typeof a==='number'&&Number.isFinite(a)?a:null; const e=d.e; if(e&&typeof e==='object'){ for(const k of['jump','dash','buddy','ult'])if(e[k])q[k]=true; if([0,1,2].includes(e.w))q.swap=e.w; if([0,1,2].includes(e.c))q.combo=e.c; } if(Number.isSafeInteger(d.n))r.seats[ws.seat].ack=d.n; return; }
-    if(d.t==='bye'){ left(ws,true); ws.close(); return; } if(d.t==='again'&&r&&r.m&&r.m.over){ r.seats[ws.seat].again=1; const H=r.seats.filter(s=>!s.gone); if(r.mode==='1v1'&&H.length<2)return send(ws,{t:'wait',s:'The other player has left.'}); if(H.every(s=>s.again||!s.ws))begin(r); return; }
-    if(r&&!r.m&&r.mode==='3v3'&&d.t==='side'){ const s=r.seats[ws.seat]; if(r.seats.filter(o=>o.side===1-s.side).length<3){ s.side=1-s.side; tellRoom(r); } return; } if(r&&!r.m&&r.mode==='3v3'&&d.t==='go'){ begin(r); return; }
-    if(r)return; if(d.t==='back'){ const q=rooms.get(d.code),i=q?q.seats.findIndex(s=>s&&!s.gone&&s.token===d.token):-1; if(i<0)return no(ws,'That fight is over.'); const s=q.seats[i]; if(s.ws&&s.ws!==ws){ s.ws.room=null; s.ws.close(); } s.ws=ws; ws.room=q; ws.seat=i; if(q.m)q.m.views[s.v].bot=false; tellRoom(q); return; }
-    if(d.t!=='join')return; const team=teamOf(d.team,3),solo=teamOf([d.pick],1); if(!team||!solo)return no(ws,'That team is not known here. Reload the page.'); let q; if(d.code!==undefined){ q=rooms.get(String(d.code).toUpperCase()); if(!q)return no(ws,'There is no room with this code.'); if(q.m||q.seats.length>=(q.mode==='3v3'?6:2))return no(ws,q.m?'They are already playing.':'This room is full.'); } else { if(rooms.size>=LIMIT.rooms)return no(ws,'All rooms are taken. Try again later.'); q={code:newCode(),mode:d.mode==='3v3'?'3v3':'1v1',seats:[],m:null,born:Date.now(),empty:0}; rooms.set(q.code,q); }
-    const i=q.seats.length, on=s=>q.seats.filter(o=>o.side===s).length; q.seats[i]={ws,side:q.mode==='1v1'?i:on(0)<3?0:1,team:q.mode==='3v3'?solo:team,name:nameOf(d.name)||'Player '+(i+1),token:crypto.randomBytes(12).toString('hex'),ack:0}; ws.room=q; ws.seat=i; tellRoom(q); if(q.mode==='1v1'&&q.seats.length===2)begin(q); }
-  function tellRoom(r){ r.seats.forEach(s=>send(s.ws,{t:'room',code:r.code,mode:r.mode,token:s.token,who:r.seats.map(o=>({name:o.name,side:o.side,hero:r.mode==='3v3'?o.team[0][0]:'',you:o===s}))})); }
-  function begin(r){ const relay=r.mode==='3v3', all=r.seats.filter(s=>!s.gone).map(s=>({team:s.team,name:s.name,side:s.side,seat:s})), L=relay?R.fillSix(all,R.HEROES):all, views=L.map(({team,name,bot})=>({team,name,bot})); r.m=R.newMatch(views,{server:1,ready:3,relay}); r.tick=0; L.forEach((q,i)=>{ const s=q.seat; if(!s)return; s.v=i; s.ack=0; s.again=0; if(!s.ws)r.m.views[i].bot=true; send(s.ws,{t:'start',views,you:i,mode:r.mode}); }); }
-  // Someone is gone: the computer plays on for them. They can come back with their token unless they left on purpose.
-  function left(ws,wanted){ const r=ws.room; if(!r)return; ws.room=null; const s=r.seats[ws.seat]; if(!s||s.ws!==ws)return; if(!r.m){ r.seats.splice(ws.seat,1); r.seats.forEach((o,i)=>o.ws.seat=i); if(!r.seats.length)rooms.delete(r.code); else tellRoom(r); return; } s.ws=null; if(wanted)s.gone=1; Object.assign(r.m.ins[s.v],R.freshInput()); r.m.views[s.v].bot=true; if(r.m.over)for(const o of r.seats)if(o&&o.ws)send(o.ws,{t:'wait',s:s.name+' has left.'}); if(r.seats.every(q=>!q||q.gone))rooms.delete(r.code); }
+
+  /* ---------- what a browser says ---------- */
+  function hear(ws,d){ const r=ws.room, s=ws.seat; if(!r)return d.t==='back'?back(ws,d):d.t==='join'?join(ws,d):undefined;
+    if(d.t==='i'){ if(r.m&&s.v>=0)buttons(r.m.ins[s.v],s,d); return; } r.touch=Date.now(); const M=MODES[r.mode];
+    if(d.t==='bye'){ left(ws,true); ws.close(); }
+    if(d.t==='see'&&r.m&&!r.m.over)tellStart(r,s);
+    if(d.t==='team'){ const T=teamOf(M.heroes===1?[d.pick]:d.team,M.heroes); if(T){ if(String(T)!==String(s.team))s.ready=0; s.team=T; tellRoom(r); } }
+    if(d.t==='ready'){ s.ready=d.on&&!s.watch?1:0; tellRoom(r); maybeBegin(r); }
+    if(d.t==='watch'){ if(!d.on&&playersOf(r).length>=M.max)return send(ws,{t:'say',s:'All places are taken. You can watch.'}); s.watch=d.on?1:0; s.ready=0; if(!s.watch)s.side=freeSide(r,s); tellRoom(r); if(s.watch)maybeBegin(r); }
+    if(d.t==='side'&&r.mode==='3v3'&&!s.watch&&playersOf(r).filter(o=>o.side===1-s.side).length<3){ s.side=1-s.side; tellRoom(r); }
+    if(d.t==='bots'&&r.mode==='brawl'&&Number.isInteger(d.n)){ r.bots=Math.max(0,Math.min(M.max-1,d.n)); tellRoom(r); } }
+  function buttons(q,s,d){ const o=d.o; if(!Array.isArray(o))return; const x=+o[0],a=o[4]; q.x=Number.isFinite(x)?Math.max(-1,Math.min(1,x)):0; q.down=!!o[1]; q.jumpHeld=!!o[2]; q.fire=!!o[3]; q.aim=typeof a==='number'&&Number.isFinite(a)?a:null; const e=d.e; if(e&&typeof e==='object'){ for(const k of['jump','dash','buddy','ult'])if(e[k])q[k]=true; if([0,1,2].includes(e.w))q.swap=e.w; if([0,1,2].includes(e.c))q.combo=e.c; } if(Number.isSafeInteger(d.n))s.ack=d.n; }
+  // The line was lost for a moment (or the phone showed another app): the same seat again
+  function back(ws,d){ const r=rooms.get(d.code), s=r&&r.seats.find(s=>s.token===d.token); if(!s)return no(ws,'That room is gone.'); if(s.ws&&s.ws!==ws){ s.ws.room=null; s.ws.close(); } s.ws=ws; ws.room=r; ws.seat=s; if(r.m&&s.v>=0)r.m.views[s.v].bot=false; tellRoom(r); if(r.m&&!r.m.over&&d.round!==undefined&&d.round!==r.round)tellStart(r,s); }
+  function join(ws,d){ const team=teamOf(d.team,3), solo=teamOf([d.pick],1); if(!team||!solo)return no(ws,'That team is not known here. Reload the page.'); let r;
+    if(d.code!==undefined){ r=rooms.get(String(d.code).toUpperCase()); if(!r)return no(ws,'There is no room with this code.'); if(r.seats.length>=LIMIT.seats)return no(ws,'This room is full.'); }
+    else { if(rooms.size>=LIMIT.rooms)return no(ws,'All rooms are taken. Try again later.'); r={code:newCode(),mode:typeof d.mode==='string'&&Object.hasOwn(MODES,d.mode)?d.mode:'1v1',seats:[],m:null,round:0,bots:0,touch:Date.now(),empty:0}; rooms.set(r.code,r); }
+    const M=MODES[r.mode], full=playersOf(r).length>=M.max, s={ws,watch:d.watch||full?1:0,ready:0,v:-1,ack:0,team:M.heroes===1?solo:team,token:crypto.randomBytes(12).toString('hex')};
+    let n=1; while(r.seats.some(o=>o.c===n-1))n++; s.c=n-1; s.name=nameOf(d.name)||'Player '+n; s.side=freeSide(r,s); r.seats.push(s); ws.room=r; ws.seat=s; r.touch=Date.now(); tellRoom(r); if(full&&!d.watch)send(ws,{t:'say',s:'All places are taken. You can watch.'}); if(s.watch&&r.m&&!r.m.over)tellStart(r,s); }
+
+  /* ---------- the room ---------- */
+  const playersOf=r=>r.seats.filter(s=>!s.watch), freeSide=(r,s)=>playersOf(r).filter(o=>o!==s&&o.side===0).length<(r.mode==='3v3'?3:1)?0:1;
+  function tellRoom(r){ const who=r.seats.map(o=>({name:o.name,side:o.side,c:o.c,team:o.team,watch:o.watch,ready:o.ready,away:o.ws?0:1})); r.seats.forEach((s,i)=>send(s.ws,{t:'room',code:r.code,mode:r.mode,token:s.token,live:r.m&&!r.m.over?1:0,bots:r.bots,you:i,who})); }
+  function maybeBegin(r){ if(r.m)return; const P=playersOf(r).filter(s=>s.ws); if(P.length&&P.every(s=>s.ready)&&P.length+(r.mode==='brawl'?r.bots:0)>=MODES[r.mode].min)begin(r,P); }
+  function begin(r,P){ let L=P.map(s=>({team:s.team,name:s.name,side:s.side,c:s.c,seat:s})); if(r.mode==='3v3')L=R.fillSix(L,R.HEROES);
+    if(r.mode==='brawl'){ const free=[0,1,2,3,4,5].filter(c=>!L.some(q=>q.c===c)); for(const q of L)if(q.c>5)q.c=free.shift(); L.push(...R.brawlBots(Math.min(r.bots,R.BRAWL.max-L.length),R.HEROES).map(q=>({...q,c:free.shift()}))); for(let i=L.length;i-->1;){ const j=crypto.randomInt(i+1); [L[i],L[j]]=[L[j],L[i]]; } }
+    r.views=L.map(({team,name,bot,c})=>({team,name,bot,c})); r.m=R.newMatch(r.views,{server:1,ready:3,relay:r.mode==='3v3',brawl:r.mode==='brawl'}); r.tick=r.after=0; r.round++; for(const s of r.seats){ s.v=-1; s.ack=0; s.ready=0; } L.forEach((q,i)=>{ if(q.seat)q.seat.v=i; }); for(const s of r.seats)tellStart(r,s); tellRoom(r); }
+  const tellStart=(r,s)=>send(s.ws,{t:'start',views:r.views,you:s.v,mode:r.mode,round:r.round});
+  // Someone is gone: in a running fight the computer plays on for them. Their seat is kept for a while unless they left on purpose.
+  function left(ws,wanted){ const r=ws.room, s=ws.seat; if(!r)return; ws.room=null; if(s.ws!==ws)return; s.ws=null; s.away=Date.now(); if(r.m&&s.v>=0){ Object.assign(r.m.ins[s.v],R.freshInput()); r.m.views[s.v].bot=true; } if(wanted)drop(r,s); else { s.ready=0; tellRoom(r); } }
+  function drop(r,s){ r.seats.splice(r.seats.indexOf(s),1); for(const o of r.seats)o.ready=0; if(r.seats.length)tellRoom(r); else rooms.delete(r.code); }
+
+  /* ---------- time ---------- */
   let last=performance.now(), acc=0; const timer=setInterval(()=>{ const now=performance.now(); acc=Math.min(.1,acc+(now-last)/1000); last=now; while(acc>=R.DT*2){ acc-=R.DT*2;
-      for(const r of rooms.values())if(r.m&&!r.dead){ try{ R.stepMatch(r.m,R.DT); R.stepMatch(r.m,R.DT); }catch(e){ console.error('fight stopped',e.stack); for(const s of r.seats)if(s&&s.ws)no(s.ws,'Something went wrong in this fight.'); rooms.delete(r.code); continue; }
-        if(++r.tick%2===0&&!(r.m.over&&(r.after=(r.after||0)+1)>30)){ if(!r.m.over)r.after=0; const s=JSON.stringify(R.snapMatch(r.m)); for(const q of r.seats)if(q&&q.ws)send(q.ws,`{"t":"s","k":${q.ack},"s":${s}}`); } if(r.m.over&&r.after>30)r.idle=(r.idle||0)+1; } } },1000/60);
-  const sweep=setInterval(()=>{ for(const ws of wss.clients){ if(!ws.alive){ ws.terminate(); continue; } ws.alive=false; ws.ping(); } const now=Date.now(); for(const r of rooms.values()){ const here=r.seats.some(s=>s&&s.ws); r.empty=here?0:r.empty+1; if(r.empty>2||!r.m&&now-r.born>LIMIT.wait||now-r.born>3*3600e3){ for(const s of r.seats)if(s&&s.ws)no(s.ws,'The room was closed.'); rooms.delete(r.code); } } },20e3); timer.unref(); sweep.unref();
+      for(const r of rooms.values())if(r.m){ try{ R.stepMatch(r.m,R.DT); R.stepMatch(r.m,R.DT); }catch(e){ console.error('fight stopped',e.stack); for(const s of r.seats)if(s.ws)no(s.ws,'Something went wrong in this fight.'); rooms.delete(r.code); continue; }
+        if(++r.tick%2===0){ const s=JSON.stringify(R.snapMatch(r.m)); for(const q of r.seats)if(q.ws)send(q.ws,`{"t":"s","k":${q.ack},"s":${s}}`); } if(r.m.over&&++r.after>60){ r.m=null; r.touch=Date.now(); for(const s of r.seats)s.v=-1; tellRoom(r); } } } },1000/60);
+  const sweep=setInterval(()=>{ for(const ws of wss.clients){ if(!ws.alive){ ws.terminate(); continue; } ws.alive=false; ws.ping(); } const now=Date.now(); for(const r of [...rooms.values()]){ if(!r.m&&now-r.touch>LIMIT.wait){ for(const s of r.seats)if(s.ws)no(s.ws,'The room was closed.'); rooms.delete(r.code); continue; } for(const s of r.seats.filter(s=>!s.ws&&now-s.away>LIMIT.away))drop(r,s); } },20e3); timer.unref(); sweep.unref();
   return{rooms}; };

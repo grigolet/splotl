@@ -3,9 +3,9 @@
 Order matters more than dates. A step is done when it has been played on a phone and the "done when" line is true.
 Lanes inside a step can run at the same time, one agent per lane, because each lane owns its own files.
 
-## Where we are (after round 24)
+## Where we are (after round 25)
 
-An introduction, chapter 1 with five stages, two chapters of six 60-second stages, six heroes, seven weapons, twelve core sets, five bosses, ten servants and elites, Versus with friends or bots.
+An introduction, chapter 1 with five stages, two chapters of six 60-second stages, six heroes, seven weapons, twelve core sets, five bosses, ten servants and elites, Versus with friends or bots: duel, brawl for up to 6, Bell Relay, all with watchers.
 
 Next: the user decides on progress (`docs/council/round20/report.md`: three questions at the end, then the build order). Meanwhile: balance of bosses and 60-second stages with the numbers the user finds with the sliders; more curated movements from marked screenshots; a bonus skill for the free button; a fixed web address; Versus balance with real people; chapter 2.
 

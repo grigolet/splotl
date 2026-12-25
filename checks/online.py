@@ -13,7 +13,8 @@ try:
         g=b.new_context(viewport={'width':780,'height':360}).new_page(); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto('http://127.0.0.1:%d/?menu'%port); g.wait_for_function("ART.ready"); g.evaluate("nextLook('animepix'); save.name='P'+%d"%(i+1)); g.evaluate(LAG,40); pages.append(g)
     A,B=pages; A.click('#duelbtn'); A.click('#dmake'); A.wait_for_function("!$('droom').hidden"); code=A.inner_text('#droomcode'); ok('room code',code,len(code)==4); A.screenshot(path=O+'/online-room.png')
     B.click('#duelbtn'); B.fill('#dcode','AAAA'); B.click('#djoin'); B.wait_for_function("/no room/.test($('dmsg').textContent)"); ok('wrong code is explained',B.inner_text('#dmsg'),True)
-    B.fill('#dcode',code.lower()); B.click('#djoin')
+    B.fill('#dcode',code.lower()); B.click('#djoin'); A.wait_for_function("line_.room.who.length===2"); ok('nothing starts before both are ready',A.evaluate("state"),A.evaluate("state")=='menu')
+    for g in pages: g.click('#dgo')
     for g in pages: g.wait_for_function("state==='play'&&match&&match.net")
     ok('sides',[g.evaluate("g.side") for g in pages],[g.evaluate("g.side") for g in pages]==[0,1]); A.wait_for_function("match.ready<=0&&match.t>.1",timeout=9000)
     # both walk to the middle and shoot; we record how far my own place is from what the server says

@@ -396,6 +396,13 @@ You asked to improve what exists before adding more.
 - **Standing** (`STANCE`, `stand` in cutout.js): the pose of an attack is the only one, also while running and without shooting. The barrel is always on the line of the shot. Standing still the hero breathes. The normal stance and its small habits are gone.
 - **Fairness:** a stun only forgets the attack it cancels (`stun.js`). Before, a shot already in the air was forgotten too, and an attack of the other height could follow too early (about 1 run in 100).
 
+## Round 25: the brawl, watching, and a room that stays
+
+- **Brawl** (`BRAWL`, `LEVELS.ring` in duel.js): up to 6 players, each a side of their own, three heroes each, arena 3,600 wide, 150 s, walls of light from second 85. The last one with a hero standing wins; when time is up, more heroes standing, then more health. The start places are drawn by lot. Bots showed that the two players at the edges won nearly always, because the others are shot from both sides. Giving health back for beating a hero did not help. Now several rivals hitting you within 2.5 s together do as much damage as one (`crowd` 1), and all damage is higher the more players there are (`dmg` 12% each): the edges win about 37% instead of 33%.
+- **Room** (`server/rooms.js`, `room.js`): it lives on between the rounds. Everyone sets up the team (heroes, order, weapons), can switch between playing and watching, and presses Ready; the round starts when all players are ready. 12 people per room, so at least 6 can watch a brawl. Computers can be added to a brawl. Who comes during a round plays in the next one and may watch this one. A lost line keeps the seat for two minutes, also in the room.
+- **Watching** (`watching`, `look`, `match.me` is the shown view, `match.you` the played one, -1 for watchers): the picture belongs to one player, with their health, skills and ammo. Names at the bottom (or arrow keys, 1 to 6) switch. Works in all three modes. Who is out of a brawl watches automatically.
+- **Server:** the ground belongs to the match (`m.world`), because rooms with different arenas run side by side. Six players cost about 4% of one core and 63 KB/s for each phone.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
