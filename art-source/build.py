@@ -16,17 +16,21 @@ def save(f,k,p):
 # over: the hand is drawn over the sleeve, so the sleeve goes on a little below it. Otherwise the hand goes on under the sleeve
 BOOT=dict(ilvara=[(540,1228),(625,1234),(675,1264),(700,1252),(752,1222),(790,1228),(980,1228)],nyra=[(540,1194),(622,1196),(682,1234),(735,1190),(770,1188),(805,1200),(980,1200)],lumi=[(540,1200),(640,1205),(700,1215),(790,1225),(980,1235)],
  rhea=[(540,1240),(980,1236)],oren=[(540,1210),(980,1210)],tali=[(540,1226),(980,1226)])
-HAND=dict(ilvara=[(1660,700),(1712,592),(1725,555),(1755,515),(1800,490),(1850,476),(2010,420)],nyra=[(1745,700),(1778,570),(1768,530),(1785,490),(1830,452),(1870,452),(1880,478),(2010,420)],lumi=[(1690,720),(1697,600),(1700,545),(1725,510),(1775,497),(1845,512),(2010,440)],
- rhea=[(1640,700),(1700,585),(1745,520),(1790,497),(1842,490),(2010,420)],oren=[(1600,700),(1678,547),(1735,480),(1790,464),(2010,400)],tali=[(1705,720),(1697,572),(1672,522),(1722,488),(1790,466),(1845,490),(2010,420)])
-OVER=('ilvara','nyra','oren'); ROW3=dict(boot=360,hand=1080)
+# The bent arm of the sheet is a whole arm, from the shoulder to the fist (round 23). SMOOTH: the seam of a doll's joint under its round top is painted over, down to this line.
+# CAP: what lies over the shoulder (plates, a puffed sleeve) is cut from the piece next to it
+SMOOTH=dict(ilvara=330,rhea=340,oren=345,tali=340)
+CAP=dict(ilvara=[(1091,124),(1477,124),(1477,270),(1396,316),(1328,422),(1134,426),(1108,313)],nyra=[(1143,116),(1314,116),(1425,253),(1391,316),(1271,364),(1194,419),(1146,408),(1146,373),(1198,313),(1191,193)],lumi=[(1100,150),(1450,150),(1450,640),(1100,640)])
+ROW3=dict(boot=360,cap=1320)
 def split(b,name):   # b: the sheet with its shifted columns
     from PIL import ImageDraw
-    o=np.zeros((1840,b.shape[1],4),np.uint8); o[:1440]=b
+    o=np.zeros((1960,b.shape[1],4),np.uint8); o[:1440]=b
     grow=lambda m,n:N.binary_dilation(m,iterations=n)
     cell=np.zeros((1440,b.shape[1]),bool); cell[760:,600:1040]=1; m=Image.new('L',(b.shape[1],1440)); l=[(x+60,y) for x,y in BOOT[name]]; ImageDraw.Draw(m).polygon(l+[(l[-1][0],1439),(l[0][0],1439)],fill=255); m=(np.array(m)>0)&cell
     big=grow(m,34)&cell; d=ROW3['boot']; ys,xs=np.where(big&(b[...,3]>0)); o[ys+d,xs]=b[ys,xs]; o[:1440][m]=0
-    cell[:]=0; cell[:760,1730:2230]=1; m=Image.new('L',(b.shape[1],1440)); l=[(x+180,y) for x,y in HAND[name]]; ImageDraw.Draw(m).polygon(l+[(l[-1][0],759),(l[0][0],759)],fill=255); m=(np.array(m)>0)&cell
-    big=grow(m,4 if name in OVER else 34)&cell; d=ROW3['hand']; ys,xs=np.where(big&(b[...,3]>0)); o[ys+d,xs]=b[ys,xs]; o[:1440][m&~grow(~m&cell,18) if name in OVER else m]=0
+    if name in SMOOTH:
+        y1=SMOOTH[name]; q=o[60:y1,1730:2230]; deep=N.distance_transform_edt(o[:1000,1730:2230,3]>128)[60:y1]>15; lum=q[...,:3].astype(int).sum(-1); m=np.median(q[deep][:,:3],0); w=deep&(np.abs(q[...,:3].astype(int)-m).sum(-1)>24); w=N.binary_dilation(w,iterations=3)&deep; q[w,:3]=m
+    if name in CAP:
+        cell[:]=0; cell[:760,1140:1640]=1; m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in CAP[name]],fill=255); ys,xs=np.where((np.array(m)>0)&cell&(b[...,3]>0)); o[ys+ROW3['cap'],xs]=b[ys,xs]
     return o
 # A shoulder stock pokes through the hero who holds the weapon at the hip (round 21). The starters lose theirs, the great weapons keep half of its length.
 # [left end, join, line along the back of the grip (stays), how much is left]

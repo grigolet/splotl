@@ -385,6 +385,12 @@ You asked to improve what exists before adding more.
 - **Reloading** no longer lowers the barrel; it keeps pointing at the target.
 - **Introduction** (`STEPS` in school.js): 17 steps. Only Skids, all of one fight at once, on one fixed picture (`arena`, `ARENA`), and no fight without something new. Crouching is learned with a low flag instead of a second enemy. The cadet pistol never runs out (`free`). The test player needs 80 s to the boss instead of about 310 s. Flags stand in a shaft of light on a bright disc with an arrow (`drawFlag`).
 
+## Round 23: an arm is one drawing
+
+- **Arms** (`ENDS.arm`, `h.arm`, `bendArm` in cutout.js; `SMOOTH`, `CAP` in `art-source/build.py`): the bent arm of the hero sheet is the whole arm, from the shoulder to the fist, at the scale of the body. The player saw this; before, it was used as a forearm below another arm. It turns at the shoulder and bends only at its drawn elbow, without a seam. Stretched out it is also the arm for skills and ultimates. The other arm piece is no longer drawn, only Ilvara's and Nyra's shoulder plates and Lumi's puffed sleeve are cut from it.
+- **Weapons** are held lower, at the belt, where the fist of the drawn arm is. Of the far hand only the fingertips show in front of the handle.
+- The numbers `WRIST`, `reach` and `tilt` of round 22 are gone.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
