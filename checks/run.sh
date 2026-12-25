@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs every check on this copy of the game. Two at a time, three minutes on a busy machine (load 10), less on a free one. Pictures go to the folder given as $1.
+# Runs every check on this copy of the game. Two at a time, about ten minutes. Pictures go to the folder given as $1.
 # Needs python with playwright (chromium). PY and PORT can be set from outside.
 cd "$(dirname "$0")/.."; T=~/.local/share/splotl-tools; [ -f $T/env.sh ] && . $T/env.sh; PY=${PY:-$T/v/bin/python}; [ -x "$PY" ] || PY=python3
 O=${1:-$(mktemp -d)}; mkdir -p "$O"; export PORT=${PORT:-$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')}
@@ -7,7 +7,8 @@ O=${1:-$(mktemp -d)}; mkdir -p "$O"; export PORT=${PORT:-$(python3 -c 'import so
 r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
 "$PY" checks/loads.py || exit 1
 (r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py; r stage.py "$O" bot) & (r pages.py "$O"; "$PY" checks/mobs2.py "$O" rules >"$O/mobs2.py.log" 2>&1 || echo "FAILED mobs2.py"; r draw.py "$O"; r bar.py; r touch.py "$O" animepix; "$PY" checks/stage.py "$O" mobs arenas >"$O/stage_pictures.py.log" 2>&1 || echo "CRASH stage pictures") & wait %2 %3
-r speed.py; r school.py "$O"; r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
+r speed.py; r school.py "$O" & a=$!; r plan.py "$O"; wait $a; r cards.py & a=$!; r challenge.py; wait $a
+r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
 r rush.py; r lost.py # alone: it stops the graphics process of its browser
 r sound.py "$O"; r audio.py
 (node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r relay.py "$O"; r brawl.py "$O"; wait %4 2>/dev/null

@@ -25,7 +25,7 @@ const leafs=(o,path,skip=[])=>Object.keys(o).flatMap(k=>{ const d=Object.getOwnP
 /* ---------- the items ---------- */
 // which numbers (N in data.js) belong to whom: the skill, the ultimate, then [key, talent]. SIGN: what a weapon does more for its own hero
 const KIT={ilvara:['verdict','decree',['tax',1]],rhea:['ray','noon'],nyra:['veil','full',['lance',1],['dawn',2]],lumi:['hour','night',['echo',0],['escape',1]],oren:['glass','rose',['good',0]],tali:['mend','haven',['warm',1]]}, SIGN={world:'toll',day:'first',tide:'tide',lantern:'shift',facet:'edge',reed:'reed'}, keyOf=q=>Array.isArray(q)?q[0]:q;
-const passive=a=>a[2]?a[1]+' Passive: '+a[2]:a[1], kitName=(H,i,q)=>i===0?'Skill: '+H.skill[0]:i===1?'Ultimate: '+H.ult[0]:'Talent: '+H.talents[q[1]][0], kitText=(H,i,q)=>i===0?passive(H.skill):i===1?passive(H.ult):H.talents[q[1]][1];
+const passive=a=>a[2]?a[1]+' Passive: '+a[2]:a[1], kitName=(H,i,q)=>i===0?'Skill: '+H.skill[0]:i===1?'Ultimate: '+H.ult[0]:'Enhancement: '+H.talents[q[1]][0], kitText=(H,i,q)=>i===0?passive(H.skill):i===1?passive(H.ult):H.talents[q[1]][1];
 const FLIGHT=['speed','r','life','home','kick','spread'], AIR=/\.(speed|r|life|home|kick|spread)$/;
 const plain=s=>s.replace(/[\[\]]/g,''), texts=L=>el('div',{class:'texts'},L.map(([n,t])=>el('p',{},n?el('b',{},n+'. '):'',plain(t).split('|').join(' '))));
 const only=(o,p,skip)=>leafs(o,p,skip);
@@ -40,7 +40,7 @@ const changed=q=>Object.keys(edits()).filter(p=>q.pre&&(p.startsWith(q.pre)||(q.
 // groups of fields: [title, text, paths]
 function groups(kind,id){ const G=mine;
   if(kind==='WEAPONS'){ const w=get(G.WEAPONS,id),p='WEAPONS.'+id, L=only(w,p,['add','ch','vortex','pas']); return[['Shots',w.text[0][1],L.filter(q=>!AIR.test(q)&&!/\.(every|hits|big|wait|need|focus)$/.test(q))],['Charged shot: '+w.text[1][0],w.text[1][1],[...L.filter(q=>/\.(every|hits|big|wait)$/.test(q)),...(w.ch?leafs(w.ch,p+'.ch'):[]),...(w.vortex?leafs(w.vortex,p+'.vortex'):[])].filter(q=>!AIR.test(q)||/\.(r|speed)$/.test(q))],['Passive: '+w.pas[0],w.text[2][1],[...L.filter(q=>/\.(need|focus)$/.test(q)),...leafs(w.pas[1],p+'.pas.1')]],['Attributes it gives','',leafs(w.add,p+'.add')],...w.sign?[['Bonus with '+G.HEROES[w.sign.by].name+': '+w.sign.name,w.sign.text,leafs(G.N[SIGN[id]],'N.'+SIGN[id])]]:[],['How it flies','',L.filter(q=>AIR.test(q))]]; }
-  if(kind==='HEROES'){ const H=G.HEROES[id],K=KIT[id]; return[...K.map((q,i)=>{ const k=keyOf(q); return[kitName(H,i,q),kitText(H,i,q),[...i?[]:['HEROES.'+id+'.cd'],...typeof G.N[k]==='number'?['N.'+k]:leafs(G.N[k],'N.'+k)]]; }),...H.talents.filter((_,i)=>!K.some(q=>q[1]===i&&Array.isArray(q))).map(a=>['Talent: '+a[0],a[1],[],1])]; }
+  if(kind==='HEROES'){ const H=G.HEROES[id],K=KIT[id]; return[...K.map((q,i)=>{ const k=keyOf(q); return[kitName(H,i,q),kitText(H,i,q),[...i?[]:['HEROES.'+id+'.cd'],...typeof G.N[k]==='number'?['N.'+k]:leafs(G.N[k],'N.'+k)]]; }),...H.talents.filter((_,i)=>!K.some(q=>q[1]===i&&Array.isArray(q))).map(a=>['Enhancement: '+a[0],a[1],[],1])]; }
   if(kind==='MARKS')return[['Numbers',G.MARKS[id].text,only(G.MARKS[id],'MARKS.'+id)]];
   if(kind==='CORE')return[['Numbers',G.CORES.find(c=>c.id===id).text,leafs(G.CORE[id],'CORE.'+id)]];
   if(kind==='FOES')return Object.keys(G.FOES).map(k=>[(G.BOSSES.find(b=>b.id===k)||{name:k[0].toUpperCase()+k.slice(1)}).name,'',leafs(G.FOES[k],'FOES.'+k)]);

@@ -1,7 +1,7 @@
 // Skills, ultimates and swapping. One hero fights, two wait; what a hero leaves behind keeps working.
 // ULTT: the time it takes to throw an ultimate. Nobody can swap for so long after an ultimate, or after a swap
 const ULTT=1.15, SWAP=ULTT, ENERGY=100, LAST={...Object.fromEntries(Object.entries(EFF).map(([k,e])=>[k,e.max])),dream:N.hour.slowT,sleep:N.night.sleep};
-const gunOf=id=>save.guns[id]||HEROES[id].sig, coresOf=id=>save.cores[id]||WORN[id], loadout=()=>({boss:save.boss,team:save.team.map(id=>[id,gunOf(id),coresOf(id)])});
+const gunOf=id=>save.guns[id]||HEROES[id].sig, coresOf=id=>save.cores[id]||(save.realm==='plan'?[]:WORN[id]), loadout=()=>({boss:save.boss,team:save.team.map(id=>[id,gunOf(id),coresOf(id),mythOf(gunOf(id)),enhOf(id)])});
 const me=()=>g.team[g.a], has=id=>g.team.some(m=>m.id===id&&!m.dead), alive=()=>g.team.filter(m=>!m.dead), gunNow=id=>{ const m=g.team.find(q=>q.id===id); return m&&m.w.id; };
 const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead){ n=tw('heal',n); const o=m.hp+n-m.max; m.hp=Math.min(m.max,m.hp+n*(g.pvp?PVP.heal:1)); if(g.on.heal)hook('heal',m,n,Math.max(0,o)); if(g.pvp&&g.pvp.relay)for(const v of g.pvp.views)if(v!==g&&v.side===g.side&&v.p.ko<=0&&Math.abs(v.p.x-g.p.x)<420)v.team[0].hp=Math.min(v.team[0].max,v.team[0].hp+n*PVP.heal*.7); } };
 
@@ -22,7 +22,7 @@ const HANG={rhea:[.45,.9],oren:[.35,.75]}, hangOn=(id,u)=>{ const p=g.p; if(HANG
 const delayed=(t,fn)=>g.late.push({t,fn}); // something that happens a moment after a skill
 const weakened=(b,k)=>b.hp!==null?b.hp<b.max*k:!!g.timed&&g.t>=DUR*(1-k); // a boss without health counts as weak in the last part of the fight
 // Mend. What is too much for a bowl becomes a barrier
-let mended=null; function bowl(q,n){ if(!q||q.dead)return; const T=mate('tali'),wide=T&&focusN(T)>=3?FOCUS.tali.guard:0; const over=q.hp+tw('heal',n)*(g.pvp?PVP.heal:1)-q.max; heal(q,n); if(over>0&&knows('tali',1)){ q.guard=Math.min((N.mend.guard+wide)*(g.pvp?PVP.heal:1),(q.guard||0)+over); q.guardT=N.mend.guardT; } }
+let mended=null; function bowl(q,n){ if(!q||q.dead)return; const T=mate('tali'),wide=T&&focusN(T)>=3?FOCUS.tali.guard:0; const over=q.hp+tw('heal',n)*(g.pvp?PVP.heal:1)-q.max; heal(q,n); if(over>0&&knows('tali',1)){ q.guard=Math.min(tw('guard',N.mend.guard+wide)*(g.pvp?PVP.heal:1),(q.guard||0)+over); q.guardT=N.mend.guardT; } }
 function mendOne(){ mended=weakest(); bowl(mended,N.mend.heal+focusN(mate('tali'))*FOCUS.tali.each); if(!sim)mendFx(g.team.indexOf(mended)); }
 // A barrier takes the damage first. Returns what is left of it
 const throughGuard=(m,d)=>{ if(!(m.guard>0))return d; const a=Math.min(m.guard,d); m.guard-=a; if(m.guard<=0&&!sim)burst(g.p.x,g.p.y-40,'#bff5d8',12,320); return d-a; };

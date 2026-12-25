@@ -11,6 +11,7 @@ function makeBox(files,edits={}){ let data=files[0]; for(const[at,...names]of SE
 // Runs inside the box. scene: {team:[{id,gun}],a,core,foe,far,low,spot,marks:{wound,haunt,crystal},fx:[..],extra:{dmg:.1}}
 const PROBE=`
 function release(){}
+function mythOf(){ return 0; } function enhOf(){} // the workshop looks at legendary weapons with all enhancements
 sim=true; state='play'; newGame({boss:'dummy',hard:0,team:[['rhea','day']]});
 function probe(sc){ FOES.dummy=FOES[sc.foe]; newGame({boss:'dummy',hard:0,team:sc.team.map(t=>[t.id,t.gun,t.core?[t.core]:[]])}); g.ready=0; g.a=sc.a; g.w=me().w; g.p.x=300; g.b.x=sc.far?1200:500; if(sc.low)g.t=DUR*.75;
   const m=me(),w=m.w,c=bossMid(), from=k=>(g.team.find(q=>q.w.mark===k)||g.team.find(q=>HEROES[q.id].role==='Support')||m).id;

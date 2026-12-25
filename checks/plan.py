@@ -1,0 +1,48 @@
+# The harbour and everything behind it, by touch: shop, heroes, story, an expedition with its cards, a challenge over four scenes, rewards once only, saving and copying the progress. Stages are won at once, the fights themselves have other checks. Pictures go to $1.
+import os,sys
+from playwright.sync_api import sync_playwright as P
+O=sys.argv[1]; U=f"http://127.0.0.1:{os.environ.get('PORT','8931')}/index.html"; bad=[]
+def ok(n,v,x=''):
+    print('ok  ' if v else 'FAIL',n,x,flush=True); v or bad.append(n)
+with P() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True); g=c.new_page(); g.set_default_timeout(20000); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300]))
+    E=g.evaluate; see=lambda s:g.is_visible(s); pic=lambda n:(g.wait_for_timeout(250),g.screenshot(path=f'{O}/plan-{n}.png')); own=lambda:E("[P.coins,P.xp]")
+    g.goto(U); g.wait_for_function('ART.ready',timeout=60000); g.click('#skipall'); ok('harbour',see('#go-expedition'))
+    WIN="""()=>{ g.t=Math.min(g.t+30,50); g.over=null; g.done=1; g.stage.finished=1; g.stage.at=g.t; finish(); }"""
+    LOSE="()=>{ for(const m of g.team){ m.hp=0; m.dead=true; } g.over=1; finish(); }"
+    def opens():
+        n=0
+        while see('#opengo'): g.click('#opengo'); g.wait_for_timeout(120); n+=1
+        return n
+    # shop
+    g.click('#go-shop'); ok('too few XP or coins',E("[mayBuy(shopList('gun')[0]),mayBuy(shopList('core')[0])]")==['coins','rank']); E("()=>{ P.xp=1000; P.coins=420; if(!P.cores.length)P.cores.push(...GIFTCORES); shopPage('gun'); }"); g.click('#buy-gun-world'); ok('a weapon is bought',E("P.guns.includes('world')&&P.coins")==170); g.click('#shop-core'); g.click('#buy-core-deadeye'); ok('a core is bought',E("P.cores.includes('deadeye')&&P.coins")==20); ok('no coins: nothing for sale',E("['gun','core','enh'].every(k=>shopList(k).every(i=>mayBuy(i)))")); E("()=>{P.coins=150}"); g.click('#shop-enh'); g.click('#buy-enh-rhea'); ok('an enhancement is bought',E("P.enh.rhea")==1); pic('shop'); g.click('#shop #backbtn')
+    # heroes
+    g.click('#go-heroes'); ok('Lumi is not here yet',g.is_disabled('#see-lumi')); g.click('#tab-gun'); ok('six of seven weapons: only what one owns',E("document.querySelectorAll('.gunbtn:not(.shut)').length")==E("P.guns.length"),str(E("[document.querySelectorAll('.gunbtn:not(.shut)').length,P.guns.length]"))); pic('heroes'); g.click('#heroback'); ok('back in the harbour',see('#map'))
+    # story
+    g.click('#go-story'); g.click('#story-quay'); g.wait_for_function("state==='play'"); a=own(); E(WIN); ok('story pays 100 and 100',[y-x for x,y in zip(a,own())]==[100,100]); opens(); E("()=>{menu()}"); g.click('#go-story'); g.click('#story-quay'); g.wait_for_function("state==='play'"); a=own(); E(WIN); ok('again: 20 and 25',[y-x for x,y in zip(a,own())]==[20,25]); opens(); g.click('#change')
+    # expedition
+    g.click('#go-expedition'); pic('expedition'); g.click('#expgo'); ok('three cards',E("document.querySelectorAll('.card').length")==3); o=E("P.run.offer.join()"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); g.click('#go-expedition'); g.click('#expgo'); ok('after a reload the same three',E("P.run.offer.join()")==o); g.click('#redraw'); ok('drawn again',E("P.run.offer.join()")!=o and E('P.run.draws')==2); pic('cards'); N=E("CHAPTERS[0].stages.length"); a=own()
+    for i in range(N):
+        g.click('.card'); g.wait_for_timeout(60); opens(); g.wait_for_function("state==='play'"); ok(f'stage {i+1} runs',E("g.run==='exp'&&P.run.i")==i and E("P.run.cards.length")==i+1)
+        if i==1: E("()=>{for(let k=0;k<240;k++)update(DT)}"); pic('stage'); g.click('#pause'); g.wait_for_timeout(200); ok('the pause shows the cards',see('.runinfo .chip')); pic('pause'); g.click('#resume')
+        if i==2: E(LOSE); g.wait_for_timeout(100); ok('a defeat keeps the stage',E('P.run.i')==2 and E('P.run.tries')==1); pic('lost'); g.click('#again'); g.wait_for_function("state==='play'")
+        E(WIN); g.wait_for_timeout(120); opens()
+    pay=[y-x for x,y in zip(a,own())]; ok('chapter 1 complete, chapter 2 open',E("P.run===null&&P.chapter")==1); print('     chapter 1 gave',pay); pic('chapter'); g.click('#again'); ok('on to chapter 2',see('#expgo') and E("$('chap-1').getAttribute('aria-pressed')")=='true')
+    r=E("""()=>{ startExpedition(0); const R=P.run; for(let i=0;i<7;i++){ takeCard(R.offer[0]); R.i++; if(i<6)offerNow(); } return R.back; }"""); print('     ways back',r); E("()=>{P.run=null;menu()}")
+    # challenge
+    g.click('#go-challenge'); g.click('#more-hp'); g.click('#more-hp'); g.click('#more-atk'); ok('three points',E("hurdlePoints(P.picks)")==3); pic('challenge'); g.click('#chalgo'); g.wait_for_function("state==='play'"); a=own()
+    for i in range(4):
+        ok(f'scene {i+1}',E("g.run==='chal'&&RUN.i")==i); E("()=>{ me().hp-=10; g.t=30; g.stage.at=30; g.done=1; nextScene()||finish(); }"); g.wait_for_timeout(120)
+    ok('best kept: 3 points in 2:00',E("[P.best.crab.pts,Math.round(P.best.crab.t)]")==[3,120],str(E("P.best.crab"))); pic('won'); opens(); x=own(); ok('paid once',x[1]-a[1]==25,str(x)); g.click('#again'); g.wait_for_function("state==='play'"); E("()=>{g.ready=0;g.t=500;for(let i=0;i<900;i++)if(update(DT)){finish();break}}"); g.wait_for_timeout(150); ok('the clock ends it',see('#done') and E("g.timeup")and own()==x,E("$('score').textContent")); g.click('#change'); ok('back to the choice',see('#challenge')); g.click('#challenge #backbtn')
+    # training is apart
+    g.click('#go-training'); ok('training: everything open, other team',E("CREW.every(mayHero)&&save.realm")=='free'); pic('training'); g.click('#homebtn'); ok('and back',E("save.realm")=='plan' and see('#map')); g.click('#go-versus'); ok('versus',see('#duel')); g.click('#duelback'); ok('back from versus',see('#map'))
+    # copying
+    s=E('packSave()'); x=E('JSON.stringify(P)'); E("()=>{save.plan=freshPlan();save.realm='free';delete save.other;store()}"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('empty again',see('#newgame')); ok('nonsense is refused',E("unpackSave('abc')")is False and E("unpackSave(btoa('{}'))")is False); ok('taken in',E('s=>unpackSave(s)',s)); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('all as before',see('#map') and E('JSON.stringify(P)')==x)
+    # nothing hangs over the edge, for three sizes
+    for w,h in((844,390),(667,375),(1366,768),(390,844)):
+        g.set_viewport_size({'width':w,'height':h}); over=[]
+        for js in("menu()","shopPage('gun')","shopPage('core')","shopPage('enh')","storyPage()","expeditionPage(0)","startExpedition(0);cardPage()","allCards('expedition')","challengePage()","hero()","options()"):
+            E(f"()=>{{{js}}}"); q=E("""()=>{const s=document.querySelector('.sheet:not([hidden])'),W=innerWidth,out=[]; s.querySelectorAll('button,.ware,.hurdle,.chip,h1,h2').forEach(e=>{ const r=e.getBoundingClientRect(); if(r.width&&(r.right>W+2||r.left<-2))out.push((e.id||e.className||e.textContent).slice(0,24)); }); s.querySelectorAll('.card,.tile,.ware,.hurdle,.place').forEach(e=>{ if(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+3)out.push('full '+(e.id||e.textContent).slice(0,24)); }); return out; }"""); over+=[f'{js}: {z}' for z in q[:5]]
+        ok(f'everything fits {w}x{h}',not over,'; '.join(over[:12]))
+    print('ERR',errs); b.close()
+sys.exit(bool(bad or errs))

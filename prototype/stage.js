@@ -41,10 +41,10 @@ const LEVELSRC={ quay:{ name:'The Silent Quay', sub:'Stage 1', w:6160, tough:2.0
  ramparts:{ name:'The Moonlit Ramparts', sub:'Stage 4', w:7240, tough:2.35, target:130, place:'ramparts', music:'ramparts', heal:[5330], scenes:[
   { name:'Banner Walk', lo:1240, hi:2640, tint:['#4a6ad0',.0], way:[[300,'skid','R',{x:760}],[420,'vane','R',{x:980}],[700,'piper','R',{x:1300}],[860,'skid','L',{x:800}]],
     waves:[[['door','R'],['mortar','L']],[['vane',.35],['vane',.65],['piper','R'],['skid','L']]],
-    layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[['brazier',-820,1],['standard',-420,1],['brazier',90,1],['alarmbell',700,1],['brazier',1310,1]] },
+    layout:[[-760,430,200,40],[-330,350,200,40],[190,416,220,46],[990,416,220,46]], props:[['brazier',-820,1],['standard',-420,1],['brazier',90,1],['standard',700,1],['brazier',1310,1]] },
   { name:'Clock Terrace', lo:3500, hi:4900, tint:['#4a6ad0',0.08], way:[[2820,'censer','R',{x:3260}],[3000,'vane','R',{x:3500}],[3160,'vane','L',{x:3100}]],
     waves:[[['chime',.3],['chime',.7],['skid','R']],[['herald','R'],['vane',.5],['skid','L'],['piper','R']],[['mortar','L'],['censer','R'],['chime',.5]]],
-    layout:[[-560,430,200,40],[-240,340,190,40],[130,430,240,46],[1030,430,240,46],[590,310,220,40]], props:[['standard',-440,1],['brazier',40,1],['alarmbell',330,1],['standard',1000,1],['brazier',1340,1]] },
+    layout:[[-560,430,200,40],[-240,340,190,40],[130,430,240,46],[1030,430,240,46],[590,310,220,40]], props:[['standard',-440,1],['brazier',40,1],['standard',330,1],['standard',1000,1],['brazier',1340,1]] },
   { name:'Citadel Gate', lo:5600, hi:7000, tint:['#4a6ad0',.0], way:[],
     waves:[[['door','R'],['door','L'],['mortar','R']],[['herald','L'],['censer','R'],['vane',.5],['piper','L']],[['marshal','R'],['herald','L']]],
     layout:[[-290,430,190,40],[150,420,230,46],[1020,420,230,46],[590,300,220,40]], props:[['brazier',-250,1],['standard',120,1],['brazier',480,1],['brazier',920,1],['standard',1280,1]] } ] },
@@ -130,7 +130,7 @@ function stageHud(t){ if(g.stage.L.school)return schoolHud(t); if(g.stage.L.rush
 
 /* ---------- result ---------- */
 const starsOf=(L,t,falls)=>[true,falls===0,t<=L.target], starRow=(q,z=30)=>pic(q.length*36,34,()=>q.forEach((on,i)=>shape(on?'#ffd23f':'#4a4666',star4((i-(q.length-1)/2)*36,0,16,0,.42),3)),'stars');
-function stageDone(){ if(g.stage.L.school)return schoolDone(); state='done'; release(); show('done'); const S=g.stage,L=S.L; if(S.at)g.t=S.at; const lost=g.over!==null,A=L.scenes[S.i]; const q=starsOf(L,g.t,g.falls),n=q.filter(Boolean).length,best=save.stages[L.id]; let fresh=false;
+function stageDone(){ if(g.stage.L.school)return schoolDone(); if(g.run)return runDone(); state='done'; release(); show('done'); const S=g.stage,L=S.L; if(S.at)g.t=S.at; const lost=g.over!==null,A=L.scenes[S.i]; const q=starsOf(L,g.t,g.falls),n=q.filter(Boolean).length,best=save.stages[L.id]; let fresh=false;
   if(!lost){ fresh=!best||g.t<best.t; save.stages[L.id]={t:fresh?g.t:best.t,falls:Math.min(g.falls,best?best.falls:99),stars:Math.max(n,best?best.stars:0)}; store(); }
   $('verdict').textContent=lost?g.timeup?`Time is up: ${L.name}`:`Your team fell: ${A.name}`:`${L.sub} cleared: ${L.name}`; $('score').replaceChildren(mmss(g.t),...(lost?[]:[starRow(q)])); const falls=g.falls===1?'1 hero fell':g.falls?g.falls+' heroes fell':'Nobody fell';
   $('versus').textContent=lost?(stageCheck?`From the gate you go on with ${mmss(stageCheck.t)} on the clock.`:L.rush?`${rushLeft()} ${rushLeft()===1?'enemy was':'enemies were'} still standing.`:'Beat an arena to reach a gate.'):`${falls}. ${fresh?best?'New best time!':'First time through!':'Your best is '+mmss(best.t)+'.'} ${n<3?q[1]?`Third star: under ${mmss(L.target)}.`:'A star for a run where nobody falls.':'All three stars!'}`;

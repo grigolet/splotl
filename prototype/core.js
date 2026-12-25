@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id), clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a=1,
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches, RULES=16; // RULES: runs from other rules are not comparable
 let save={boss:'monolith',cores:{},team:[...STARTERS],guns:{},view:'rhea',tab:'hero',mute:false,look:'animepix',auto:0,nums:1,hard:0,lock:1,comeback:0,ctl:{},lay:0,runs:[]};
 try{ const o=JSON.parse(localStorage.splotl||'{}'); if(o.round!==RULES){ const{ctl={},mute=false,auto=0,vol,look,team,guns,cores,view,name,nums=1,stages={},runs=[]}=o; save={...save,ctl,mute,auto,vol,nums,schooled:o.schooled||runs.length||Object.keys(stages).length?1:0,look:look==='anime'?'anime':'animepix',...o.round>=11?{team,guns:guns||{},cores:cores||{},view,name}:o.round?{team:[...ADVANCED],view:ADVANCED[0]}:{}}; } else save={...save,...o}; }catch(e){} // older saves keep buttons, options and the team; their records belong to other rules
-save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
+save.team=[...new Set([...Array.isArray(save.team)?save.team:[],...save.realm==='plan'?[]:STARTERS])].filter(id=>HEROES[id]).slice(0,3); if(!HEROES[save.view])save.view=save.team[0];
 save.round=RULES; if(save.lay!==13){ save.ctl={}; save.lay=13; } // the buttons have new places since round 13
 const store=()=>{ try{ localStorage.splotl=JSON.stringify(save); }catch(e){} };
 const accent=()=>HEROES[me().id].col;

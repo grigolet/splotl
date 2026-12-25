@@ -1,0 +1,34 @@
+// Runs: several one-screen stages, one after the other. Expedition (a card after every stage, saved after each) and Challenge (one clock, health carries over). The pages are in pages.js.
+let RUN=null; // the challenge being played: {kind:'chal',ch,picks,i,used,carry}. The running expedition is kept in the save: P.run
+const EVEN=Object.fromEntries(TUNES.map(k=>[k,1])); // the sliders of the workshop do not count here
+const planTeam=ids=>(ids||save.team).filter(mayHero).map(id=>[id,gunOf(id),coresOf(id),mythOf(gunOf(id)),enhOf(id)]);
+const COINS=[[0,20],[5,30],[10,40],[15,50],[20,70],[25,90],[30,110]], coinsFor=p=>{ let v=20; for(let i=1;i<COINS.length;i++){ const[a,x]=COINS[i-1],[b,y]=COINS[i]; if(p>=a)v=x+(y-x)*Math.min(1,(p-a)/(b-a)); } return Math.round(v); }, SEALS=[[10,100],[20,200],[30,350]];
+const PART=[8,10,12,14,16,18], partsOf=q=>q.boss?6:q.hard?3:1;
+function goRun(level,o,quick){ initAudio(); stageCheck=null; newStage(level,null,{...EVEN,...o}); g.run=o.run; if(o.limit)g.limit=o.limit; if(quick)g.ready=.75; release(); beat=0; state='play'; camF=g.stage.cam.x; g.team.forEach(m=>{ bannerOf(m.id); winArt(m.id); dazeArt(m.id); }); show(null); document.activeElement&&document.activeElement.blur(); }
+
+/* ---------- Expedition ---------- */
+function startExpedition(c){ P.run={c,i:0,cards:[],offer:null,seed:1+(Math.random()*1e9|0),draws:3,tries:0,team:[...save.team],t:0,back:{}}; offerNow(); store(); }
+const lastStage=r=>r.i>=CHAPTERS[r.c].stages.length-1;
+function offerNow(){ const r=P.run,q=CHAPTERS[r.c].stages[r.i-1]; r.offer=drawCards(r.cards,planTeam(r.team),q&&q.hard?4:3,r.seed+r.i*97+r.draws*7919); }
+function takeCard(id){ const r=P.run,was=cardSteps(r.cards).map(s=>s.family+s.step), out=[0,0]; if(!r.offer||!r.offer.includes(id))return null; r.cards.push(id); r.offer=null; if(!P.cards[id]){ P.cards[id]=1; out[1]+=10; } for(const s of cardSteps(r.cards)){ const k=s.family+s.step; if(!was.includes(k)&&!P.fams[k]){ P.fams[k]=1; out[1]+=15; } } if(CHAPTERS[r.c].stages[r.i]&&(CHAPTERS[r.c].stages[r.i-1]||{}).hard)r.back[r.i]={n:r.cards.length-1}; store(); return out[1]?earn(0,out[1]):null; }
+function redraw(){ const r=P.run; if(!r||!r.offer||r.draws<1)return; r.draws--; offerNow(); store(); }
+function playStage(quick){ const r=P.run,C=CHAPTERS[r.c],mods=[cardMods(r.cards)]; if(C.rule&&C.rule.mod)mods.push(C.rule.mod); goRun(chapterStage(r.c,r.i),{team:planTeam(r.team),hard:C.hard,mods,run:'exp'},quick); }
+// Back to just after a hard stage: the cards from there on are given back, the offers are the same as before
+function backTo(i){ const r=P.run,b=r.back[i]; if(!b)return; r.i=+i; r.cards=r.cards.slice(0,b.n); r.draws=0; for(const k in r.back)if(+k>+i)delete r.back[k]; offerNow(); store(); }
+
+/* ---------- Challenge ---------- */
+const bestOf=id=>P.best[id]||{pts:-1,t:0};
+function startChallenge(ch,picks){ RUN={kind:'chal',ch,picks,i:0,used:0,carry:null,src:{},pts:hurdlePoints(picks)}; playScene(); }
+function playScene(){ const r=RUN,team=planTeam(); goRun(r.ch.scenes[r.i],{team,hard:0,mods:[hurdleMods(r.picks)],run:'chal',limit:hurdleTime(r.picks)-r.used},r.i>0); const c=r.carry; if(c){ g.team.forEach((m,j)=>{ const q=c[j]; m.dead=q.dead; m.hp=q.dead?0:Math.min(m.max,q.hp); m.en=q.en; m.cd=q.cd; m.fell=q.fell; if(r.i===2){ const h=tw('heal',m.max*.6)/m.max; if(m.dead||m.hp<m.max*h){ m.dead=false; m.hp=Math.max(m.hp,Math.round(m.max*h)); } } }); if(r.i===2)g.msg={t:1.4,s:'Your team is healed'}; const a=c.a; const i=g.team[a]&&!g.team[a].dead?a:g.team.findIndex(m=>!m.dead); g.a=i; g.w=g.team[i].w; g.src={...r.src}; g.stage.seen=g.team.map(m=>[m.hp,m.dead]); } }
+// A scene is won and another one follows: no result page in between
+function nextScene(){ const r=RUN; if(!r||g.run!=='chal'||g.over!==null||r.i>=r.ch.scenes.length-1)return false; r.used+=g.stage.at??g.t; r.src={...g.src}; r.carry=g.team.map(m=>({hp:m.hp,dead:m.dead,en:m.en,cd:m.cd,fell:m.fell})); r.carry.a=g.a; r.i++; playScene(); return true; }
+
+/* ---------- the end ---------- */
+function runDone(){ state='done'; release(); const won=g.over===null,S=g.stage; if(S.at!==undefined)g.t=S.at; if(g.run==='chal')return chalDone(won); if(g.run==='exp')return expDone(won); return storyDone(won); }
+function chalDone(won){ const r=RUN,t=r.used+g.t,b=bestOf(r.ch.id),out={title:won?r.pts+' points':g.timeup?'Time is up':'Your team fell',top:won?r.ch.name:`${r.ch.name}, ${r.pts} points`,line:won?mmss(t):`Scene ${r.i+1} of ${r.ch.scenes.length}`,again:()=>startChallenge(r.ch,r.picks),change:()=>challengePage(r.ch.id)}; let c=0,x=0; if(won){ c=coinsFor(r.pts); x=25; for(const[n,v]of SEALS)if(r.pts>=n&&b.pts<n)c+=v; if(r.pts>b.pts||r.pts===b.pts&&t<b.t){ P.best[r.ch.id]={pts:r.pts,t,team:g.team.map(m=>m.id),picks:r.picks}; out.record=1; } } endPage(out,c||x?earn(c,x):null); }
+function expDone(won){ const r=P.run,C=CHAPTERS[r.c],q=C.stages[r.i],last=lastStage(r); r.t+=g.t; if(!won){ r.tries++; store(); return endPage({title:g.timeup?'Time is up':'Your team fell',top:`Chapter ${r.c+1}, stage ${r.i+1}`,line:g.timeup?`${rushLeft()} left`:mmss(g.t),again:()=>playStage(1),change:()=>expeditionPage(),back:r.back},null); }
+  const n=partsOf(q),pay=[PART[r.c]*n,q.boss?96:q.hard?48:16]; if(!last){ const e=earn(...pay); r.i++; offerNow(); store(); return cardPage({t:g.t,e}); } const b=P.done[r.c]; P.done[r.c]={tries:b?Math.min(b.tries,r.tries):r.tries,cards:r.cards,n:(b?b.n:0)+1}; P.chapter=Math.max(P.chapter,Math.min(CHAPTERS.length-1,r.c+1)); const e=earn(...pay),cards=r.cards; P.run=null; store(); endPage({title:'Chapter '+(r.c+1)+' complete',top:C.name,line:r.tries===1?'1 retry':r.tries+' retries',cards,change:()=>expeditionPage(),next:r.c+1<CHAPTERS.length?()=>expeditionPage(r.c+1):null},e); }
+function storyDone(won){ const id=g.stage.L.id,o=OPENING[P.step],first=!P.story[id],q=starsOf(g.stage.L,g.t,g.falls); if(!won)return endPage({title:'Your team fell',top:g.stage.L.name,line:mmss(g.t),again:()=>playStory(id,stageCheck),change:menu},null);
+  const n=q.filter(Boolean).length,b=P.story[id]; P.story[id]={t:b?Math.min(b.t,g.t):g.t,stars:Math.max(n,b?b.stars:0)}; const e=earn(first?100:20,first?100:25); if(o&&o.stage===id)P.step++; store(); endPage({title:mmss(g.t),top:g.stage.L.name,stars:q,change:menu,next:P.step<OPENING.length?openingGo:null,again:P.step<OPENING.length?null:()=>playStory(id)},e); }
+function playStory(id,from){ const o=OPENING[P.step],n=o&&o.stage===id?o.team:0; stageCheck=from||null; initAudio(); newStage(id,from,{...EVEN,team:planTeam(),hard:0,mods:SOLO[Math.min(save.team.length,n||3)]?[SOLO[Math.min(save.team.length,n||3)]]:[]}); g.run='story'; release(); beat=0; state='play'; camF=g.stage.cam.x; save.team.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
+function openingGo(){ const o=OPENING[P.step]; if(!o)return menu(); if(o.school)return startSchool({plan:o.school}); playStory(o.stage); }

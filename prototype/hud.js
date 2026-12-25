@@ -3,7 +3,7 @@
 function drawHud(t){ const u=css*scale/wcss, main=cx; G=main; main.setTransform(u,0,0,u,0,0); if(!px){ hud(t); drawCut(t); return; } const n=Math.round(px*scale); if(!hudLow)hudLow=document.createElement('canvas'); const w=Math.ceil(cv.width/n),h=Math.ceil(cv.height/n); if(hudLow.width!==w||hudLow.height!==h){hudLow.width=w;hudLow.height=h;} const c=hudLow.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,w,h); c.setTransform(u/n,0,0,u/n,0,0); G=c; later=[]; hud(t); drawCut(t); const L=later; later=null; G=main; main.setTransform(1,0,0,1,0,0); main.imageSmoothingEnabled=false; main.drawImage(hudLow,0,0,w*n,h*n);
   for(const[a,m,o]of L){ main.setTransform(m.a*n,m.b*n,m.c*n,m.d*n,m.e*n,m.f*n); main.globalAlpha=o; text(...a); } main.globalAlpha=1; }
 let btns=[];
-function hud(t){ const p=g.p,cur=me(),sa=26; spots=[]; if(g.stage&&g.stage.intro){ stageHud(t); return; } if(g.pvp)duelHud(t); else if(g.stage)stageHud(t); else { text(Math.max(0,Math.ceil(DUR-g.t)),hw/2,42,42,g.t>50?'#ff8a7a':'#ffc12e'); bossBar(t); }
+function hud(t){ const p=g.p,cur=me(),sa=26; spots=[]; if(g.pvp)duelHud(t); else if(g.stage)stageHud(t); else { text(Math.max(0,Math.ceil(DUR-g.t)),hw/2,42,42,g.t>50?'#ff8a7a':'#ffc12e'); bossBar(t); }
   if(g.msg&&!g.outro)text(g.msg.s,hw/2,g.cut?296:176,Math.min(46,hw*.6/g.msg.s.length*2),'#fff'); countDown(t); drawOutro(t); if(winNow())return;
   const ox=g.b.x-cam; if(g.b.id!=='none'&&!(g.pvp&&g.pvp.relay)&&(ox<-50||ox>vw+50)){ const e=ox<0?-1:1; at(e<0?34:hw-34,300,()=>shape('#ff5c5c',poly(-14,-20,20,0,-14,20),4),0,e*(1+Math.sin(t*8)*.12),1); }
   const eyes=state!=='edit'&&watching(); if(eyes)btns=[]; // someone who watches sees the same signs, without keys: on a phone at the right, because sound and pause are at the left
@@ -86,7 +86,7 @@ function explain(kind,id){ if(kind==='foe')return[(BOSSES.find(o=>o.id===id)||BO
 function tapInfo(x,y){ const q=spots.find(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h); if(!q)return false; info=info&&info.id===q.id?null:{...q,end:performance.now()+4500}; sfx('swap'); return true; }
 const wrap=(s,n)=>{ const L=['']; for(const w of s.split(' ')){ if((L[L.length-1]+' '+w).trim().length>n)L.push(''); L[L.length-1]=(L[L.length-1]+' '+w).trim(); } return L; };
 function drawInfo(){ if(!info)return; const e=performance.now()<info.end&&explain(info.kind,info.id); if(!e){ info=null; return; } const L=wrap(e[1],46),w=Math.max(e[0].length*11.5,...L.map(s=>s.length*9.6))+34,h=36+L.length*22, x=clamp(info.x+info.w/2-w/2,10,hw-w-10), y=info.kind!=='fx'?info.y+info.h+6:info.y-h-4;
-  paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#262338',()=>G.rect(x,y,w,h)); paint1(info.kind==='mark'?MARKS[info.id].col:'#ffd23f',()=>G.rect(x,y,w,4)); text(e[0],x+17,y+27,23,'#ffe9a8','left'); L.forEach((s,i)=>text(s,x+17,y+50+i*22,19,'#fff','left')); }
+  paint1(INK,()=>G.rect(x-3,y-3,w+6,h+6)); paint1('#262338',()=>G.rect(x,y,w,h)); text(e[0],x+17,y+27,23,'#ffe9a8','left'); L.forEach((s,i)=>text(s,x+17,y+50+i*22,19,'#fff','left')); }
 
 /* ---------- everything that is active, in a row at the bottom ---------- */
 // Everything comes from EFF in data.js. The row keeps the order in which the effects began; a renewed effect keeps its place.
@@ -95,8 +95,8 @@ const FXRIM={ moon:()=>[g.shield,N.veil.shield], hour:()=>[g.dream,N.hour.slowT]
 const FXOF=()=>Object.entries(EFF).filter(([k])=>g[k]>0).map(([id,E])=>{ const r=FXRIM[id]&&FXRIM[id](); return{id,icon:E.icon,col:E.by?HEROES[E.by].col:E.gun?weapon(E.gun).col:'#ffc12e',t:g[id],max:g.mx[id]||E.max,n:E.stack?g.st[id]||1:1,dim:!!(E.self&&E.by!==me().id||E.if&&!E.if(me())),rim:r&&r[0]>0?r[0]/r[1]:0}; });
 function fxNow(){ const L=g.fxlist=FXOF(), O=g.fxorder||(g.fxorder=[]); for(const q of L)if(!O.includes(q.id))O.push(q.id); g.fxorder=O.filter(id=>L.some(q=>q.id===id)); return g.fxorder.map(id=>L.find(q=>q.id===id)); }
 function fxBar(t){ const L=fxNow(),n=Math.min(8,L.length); if(!n||state==='edit')return; const s=46,gap=7,x0=hw/2-(n*(s+gap)-gap)/2,y=hh-s-12-(watching()?64:0); L.slice(0,n).forEach((q,i)=>{ const x=x0+i*(s+gap); spots.push({x:x-3,y:y-12,w:s+6,h:s+24,kind:'fx',id:q.id}); const k=clamp(q.t/q.max,0,1),low=q.t<1.2&&!still&&Math.sin(t*16)<0; paint1(INK,()=>G.rect(x-2,y-2,s+4,s+4)); paint1(mix(q.col,'#15131f',.62),()=>G.rect(x,y,s,s)); G.globalAlpha=q.dim?.4:1; at(x+s/2,y+s/2,()=>icon(q.icon,s*.98)); G.globalAlpha=1; if(q.rim){ paint1(INK,()=>G.rect(x+5,y+s-11,s-10,6)); paint1('#8fe6ff',()=>G.rect(x+6,y+s-10,(s-12)*clamp(q.rim,0,1),4)); }
-    // the frame runs out clockwise from the top middle
-    const P=[[s/2,0],[s,0],[s,s],[0,s],[0,0],[s/2,0]]; line1(()=>P.forEach(([a,b],j)=>j?G.lineTo(x+a,y+b):G.moveTo(x+a,y+b)),5,'#4a4358'); let left=k*s*4; line1(()=>{ let[a,b]=P[5]; G.moveTo(x+a,y+b); for(let j=4;j>=0&&left>0;j--){ const[c,d]=P[j],D=Math.abs(c-a)+Math.abs(d-b),z=Math.min(1,left/D); G.lineTo(x+a+(c-a)*z,y+b+(d-b)*z); left-=D; a=c; b=d; } },5,low?'#ffffff':'#ffd23f'); if(q.n>1)text(q.n,x+s-3,y+s-4,24,'#fff','right'); }); }
+    // what has run out is in the dark, from above; a bright edge goes down with it
+    const u=s*(1-k); if(u>.5){ G.globalAlpha=.62; paint1('#0d0a14',()=>G.rect(x,y,s,u)); G.globalAlpha=1; paint1(low?'#ff8a7a':'#fff',()=>G.rect(x,y+u-1,s,2)); } if(q.n>1)text(q.n,x+s-3,y+s-4,24,'#fff','right'); }); }
 
 /* ---------- three, two, one, go, and the end ---------- */
 function shout(s,y,z,c,k=1,a=1){ const o=G.globalAlpha; G.globalAlpha=o*a; at(hw/2,y,()=>{ G.transform(1,0,-.16,1,0,0); text(s,0,z*.35,z,c); },0,k); G.globalAlpha=o; }

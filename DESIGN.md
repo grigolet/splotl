@@ -403,6 +403,18 @@ You asked to improve what exists before adding more.
 - **Watching** (`watching`, `look`, `match.me` is the shown view, `match.you` the played one, -1 for watchers): the picture belongs to one player, with their health, skills and ammo. Names at the bottom (or arrow keys, 1 to 6) switch. Works in all three modes. Who is out of a brawl watches automatically.
 - **Server:** the ground belongs to the match (`m.world`), because rooms with different arenas run side by side. Six players cost about 4% of one core and 63 KB/s for each phone.
 
+## Round 26: the first proposal, on its own branch
+The council's plan (`docs/council/round20/report.md`) with the player's changes, playable on the branch `proposal` at its own address. `main` is untouched. The contract between the files is in [docs/proposal.md](docs/proposal.md).
+- **Harbour**: the start page. Expedition, Challenge, Heroes, Shop, Story, Versus, Training. Training and Versus use a second set of equipment in which everything is open, so nobody loses or wins a match by progress.
+- **Heroes come from the game**, always damage, support, support. Oren and Tali join in the introduction, which now has three parts with a story stage between them. Ilvara, Nyra and Lumi come with XP. Each brings the own legendary weapon.
+- **Focus**: one attribute per hero, up to six steps, something new at steps 3 and 6. Rhea Crit Rate, Ilvara Crit DMG, Oren DEF Pen, Tali HP, Nyra DEF, Lumi Crit DMG. Own weapon, mythic weapon, enhancements and cores all lead there.
+- **Shop**: weapons 250, mythic 1,000, cores 150, enhancements 150, 300, 500 coins. Nothing costs money, nothing is drawn by chance.
+- **Expedition**: 6 chapters, 110 stages, 48 cards in ten families with steps at 3, 5 and 7. Measured by a robot in [docs/cards-balance.md](docs/cards-balance.md).
+- **Challenge**: four scenes on one clock, 26 difficulties chosen freely, their points set the coins. Measured in [docs/challenge-balance.md](docs/challenge-balance.md).
+- **Menus**: no coloured borders; what is chosen is brighter. 80 own icons as vector art (`art-source/ui`, `build.py`).
+- **Bells** are gone as a theme. The boss The Ninth Bell stays. The painted background of the third place still shows one.
+- **Brawl**: the name stands over every head in letters twice as large, and a ring in the player's colour lies under the feet.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

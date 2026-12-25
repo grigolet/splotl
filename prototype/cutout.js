@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,moves:1,arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,moves:1,arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 // A picture that is drawn once and kept. Phones and computers reset their graphics chip now and then (memory, sleep, another app); a canvas on the chip is empty afterwards.
 // 'willReadFrequently' keeps it in ordinary memory, where it survives. What is drawn anew from these pictures (tiles, layers) watches CHIP.n, see graphicsLost in view.js.
 function keep(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d',{willReadFrequently:true}); return c; }
@@ -9,7 +9,8 @@ function loadArt(done){ const mip=c=>[c,half(c),half(half(c))]; Promise.all(FILE
 // Icons: one drawn sheet, 4 columns x 5 rows. size: how large it is drawn, in the units of the caller.
 const ICONS={}; [['ilvara','nyra','lumi','fire'],['s_ilvara','s_nyra','s_lumi','jump'],['u_ilvara','u_nyra','u_lumi','dash'],['wound','haunt','crystal','burst'],['echo','over','heavy','close']].forEach((r,j)=>r.forEach((n,i)=>{ const[a,b]=[[2,282],[304,554],[557,814],[816,1042],[1058,1280]][j]; ICONS[n]=[i*512,a*2,i*512+512,b*2]; }));
 [['rhea','oren','tali'],['s_rhea','s_oren','s_tali'],['u_rhea','u_oren','u_tali']].forEach((r,j)=>r.forEach((n,i)=>ICONS[n]=[i*512,j*512,i*512+512,j*512+512,'icons2'])); // the starters' own sheet, 3 x 3
-function icon(n,size){ if(CORE_ART[n]){ at(0,0,()=>CORE_ART[n](),0,size/46); return; } const b=ICONS[n]; if(ART.ready)part(b[4]||'icons',b,(b[0]+b[2])/2,(b[1]+b[3])/2,size/540); }
+if(typeof UIICONS!=='undefined')UIICONS.forEach((n,i)=>{ const x=i%10*512,y=(i/10|0)*512; ICONS['m_'+n]=[x,y,x+512,y+512,'ui']; }); // the signs of the menus (art-source/ui), 10 in a row
+function icon(n,size){ if(CORE_ART[n]){ at(0,0,()=>CORE_ART[n](),0,size/46); return; } const b=ICONS[n]; if(ART.ready&&b)part(b[4]||'icons',b,(b[0]+b[2])/2,(b[1]+b[3])/2,size/540); }
 const sheetOf=n=>ART['anime-'+n];
 // Draw box [x0,y0,x1,y1] of a sheet so that its point (px,py) lands on the origin. s = world units per sheet pixel.
 function part(sheet,b,px,py,s,far){ const A=sheetOf(sheet),set=(far&&A.far)||A.near,m=G.getTransform(),e=s/A.k*Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)), j=e<.3?2:e<.6?1:0, c=set[j], q=A.k/(1<<j); G.imageSmoothingQuality='high'; G.drawImage(c,b[0]*q,b[1]*q,(b[2]-b[0])*q,(b[3]-b[1])*q,(b[0]-px)*s,(b[1]-py)*s,(b[2]-b[0])*s,(b[3]-b[1])*s); }
