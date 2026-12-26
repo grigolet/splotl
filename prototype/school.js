@@ -39,7 +39,7 @@ const STEPS=[
   { id:'end', quiet:1, enter(S){ g.foes=[]; }, cue:()=>null, tick(S){ if(S.st>(S.until?.6:1.6))g.done=1; }, done:()=>false } ];
 const STEPOF=id=>STEPS.findIndex(q=>q.id===id);
 
-function startSchool(from){ initAudio(); if(typeof preloadLines==='function')preloadLines(); newSchool(from&&from.plan?STEPOF(from.plan[0]):from&&from.school||0,from&&from.plan&&from.plan[1]); stageCheck=null; release(); beat=0; state='play'; camF=g.stage.cam.x; STARTERS.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
+function startSchool(from){ initAudio(); if(typeof preloadLines==='function')preloadLines(); newSchool(from&&from.plan?STEPOF(from.plan[0]):from&&from.school||0,from&&from.plan&&from.plan[1]); stageCheck=null; release(); beat=0; state='play'; camF=g.stage.cam.x; STARTERS.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); if(!g.stage.step)openShot(); else curtain(g.stage.step===STEPOF('oren')?'Oren':g.stage.step===STEPOF('tali')?'Tali':'First steps','Introduction'); }
 // until: the step at which this part is over
 function newSchool(at=0,until=null){ const L=LEVELS.prologue, late=at>=STEPOF('gate'), who=late?STARTERS:at>=STEPOF('tali')?STARTERS.slice(0,2):['rhea']; newGame({...EVEN_,boss:'none',level:'prologue',hard:0,team:who.map(id=>[id,HEROES[id].sig,[],0,0])}); const none=g.b; none.gone=1; g.mobs=[]; g.timed=false; g.falls=0; g.taken=0; g.ready=0; g.count=0; g.cheer=0; g.soft=.45;
   g.stage={L,i:0,phase:'walk',t:0,none,queue:[],foes:null,wait:0,gate:0,opened:-9,healed:0,cam:{x:0,v:0,soft:.7},seen:g.team.map(m=>[m.hp,m.dead]),step:-1,st:0,flags:[],met:{oren:who.includes('oren'),tali:late},until,say:null}; const S=g.stage;
@@ -47,7 +47,7 @@ function newSchool(at=0,until=null){ const L=LEVELS.prologue, late=at>=STEPOF('g
   g.lo=g.p.x-240; g.hi=STEPS[at].hi; g.b0={}; lookX=S.cam.x+vw/2; seat(); nextStep(at); return g; }
 function nextStep(i){ const S=g.stage; if(S.until&&i===STEPOF(S.until))i=STEPOF('end'); const old=STEPS[S.step],q=STEPS[i]; if(old&&!old.quiet&&S.step!==i){ sfx('learn'); if(!sim){ ring(g.p.x,g.p.y-50,120,'#ffe08a',.45); burst(g.p.x,g.p.y-50,'#ffe08a',14,360); } } if(old&&old.leave)old.leave(S);
   S.step=i; S.st=S.read=S.fin=0; S.queue=[]; S.foes=q.foes||null; if(S.locked&&!(q.arena&&old&&old.hi===q.hi)){ S.locked=0; S.opened=g.t; } else if(!S.locked)S.opened=g.t; if(q.lo)g.lo=q.lo; if(q.hi)g.hi=q.hi; if(q.no&&g.lesson)delete g.lesson.no[q.no]; const A=S.L.scenes[0]; A.lo=Math.max(g.lo,g.hi-ARENA); A.hi=g.hi; q.enter&&q.enter(S); }
-function updateSchool(dt){ const S=g.stage,p=g.p; if(S.say&&(S.say.t+=dt)>S.say.end)S.say=null; glideCam(dt); S.st+=dt; S.wait-=dt; const q=STEPS[S.step];
+function updateSchool(dt){ const S=g.stage,p=g.p; if(S.say&&(S.say.t+=dt)>S.say.end)S.say=null; if(S.open)return stepShot(dt); glideCam(dt); S.st+=dt; S.wait-=dt; const q=STEPS[S.step];
   g.team.forEach((m,i)=>{ const s=S.seen[i]; if(!s)return; if(m.hp<s[0]-.01)g.taken+=s[0]-m.hp; if(m.dead&&!s[1])g.falls++; s[0]=m.hp; s[1]=m.dead; });
   if(q.id!=='boss'&&q.id!=='end')for(const m of g.team)if(m.hp<m.max*.3){ m.hp=m.max*.6; m.dead=false; } // nobody falls while learning
   const no=g.lesson?g.lesson.no:{}; if(no.fire){ input.fire=false; } if(no.jump)input.jump=false; if(no.buddy)input.buddy=false; if(no.ult){ input.ult=false; for(const m of g.team)m.en=0; } if(no.stick)input.x=0;

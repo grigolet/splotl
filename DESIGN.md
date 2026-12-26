@@ -415,6 +415,18 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Bells** are gone as a theme. The boss The Ninth Bell stays. The painted background of the third place still shows one.
 - **Brawl**: the name stands over every head in letters twice as large, and a ring in the player's colour lies under the feet.
 
+## Round 27: maps instead of boxes, pages that move, a journey of two scenes
+
+- **Freeze found and fixed**: the penalty for longer stuns asked for a picture before the first one; the game stopped drawing for good. Now one bad picture never stops the loop, and the page reports the error to our own server (`oops-<port>.log`). `checks/monkey.py` plays at random and fails on any error.
+- **Buttons always there**: a finger brings them back, the screen no longer needs a second small canvas for them, Options has Controls (Automatic, Touch buttons, Keys). Why they were missing once is not proven.
+- **Retry the same stage** after a loss, with all cards. Going back on purpose is on the map and asks twice.
+- **An expedition stage has two scenes** with a run between them; the clock stands still on the way (`S.used`, `S.walked`, `rushTime()`). When time is up nothing counts any more. 805 of 920 simulated fights won, as before (docs/cards-balance.md).
+- **Painted maps** (`img/map-*.webp`, places and paths in `art-source/maps/spots.json`, written into `maps.js` by `to_game.py`): the harbour with a place for each mode, one map per chapter with its own way, a hall for the challenge. Small living figures stand on them (`motion.js`: `mapView`).
+- **Challenge**: round signs are penalties, diamonds are pacts; a tap explains a sign in the line below, where it is made stronger or taken off.
+- **Movement** (`motion.js`): pages rise in and fade out, cards are dealt and fly to the pile, numbers count up, stars pop, a curtain with the name opens a fight. Off with "reduced motion".
+- **Help** (`helps.js`): a round ? on every page of a mode, full sentences in simple English with the numbers of the game, never advice. New things say what they are and where they are.
+- **Stars** are explained on the story page and ticked after a stage (`P.story[id].won`). **The introduction** opens with a view of the quay and the name of Rhea.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

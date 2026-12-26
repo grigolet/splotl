@@ -23,8 +23,18 @@ RUSH.forEach((C,c)=>C.stages.forEach((q,i)=>{ const id=rushId(c,i),place=q.place
 if(!LEVELS[save.rush]||!LEVELS[save.rush].rush)save.rush='r11';
 const levelNow=()=>save.mode==='rush'?save.rush:save.level, rushNext=id=>{ const[c,i]=rushAt(id); return i<5?rushId(c,i+1):c<RUSH.length-1?rushId(c+1,0):null; };
 // Everything is shut from the first moment, and the boss already stands there
-function rushReady(){ const S=g.stage,L=S.L,p=g.p; S.phase='fight'; S.locked=1; S.shut=-9; S.t=0; S.wait=0; S.way=99; g.lo=0; g.hi=L.w; p.x=L.boss?460:760; S.cam.x=clamp(p.x-vw/2,...camBox(0,L.w)); if(L.boss){ const b=callBoss(); b.walkin=0; b.x=b.home; b.f=-1; b.state='idle'; b.t=.9; S.wave=0; S.wait=.4; if(L.with)S.queue.push(L.with); } seat(); }
-function rushClock(){ const S=g.stage; if(S.phase==='calm'){ S.at??=g.t; return; } const left=limitOf()-g.t,n=Math.ceil(left); if(left<=REDT&&n!==S.tick&&n>0){ S.tick=n; sfx('count'); } if(left<=0&&g.over===null&&rushLeft()){ g.timeup=1; g.over=1.6; g.foes=[]; } }
-const rushLeft=()=>{ const S=g.stage; return g.mobs.filter(e=>!e.gone&&e.id!=='orb').length+S.queue.length+S.L.scenes[0].waves.slice(S.wave+1).reduce((n,w)=>n+w.length,0); };
-function rushHud(t){ const S=g.stage,left=Math.max(0,limitOf()-(S.at??g.t)),red=left<=REDT&&!S.at,c=S.at?'#ffd23f':red?'#ff5c5c':left<=AMBER?'#ffc12e':'#ffffff',k=red&&!still?1+.24*Math.max(0,1-(Math.ceil(left)-left)*3.5):1; if(red&&!still)alpha(.16+.12*Math.sin(t*9),()=>{ for(const x of[0,hw-16])paint1('#ff2a3a',()=>G.rect(x,0,16,hh)); });
-  plate(hw/2-84,8,168,68); at(hw/2,30,()=>text(left<REDT?(Math.ceil(left*10)/10).toFixed(1):Math.ceil(left)+'',0,14,38,c),0,k,k); const n=S.L.boss?0:rushLeft(); text(S.L.boss?S.L.sub.split(',')[0]:n?n+(n===1?' enemy left':' enemies left'):'All beaten',hw/2,66,17,'#e6dff4'); bossBar(t); }
+function rushReady(){ const S=g.stage,L=S.L,p=g.p; S.phase='fight'; S.locked=1; S.shut=-9; S.t=0; S.wait=0; S.way=99; g.lo=0; g.hi=L.scenes[0].hi; if(L.scenes.length>1)S.used=0; p.x=L.boss?460:760; S.cam.x=clamp(p.x-vw/2,...camBox(0,g.hi)); if(L.boss){ const b=callBoss(); b.walkin=0; b.x=b.home; b.f=-1; b.state='idle'; b.t=.9; S.wave=0; S.wait=.4; if(L.with)S.queue.push(L.with); } seat(); }
+// Keep world time for the gates and movement. Only fighting spends the stage's allowance.
+const rushTime=()=>g.timeup?limitOf():g.stage.at??g.stage.used??g.t;
+function rushClock(){ const S=g.stage,L=S.L; if(S.crossing||S.at!==undefined)return;
+  if(S.phase==='calm'&&S.t>0&&S.i===L.scenes.length-1){ S.at=Math.min(limitOf(),rushTime()); return; }
+  const left=limitOf()-rushTime(),n=Math.ceil(left); if(left<=REDT&&n!==S.tick&&n>0){ S.tick=n; sfx('count'); }
+  if(left<=1e-8){ const count=rushLeft(); if(count){ S.leftAt=count; g.timeup=1; g.over=1.6; g.foes=[]; g.shots=[]; stageHealth(); } else { S.at=limitOf(); g.foes=[]; } return; }
+  if(S.i<L.scenes.length-1&&S.wave>=L.scenes[S.i].waves.length-1&&!S.queue.length&&nobody()){ g.foes=[]; openGate(); seat(); } }
+function rushLeft(){ const S=g.stage; if(S.leftAt!==undefined)return S.leftAt;
+  let n=g.mobs.filter(e=>!e.gone&&e.id!=='orb').length+S.queue.length;
+  for(let i=S.i;i<S.L.scenes.length;i++){ const waves=S.L.scenes[i].waves; for(let j=i===S.i?S.wave+1:0;j<waves.length;j++)n+=waves[j].length; } return n; }
+function rushHud(t){ const S=g.stage,paused=S.crossing,left=Math.max(0,limitOf()-rushTime()),red=left<=REDT&&!S.at&&!paused,c=paused?'#ffda88':S.at?'#ffd23f':red?'#ff5c5c':left<=AMBER?'#ffc12e':'#ffffff',k=red&&!still?1+.24*Math.max(0,1-(Math.ceil(left)-left)*3.5):1; if(red&&!still)alpha(.16+.12*Math.sin(t*9),()=>{ for(const x of[0,hw-16])paint1('#ff2a3a',()=>G.rect(x,0,16,hh)); });
+  const mid=hw/2,two=S.L.scenes.length>1,w=two?208:168; plate(mid-w/2,8,w,68); at(mid,30,()=>text(left<REDT?(Math.ceil(left*10)/10).toFixed(1):limitOf()>90?mmss(Math.ceil(left)):Math.ceil(left)+'',0,14,38,c),0,k,k);
+  if(two){ stageDiamonds(mid+78,30); if(paused)for(const x of[-86,-76])paint1(c,()=>G.rect(mid+x,20,6,20)); wayOn(t); }
+  const n=rushLeft(); text(S.L.boss&&!g.timeup?S.L.sub.split(',')[0]:n?n+(n===1?' enemy left':' enemies left'):'All beaten',mid,66,17,'#e6dff4'); bossBar(t); }

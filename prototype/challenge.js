@@ -80,13 +80,13 @@ function hurdleBlocked(p,id,s,team,best){
   const next={...p,[id]:s};
   if(h.twist){
     const n=HURDLES.filter(q=>q.twist&&next[q.id]).length;
-    if(n>3)return 'At most 3 twists.';
-    if(HURDLES.reduce((v,q)=>v+(q.twist?0:hurdleCost(q,next[q.id])),0)<4*n)return 'Choose '+4*n+' points of harder rules first.';
+    if(n>3)return 'At most 3 pacts.';
+    if(HURDLES.reduce((v,q)=>v+(q.twist?0:hurdleCost(q,next[q.id])),0)<4*n)return 'Choose '+4*n+' points of penalties first.';
   }
   return hurdlePoints(next)>hurdleCap(best)?'Limit of '+hurdleCap(best)+' points.':'';
 }
 function cleanPicks(p,team,best){
-  const out={}; // Check the harder rules before the twists that need them.
+  const out={}; // Check the penalties before the pacts that need them.
   for(const {id} of HURDLES)if(p[id]&&!hurdleBlocked(out,id,p[id],team,best))out[id]=p[id];
   return out;
 }

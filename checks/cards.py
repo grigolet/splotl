@@ -21,10 +21,10 @@ SETUP="""()=>{
  window.trial=(c,i,j,seed,buy=0,count=i+1)=>{
    const C=CHAPTERS[c],team=lineup(j,buy),cards=deck(j,seed,count),mods=[cardMods(cards)];
    if(C.rule)mods.push(C.rule.mod);
-   let game; mods.push(g=>{game=g; let dash=2; when('step',()=>{ if(input.swap>=0&&!g.team[(g.a+1)%3].dead)input.swap=(g.a+1)%3; if(g.t>=dash){ input.dash=true; dash+=2.5; } }); });
+   let game; mods.push(g=>{game=g; let dash=2; when('step',()=>{ if(input.swap>=0&&!g.team[(g.a+1)%3].dead)input.swap=(g.a+1)%3; if(!g.stage.crossing&&rushTime()>=dash){ input.dash=true; dash+=2.5; } }); });
    let r=seed; const old=Math.random; Math.random=()=>((r=Math.imul(1664525,r)+1013904223>>>0)/4294967296);
    try{ const q=simStage({level:chapterStage(c,i),care:.85,fire:.6,max:65,sel:{team,mods,hard:C.hard}});
-     return[q.done,+(game.stage.at??q.time).toFixed(1),Math.round(game.score/1000),game.kills||0];
+     return[q.done,q.time,Math.round(game.score/1000),game.kills||0];
    }finally{ Math.random=old; }
  };
 }"""
@@ -33,16 +33,20 @@ def balance(page,full):
     print('Stage   bare   mix   burst   ammo   wound   haunt   crystal   healing   (seconds or ×seconds lost/damage in thousands)')
     rates=[[] for _ in range(6)]
     for c in range(6):
+        cleared=played=0
         hp=page.evaluate('c=>{const q=CHAPTERS[c].stages.at(-1); return (q.hp+(q.with?BOSS[q.with[0]].hp*ELITE:0))*TOUGH/1000;}',c)
         for i in ([0,5,9] if not c else [0,6,13,19]):
             if 'boss' in sys.argv and i not in (9,19): continue
             cells=[]
             for j in range(8):
                 trials=page.evaluate("""([c,i,j,n])=>Array.from({length:n},(_,k)=>trial(c,i,j,buildSeeds[j][k]))""",[c,i,j,5 if full else 1])
+                played+=len(trials)
+                cleared+=sum(t[0] for t in trials)
                 if i==19 and j>=2:
                     rates[j-2].extend((hp if won else d)/t for won,t,d,_ in trials)
                 cells.append(' '.join(str(t) if won else '×'+str(t)+'/'+str(d) for won,t,d,_ in trials))
             print(f'{c+1}-{i+1}',*cells,sep=' | ',flush=True)
+        print(f'Chapter {c+1} wins {cleared}/{played}',flush=True)
         if 'boss' in sys.argv: continue
         for buy in ([-1] if c in (0,3) else [1,2,3] if c>=4 else []):
             print('gear',buy,page.evaluate('([c,b])=>[0,1,2,3,4,5,6,7].map(j=>trial(c,c?19:9,j,buildSeeds[j][0],b))',[c,buy]),flush=True)
@@ -73,7 +77,40 @@ def checks(page):
       for(const [c,C]of CHAPTERS.entries()){
         eq('unique waves',new Set(C.stages.map(q=>JSON.stringify(q.waves))).size,c?20:10);
         eq('hard stages',C.stages.filter(q=>q.hard).length,c?2:1);
-        for(const [i,s]of C.stages.entries())eq('level',LEVELS[chapterStage(c,i)].exp,1);
+        for(const [i,s]of C.stages.entries()){
+          const L=LEVELS[chapterStage(c,i)], [a,b]=L.scenes;
+          eq('level',L.exp,1); eq('arenas',L.scenes.length,s.boss?1:2);
+          eq('roster',JSON.stringify(L.scenes.flatMap(q=>q.waves))===JSON.stringify(s.waves),true);
+          eq('start',a.lo,0); eq('end',L.scenes.at(-1).hi,L.w);
+          if(!s.boss){
+            eq('opening',a.waves.length,1); eq('crossing',b.lo>a.hi,true);
+            eq('new floor',JSON.stringify(a.layout)!==JSON.stringify(b.layout),true);
+            eq('new props',JSON.stringify(a.props)!==JSON.stringify(b.props),true);
+            eq('new light',a.tint[1]!==b.tint[1],true);
+          }
+        }
+      }
+      const step=n=>{ for(let i=0;i<n;i++)if(update(DT))return true; return false; };
+      for(const late of [false,true]){
+        newStage('x101',null,{team:lineup(1),mods:[cardMods(['drum'])]}); g.ready=0; g.p.inv=90;
+        const S=g.stage; eq('first gate',g.hi,1760); eq('all waves',rushLeft(),7);
+        step(220); eq('all entered',g.mobs.length,3); hook('skill',me());
+        for(const e of g.mobs)beaten(e);
+        foe({by:'skid',x:200,y:200,vx:0,vy:0}); step(1);
+        const at=rushTime(); eq('clear hazards',g.foes.length,0); eq('future enemies',rushLeft(),4);
+        eq('gate opens',S.crossing,true); eq('no checkpoint',stageCheck===null,true);
+        step(900); eq('paused',rushTime(),at); eq('world moves',g.t>at+7,true); eq('card paused',tw('noammo',0),1);
+        input.x=1; for(let i=0;i<800&&S.crossing;i++)update(DT); input.x=0;
+        eq('second gate',g.lo,2200); eq('second count',rushLeft(),4); eq('no early spawn',g.mobs.length,0);
+        step(340); eq('resumed',rushTime(),at+340*DT); eq('second wave',g.mobs.length,4);
+        const [last,...rest]=g.mobs; for(const e of rest)beaten(e);
+        g.b=last; last.hp=1; addMark('haunt','rhea',last.x,last.y); last.mk.haunt.tick=1-(late?1.5:.5)*DT;
+        g.t=S.walked+LIMIT-DT; step(1);
+        eq('last tick',!!g.timeup,late); eq('left at zero',rushLeft(),+late);
+        const stats=()=>JSON.stringify([g.kills,g.score,g.src,g.line,g.hits,g.taken,g.falls,g.bursts,g.ults]),atZero=stats();
+        input.fire=late; eq('result',step(300),true); input.fire=false;
+        eq('settled',g.over===null,!late); eq('final count',rushLeft(),+late); eq('elapsed',rushTime(),LIMIT);
+        if(late){ eq('stats stay put',stats()===atZero,true); g.mobs=[]; eq('saved count',rushLeft(),1); }
       }
       const init=(...ids)=>{
         newGame({boss:'skid',level:'r11',team:lineup(1),mods:[cardMods(ids)]}); g.ready=0; g.b.x=g.p.x+30; g.b.y=g.p.y;

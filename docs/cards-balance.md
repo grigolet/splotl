@@ -4,7 +4,7 @@ Run [cards.py](../checks/cards.py) against a local server serving `prototype/`. 
 
 ## What was measured
 
-The stage robot shoots for 60% of the time and responds to warnings with care 0.85. It requests a dash every 2.5 seconds starting at 2 seconds. When the robot chooses a swap, it rotates to the next living hero if possible. Without these changes the robot never dashes and can spend the whole fight alternating between two heroes at full health.
+The stage robot shoots for 60% of the time and responds to warnings with care 0.85. It requests a dash every 2.5 seconds starting at 2 seconds of fighting. It runs right without shooting between arenas. The stage clock and timed card bonuses pause on the crossing. Reloads, healing and hero cooldowns continue. When the robot chooses a swap, it rotates to the next living hero if possible. Without these changes the robot never dashes and can spend the whole fight alternating between two heroes at full health.
 
 All heroes use their own Legendary weapon and zero enhancements. The first, second and third slots wear Tempo + Volley, Volley + Catalyst and Catalyst + Tempo respectively. The two starter columns use Rhea, Oren and Tali. The first skips every card. The second takes the first offer each time. The other columns use these teams in order.
 
@@ -21,34 +21,49 @@ Each build takes cards from real offers. Picks favour the target craft, then its
 
 In 1,000 separate starter drafts, **812** reached Ammo 7 and Dash 5. Weights start at 1 and increase by 0.08 per owned craft card and 0.05 per owned move card, counting at most six of each.
 
+## Two arenas
+
+The same five seeded drafts per column were played before and after splitting each normal and hard stage. These are wins across the sampled stages, including bosses. Chapter 1 has three sampled stages and the other chapters have four each.
+
+| Chapter | One arena | Two arenas |
+|---|---:|---:|
+| 1 | 120/120 | 120/120 |
+| 2 | 155/160 | 154/160 |
+| 3 | 148/160 | 148/160 |
+| 4 | 146/160 | 146/160 |
+| 5 | 121/160 | 120/160 |
+| 6 | 115/160 | 117/160 |
+
+Both runs cleared **805 of 920** fights. No chapter moved by more than two wins, so enemy health and wave rosters stayed the same. In the single-draft sample below, chapter 5 gained one win (stage 7 without cards). Single-draft win counts in the other chapters held steady.
+
 ## Stage times
 
-Seconds to clear, with × for a loss at 60 seconds. Each cell represents one run.
+Seconds of fighting to clear, with × for a loss at 60 seconds. Each cell represents one run.
 
 | Stage | No cards | First pick | Burst | Ammo | Wound | Haunt | Crystal | Healing |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1-1 | 22 | 22 | 21.4 | 22 | 17.9 | 19.2 | 19.1 | 17.2 |
-| 1-6 | 17.3 | 15.2 | 14.7 | 15.5 | 19.2 | 26.8 | 13.5 | 13.9 |
+| 1-1 | 22.4 | 22.4 | 24 | 22.4 | 18.3 | 17.6 | 17.1 | 18.9 |
+| 1-6 | 20.8 | 15.5 | 15.3 | 15.4 | 17.7 | 24.9 | 15.5 | 25.4 |
 | 1-10 | 40.4 | 24.9 | 20.5 | 29.2 | 16 | 14.2 | 25.4 | 24.1 |
-| 2-1 | 37.7 | 37.7 | 29 | 37.7 | 32.1 | 26 | 29.9 | 28.8 |
-| 2-7 | 56 | 39.9 | 36.5 | 36.6 | 45.6 | 35.8 | 43 | 49.8 |
-| 2-14 | 48.5 | 27.8 | 19.1 | 25.7 | 22.3 | 26.1 | 21.5 | 32.8 |
+| 2-1 | 41.6 | 40.7 | 35.4 | 40.7 | 40.4 | 26.3 | 30.4 | 30.3 |
+| 2-7 | 50.9 | 40.4 | 36.3 | 48.4 | 45.6 | 35.6 | 37.2 | 45.2 |
+| 2-14 | 54.3 | 26.2 | 18 | 23.9 | 24.8 | 27.9 | 28.9 | 37 |
 | 2-20 | × | 35 | 25.2 | 21 | 22.8 | 27.4 | 21.6 | 24.7 |
-| 3-1 | 32.4 | 30.9 | 33.9 | 30.9 | 31.4 | 29.3 | 33.2 | 29.8 |
-| 3-7 | 42.5 | 28.8 | 29.2 | 44.1 | 40.2 | 35.6 | 29.3 | 42.5 |
-| 3-14 | × | 38.3 | 29.3 | 38 | 34.9 | 34.3 | 35 | 34.9 |
+| 3-1 | 29.6 | 29.6 | 35.5 | 29.6 | 40.3 | 32.3 | 36.7 | 34.9 |
+| 3-7 | 49.6 | 36.6 | 30.9 | 36.4 | 44.3 | 37.9 | 30.6 | 47.6 |
+| 3-14 | × | 41.5 | 30.3 | 36 | 33.1 | 32.3 | 32.6 | 41.7 |
 | 3-20 | × | × | 46.8 | 33 | 41.2 | 42.4 | 41.3 | 45 |
-| 4-1 | 36.9 | 35.4 | 45.4 | 35.4 | 41.4 | 39.6 | 34.8 | 41.1 |
-| 4-7 | 54.8 | 34.8 | 38.7 | 40.2 | 42.4 | 43.4 | 30.7 | 49.2 |
-| 4-14 | × | 39 | 37.5 | 32.5 | 29.7 | 40.3 | 35 | 42.1 |
+| 4-1 | 38 | 38 | 42.1 | 38 | 47.8 | 39.3 | 35.7 | 40.3 |
+| 4-7 | 50.4 | 36.4 | 40.6 | 43 | 41.9 | 38.9 | 34.3 | 41.8 |
+| 4-14 | × | 39.6 | 31.5 | 33.8 | 32 | 37.1 | 35.8 | 44.8 |
 | 4-20 | × | × | 38.9 | 41.5 | 44.8 | 51.7 | 39.9 | 51.5 |
-| 5-1 | 42.1 | 44.4 | 35.7 | 44.4 | 45.1 | 37 | 40.3 | 34.9 |
-| 5-7 | × | 39.8 | 43.4 | 50.2 | 57.3 | 33.7 | 40.2 | × |
-| 5-14 | × | 38.9 | 28.4 | 28.5 | 34.3 | 31.8 | 32.1 | 46.3 |
+| 5-1 | 39.1 | 39.1 | 37.6 | 39.1 | 35.7 | 36.1 | 37.1 | 36.2 |
+| 5-7 | 58.7 | 42 | 42.5 | 50.6 | 57.7 | 43.7 | 52 | × |
+| 5-14 | × | 38 | 26.3 | 23.1 | 32.2 | 34 | 41.9 | 46.6 |
 | 5-20 | × | × | 53.9 | × | × | × | 57.3 | × |
-| 6-1 | 31.5 | 31.1 | 49 | 31.1 | 41 | 32.9 | 36 | 36.2 |
-| 6-7 | × | 45.9 | 46.2 | 55.7 | 54.9 | 40 | 40.6 | 55.5 |
-| 6-14 | × | 40.8 | 37.5 | 37 | 37.8 | 33.2 | 34.8 | 43.8 |
+| 6-1 | 39.1 | 36.2 | 45.6 | 36.2 | 39.2 | 34.1 | 39.5 | 40.8 |
+| 6-7 | × | 46.8 | 39.9 | 54.4 | 57 | 44.2 | 39.5 | 52.5 |
+| 6-14 | × | 43.7 | 41 | 43.1 | 42 | 35.4 | 44.5 | 47.4 |
 | 6-20 | × | × | × | × | × | × | × | × |
 
 ## Gear checks
@@ -59,12 +74,12 @@ Mythic means all three signature weapons upgraded, with no enhancements. Full ad
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1, no cores | × | 35.3 | 25 | 45.4 | 33.1 | 19.2 | 23 | 38.4 |
 | 4, no cores | × | × | × | × | × | × | × | × |
-| 5, first two Mythic | × | × | × | 46.4 | 56.5 | 54.4 | 50.9 | × |
-| 5, Mythic | × | × | 50.5 | × | 55.3 | 53.1 | 50.4 | 55 |
-| 5, full | × | × | 45.9 | 49 | 40.9 | 43.6 | × | 35.7 |
-| 6, first two Mythic | × | × | 58.5 | × | 59.5 | × | × | × |
-| 6, Mythic | × | × | 56.9 | × | 53.8 | 58.6 | × | 59.7 |
-| 6, full | × | × | 55.2 | 33.7 | 44.5 | 47.5 | 52.2 | 50.7 |
+| 5, first two Mythic | × | × | × | 45.3 | 56.1 | 54.4 | 50 | × |
+| 5, Mythic | × | × | 50.5 | × | 53.6 | 53.1 | 48.6 | 55 |
+| 5, full | × | × | 45.9 | 47.3 | 47.4 | 43.6 | 59.4 | 34.4 |
+| 6, first two Mythic | × | × | 58.5 | × | × | × | × | × |
+| 6, Mythic | × | × | 56.9 | × | 58.8 | 58.6 | × | 58.5 |
+| 6, full | × | × | 55.2 | 32.1 | 40.2 | 47.5 | 51.4 | 50.7 |
 
 With no cores and only the first five picks, the starters beat the crab in all five drafts, taking 49.4, 48.5, 59.3, 58.1 and 55.9 seconds. Three picks were insufficient in all five runs. This deliberately tests fewer picks than a normal player will have at stage 10.
 
@@ -80,9 +95,9 @@ Each number is wins out of five with Legendary weapons, zero enhancements and th
 | 4 | 0 | 2 | 4 | 5 | 5 | 5 | 5 | 5 |
 | 5 | 0 | 0 | 3 | 1 | 1 | 2 | 2 | 2 |
 | 6 | 0 | 0 | 0 | 0 | 2 | 3 | 0 | 3 |
-| Mean DPS | | | 3217 | 3435 | 3509 | 3349 | 3093 | 3346 |
+| Mean DPS | | | 3189 | 3402 | 3489 | 3326 | 3077 | 3323 |
 
-The highest mean is 13.5% above the lowest. Individual encounters have larger gaps. Crystal struggled against the final Monolith and Ammo was fastest against the chapter 2 boss. Five seeds cannot establish reliable win probabilities. Some exceptional decks clear chapter 6 even with Legendary weapons. One fully upgraded Crystal run lost chapter 5 after beating it with fewer upgrades. A different kill time changes target selection and attack patterns.
+The highest mean is 13.4% above the lowest. Individual encounters have larger gaps. Crystal struggled against the final Monolith and Ammo was fastest against the chapter 2 boss. Five seeds cannot establish reliable win probabilities. Some exceptional decks clear chapter 6 even with Legendary weapons. Boss win counts stayed the same. Mean damage per second fell slightly because shots and lingering damage after the clock reaches zero no longer count.
 
 ## Changes from the estimates
 

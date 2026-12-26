@@ -87,13 +87,13 @@ function cardMods(ids){
   const n=cardCount(ids),has=Object.fromEntries(ids.map(id=>[id,1]));
   return g=>{
     if(!ids.length)return;
-    const marks=cardMarks(g.sel.team),p=g.p,until={},active=k=>until[k]>g.t,wait=(k,t)=>until[k]=g.t+t;
+    const now=()=>g.stage?.used??g.t,marks=cardMarks(g.sel.team),p=g.p,until={},active=k=>until[k]>now(),wait=(k,t)=>until[k]=now()+t;
     let fuse=0,casts=0,swaps=0,match=0,water=0,wounds=0,shards=0,healed=0,allHealing=0,dashes=0;
     // Keep rolling windows, including two effects at exactly the same instant.
     const spend=(list,span,max,value=1)=>{
-      while(list.length&&list[0][0]<=g.t-span+1e-8)list.shift();
+      while(list.length&&list[0][0]<=now()-span+1e-8)list.shift();
       for(const q of list)max-=q[1]; const v=Math.min(value,max);
-      if(v>0)list.push([g.t,v]); return v;
+      if(v>0)list.push([now(),v]); return v;
     };
     const energy=(v,except)=>{ for(const m of g.team)if(!m.dead&&m!==except)charge1(m,spend(m.cardEn??=[],10,40,Math.min(v,ENERGY-m.en))); };
     const on=(k,f)=>when(k,(...a)=>{ if(g.cardBusy)return; g.cardBusy=1; try{ f(...a); }finally{ g.cardBusy=0; } });
@@ -119,8 +119,8 @@ function cardMods(ids){
       return v;
     });
     g.kits.push(m=>{
-      const rate=(m.cardBelt>g.t?.15:0)+(active('salute')?.30:0)+(m.cardSwap>g.t?.15:0)+(m.cardBarrel>g.t?.25:0)+(m.cardLow>g.t?.18:0);
-      return[['rof',rate],['cr',(m.cardEdge>g.t?.1:0)+(m.cardView>g.t?.12:0)],['cd',(m.cardEdge>g.t?.2:0)+(m.cardMirror>g.t?.2:0)]];
+      const rate=(m.cardBelt>now()?.15:0)+(active('salute')?.30:0)+(m.cardSwap>now()?.15:0)+(m.cardBarrel>now()?.25:0)+(m.cardLow>now()?.18:0);
+      return[['rof',rate],['cr',(m.cardEdge>now()?.1:0)+(m.cardView>now()?.12:0)],['cd',(m.cardEdge>now()?.2:0)+(m.cardMirror>now()?.2:0)]];
     });
     // Add all damage in one place so a Burst, skill or ultimate cannot exceed the cap.
     g.foes2.push((m,o)=>{
@@ -133,14 +133,14 @@ function cardMods(ids){
       if(n.brass>=7&&o.shot&&m.ammo*3<magOf(m))d+=.6;
       if(n.hearth>=5&&m.guard>0)d+=.55;
       const meals=n.hearth>=7?Math.min(8,Math.floor(allHealing/25)):0; d+=.08*meals;
-      if(m.cardSwap>g.t)d+=.15;
-      if(m.cardEmpty>g.t)d+=.35;
-      if(m.cardSalt>g.t)d+=.04*w;
-      if(m.cardMoth>g.t&&h>=3)d+=.2;
-      if(m.cardWeak>g.t)d+=.4;
-      if(m.cardPlate>g.t)d+=.015*Math.floor(m.hp/10);
-      if(m.cardBowl>g.t)d+=.2;
-      if(m.cardOpen>g.t&&m.hp>.8*m.max)d+=.14;
+      if(m.cardSwap>now())d+=.15;
+      if(m.cardEmpty>now())d+=.35;
+      if(m.cardSalt>now())d+=.04*w;
+      if(m.cardMoth>now()&&h>=3)d+=.2;
+      if(m.cardWeak>now())d+=.4;
+      if(m.cardPlate>now())d+=.015*Math.floor(m.hp/10);
+      if(m.cardBowl>now())d+=.2;
+      if(m.cardOpen>now()&&m.hp>.8*m.max)d+=.14;
       if(active('dodge'))d+=.25;
       return[['dmg',Math.min(1.5,d)],['vul',n.salt>=7?.03*w:0],['cr',(n.brass>=7?.15:0)+.02*meals],['cd',(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
     });
@@ -149,14 +149,14 @@ function cardMods(ids){
       if(n.skill>=7&&++casts%3===0&&!active('free')){ m.cd=0; wait('free',5); }
       if(has.horn)mark('burst',2);
       if(has.fuse)fuse=1;
-      if(has.belt){ refill(m); m.cardBelt=g.t+6; }
+      if(has.belt){ refill(m); m.cardBelt=now()+6; }
       if(has.drum)wait('drum',5);
       if(has.brine)around(p,8,()=>mark('wound',2));
       if(has.oil)wait('oil',6);
       if(has.cold&&someone())stunFoe(g.b,1);
-      if(has.edge)m.cardEdge=g.t+6;
+      if(has.edge)m.cardEdge=now()+6;
       if(has.bread)heal(m,10);
-      if(has.plate)m.cardPlate=g.t+8;
+      if(has.plate)m.cardPlate=now()+8;
     });
     on('ult',m=>{
       if(n.ult>=7)energy(35,m);
@@ -168,30 +168,30 @@ function cardMods(ids){
     });
     on('swap',(old,m,forced)=>{
       if(forced||active('swap'))return; wait('swap',4);
-      if(n.swap>=3)m.cardSwap=g.t+5;
+      if(n.swap>=3)m.cardSwap=now()+5;
       if(n.swap>=5&&someone())cardDamage(1.2,old);
       if(n.swap>=7&&++swaps%3===0&&someone())setOff(m.id,4);
       if(has.match)match=3;
       if(has.hot)wait('hot',6);
-      if(has.barrel)m.cardBarrel=g.t+5;
-      if(has.empty&&old.ammo<magOf(old)/4)m.cardEmpty=g.t+6;
-      if(has.salt)m.cardSalt=g.t+6;
+      if(has.barrel)m.cardBarrel=now()+5;
+      if(has.empty&&old.ammo<magOf(old)/4)m.cardEmpty=now()+6;
+      if(has.salt)m.cardSalt=now()+6;
       if(has.water)water=4;
       if(has.lamp)mark('haunt',2);
-      if(has.moth)m.cardMoth=g.t+6;
-      if(has.mirror){ for(const e of g.mobs)if(e.mk.crystal)e.mk.crystal.t=e.mk.crystal.max; m.cardMirror=g.t+6; }
-      if(has.weak&&g.mobs.some(e=>g.t-e.stunAt<=3))m.cardWeak=g.t+6;
+      if(has.moth)m.cardMoth=now()+6;
+      if(has.mirror){ for(const e of g.mobs)if(e.mk.crystal)e.mk.crystal.t=e.mk.crystal.max; m.cardMirror=now()+6; }
+      if(has.weak&&g.mobs.some(e=>g.t-e.stunAt<=3))m.cardWeak=now()+6;
       if(has.table){ m.guard=Math.max(m.guard||0,15); m.guardT=Math.max(m.guardT||0,6); }
-      if(has.bowl&&m.hp===m.max)m.cardBowl=g.t+6;
+      if(has.bowl&&m.hp===m.max)m.cardBowl=now()+6;
     });
     on('dash',()=>{
       const m=me(); dashes++;
       if(has.running)wait('running',4);
       if(has.quick&&m.load>0&&!active('quick')){ refill(m); wait('quick',5); }
-      if(has.low)m.cardLow=g.t+3;
+      if(has.low)m.cardLow=now()+3;
       if(has.shadow&&!active('shadowCD')){ wait('shadow',2); wait('shadowCD',5); }
-      if(has.view)m.cardView=g.t+3;
-      if(has.open)m.cardOpen=g.t+4;
+      if(has.view)m.cardView=now()+3;
+      if(has.open)m.cardOpen=now()+4;
     });
     if(has.cut||n.dash>=7||has.bowl)when('step',dt=>{
       if(g.cardBusy)return;

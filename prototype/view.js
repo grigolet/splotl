@@ -46,7 +46,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
   drawFighter(p,t);
-  if(state!=='menu'&&!g.win&&!(g.stage&&g.stage.intro))heroBar(p);
+  if(state!=='menu'&&!g.win&&!(g.stage&&(g.stage.intro||g.stage.open)))heroBar(p);
   drawShots(t);
   drawMuzzle(p,t); drawSkillFront(t); drawSparks();
   for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; // what we throw around lies under what can hurt us
