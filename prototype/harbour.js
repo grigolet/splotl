@@ -14,12 +14,12 @@ function harbourFigs(){
   const cycle=(t,fps,frames)=>frames[Math.floor(t*fps)%frames.length];
   const gesture=(row,t,x,y,w)=>{
     const f=cycle(t,3,[0,0,0,1,2,3,3,3,2,1,0,0]);
-    G.drawImage(atlas.i,416+128*f,636+128*row,128,128,x-w/2,y-w*124/128,w,w);
+    G.drawImage(atlas.i,416+128*f,816+128*row,128,128,x-w/2,y-w*124/128,w,w);
   };
   const ship=scene(370,344,t=>{
     shade(0,30,91);
     G.translate(0,Math.sin(t*1.35)*8);
-    G.drawImage(atlas.i,0,636,400,284,-139,-197,278,197);
+    G.drawImage(atlas.i,0,816,400,284,-139,-197,278,197);
     for(const x of [-61,78]){
       G.save(); G.translate(x,-39); G.scale(.65,1);
       G.rotate(Math.floor(t*16)%8*Math.PI/12);
@@ -36,16 +36,18 @@ function harbourFigs(){
       G.globalAlpha=1;
     }
   });
-  const tower=scene(1220,333,t=>{
-    const f=cycle(t,6,[2,3,3,3,3,3,2,1,0,0,1,2]);
-    shade(0,0,57);
-    G.drawImage(atlas.i,f*256,398,256,224,-75,-130,150,131);
-    for(let i=0;i<4;i++){
-      const a=(t*.8+i/4)%1;
-      G.globalAlpha=.85*(1-a);
-      oval(-51-a*36,-32-a*a*31,3+9*a,3+8*a,a<.22?'#ffc248':'#ffedd7');
-    }
+  const tower=scene(1220,340,t=>{
+    // Hold the wings closed between sweeps. The still map uses the raised pose.
+    const beat=t%5;
+    const f=still?2:beat<2?cycle(beat,8,[0,1,2,2,2,3,4,5,5,5,4,3,2,2,1,0]):0;
+    shade(0,-5,74);
+    G.drawImage(atlas.i,f%3*320,392+208*Math.floor(f/3),320,208,-120,-148.5,240,156);
+    // Keep the visor luminous even when the map is sampled down to phone size.
+    G.beginPath(); G.moveTo(-8,-75); G.lineTo(0,-71); G.lineTo(8,-75);
+    G.globalAlpha=.54+.22*Math.cos(t*2.5);
+    G.strokeStyle='#00deff'; G.lineWidth=7; G.stroke();
     G.globalAlpha=1;
+    G.strokeStyle='#ceffff'; G.lineWidth=3; G.stroke();
   });
   const market=scene(618,625,t=>{
     gesture(0,t,-8,-27,52);
