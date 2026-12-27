@@ -201,12 +201,12 @@ BOSS.cantrix={ ...small2, name:'Cantrix', hp:700, dmg:20, x:900,y:SONGY, mid:-24
   step(b,dt,{p,sp}){ base2(b,dt); const st=b.state,d=Math.abs(p.x-b.x),mine=g.mobs.filter(e=>e.id==='orb'&&e.src===b&&!e.gone); toward(b,'lie',st==='tele'||st==='beam'?1:0,dt,st==='tele'?7:4); toward(b,'arms',st==='cast'||st==='choir'?1:0,dt,6); toward(b,'open',st==='dizzy'?1:0,dt,5); b.voice=(b.voice||0)*(1-Math.min(1,dt*3));
     const hover=(x,y,v,q=3)=>{ fly2(b,dt,inside(x,90),y+Math.sin(b.age*1.9)*9,v,q); b.x=inside(b.x,80); };
     if(st==='enter')return flyIn(b,dt,SONGY,300);
-    if(st==='idle'){ holdFace(b,dt,.2); hover(p.x-b.f*(d<300?400:Math.min(d,430)),SONGY,170*sp); if(b.t<=0&&side1(b)===b.f&&mayStrike(b,'high',1.1,1.1+BEAMT+.1)){ b.vx=0; mobWind(b,'song',1.1); b.hx=b.x; } }
+    if(st==='idle'){ holdFace(b,dt,.2); hover(p.x-b.f*(d<240?310:Math.min(d,340)),SONGY,170*sp); if(b.t<=0&&side1(b)===b.f&&mayStrike(b,'high',1.1,1.1+BEAMT+.1)){ b.vx=0; mobWind(b,'song',1.1); b.hx=b.x; } }
     else if(st==='tele'){ fly2(b,dt,b.hx,FLOOR-50,300,6); if(b.t<=0){ b.y=FLOOR-50; mobGo(b,'beam',BEAMT); b.vx=b.vy=0; cue('mob_song'); shake(6); } }
     else if(st==='beam'){ b.y=FLOOR-50; b.vx=0; if((p.x-beamFrom(b))*b.f>-34&&touches(p.x,FLOOR-LINEY,15))strike(b,20); if(b.t<=0)mobGo(b,'after',.45); }
     else if(st==='after'){ hover(b.x,SONGY-14,120,4); if(b.t<=0){ b.f=side1(b); mobGo(b,'cast',.8); } }
     else if(st==='cast'){ hover(b.x,SONGY-26,120,4); if(b.t<=0){ const hp=Math.max(1,Math.round(b.max*60/BOSS.cantrix.hp)); for(const s of[-1,1]){ const e=enemy('orb',{hp}); Object.assign(e,{src:b,x:b.x+s*44,y:b.y-96,f:s,tx:inside(p.x+s*135,70),ty:FLOOR-215-(s>0?26:0),state:'float',t:9,fuse:sec(FUSE)}); g.mobs.push(e); } b.voice=1; cue('mob_orb'); mobGo(b,'choir',FUSE+.2); } }
-    else if(st==='choir'){ holdFace(b,dt,.3); hover(p.x-b.f*430,SONGY-26,120); if(!mine.length||b.t<=0){ b.vx*=.3; cue('mob_die'); mobGo(b,'dizzy',2.3); } }
+    else if(st==='choir'){ holdFace(b,dt,.3); hover(p.x-b.f*340,SONGY-26,120); if(!mine.length||b.t<=0){ b.vx*=.3; cue('mob_die'); mobGo(b,'dizzy',2.3); } }
     else if(st==='dizzy'){ b.vx*=1-dt*5; b.x=inside(b.x+b.vx*dt,80); b.y+=(FLOOR-106-b.y)*Math.min(1,dt*5); if(b.t<=0)mobGo(b,'idle',.9/sp); } },
   over(b,t){ if(b.gone)return; const f=b.f,C=FXP.violet,T=fxT(t),y=FLOOR-LINEY,x=beamFrom(b),e=f>0?g.hi:g.lo; if(b.state==='tele'){ const u=windK(b); fxDraught(x,e,y,13,C,u,t); fxGather(x,y,78*(.4+.6*u),C,u,t,13,.8); fxGlint(x,y,84,b,C); }
     else if(b.state==='beam'){ const k=Math.min(1,b.t/b.full*3,(b.full-b.t)*20); at(x,y,()=>fxBeam(Math.abs(e-x),15,C,t,{ign:clamp(b.t/b.full*2-1,0,1),k}),f>0?0:Math.PI); fxFlare(x+f*14,y,34*k,C,t); for(let i=0;i<3;i++){ const q=(T*3+i/3)%1; line1(()=>G.ellipse(x+f*q*90,y,6+12*q,22+30*q,0,0,TAU),4*(1-q)+.4,i%2?'#ffffff':C.l); } }

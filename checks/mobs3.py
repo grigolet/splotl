@@ -13,7 +13,7 @@ URL = 'http://127.0.0.1:%s/index.html' % os.environ.get('PORT','8931')
 # A flat stretch of quay. No chapter entries, no scripted waves, no automated dodges.
 SETUP = """()=>{
   window.requestAnimationFrame=()=>0;
-  initAudio(); touch.on=true; save.team=[...ADVANCED]; setLook('animepix'); state='pose'; show(null);
+  initAudio(); touch.on=true; save.realm='free'; save.team=[...ADVANCED]; setLook('animepix'); state='pose'; show(null);
   LEVELS.probe3={...LEVELS.quay,id:'probe3',w:1760,boss:0,layout:[],heal:[],
     scenes:[{...LEVELS.quay.scenes[0],lo:0,hi:1760,way:[],props:[],layout:[],waves:[]}]};
   window.reset3=()=>{

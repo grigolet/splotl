@@ -455,6 +455,15 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Bases**: a wider map with tunnels, a small map in the corner, faster to take with more people on it, more points in the middle.
 - **Twisted heroes in the menus** came from textures that belonged to a graphics context the browser had thrown away. `texOf` in portraits.js makes them again.
 
+## Round 30: reach, pistols, an expedition that keeps up
+
+- **Every weapon has a reach** (`range` in data.js, `spent` and `inReach` in weapons.js; council: `docs/council/round30`). Short: Worldender 9 m, Prism Halo 9.5 m. Medium: Reed 14, Tidepiercer 15, Wraith Lantern 15.5, Cadet pistol 13. Long: Daybreak 24, Facet 26. One sees 34 m at once. Short and medium weapons hit harder or load faster in return. With automatic fire nobody shoots at what is out of reach. A target in reach is preferred.
+- **One weapon, one hero** in single player (`armUp`, `giveGun` in progress.js). Everybody else carries the Cadet pistol. Choosing the weapon of somebody else swaps the two. Versus and training are as before. Facet and Reed come sooner (300 and 650 XP, 250 and 200 coins).
+- **The expedition grows with the cards** (`CURVE` in chapters.js). Health rises fastest in the last third, DEF and enemy damage rise a little too. Measured with the bot: before, chapter 2 got easier towards its end (46 s down to 32 s for a stage); now 38 s, 38 s, 41 s, and without cards the late stages are lost.
+- **Footwork instead of Dash**: there has been no dash button for many rounds, so 11 cards and one family did nothing. They now react to running (a stride: 4 m, once per 4 s), jumping, landing and crouching. The internal key is still `dash`.
+- **Bases**: 40% wider, overlooks above every base, longer tunnels, a grey field while fallen, 20% HP per second at the start, 5% after 3 s of calm. Heroes have 20% more HP, and several attackers at once count a little less each (`PVP.bases`, `PVP.gang`).
+- **Sir Pinchalot lands where the mark is.** 3, 2, 1 is counted in full. The buttons can be moved from the pause. The Challenge page no longer blinks and says where a team grows until the boss is beaten. An iron gargoyle guards the tower.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.
