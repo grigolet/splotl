@@ -28,7 +28,7 @@ const charge=m=>m.w.beam?Math.min(1,((m.halo||0)+1)/m.w.every,1-Math.max(0,(m.ha
 const hitsFor=m=>m.id==='oren'&&m.w.id==='facet'?N.edge.hits:m.w.hits;
 const loaded=m=>m.w.beam?false:m.w.every?m.n+1>=m.w.every:m.w.id==='lantern'&&!!g.mk.haunt&&g.mk.haunt.n>=maxOf('haunt')&&vortexIn(m)<=0;
 // The beam: from the barrel to the first thing it touches. Platforms do not stop light.
-function beamLine(){ const p=g.p,a=p.aim,cx=Math.cos(a),sy=Math.sin(a),x0=p.x,y0=p.y-gunH(p),ps=targets(); for(let d=20;d<g.w.beam;d+=7){ const x=x0+cx*d,y=y0+sy*d, h=ps.find(q=>dist(q.x,q.y,x,y)<q.r); if(h)return{x,y,len:d+14,hit:h,cry:h.cry}; if(y>FLOOR||x<0||x>W||at1(solid,x,y)===3)return{x,y,len:d,floor:1}; } return{len:g.w.beam}; }
+function beamLine(){ const p=g.p,a=p.aim,cx=Math.cos(a),sy=Math.sin(a),x0=p.x,y0=p.y-gunH(p),ps=targets(); for(let d=20;d<g.w.beam;d+=7){ const x=x0+cx*d,y=y0+sy*d, h=ps.find(q=>dist(q.x,q.y,x,y)<q.r); if(h)return{x,y,len:d+14,hit:h,cry:h.cry}; if((g.pvp&&g.pvp.bases?baseWall(x,y):y>FLOOR)||x<0||x>W||at1(solid,x,y)===3)return{x,y,len:d,floor:1}; } return{len:g.w.beam}; }
 function beamTick(m,w,S){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>{ { const s={w,own:m.id,S,part:L.hit.k,cry:L.cry,x:L.x,y:L.y}; damage(w.dmg,L.x+rnd(8,-8),L.y-14,'weapon',s); gain(s); if(g.p.n%3===0)hitSound(L.hit.k); sim||g.p.n%2||hitSparks(L.x,L.y,g.p.aim,w.id);
     m.halo=(m.halo||0)+1; if(m.halo>=w.every&&(m.haloT??-99)+w.wait<=g.t){ m.halo=0; m.haloT=g.t; shoot(m,w,w.ch,g.p.aim,S); g.p.big=true; sfx('big_prism'); } } }); }
 function shoot(m,w,C,a,S,i=0,count=1){ const p=g.p, an=a+(count>1&&w.home?(i-.5)*w.spread:rnd(w.spread,-w.spread)), sp=w.speed*(C&&C.speed||1);
@@ -38,7 +38,7 @@ function fire(){ const p=g.p,w=g.w,m=me(),a=p.aim; p.n++; m.rest=0; if(!w.free&&
   for(let i=0;i<count;i++)shoot(m,w,C,a,S,i,count);
   p.kick=1; const k=w.kick*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
 // Moves a shot. Returns what it meets: ground, platform or cover. Shots that leave the arena are simply gone.
-function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; return at1(solid,s.x,s.y+s.r*.4); }
+function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; const y=s.y+s.r*.4; return y>=FLOOR&&g.pvp&&g.pvp.bases?(baseWall(s.x,y)?3:0):at1(solid,s.x,y); }
 // What a hit looks like, and what it leaves on the enemy
 function impact(s,w){ const id=w.id,R=id==='world'?(s.ch?w.ch.aoe:w.aoe):0; if(R)blast(s,w,R,g.b); fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.24:.36); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),id,s.ch||id==='world'); if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt'); else if(R)sfx(s.ch?'boom_big':'boom');
   if(g.b.gone)return; const m=mate(s.own); if(!m)return; const k=1, every=(f,n,mark)=>{ m[f]=(m[f]||0)+k; while(m[f]>=n){ m[f]-=n; addMark(mark,s.own,s.x,s.y,1,s.S); } };
@@ -60,7 +60,7 @@ function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim
     if(s.hitT<=0){ const h=ps.find(q=>!q.e.gone&&!(s.met&&s.met.includes(q.e))&&dist(q.x,q.y,s.x,s.y)<q.r+s.r); if(h)onto(h.e,()=>{ s.part=h.k; s.cry=h.cry||0; if(w.hits){ const m=mate(s.own); if(m&&(m.cut=(m.cut||0)+1)>=hitsFor(m)){ m.cut=0; s.sharp=1; s.dmg*=w.big/w.dmg; } }
         damage(s.dmg,s.x,s.y-14,s.src,s); gain(s); hitSound(h.k); impact(s,w);
         if(s.ret)s.hitT=9; else if(w.through&&(s.met=s.met||[]).push(h.e)<=w.through)s.after=1; else if(s.pass<s.thru){ s.pass++; s.hitT=.36; if(!s.ch)s.dmg*=.7; s.life=Math.max(s.life,s.age+1.6); } else s.dead=1; }); }
-    if(s.age>s.life&&!s.ret)s.dead=1; if(s.y<-300||s.y>H+50)s.dead=1; }
+    if(s.age>s.life&&!s.ret)s.dead=1; if(s.y<-300||s.y>(g.pvp&&g.pvp.bases?BASES.depth:H)+50)s.dead=1; }
   g.shots=g.shots.filter(s=>!s.dead); }
 // When the last enemy falls, the weapon still points there for a moment instead of jumping to the horizon
 function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none'&&g.aimed&&g.t-g.aimed.t<.8)return g.aimed.a; if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y; const a=c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; g.aimed={a,t:g.t}; return a; }

@@ -1,13 +1,44 @@
 // Bases, three against three. The server and offline game own the zones and scores.
 // 'side' owns the base. 'taking' is the team filling its ring (even as it drains).
-const BASES={time:180,win:100,rate:.51,back:5,take:3,decay:.35,radius:130};
-const baseSpawn=v=>v.side?LEVELS.breakwater.w-160:160;
+const BASES={time:240,win:100,rate:.32,back:5,take:2.4,pair:1.5,trio:1,decay:.35,radius:130,
+  width:4640,safe:360,sideX:1504,bridge:424,depth:800,hatch:96};
+const baseSpawn=v=>v.side?BASES.width-104:104;
+// The sluices run under A and C. Positions alone determine the room, including
+// for a late spectator. The same test governs sight, targeting and the map.
+const SLUICES=[BASES.sideX,BASES.width-BASES.sideX].map(x=>({x,doors:[x-432,x+432]}));
+const sluiceAt=x=>SLUICES.find(s=>Math.abs(x-s.x)<=432+BASES.hatch);
+const inSluice=p=>p.y>FLOOR&&sluiceAt(p.x);
+const hatchAt=(x,s=sluiceAt(x))=>s&&s.doors.find(d=>Math.abs(d-x)<=BASES.hatch);
+const seeSluice=(p,s)=>inSluice(p)===s||p.y>=FLOOR-84&&p.y<=FLOOR&&s.doors.some(x=>Math.abs(x-p.x)<BASES.hatch+72);
+const baseVisible=(p,q)=>{ const s=inSluice(q); return !s||seeSluice(p,s); };
+const baseSafe=v=>(v.side?BASES.width-v.p.x:v.p.x)<=BASES.safe;
+
+// A hatch is a one-way platform. Down + jump opens it, a jump under the
+// ladder carries you back through. Sliding or dashing cannot cross masonry.
+function moveSluice(p,s,dt){
+  const [a,b]=s.doors, w=BASES.hatch-12;
+  p.x=clamp(p.x,a-w,b+w);
+  const y=p.y+p.vy*dt;
+  if(Math.min(p.y,y)<FLOOR+132){
+    const d=p.x<s.x?a:b;
+    if(Math.abs(p.x-d)>w&&p.y>=FLOOR+132){ p.y=FLOOR+132; p.vy=0; return; }
+    p.x=clamp(p.x,d-w,d+w);
+  }
+  p.y=Math.min(y,BASES.depth);
+  p.ground=p.y===BASES.depth;
+  if(p.ground){ p.vy=0; p.coyote=.1; p.air=1; }
+}
+function baseWall(x,y){
+  if(y<FLOOR)return false;
+  const s=sluiceAt(x);
+  return !s||y>=BASES.depth||y<FLOOR+36&&!hatchAt(x,s);
+}
 function startBases(m){
-  m.bases=[520,1500,2480].map((x,i)=>({x,id:'ABC'[i],side:-1,taking:-1,progress:0,contested:false,active:false}));
+  m.bases=[BASES.sideX,BASES.width/2,BASES.width-BASES.sideX].map((x,i)=>({x,y:i===1?BASES.bridge:FLOOR,weight:i===1?1.5:1,id:'ABC'[i],side:-1,taking:-1,progress:0,contested:false,active:false}));
   m.score=[0,0];
   const share={};
   for(const v of m.views){
-    v.p.x=baseSpawn(v)+(v.side?-1:1)*(v.i>>1)*100;
+    v.p.x=baseSpawn(v)+(v.side?-1:1)*(v.i>>1)*88;
     v.falls=v.takes=v.held=0;
     // Friends share the marks they leave. Only the first ticks each mark.
     for(const e of v.mobs){ const k=v.side+':'+e.v.i; if(share[k]){ e.mk=share[k]; e.guest=1; } else share[k]=e.mk; }
@@ -18,24 +49,28 @@ function fillSix(L,H){ const out=[], ids=Object.keys(H).sort(()=>Math.random()-.
 function stepBases(m,dt){
   for(const v of m.views){
     const p=v.p,h=v.team[0];
-    if(!h.dead)continue;
+    if(!h.dead){
+      const s=inSluice(p);
+      if(s&&!m.remote&&!m.over&&p.ground&&Math.abs(p.x-s.x)<84)h.hp=Math.min(h.max,h.hp+dt*h.max*.12);
+      continue;
+    }
     // updatePlayer finishes the countdown and grants PVP.safe. A client waits
     // for the server to restore health and move the hero to the spawn point.
     if(m.remote||m.over)p.ko=Math.max(p.ko,dt*2);
-    else if(p.ko<=dt){ h.dead=false; h.hp=h.max; p.x=baseSpawn(v); p.y=FLOOR; p.face=v.side?-1:1; }
+    else if(p.ko<=dt){ h.dead=false; h.hp=h.max; p.x=baseSpawn(v); p.y=FLOOR; p.drop=0; v.target=null; p.face=v.side?-1:1; }
   }
   if(m.remote||m.ready>0||m.over)return;
   // Future gadgets (dash, shield, health) belong here, before counting occupants.
   // Read m.ins[v.i] and keep charges and cooldowns on v, mirrored in basesSnap.
   for(const b of m.bases){
-    const on=m.views.filter(v=>v.p.ko<=0&&v.p.ground&&v.p.y===FLOOR&&Math.abs(v.p.x-b.x)<=BASES.radius);
+    const on=m.views.filter(v=>v.p.ko<=0&&v.p.ground&&v.p.y===b.y&&Math.abs(v.p.x-b.x)<=BASES.radius);
     for(const v of on)v.held+=dt;
     const side=on.length?on[0].side:-1;
     b.contested=on.some(v=>v.side!==side);
     b.active=!b.contested&&side>=0&&side!==b.side;
-    if(b.side>=0)m.score[b.side]=Math.min(BASES.win,m.score[b.side]+dt*BASES.rate);
+    if(b.side>=0)m.score[b.side]=Math.min(BASES.win,m.score[b.side]+dt*BASES.rate*b.weight);
     if(b.contested)continue;
-    const amount=dt*(1+(on.length-1)*.5)/BASES.take;
+    const amount=dt/(on.length===3?BASES.trio:on.length===2?BASES.pair:BASES.take);
     if(!b.active||b.progress>0&&side!==b.taking){
       b.progress=Math.max(0,b.progress-(side<0?dt*BASES.decay/BASES.take:amount));
       if(!b.progress)b.taking=-1;
@@ -71,7 +106,7 @@ function applyBases(m,s){
 function assignBases(m,side){
   const friends=m.views.filter(v=>v.side===side&&v.p.ko<=0), bots=friends.filter(v=>v.bot);
   const plans=m.bases.map(b=>{
-    const near=v=>v.p.ko<=0&&Math.abs(v.p.x-b.x)<340;
+    const near=v=>v.p.ko<=0&&!inSluice(v.p)&&Math.abs(v.p.x-b.x)<340;
     return {b,foes:m.views.filter(v=>v.side!==side&&near(v)).length,n:friends.filter(v=>!v.bot&&near(v)).length};
   });
   while(bots.length){
@@ -80,18 +115,26 @@ function assignBases(m,side){
       const {b,foes,n}=a, ours=b.side===side, d=Math.abs(v.p.x-b.x);
       if(n>=2)continue;
       let value=ours?(foes?4:0):b.side<0?4:3.5;
+      value+=b.weight>1?1.15:0;
       if(b.taking===side)value+=b.progress*2;
       if(ours&&b.taking>=0)value+=b.progress;
       value+=v.target===b?1.1:0;
-      value-=d/660+n*(foes?2:3.3);
+      value-=d/840+n*(foes?1.6:3.3);
       if(value>best){ best=value; who=v; plan=a; }
+    }
+    if(who.target!==plan.b){
+      // A runner can flank a defended base through its tunnel. The other
+      // member of a pair takes the high road or races straight to the ring.
+      const roll=Math.random();
+      who.route=roll<(who.team[0].hp<who.team[0].max*.55?.68:.27)?'low':roll<.68?'high':'road';
+      who.decide=0;
     }
     who.target=plan.b; who.post=plan.n++; bots.splice(bots.indexOf(who),1);
   }
 }
 function thinkBases(v,q,dt){
   const m=v.pvp,p=v.p,h=v.team[0];
-  q.aim=null; q.jumpHeld=false; q.down=false; q.fire=false; q.x=0;
+  q.aim=null; q.jumpHeld=true; q.down=false; q.fire=false; q.x=0;
   if(p.ko>0||v.ready>0)return;
   if(!v.target||m.tick%72===0&&v===m.views.find(o=>o.side===v.side&&o.bot&&o.p.ko<=0))assignBases(m,v.side);
   const b=v.target,dir=v.side?-1:1;
@@ -104,13 +147,30 @@ function thinkBases(v,q,dt){
     if(range<590){
       if(h.cd<=0&&Math.random()<.58)q.buddy=true;
       if(h.en>=ENERGY&&Math.random()<.65)q.ult=true;
-      if(range<320&&p.ground&&Math.random()<.13)q.jump=true;
       v.offset+=rnd(42,-42);
     }
   }
-  const dx=b.x+clamp(v.offset,-104,104)-p.x;
-  q.x=Math.abs(dx)>20?Math.sign(dx):0;
+  const dx=b.x+clamp(v.offset,-94,94)-p.x,d=Math.abs(dx),sign=Math.sign(dx);
+  q.x=d>18?sign:0;
   q.fire=range<PVP.range;
-  if(Math.abs(dx)>410&&p.dcd<=0&&p.ground)q.dash=true;
-  if(p.ground&&p.y<FLOOR&&Math.abs(dx)<320)q.down=q.jump=true;
+  const room=inSluice(p);
+  if(room){
+    const exit=room.doors[b.x>room.x||b.x===room.x&&p.x>room.x?1:0];
+    q.x=Math.abs(exit-p.x)>34?Math.sign(exit-p.x):0;
+    if(p.ground&&Math.abs(exit-p.x)<60){ q.jump=true; v.route='road'; }
+    else if(p.ground&&Math.abs(exit-p.x)>400&&p.dcd<=0)q.dash=true;
+    return;
+  }
+  if(!p.ground)return;
+  if(p.y<b.y&&d<160){ q.jump=q.down=true; return; }
+  if(p.y>b.y&&d<220){ q.jump=true; return; }
+  if(v.route==='low'&&p.y===FLOOR){
+    const s=sluiceAt(p.x);
+    if(s&&sign*(s.x-p.x)>0&&sign*(b.x-s.x)>0&&hatchAt(p.x,s)){
+      q.down=q.jump=true; return;
+    }
+  }
+  if(v.route==='high'&&d>410&&LEVELS.bases.layout.some(([x,y,w])=>
+    p.y-y===136&&x<p.x+sign*190&&x+w>p.x+sign*190)){ q.jump=true; return; }
+  if(d>420&&p.dcd<=0)q.dash=true;
 }

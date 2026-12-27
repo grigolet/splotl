@@ -16,7 +16,10 @@ let lookX=880, lookY=0;
 const sized={}; function layerOf(n){ const z=px?1/px:scale, q=sized[n]; if(q&&q.z===z)return q.c; const c=q?q.c:document.createElement('canvas'); c.width=Math.round(BW*z); c.height=Math.round(BH*z); const k=c.getContext('2d'); k.imageSmoothingQuality='high'; k.drawImage(ART['anime-'+n].near[0],0,0,c.width,c.height); sized[n]={z,c}; return c; }
 function drawScenery(c,t,w,top){ if(shownPlace()!=='quay')return drawPlace(c,t,w); // c works in world units, x=0 is the left edge of the screen
   if(!ART.ready){ c.fillStyle='#8fbfdc'; c.fillRect(0,-SKY,w,BH); return; }
-  LAYERS.forEach(([n,k,v],i)=>{ const im=layerOf(n), sn=q=>{ const z=px||1/scale; return Math.round(q/z)*z; }, x=sn((w-BW)/2-(lookX-Math.min(W,1760)/2)*k*(W>1760?.62:.34)), y=sn(-SKY+lookY*v), bw=Math.floor(BW/(px||1/scale))*(px||1/scale); for(let j=Math.floor(-x/bw);x+j*bw<w;j++)if(j%2){ c.save(); c.translate(x+(j+1)*bw,0); c.scale(-1,1); c.drawImage(im,0,y,BW,BH); c.restore(); } else c.drawImage(im,x+j*bw,y,BW,BH); // every second copy is mirrored, so the joins never show
+  LAYERS.forEach(([n,k,v],i)=>{ const im=layerOf(n), sn=q=>{ const z=px||1/scale; return Math.round(q/z)*z; }, x=sn((w-BW)/2-(lookX-Math.min(W,1760)/2)*k*(W>1760?.62:.34)), y=sn(-SKY+lookY*v), bw=Math.floor(BW/(px||1/scale))*(px||1/scale);
+    // Keep the horizon anchored, extending the painted sky above the high road.
+    const rise=!i&&g.pvp&&g.pvp.bases?Math.max(0,sky+camY-SKY+24):0;
+    for(let j=Math.floor(-x/bw);x+j*bw<w;j++)if(j%2){ c.save(); c.translate(x+(j+1)*bw,0); c.scale(-1,1); c.drawImage(im,0,y-rise,BW,BH+rise); c.restore(); } else c.drawImage(im,x+j*bw,y-rise,BW,BH+rise); // every second copy is mirrored, so the joins never show
 
     if(still)return; const o=G; G=c;
     if(i===1)for(let j=0;j<7;j++){ const bx=((j*173+t*(16+j*2))%(w+160))-80,by=90+(j*67)%150+Math.sin(t*.8+j)*9,f=Math.sin(t*(6+j%3)+j)*4; line1(()=>{G.moveTo(bx-9,by-f);G.quadraticCurveTo(bx-4,by-3,bx,by);G.quadraticCurveTo(bx+4,by-3,bx+9,by-f)},2.6,j%3?'#7f8fb4':'#f9f3f4'); }

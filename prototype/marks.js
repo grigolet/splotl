@@ -21,7 +21,7 @@ function setOff(by,n,S){ const m=mate(by); if(!m||g.b.gone||tw('skipburst',0,g.b
   sfx('burst',two?1:0); shake(6+n*(two?2:1)); return d; }
 // Sunstroke: adds stacks and sets the Burst off at once, whatever there is
 function forceBurst(by,k,S){ const m=g.mk.burst,all=(m?m.n:0)+k,n=Math.min(MARKS.burst.max,all),rest=Math.min(MARKS.burst.max-1,all-n); g.mk.burst=null; const d=setOff(by,n,S); if(rest>0&&!g.b.gone){ const c=bossMid(); addMark('burst',by,c.x,c.y,rest,S); } return d; }
-function updateMarks(dt){ for(const e of g.mobs)if(!e.gone&&!e.guest)onto(e,()=>tickMarks(dt)); }
+function updateMarks(dt){ for(const e of g.mobs)if(!e.guest&&(!e.gone||g.pvp&&g.pvp.bases))onto(e,()=>tickMarks(dt)); }
 function tickMarks(dt){ for(const k in g.mk){ const m=g.mk[k]; if(!m)continue; if(k==='haunt'&&(m.tick+=dt)>=1){ m.tick-=1; const q=m.pts[Math.random()*m.pts.length|0],[x,y]=markPos(q); if(m.S)damage(MARKS.haunt.burn*m.n*tw('burn',1)*(1+(m.by==='lumi'?focusN(mate('lumi'))*FOCUS.lumi.each:0)),x,y-10,'mark',null,m.by,{S:m.S,nocrit:1,as:'m:'+m.by}); } if((m.t-=dt)<=0)g.mk[k]=null; } }
 
 /* ---------- drawing ---------- */
