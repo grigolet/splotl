@@ -15,7 +15,7 @@ const CHAPTERS=(()=>{
     {text:'Healing restores 50% less HP.',mod(){ change('heal',v=>v*.5); }},
     {text:'Beyond 10 m, deal −25% [DMG].',mod(g){ g.foes2.push(()=>Math.abs(g.p.x-g.b.x)>500?[['dmg',-.25]]:null); }},
     {text:'Marks last 2 s less.',mod(){ change('marktime',v=>Math.max(0,v-2)); }}];
-  const bosses=['crab','bell','gulp','monolith','gulp','monolith'], health=[18,132,118,152,174,218];
+  const bosses=['crab','bell','gulp','monolith','gulp','monolith'], health=[18,132,104,152,164,206];
   // The first prop stands on the crossing, 220 units before the second gate.
   const beyond={
     quay:[['arch',-220,1.1],['pipes',210,.8],['post',520,1],['pipes',1040,1.15],['pipes',1440,.75],['post',1650,1]],
@@ -28,7 +28,7 @@ const CHAPTERS=(()=>{
   let trial=0;
   // How a chapter grows (council, docs/council/round30): thousands of HP in one stage = B x (a + b t + d t^3), t from 0 at the first to 1 at the last stage before the boss.
   // The cards make a team stronger with every stage, so the last third grows fastest. H: the hard stages. X: DEF that the enemies have gained by the end
-  const CURVE=[[36,.17,.11,0,[.32],0],[86,.17,.14,.365,[.31,.61],75],[100,.21,.18,.16,[.39,.64],50],[117,.21,.18,.15,[.39,.63],65],[127,.22,.17,.12,[.38,.6],55],[132,.22,.17,.11,[.38,.59],50]];
+  const CURVE=[[36,.17,.11,0,[.32],0],[86,.17,.14,.365,[.31,.61],75],[100,.21,.2,.26,[.39,.57],50],[134,.21,.2,.32,[.39,.63],65],[148,.22,.2,.32,[.38,.6],55],[166,.22,.2,.28,[.38,.59],50]];
   return ['The Harbour','Lantern Road','The Foundry','The Ramparts','Flood Tide','The Citadel'].map((name,c)=>{
     const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10,hp=health[c]*1000,[B,a,b,d,H,X]=CURVE[c];
     const stages=Array.from({length:n},(_,i)=>{
