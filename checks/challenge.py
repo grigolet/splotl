@@ -43,16 +43,16 @@ rules="""()=>{
     powder(s,m){eq(hit({shot:true}),-.25,'shot');eq(tw('burstdmg',0,m),.35,'burst');m.ammo=0;g.b=enemy('skid',{hp:1e6});setOff(m.id,4);eq(m.ammo,0,'single');addMark('crystal','oren',0,0);addMark('wound','tali',0,0);g.b.hp=1;setOff(m.id,4);eq(m.ammo,Math.ceil(magOf(m)*.15),'double');}
   };
   HURDLES.forEach((h,i)=>{eq(h.steps.join(''),expected[i],h.id);for(let n=1;n<=h.steps.length;n++){const v=h.kinds?'wound':n,p={[h.id]:v};eq(hurdlePoints(p),+expected[i][n-1],h.id);ok(h.text(v),h.id);tests[h.id](n,put(p));tested++;}});
-  const block=(p,k,v=1,b=20)=>!!hurdleBlocked(p,k,v,team,b);
-  eq(hurdleCap(9),12,'cap');eq(hurdleCap(10),24,'cap');eq(hurdleCap(20),Infinity,'cap');
-  ok(block({},'hp',5,9)&&block({},'hp',7,19)&&!block({},'hp',8),'HP tiers');
-  ok(block({},'elite',1,9)&&block({atk:4},'glass',1,19),'tiers');
+  const block=(p,k,v=1,b=3)=>!!hurdleBlocked(p,k,v,team,b);
+  eq([0,1,2,3].map(hurdleCap).join(),'12,18,24,Infinity','cap');
+  ok(block({},'hp',5,1)&&block({},'hp',7,2)&&!block({},'hp',8),'HP tiers');
+  ok(block({},'elite',1,1)&&block({atk:4},'glass',1,2)&&block({atk:4},'air',1,0)&&!block({atk:4},'air',1,1)&&block({hp:4,atk:4,air:1},'close',1,1)&&!block({hp:4,atk:4,air:1},'close',1,2),'tiers');
   ok(block({hp:4,atk:4,def:3},'time',2,0)&&!block({hp:4,atk:4,def:3},'time',1,0),'cap');
   for(const [a,b] of [['swap','swapslow'],['ult','noenergy'],['reload','ammo'],['close','long'],['air','stand'],['swap','relaychoir']])ok(block({hp:8,[a]:1},b),a+b);
   ok(block({},'nomark','haunt')&&block({},'nomark','burst')&&!block({},'nomark','crystal'),'weapons');
   ok(block({hp:3},'close')&&!block({hp:4},'close')&&block({hp:7,close:1},'stand')&&block({hp:8,atk:4,def:3,time:3,close:1,air:1,ammo:1},'swap'),'twist count');
   ok(block({hp:4},'drain')&&!block({hp:3,atk:1},'drain'),'threat');
-  eq(JSON.stringify(cleanPicks({drain:1,hp:4,nomark:'haunt',air:1,stand:1,atk:7,bad:8},team,20)),'{"hp":4,"air":1}','clean');
+  eq(JSON.stringify(cleanPicks({drain:1,hp:4,nomark:'haunt',air:1,stand:1,atk:7,bad:8},team,3)),'{"hp":4,"air":1}','clean');
   // The trip is real. Waiting does not reset a pact, spend time, cause damage or recharge skills forever.
   const prior=RUN,ch=CHALLENGES[0],picks={drain:1,skull:2,elite:1,noheal:1,stand:1};
   RUN={ch,picks,i:0,used:0}; put(picks); g.run='chal'; g.limit=g.sel.limit=hurdleTime(picks);
@@ -83,7 +83,7 @@ robot="""([boss,points,gear,seed])=>{
     20:{hp:1,atk:2,def:1,slowskill:2,noenergy:1,swapslow:1,skull:2,ember:1,res:1,reload:1,clock:1,close:1,powder:1},
     30:{atk:4,def:1,time:1,reload:2,slowskill:2,noenergy:2,swapslow:2,noheal:1,clock:1,skull:2,ember:1,res:1,nomark:'wound',close:1,powder:1,stand:1}})[points];
   const limit=hurdleTime(picks),challenge=CHALLENGES.find(c=>c.id===boss);
-  if(hurdlePoints(picks)!==points||hurdlePoints(cleanPicks(picks,team,20))!==points)throw Error('invalid picks '+points);
+  if(hurdlePoints(picks)!==points||hurdlePoints(cleanPicks(picks,team,3))!==points)throw Error('invalid picks '+points);
   try{ const sel={team,hard:0,limit,mods:[hurdleMods(picks)]};
     const q=simStage({level:challenge.scenes[0],challenge,picks,sel,fire:.6,care:.85,max:limit+3});
     return [!!q.done,q.time,q.arenas,q.timeout?'timeout':q.done?'win':'fallen'];

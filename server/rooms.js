@@ -11,6 +11,7 @@ module.exports=(server,R)=>{ const rooms=new Map(), wss=new WebSocketServer({noS
   // Only heroes and weapons that exist, no hero twice, a short plain name
   const teamOf=(t,n)=>{ if(!Array.isArray(t)||t.length!==n)return null; const seen=new Set(), T=[]; for(const q of t){ if(!Array.isArray(q))return null; const[h,w]=q; if(typeof h!=='string'||!Object.hasOwn(R.HEROES,h)||seen.has(h)||!R.WEAPONS.some(o=>o.id===w))return null; seen.add(h); T.push([h,w]); } return T; };
   const nameOf=s=>typeof s==='string'?s.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12):'';
+  const titleId=s=>typeof s==='string'&&/^[a-z]{1,12}$/.test(s)?s:''; // which title somebody wears; the browsers know the names
   function hello(ws){ open++; ws.alive=true; let count=0,since=Date.now(); ws.on('pong',()=>ws.alive=true); ws.on('error',()=>{}); const late=setTimeout(()=>ws.room||ws.close(),8000);
     ws.on('close',()=>{ open--; clearTimeout(late); left(ws,false); });
     ws.on('message',raw=>{ const now=Date.now(); if(now-since>1000){ since=now; count=0; } if(++count>LIMIT.msgs){ ws.terminate(); return; } let d; try{ d=JSON.parse(raw); }catch{ return; } if(!d||typeof d!=='object')return; try{ hear(ws,d); }catch(e){ console.error('message',e.message); } }); }
@@ -32,15 +33,15 @@ module.exports=(server,R)=>{ const rooms=new Map(), wss=new WebSocketServer({noS
     if(d.code!==undefined){ r=rooms.get(String(d.code).toUpperCase()); if(!r)return no(ws,'There is no room with this code.'); if(r.seats.length>=LIMIT.seats)return no(ws,'This room is full.'); }
     else { if(rooms.size>=LIMIT.rooms)return no(ws,'All rooms are taken. Try again later.'); r={code:newCode(),mode:typeof d.mode==='string'&&Object.hasOwn(MODES,d.mode)?d.mode:'1v1',seats:[],m:null,round:0,bots:0,touch:Date.now(),empty:0}; rooms.set(r.code,r); }
     const M=MODES[r.mode], full=playersOf(r).length>=M.max, s={ws,watch:d.watch||full?1:0,ready:0,v:-1,ack:0,team:M.heroes===1?solo:team,token:crypto.randomBytes(12).toString('hex')};
-    let n=1; while(r.seats.some(o=>o.c===n-1))n++; s.c=n-1; s.name=nameOf(d.name)||'Player '+n; s.side=freeSide(r,s); r.seats.push(s); ws.room=r; ws.seat=s; r.touch=Date.now(); tellRoom(r); if(full&&!d.watch)send(ws,{t:'say',s:'All places are taken. You can watch.'}); if(s.watch&&r.m&&!r.m.over)tellStart(r,s); }
+    let n=1; while(r.seats.some(o=>o.c===n-1))n++; s.c=n-1; s.name=nameOf(d.name)||'Player '+n; s.title=titleId(d.title); s.side=freeSide(r,s); r.seats.push(s); ws.room=r; ws.seat=s; r.touch=Date.now(); tellRoom(r); if(full&&!d.watch)send(ws,{t:'say',s:'All places are taken. You can watch.'}); if(s.watch&&r.m&&!r.m.over)tellStart(r,s); }
 
   /* ---------- the room ---------- */
   const playersOf=r=>r.seats.filter(s=>!s.watch), freeSide=(r,s)=>playersOf(r).filter(o=>o!==s&&o.side===0).length<(r.mode==='3v3'?3:1)?0:1;
-  function tellRoom(r){ const who=r.seats.map(o=>({name:o.name,side:o.side,c:o.c,team:o.team,watch:o.watch,ready:o.ready,away:o.ws?0:1})); r.seats.forEach((s,i)=>send(s.ws,{t:'room',code:r.code,mode:r.mode,token:s.token,live:r.m&&!r.m.over?1:0,bots:r.bots,you:i,who})); }
+  function tellRoom(r){ const who=r.seats.map(o=>({name:o.name,title:o.title,side:o.side,c:o.c,team:o.team,watch:o.watch,ready:o.ready,away:o.ws?0:1})); r.seats.forEach((s,i)=>send(s.ws,{t:'room',code:r.code,mode:r.mode,token:s.token,live:r.m&&!r.m.over?1:0,bots:r.bots,you:i,who})); }
   function maybeBegin(r){ if(r.m)return; const P=playersOf(r).filter(s=>s.ws); if(P.length&&P.every(s=>s.ready)&&P.length+(r.mode==='brawl'?r.bots:0)>=MODES[r.mode].min)begin(r,P); }
-  function begin(r,P){ let L=P.map(s=>({team:s.team,name:s.name,side:s.side,c:s.c,seat:s})); if(r.mode==='3v3')L=R.fillSix(L,R.HEROES);
+  function begin(r,P){ let L=P.map(s=>({team:s.team,name:s.name,title:s.title,side:s.side,c:s.c,seat:s})); if(r.mode==='3v3')L=R.fillSix(L,R.HEROES);
     if(r.mode==='brawl'){ const free=[0,1,2,3,4,5].filter(c=>!L.some(q=>q.c===c)); for(const q of L)if(q.c>5)q.c=free.shift(); L.push(...R.brawlBots(Math.min(r.bots,R.BRAWL.max-L.length),R.HEROES).map(q=>({...q,c:free.shift()}))); for(let i=L.length;i-->1;){ const j=crypto.randomInt(i+1); [L[i],L[j]]=[L[j],L[i]]; } }
-    r.views=L.map(({team,name,bot,c})=>({team,name,bot,c})); r.m=R.newMatch(r.views,{server:1,ready:3,bases:r.mode==='3v3',brawl:r.mode==='brawl'}); r.tick=r.after=0; r.round++; for(const s of r.seats){ s.v=-1; s.ack=0; s.ready=0; } L.forEach((q,i)=>{ if(q.seat)q.seat.v=i; }); for(const s of r.seats)tellStart(r,s); tellRoom(r); }
+    r.views=L.map(({team,name,title,bot,c})=>({team,name,title,bot,c})); r.m=R.newMatch(r.views,{server:1,ready:3,bases:r.mode==='3v3',brawl:r.mode==='brawl'}); r.tick=r.after=0; r.round++; for(const s of r.seats){ s.v=-1; s.ack=0; s.ready=0; } L.forEach((q,i)=>{ if(q.seat)q.seat.v=i; }); for(const s of r.seats)tellStart(r,s); tellRoom(r); }
   const tellStart=(r,s)=>send(s.ws,{t:'start',views:r.views,you:s.v,mode:r.mode,round:r.round});
   // Someone is gone: in a running fight the computer plays on for them. Their seat is kept for a while unless they left on purpose.
   function left(ws,wanted){ const r=ws.room, s=ws.seat; if(!r)return; ws.room=null; if(s.ws!==ws)return; s.ws=null; s.away=Date.now(); if(r.m&&s.v>=0){ Object.assign(r.m.ins[s.v],R.freshInput()); r.m.views[s.v].bot=true; } if(wanted)drop(r,s); else { s.ready=0; tellRoom(r); } }

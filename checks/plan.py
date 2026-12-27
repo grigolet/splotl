@@ -14,9 +14,10 @@ with P() as p:
         while see('#opengo'): g.click('#opengo'); g.wait_for_timeout(120); n+=1
         return n
     # shop
-    g.click('#go-shop'); ok('too few XP or coins',E("[mayBuy(shopList('gun')[0]),mayBuy(shopList('core')[0])]")==['coins','rank']); E("()=>{ P.xp=1000; P.coins=420; if(!P.cores.length)P.cores.push(...GIFTCORES); shopPage('gun'); }"); g.click('#buy-gun-world'); ok('a weapon is bought',E("P.guns.includes('world')&&P.coins")==170); g.click('#shop-core'); g.click('#buy-core-deadeye'); ok('a core is bought',E("P.cores.includes('deadeye')&&P.coins")==20); ok('no coins: nothing for sale',E("['gun','core','enh'].every(k=>shopList(k).every(i=>mayBuy(i)))")); E("()=>{P.coins=150}"); g.click('#shop-enh'); g.click('#buy-enh-rhea'); ok('an enhancement is bought',E("P.enh.rhea")==1); pic('shop'); g.click('#shop #backbtn')
+    ok('three heroes, one weapon',E("[P.heroes.length,P.guns.join(),gunOf('oren'),gunOf('tali')]")==[3,'day','day','day'])
+    g.click('#go-shop'); ok('too little XP',E("['gun','core'].map(k=>mayBuy(shopList(k).find(i=>!i[4])))")==['rank','rank']); E("()=>{ P.xp=2900; P.coins=1020; if(!P.cores.length)P.cores.push(...GIFTCORES); shopPage('gun'); }"); g.click('#buy-gun-world'); ok('a weapon is bought',E("P.guns.includes('world')&&P.coins")==420); ok('nobody swaps weapons alone',E("gunOf('oren')")=='day'); g.click('#shop-core'); g.click('#buy-core-deadeye'); ok('a core is bought',E("P.cores.includes('deadeye')&&P.coins")==20); ok('no coins: nothing for sale',E("['gun','core','enh'].every(k=>shopList(k).every(i=>mayBuy(i)))")); E("()=>{P.coins=400;P.xp=3400}"); g.click('#shop-enh'); g.click('#buy-enh-rhea'); ok('an enhancement is bought',E("P.enh.rhea")==1); pic('shop'); g.click('#shop #backbtn')
     # heroes
-    g.click('#go-heroes'); ok('Lumi is not here yet',g.is_disabled('#see-lumi')); g.click('#tab-gun'); ok('six of seven weapons: only what one owns',E("document.querySelectorAll('.gunbtn:not(.shut)').length")==E("P.guns.length"),str(E("[document.querySelectorAll('.gunbtn:not(.shut)').length,P.guns.length]"))); pic('heroes'); g.click('#heroback'); ok('back in the harbour',see('#map'))
+    g.click('#go-heroes'); ok('Lumi is not here yet',g.is_disabled('#see-lumi')); g.click('#tab-gun'); ok('only the weapons one owns',E("document.querySelectorAll('.gunbtn:not(.shut)').length")==E("P.guns.length"),str(E("[document.querySelectorAll('.gunbtn:not(.shut)').length,P.guns.length]"))); pic('heroes'); g.click('#heroback'); ok('back in the harbour',see('#map'))
     # story
     def story(falls,seconds,pay,stars):
         g.click('#go-story'); g.click('#story-quay'); g.click('#storygo'); g.wait_for_function("state==='play'"); a=own()
@@ -24,7 +25,7 @@ with P() as p:
         ok(f'story pays {pay}',[y-x for x,y in zip(a,own())]==pay)
         ok('stars from this run',E("endAct.stars")==stars)
         opens()
-    story(1,70,[100,100],[1,0,1]); E("()=>{menu()}")
+    story(1,70,[0+20,25],[1,0,1]); E("()=>{menu()}")
     story(0,110,[20,25],[1,1,0])
     ok('stars earned on different runs',E("[P.story.quay.won,P.story.quay.stars,P.story.quay.t]")==[[1,1,1],3,70])
     g.click('#change')

@@ -56,7 +56,7 @@ function dial(first,old){ const l=old||{ev:{},n:0,hist:[],tries:0,first}; line_=
 function hear(l,d){ if(d.t==='room'){ l.code=d.code; l.token=d.token; l.tries=0; l.room=d; if(match&&match.net===l&&!match.over&&!d.live){ match=null; duelPage(); } if(!$('duel').hidden)room(d); else if(!$('duelend').hidden)waitWords(d); }
   if(d.t==='say')tell(d.s);
   if(d.t==='no'){ l.bye=1; l.ws.close(); line_=null; if(match&&match.net===l||$('duel').hidden){ match=null; duelPage(); } room(null); tell(d.why); }
-  if(d.t==='start'){ duelSet={net:1}; initAudio(); l.hist=[]; l.n=0; l.round=d.round; const m=newMatch(d.views,{me:Math.max(0,d.you),you:d.you,remote:1,bases:d.mode==='3v3',brawl:d.mode==='brawl'}); m.net=l; beginMatch(m); }
+  if(d.t==='start'){ duelSet={net:1}; initAudio(); l.hist=[]; l.n=0; l.round=d.round; const m=newMatch(d.views,{me:Math.max(0,d.you),you:d.you,remote:1,bases:d.mode==='3v3',brawl:d.mode==='brawl'}); m.net=l; m.views.forEach((v,i)=>{ v.title=d.views[i].title; }); beginMatch(m); }
   if(d.t==='s'&&match&&match.net===l){ let past=null; while(l.hist.length&&l.hist[0].n<=d.k)past=l.hist.shift(); applySnap(match,d.s,match.you,past); } }
 function netSend(m){ const l=m.net,q=m.ins[m.you],p=m.views[m.you].p; if(l.ws.readyState!==1)return; const now=performance.now(); const o=[q.x,q.down?1:0,q.jumpHeld?1:0,q.fire?1:0,q.aim===null?null:r2(q.aim)], ev=Object.keys(l.ev).length; if(!ev&&now-(l.at||0)<15)return; l.at=now; l.n++; l.hist.push({n:l.n,x:p.x,y:p.y}); if(l.hist.length>240)l.hist.shift(); l.ws.send(JSON.stringify({t:'i',n:l.n,o,...(ev?{e:l.ev}:{})})); l.ev={}; }
 

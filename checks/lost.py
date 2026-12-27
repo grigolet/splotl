@@ -19,4 +19,7 @@ with P() as p:
         try:
             if b'--type=gpu-process' in open(f'/proc/{q}/cmdline','rb').read(): os.kill(q,signal.SIGKILL); hit+=1
         except OSError: pass
-    g.wait_for_timeout(2500); z=ink(); print('ok ' if hit and a and z==a and not err else 'FAIL','pictures after the graphics chip was reset',dict(stopped=hit,before=a,after=z),err); b.close()
+    g.wait_for_timeout(2500); z=ink(); print('ok ' if hit and a and z==a and not err else 'FAIL','pictures after the graphics chip was reset',dict(stopped=hit,before=a,after=z),err)
+    # The menus: the bent portraits need new textures on the new chip, with the old ones they would show whatever was drawn last
+    warn=[]; g.on('console',lambda m:warn.append(m.text) if 'WebGL' in m.text and 'context' in m.text and 'INVALID' in m.text else 0); g.evaluate("()=>{state='menu';menu()}"); g.wait_for_function("save.team.every(h=>POR.live[h]&&POR.live[h].ok)"); g.wait_for_timeout(900)
+    g.evaluate("()=>{const B=getBender();if(B)B.c.getContext('webgl').getExtension('WEBGL_lose_context').loseContext()}"); g.wait_for_timeout(1800); own=g.evaluate("()=>{const B=getBender();return B?[...save.team,'map'].every(k=>POR.live[k].by===B):null}"); print('ok ' if own and not warn else 'FAIL','portraits after the chip was reset',own,warn[:2]); b.close()

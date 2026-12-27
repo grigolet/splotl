@@ -1,33 +1,34 @@
 // Four arenas, three crossings and one clock. Each row gives the place, floor and waves.
-const CHALLENGES=[], CHALSTEP=2080;
-function addChallenge(boss,hp,rows,arena=BOSS[boss].layout){
+const CHALLENGES=[], CHALSTEP=2080, CHALEASE=[.6,.8,1,1.1];
+// ease: how tough all four scenes are. The four bosses rise, the first one can be beaten with three Daybreaks and no cores
+function addChallenge(boss,hp,ease,rows,arena=BOSS[boss].layout){
   const name=bossName({id:boss}),C={id:boss,name,boss,place:rows[0][0],scenes:[]}; CHALLENGES.push(C);
   rows.concat([[boss,null,[['boss']]]]).forEach(([place,floor,...waves],i)=>{
     const id='c'+boss+(i+1),last=i===3,layout=(last?arena:FLOORS[floor]).map(a=>a.slice());
     const scene={name,lo:0,hi:1760,tint:['#ffb060',0],way:[],waves,layout,props:last?[]:DECO[place]};
     const L=LEVELS[id]={id,name,rush:1,chal:1,sub:'Scene '+(i+1)+' of 4',w:1760,place,music:RUSHTRACK[i%2],scenes:[scene],layout};
     if(!i)L.hard=1; // Start with full energy. Further scenes carry what remains.
-    if(last){ L.boss=boss; L.hp=hp; }
+    if(last){ L.boss=boss; L.hp=Math.round(hp*ease); }
     else { const base=waves.flat().reduce((n,[k])=>n+BOSS[k].hp*(ELITES.includes(k)?ELITE:1),0);
-      L.tough=[13200,22000,33000][i]/(base*TOUGH); }
+      L.tough=ease*[13200,22000,33000][i]/(base*TOUGH); }
     if(i){ const prev=LEVELS[C.scenes[i-1]]; prev.next=id;
       LEVELS[prev.id+'walk']={w:CHALSTEP+L.w,place:prev.place,layout:prev.layout.concat(layout.map(([x,...a])=>[x+CHALSTEP,...a]))}; }
     C.scenes.push(id);
   });
 }
-addChallenge('crab',12400,[
+addChallenge('crab',12400,CHALEASE[0],[
   ['quay',0,[['skid','L'],['skid','R'],['piper','R']],[['door','R'],['piper','L'],['chime',.6]]],
   ['causeway',1,[['vane',.3],['piper','R'],['precentor',.7],['censer','L']]],
   ['foundry',2,[['marshal',.64],['precentor',.78],['mortar','R']]]]);
-addChallenge('bell',14300,[
+addChallenge('bell',14300,CHALEASE[1],[
   ['quay',3,[['piper','L'],['chime',.5],['piper','R']],[['door','L'],['skid','R'],['chime',.7]]],
   ['foundry',0,[['mortar','L'],['marshal','R'],['herald','L'],['vane',.6]]],
   ['ramparts',1,[['cantrix',.72],['precentor',.3],['piper','R']]]]);
-addChallenge('gulp',12000,[
+addChallenge('gulp',12000,CHALEASE[2],[
   ['causeway',2,[['censer','L'],['skid','R'],['skid','L']],[['piper','L'],['skid','L'],['skid','R']]],
   ['ramparts',3,[['piper','R'],['marshal','R'],['piper','L'],['skid','R']]],
   ['foundry',1,[['marshal',.68],['marshal',.81],['skid','R']]]],FLOORS[2]);
-addChallenge('monolith',13200,[
+addChallenge('monolith',13200,CHALEASE[3],[
   ['foundry',3,[['mortar','L'],['skid','R'],['herald','R']],[['door','L'],['censer','R'],['skid','L']]],
   ['ramparts',2,[['vane',.6],['precentor',.3],['mortar','R'],['chime',.5]]],
   ['quay',1,[['marshal','L'],['marshal','R'],['skid','R']]]]);
@@ -60,22 +61,24 @@ const HURDLES=[
   ['ult','Skills feed ultimates',[2],()=> 'No energy from hits or time. Each skill gives the team 15 energy. Ultimates deal +25% [DMG].','ult'],
   ['glass','Fragile',[3],()=> 'Heroes have −35% max [HP]. Hits on weak spots and [Crystal] deal +20% [DMG].'],
   ['powder','Stronger Bursts',[2],()=> 'Shots deal −25% [DMG]. Bursts deal +35% [DMG]. Double Bursts refill 15% of the magazine.']
-].map(([id,name,steps,text,tag=id],i)=>({id,name,steps,text,tag,kinds:id==='nomark'?team=>hurdleMarks(team):undefined,icon:id,twist:+(i>=15),need:i<10||i>=15&&i<19?0:i<23?1:2}));
-const hurdleCap=best=>best>=20?Infinity:best>=10?24:12, hurdleTime=p=>210-20*(p.time||0);
+].map(([id,name,steps,text,tag=id],i)=>({id,name,steps,text,tag,kinds:id==='nomark'?team=>hurdleMarks(team):undefined,icon:id,twist:+(i>=15),need:+'000001111222333'.concat('11112223333')[i]}));
+// Every beaten boss opens the next one, more signs, and room for one more pact. tier: how many are beaten, 0 to 3
+const hurdleCap=tier=>[12,18,24,Infinity][tier], chalTier=()=>Math.min(3,CHALLENGES.filter(c=>bestOf(c.id).pts>=0).length), chalOpen=c=>{ const i=CHALLENGES.indexOf(c); return !i||bestOf(c.id).pts>=0||bestOf(CHALLENGES[i-1].id).pts>=0; };
+const hurdleTime=p=>210-20*(p.time||0);
 const hurdleCost=(h,s)=>h.id==='nomark'?PREP.includes(s)?2:0:Number.isInteger(s)&&h.steps[s-1]||0;
 const hurdlePoints=p=>HURDLES.reduce((n,h)=>n+hurdleCost(h,p[h.id]),0);
 // Pacts never use up the limit: only penalties do. The score (records, coins, what opens) stays within the limit, pacts included
-const penaltyPoints=p=>HURDLES.reduce((n,h)=>n+(h.twist?0:hurdleCost(h,p[h.id])),0), hurdleScore=(p,best)=>Math.min(hurdleCap(best),hurdlePoints(p));
+const penaltyPoints=p=>HURDLES.reduce((n,h)=>n+(h.twist?0:hurdleCost(h,p[h.id])),0), hurdleScore=(p,tier)=>Math.min(hurdleCap(tier),hurdlePoints(p));
 const hurdleMarks=team=>PREP.filter(k=>team.some(m=>{
   const w=typeof m==='string'?gunOf(m):Array.isArray(m)?m[1]:m.w;
   return (typeof w==='string'?pick(WEAPONS,w):w)?.mark===k;
 }));
-function hurdleBlocked(p,id,s,team,best){
+function hurdleBlocked(p,id,s,team,tier){
   const h=HURDLES.find(q=>q.id===id);
   if(!h)return 'Unknown difficulty.';
   if(!s)return '';
-  const tier=Math.max(h.need,id==='hp'&&s>4?s>6?2:1:0);
-  if(tier&&!(best>=tier*10))return 'Win with '+tier*10+' points first.';
+  const need=Math.max(h.need,id==='hp'&&s>4?s>6?3:2:0);
+  if(need>tier)return 'Beat '+CHALLENGES[need-1].name+' first.';
   if(id==='nomark'&&!hurdleMarks(team).includes(s))return 'Choose a mark your team leaves.';
   if(!hurdleCost(h,s))return 'Choose a valid step.';
   const other=HURDLES.find(q=>q.id!==id&&q.tag===h.tag&&p[q.id]);
@@ -84,14 +87,14 @@ function hurdleBlocked(p,id,s,team,best){
   const next={...p,[id]:s};
   if(h.twist){
     const n=HURDLES.filter(q=>q.twist&&next[q.id]).length;
-    if(n>3)return 'You have 3 pacts. Take one off first.';
+    if(n>tier)return n>3?'All 3 pact slots are full.':'Beat '+CHALLENGES[tier].name+' to take one pact more.';
     if(penaltyPoints(next)<4*n)return (n===1?'A pact needs 4 penalty points. ':'Pact number '+n+' needs '+4*n+' penalty points. ')+'You have '+penaltyPoints(next)+'.';
   }
-  return !h.twist&&penaltyPoints(next)>hurdleCap(best)?'All '+hurdleCap(best)+' penalty points are used. Take another penalty off first.':'';
+  return !h.twist&&penaltyPoints(next)>hurdleCap(tier)?'All '+hurdleCap(tier)+' penalty points are used. Take another penalty off first.':'';
 }
-function cleanPicks(p,team,best){
+function cleanPicks(p,team,tier){
   const out={}; // Check the penalties before the pacts that need them.
-  for(const {id} of HURDLES)if(p[id]&&!hurdleBlocked(out,id,p[id],team,best))out[id]=p[id];
+  for(const {id} of HURDLES)if(p[id]&&!hurdleBlocked(out,id,p[id],team,tier))out[id]=p[id];
   return out;
 }
 
