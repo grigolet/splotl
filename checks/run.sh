@@ -11,6 +11,6 @@ r speed.py; r school.py "$O" & a=$!; r plan.py "$O"; wait $a; r cards.py & a=$!;
 r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
 r mobs3.py "$O"; r rush.py; r lost.py # alone: it stops the graphics process of its browser
 r sound.py "$O"; r audio.py
-(node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r bases.py "$O"; r brawl.py "$O"; wait %4 2>/dev/null
+(node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r bases.py "$O"; r brawl.py "$O"; r link.py "$O"; wait %4 2>/dev/null
 (node checks/duel.js 4 bases >"$O/bases-rules.log" 2>&1 || echo "CRASH bases rules") & node checks/duel.js 8 brawl >"$O/brawl-rules.log" 2>&1 || echo "CRASH brawl rules"; wait %5 2>/dev/null; sleep .2
 for l in "$O"/*.log; do echo "== $(basename $l .py.log)"; grep -v WebGL "$l" | grep -v '^ok ' | cut -c1-400; done; echo "pictures: $O"
