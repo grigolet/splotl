@@ -62,7 +62,7 @@ const HURDLES=[
   ['glass','Fragile',[3],()=> 'Heroes have −35% max [HP]. Hits on weak spots and [Crystal] deal +20% [DMG].'],
   ['powder','Stronger Bursts',[2],()=> 'Shots deal −25% [DMG]. Bursts deal +35% [DMG]. Double Bursts refill 15% of the magazine.']
 ].map(([id,name,steps,text,tag=id],i)=>({id,name,steps,text,tag,kinds:id==='nomark'?team=>hurdleMarks(team):undefined,icon:id,twist:+(i>=15),need:+'000001111222333'.concat('11112223333')[i]}));
-// Every beaten boss opens the next one, more signs, and room for one more pact. tier: how many are beaten, 0 to 3
+// Every beaten boss opens the next one, more penalties, and room for one more pact. tier: how many are beaten, 0 to 3
 const hurdleCap=tier=>[12,18,24,Infinity][tier], chalTier=()=>Math.min(3,CHALLENGES.filter(c=>bestOf(c.id).pts>=0).length), chalOpen=c=>{ const i=CHALLENGES.indexOf(c); return !i||bestOf(c.id).pts>=0||bestOf(CHALLENGES[i-1].id).pts>=0; };
 const hurdleTime=p=>210-20*(p.time||0);
 const hurdleCost=(h,s)=>h.id==='nomark'?PREP.includes(s)?2:0:Number.isInteger(s)&&h.steps[s-1]||0;

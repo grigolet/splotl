@@ -26,13 +26,13 @@ const HELPS={
   ['heroes','Your team','Tap the faces to change weapons and cores before the fight.']]],
  challenge:()=>['Challenge',[
   ['clock','One clock','You have 3 min 30 s for four fights. The clock stops while you run between them.'],
-  ['boss','Four bosses','Beat a boss to meet the next one. Each one you beat also opens new signs and one more pact, up to three.'],
+  ['boss','Four bosses','Beat a boss to meet the next one. Each one you beat also opens new penalties and one more pact, up to three.'],
   ['hp','No fresh start','Health, energy and cooldowns stay as they are. Before fight 3 everybody gets back to at least 60% health.'],
-  ['atk','Penalties','Round signs make the fight harder and give points.'],
+  ['atk','Penalties','They make the fight harder and give points.'],
   ['glass','Pacts','Diamonds give you something and take something. One pact needs 4 penalty points, two need 8, three need 12.'],
   ['coin','Pay',`A win pays 25 XP and ${coinsFor(0)} to ${coinsFor(30)} coins, more with more points. The first time you beat a boss with 10, 20 or 30 points you get ${SEALS.map(q=>q[1]).join(', ').replace(/, (\d+)$/,' or $1')} extra.`],
   ['lock','The limit',`You can use ${hurdleCap(0)} penalty points at first, ${hurdleCap(1)} after one boss, ${hurdleCap(2)} after two. After three there is no limit.`],
-  ['again','Team down?','Start again at fight 1. Your signs stay chosen.']]],
+  ['again','Team down?','Start again at fight 1. Your penalties stay chosen.']]],
  story:()=>['Story',[
   ['story','A stage','Beat the enemies and the way ahead opens. There is no time limit.'],
   ['flag','Team down?','Go on from the last checkpoint. Your time runs on.'],
