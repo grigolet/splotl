@@ -6,7 +6,7 @@ const CHAPTERS=(()=>{
   // Openings and reinforcements rotate separately so the same formation gets different cover.
   const fronts=['sSp','pPs','dS','sCc','vVp','fSs','cPd','vFs','pFd','mPs','hSs','dVc','mFv','hDp','sMm','vHc','fMp','mHd','cVm','pVfs','dDm','hFv','mPhs','vVdP'];
   const backs=['pSsC','dPp','sSd','pCc','fPv','vVf','dPc','sFf','pVvS','hPs','mSd','vHf','dFc','pMm','hVc','sDmP','mCv','hDpS','mFf','dVvP','hPsM','mVcF','hDsC','mVvP'];
-  const trials=['sP tS','cV aP','dS lP','pF tV','vS aD','pM lF','cH tP','mS aV','vF lC','hP tM','dV aS'];
+  const trials=['sP tS','cV tP','dS lP','pF tV','vS aD','pM lF','cH tP','mS aV','vF lC','hP tM','dV aS'];
   // The late chapters have their own newcomers: chapter, stage, waves
   const late={2:{3:'uS dUp',10:'rP uRs',16:'uFc rDu'},3:{4:'nDs uNp',11:'rVc nDr',14:'uR q'},4:{2:'rUs nDr',7:'uN qV',11:'uVr nFs',15:'nRv rUcS'},5:{3:'nDu rVp',7:'rN qU',11:'uCn rHs',14:'uRv qN',17:'nMr uVdR'}};
   const names=['Landing','Crossfire','Shields','Overhead','Wingbeats','Hot Coals','Blockade','Smoke','Guard Post','Shells','Flags','Ambush','Furnace','Iron Gate','Volley','High Ground','Sparks','Barricade','Gusts','Outriders','Heavy Guard','Ashes','Rearguard','Last Stand'];
@@ -15,7 +15,7 @@ const CHAPTERS=(()=>{
     {text:'Healing restores 50% less HP.',mod(){ change('heal',v=>v*.5); }},
     {text:'Beyond 10 m, deal −25% [DMG].',mod(g){ g.foes2.push(()=>Math.abs(g.p.x-g.b.x)>500?[['dmg',-.25]]:null); }},
     {text:'Marks last 2 s less.',mod(){ change('marktime',v=>Math.max(0,v-2)); }}];
-  const bosses=['crab','bell','gulp','monolith','gulp','monolith'], health=[30,100,106,148,174,218];
+  const bosses=['crab','bell','gulp','monolith','gulp','monolith'], health=[18,132,118,152,174,218];
   // The first prop stands on the crossing, 220 units before the second gate.
   const beyond={
     quay:[['arch',-220,1.1],['pipes',210,.8],['post',520,1],['pipes',1040,1.15],['pipes',1440,.75],['post',1650,1]],
@@ -26,14 +26,17 @@ const CHAPTERS=(()=>{
     citadel:[['candles',-220,1],['orrery',260,.9],['candles',620,1.1],['throne',1040,1],['candles',1370,.9],['orrery',1610,.8]]};
   const light={quay:'#ffb060',causeway:'#ff9a5a',foundry:'#ff5a30',ramparts:'#4a6ad0',flood:'#44bda4',citadel:'#965ac6'};
   let trial=0;
+  // How a chapter grows (council, docs/council/round30): thousands of HP in one stage = B x (a + b t + d t^3), t from 0 at the first to 1 at the last stage before the boss.
+  // The cards make a team stronger with every stage, so the last third grows fastest. H: the hard stages. X: DEF that the enemies have gained by the end
+  const CURVE=[[36,.17,.11,0,[.32],0],[86,.17,.14,.365,[.31,.61],75],[100,.21,.18,.16,[.39,.64],50],[117,.21,.18,.15,[.39,.63],65],[127,.22,.17,.12,[.38,.6],55],[132,.22,.17,.11,[.38,.59],50]];
   return ['The Harbour','Lantern Road','The Foundry','The Ramparts','Flood Tide','The Citadel'].map((name,c)=>{
-    const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10,hp=health[c]*1000;
+    const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10,hp=health[c]*1000,[B,a,b,d,H,X]=CURVE[c];
     const stages=Array.from({length:n},(_,i)=>{
-      if(i===n-1)return{name:['Harbour Crab','The Tower','Baron Gulp','Monolith','The Baron and the Cantrix','The Marshal and the Monolith'][c],place:c>3?place:boss,boss,hp:hp/TOUGH,with:c===4?['cantrix',.82]:c===5?['marshal','R']:null,waves:[[['boss']]]};
+      if(i===n-1)return{name:['Harbour Crab','The Tower','Baron Gulp','Monolith','The Baron and the Cantrix','The Marshal and the Monolith'][c],place:c>3?place:boss,boss,hp:hp/TOUGH,with:c===4?['cantrix',.82]:c===5?['marshal','R']:null,waves:[[['boss']]],grow:1,armour:X};
       const difficult=c?i===6||i===13:i===5,j=(i+c*5)%24,k=(i*5+c*3)%24;
       const own=late[c]&&late[c][i+1],usual=difficult?trials[trial++]:fronts[j]+' '+backs[k],list=waves(own||usual),base=list.flat().reduce((s,[id])=>s+BOSS[id].hp*TOUGH*(ELITES.includes(id)?ELITE:1),0);
-      const target=[36,86,100,117,127,132][c]*1000*(difficult?i<8?.42:.57:.24+.18*i/(n-2));
-      return{name:difficult?(i<8?'The Vanguard':'The Rear Guard'):names[j],hard:+difficult,place,floor:(i+c)%FLOORS.length,tough:target/base*(own?1.1:1),waves:list};
+      const t=Math.min(1,i/(n-2)), target=B*1000*(difficult?H[i<8?0:1]:a+b*t+d*t**3);
+      return{name:difficult?(i<8?'The Vanguard':'The Rear Guard'):names[j],hard:+difficult,place,floor:(i+c)%FLOORS.length,tough:target/base,grow:t,armour:Math.round(t*X),waves:list};
     });
     stages.forEach((q,i)=>{
       const id=chapterStage(c,i),B=q.boss&&BOSS[q.boss];
@@ -45,3 +48,5 @@ const CHAPTERS=(()=>{
     return{name,place,boss,hard,rule:rules[c],stages};
   });
 })();
+// The later in a chapter, the more DEF the enemies have and the harder they hit
+const growth=(c,q)=>()=>{ const t=q.grow??1, X=q.armour??0; if(X)change('foe',e=>{ e.def=Math.max(e.def,Math.min(550,e.def+X)); return e; }); change('hurt',v=>v*(c?1+.1*t:.9+.1*t)); };

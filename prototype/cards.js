@@ -1,3 +1,4 @@
+const STRIDE={run:200,wait:4}, STRIDETEXT='A stride is 4 m of running, once per 4 s.';
 // Family steps add up. The key doubles as the icon.
 const FAMILIES=(()=>{
   const family=(craft,name,a,b,c)=>({name,craft,steps:{3:a,5:b,7:c}});
@@ -11,7 +12,8 @@ const FAMILIES=(()=>{
     skill:family(0,'Skill','Skills recharge 20% faster.','After a skill, the team gains +20% [DMG] for 6 s.','Every 3rd team skill recharges instantly, at most once per 5 s.'),
     ult:family(0,'Ultimate','Start with at least 40 energy per hero.','Ultimates gain +50% [DMG].','An ultimate gives each other hero 35 energy.'),
     swap:family(0,'Swap','The incoming hero gains +15% [Fire Rate] and [DMG] for 5 s, once per 4 s.','The outgoing hero strikes the target for 120% of [ATK], once per 4 s.','Every 3rd voluntary swap triggers a full [Burst]. Count one swap per 4 s.'),
-    dash:family(0,'Dash','Dash cooldown falls to 0.8 s.','Dodge an attack for +25% [DMG] for 6 s.','Dash through an enemy for 150% of [ATK] and 1 of each mark your team can apply.')
+    // A stride: STRIDE.run of running, at most once per STRIDE.wait. The key is from the time of the dash button (round 30)
+    dash:family(0,'Footwork','Each stride gives +12% [Fire Rate] for 3 s.','Each stride gives the team +20% [DMG] for 4 s.','Every 2nd stride charges the next weapon hit: 150% of [ATK] more, and 1 of each mark your team can apply.')
   };
 })();
 const CARDS=[
@@ -21,23 +23,23 @@ const CARDS=[
   ['echo','Long Echo','A [Burst] gives each hero 3 energy, once per second.'],
   ['match','Passed Match','After a swap, the next 3 weapon hits each apply 1 [Burst] mark.'],
   ['hot','Hot Hands','After a swap, [Burst] gains +30% [DMG] for 6 s.'],
-  ['spark','Spark Trail','Dodge an attack to apply 2 [Burst] marks to the target.'],
-  ['running','Running Fire','After a dash, [Burst] gains +25% [DMG] for 4 s.'],
+  ['spark','Spark Trail','Land after a jump to apply 2 [Burst] marks to the target, once per 6 s.'],
+  ['running','Running Fire','Each stride gives [Burst] +25% [DMG] for 4 s.'],
   ['belt','Fresh Belt','Use a skill to refill your magazine and gain +15% [Fire Rate] for 6 s.'],
   ['drum','Drum Major','After a skill, team shots cost no ammo for 5 s.'],
   ['salute','Full Salute','After an ultimate, the team gains +30% [Fire Rate] for 8 s.'],
   ['counted','Counted Shots','A reload gives each hero 5 energy, once per 4 s.'],
   ['barrel','Warm Barrel','The incoming hero gains +25% [Fire Rate] for 5 s.'],
   ['empty','Empty Hands','Leave with less than 25% ammo to give the incoming hero +35% [DMG] for 6 s.'],
-  ['quick','Quick Hands','Dash to finish a reload, once per 5 s.'],
-  ['low','Low Brass','After a dash, gain +18% [Fire Rate] for 3 s.'],
+  ['quick','Quick Hands','A stride during a reload finishes it, once per 6 s.'],
+  ['low','Low Brass','Crouch for 0.4 s to gain +18% [Fire Rate] for 3 s, once per 5 s.'],
   ['brine','Brine','Skills apply 2 [Wound] marks to each enemy within 8 m.'],
   ['sea','Open Sea','Skills gain +8% [DMG] per [Wound] on the enemy.'],
   ['tide','Spring Tide','Ultimates fill the target with [Wound] marks for 10 s.'],
   ['red','Red Water','Every 5th new [Wound] gives each hero 1 energy, once per second.'],
   ['salt','Salt Hands','For 6 s, the incoming hero gains +4% [DMG] per [Wound] on the enemy.'],
   ['water','Low Water','After a swap, the next 4 weapon hits each apply 1 [Wound].'],
-  ['cut','Cutwater','Dash through an enemy for 60% of [ATK] and 2 [Wound] marks, once per 3 s.'],
+  ['cut','Cutwater','A stride hits the nearest enemy within 4 m for 60% of [ATK] and applies 2 [Wound] marks.'],
   ['slip','Slippery Deck','Take 25% less damage while your target has at least 4 [Wound] marks.'],
   ['oil','Lamp Oil','After a skill, [Haunt] burn increases by 50% for 6 s.'],
   ['dreams','Long Dreams','While any [Haunt] burns, skills recharge 20% faster.'],
@@ -45,25 +47,25 @@ const CARDS=[
   ['smoke','Smoke','Defeat an enemy with [Haunt] to give each hero 5 energy.'],
   ['lamp','Passed Lamp','Swap to apply 2 [Haunt] marks to the target.'],
   ['moth','Moth','For 6 s, the incoming hero gains +20% [DMG] against enemies with at least 3 [Haunt] marks.'],
-  ['wisp',"Will-o'-Wisp",'Dodge an attack to apply 3 [Haunt] marks to each enemy within 6 m.'],
-  ['shadow','Shadow Step','Dash to double [Haunt] burn for 2 s, once per 5 s.'],
+  ['wisp',"Will-o'-Wisp",'Land after a jump to apply 2 [Haunt] marks to each enemy within 6 m, once per 6 s.'],
+  ['shadow','Shadow Step','Each stride increases [Haunt] burn by 75% for 2 s.'],
   ['cold','Cold Cut','Skills stun the target for 1 s.'],
   ['edge','Fine Edge','After a skill, gain +10% [Crit Rate] and +20% [Crit DMG] for 6 s.'],
   ['cathedral','Cathedral','Ultimates apply 1 [Crystal] to each enemy within 8 m.'],
   ['tone','Clear Tone','A critical [Crystal] hit gives each hero 1 energy, once per second.'],
   ['mirror','Mirror Door','Swap to refresh all [Crystal] marks and gain +20% [Crit DMG] for 6 s.'],
   ['weak','Weak Moment','Swap within 3 s of stunning an enemy to gain +40% [DMG] for 6 s.'],
-  ['splinter','Splinter Step','Dodge an attack to apply 1 [Crystal] and stun the target for 1 s.'],
-  ['view','Clear View','After a dash, gain +12% [Crit Rate] for 3 s.'],
+  ['splinter','Splinter Step','Jump again in the air to apply 1 [Crystal] and stun the target for 1 s, once per 7 s.'],
+  ['view','Clear View','While you are in the air, gain +12% [Crit Rate].'],
   ['bread','Bread and Salt','Skills heal the active hero for 10 HP.'],
   ['plate','Full Plate','For 8 s after a skill, gain +1.5% [DMG] per 10 HP you have.'],
   ['harvest','Harvest Feast','Ultimates heal each hero for 30 HP.'],
   ['kept','Kept Flame','Each 25 HP healed gives each hero 3 energy, once per 2 s.'],
   ['table','Set Table','The incoming hero gains a 15 HP barrier for 6 s.'],
   ['bowl','Second Bowl','Enter at full HP for +20% [DMG] for 6 s. Waiting heroes heal 2 HP per second.'],
-  ['feet','Sure Feet','Dodge an attack to heal 8 HP.'],
-  ['open','Open Door','For 4 s after a dash, gain +14% [DMG] while above 80% HP.']
-].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Swap bonuses trigger once per 4 s.'; return{id,name,text,craft:keys[i>>3],move}; });
+  ['feet','Sure Feet','Land after a jump to heal 8 HP, once per 6 s.'],
+  ['open','Open Door','For 4 s after a stride, gain +14% [DMG] while above 80% HP.']
+].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Swap bonuses trigger once per 4 s.'; if(/stride/.test(text))text+=' '+STRIDETEXT; return{id,name,text,craft:keys[i>>3],move}; });
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }
 function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of[3,5,7])if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
@@ -88,7 +90,7 @@ function cardMods(ids){
   return g=>{
     if(!ids.length)return;
     const now=()=>g.stage?.used??g.t,marks=cardMarks(g.sel.team),p=g.p,until={},active=k=>until[k]>now(),wait=(k,t)=>until[k]=now()+t;
-    let fuse=0,casts=0,swaps=0,match=0,water=0,wounds=0,shards=0,healed=0,allHealing=0,dashes=0;
+    let fuse=0,casts=0,swaps=0,match=0,water=0,wounds=0,shards=0,healed=0,allHealing=0,strides=0,strike=0,ran=0,low=0;
     // Keep rolling windows, including two effects at exactly the same instant.
     const spend=(list,span,max,value=1)=>{
       while(list.length&&list[0][0]<=now()-span+1e-8)list.shift();
@@ -108,19 +110,18 @@ function cardMods(ids){
     if(n.salt>=3)change('max_wound',()=>8);
     if(n.wick>=7)change('max_haunt',()=>9);
     if(n.shard>=3)change('crystal',v=>v+.08);
-    if(n.dash>=3)change('dashcd',()=>.8);
     if(n.ult>=3)energy(40);
     if(has.slip)change('hurt',v=>g.mk.wound?.n>=4?v*.75:v);
     if(has.drum)change('noammo',v=>v||active('drum'));
-    if(n.wick>=3||has.oil||has.shadow)change('burn',v=>v*(1+Math.min(1.5,(n.wick>=3?.25:0)+(active('oil')?.5:0)+(active('shadow')?1:0))));
+    if(n.wick>=3||has.oil||has.shadow)change('burn',v=>v*(1+Math.min(1.5,(n.wick>=3?.25:0)+(active('oil')?.5:0)+(active('shadow')?.75:0))));
     if(n.skill>=3||has.dreams)change('cdrate',v=>{
       if(n.skill>=3)v+=.2;
       if(has.dreams)for(const e of g.mobs)if(!e.gone&&e.mk.haunt)return v+.2;
       return v;
     });
     g.kits.push(m=>{
-      const rate=(m.cardBelt>now()?.15:0)+(active('salute')?.30:0)+(m.cardSwap>now()?.15:0)+(m.cardBarrel>now()?.25:0)+(m.cardLow>now()?.18:0);
-      return[['rof',rate],['cr',(m.cardEdge>now()?.1:0)+(m.cardView>now()?.12:0)],['cd',(m.cardEdge>now()?.2:0)+(m.cardMirror>now()?.2:0)]];
+      const rate=(m.cardBelt>now()?.15:0)+(active('salute')?.30:0)+(m.cardSwap>now()?.15:0)+(m.cardBarrel>now()?.25:0)+(m.cardLow>now()?.18:0)+(active('stride3')?.12:0);
+      return[['rof',rate],['cr',(m.cardEdge>now()?.1:0)+(has.view&&m===me()&&!p.ground&&p.ko<=0?.12:0)],['cd',(m.cardEdge>now()?.2:0)+(m.cardMirror>now()?.2:0)]];
     });
     // Add all damage in one place so a Burst, skill or ultimate cannot exceed the cap.
     g.foes2.push((m,o)=>{
@@ -141,7 +142,7 @@ function cardMods(ids){
       if(m.cardPlate>now())d+=.015*Math.floor(m.hp/10);
       if(m.cardBowl>now())d+=.2;
       if(m.cardOpen>now()&&m.hp>.8*m.max)d+=.14;
-      if(active('dodge'))d+=.25;
+      if(active('stride5'))d+=.2;
       return[['dmg',Math.min(1.5,d)],['vul',n.salt>=7?.03*w:0],['cr',(n.brass>=7?.15:0)+.02*meals],['cd',(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
     });
     on('skill',m=>{
@@ -184,42 +185,42 @@ function cardMods(ids){
       if(has.table){ m.guard=Math.max(m.guard||0,15); m.guardT=Math.max(m.guardT||0,6); }
       if(has.bowl&&m.hp===m.max)m.cardBowl=now()+6;
     });
-    on('dash',()=>{
-      const m=me(); dashes++;
+    on('stride',()=>{
+      const m=me(); strides++;
+      if(n.dash>=3)wait('stride3',3);
+      if(n.dash>=5)wait('stride5',4);
+      if(n.dash>=7&&strides%2===0)strike=1;
       if(has.running)wait('running',4);
-      if(has.quick&&m.load>0&&!active('quick')){ refill(m); wait('quick',5); }
-      if(has.low)m.cardLow=now()+3;
-      if(has.shadow&&!active('shadowCD')){ wait('shadow',2); wait('shadowCD',5); }
-      if(has.view)m.cardView=now()+3;
+      if(has.quick&&m.load>0&&!active('quick')){ refill(m); wait('quick',6); }
+      if(has.shadow)wait('shadow',2);
       if(has.open)m.cardOpen=now()+4;
+      if(has.cut){
+        let e=null,d=200; for(const o of g.mobs)if(!o.gone&&!shut(o))for(const q of parts(o)){ const r=dist(q.x,q.y,p.x,p.y-40)-q.r; if(r<d){ d=r; e=o; } }
+        if(e)onto(e,()=>{ cardDamage(.6,m); mark('wound',2); });
+      }
     });
-    if(has.cut||n.dash>=7||has.bowl)when('step',dt=>{
-      if(g.cardBusy)return;
-      g.cardBusy=1;
-      try{
-        if(has.bowl)for(const m of g.team)if(m!==me()&&m.hp<m.max)heal(m,2*dt);
-        if(p.dash>0&&(has.cut||n.dash>=7))for(const e of g.mobs){
-          if(e.gone||e.cardDash===dashes||shut(e)||!parts(e).some(q=>touches(q.x,q.y,q.r+10)))continue;
-          e.cardDash=dashes;
-          onto(e,()=>{
-            if(has.cut&&!active('cut')){ wait('cut',3); cardDamage(.6,me()); mark('wound',2); }
-            if(n.dash>=7){ cardDamage(1.5,me()); for(const k of marks)mark(k); }
-          });
-        }
-      }finally{ g.cardBusy=0; }
+    on('land',()=>{
+      const once=k=>has[k]&&!active(k)&&(wait(k,6),1);
+      if(once('feet'))heal(me(),8);
+      if(someone()&&once('spark'))mark('burst',2);
+      if(once('wisp'))around(p,6,()=>mark('haunt',2));
     });
-    on('dodge',()=>{
-      if(n.dash>=5)wait('dodge',6);
-      if(has.spark)mark('burst',2);
-      if(has.wisp)around(p,6,()=>mark('haunt',3));
-      if(has.splinter&&someone()){ mark('crystal'); stunFoe(g.b,1); }
-      if(has.feet)heal(me(),8);
+    on('airjump',()=>{ if(has.splinter&&someone()&&!active('splinter')){ wait('splinter',7); mark('crystal'); stunFoe(g.b,1); } });
+    // Only what the player runs counts: not a push, not the way to the next room
+    if(n.dash>=3||has.running||has.quick||has.shadow||has.open||has.cut||has.low||has.bowl)when('step',dt=>{
+      if(g.stage&&g.stage.crossing){ ran=low=0; return; }
+      if(has.bowl&&!g.cardBusy){ g.cardBusy=1; try{ for(const m of g.team)if(m!==me()&&m.hp<m.max)heal(m,2*dt); }finally{ g.cardBusy=0; } }
+      low=p.low?low+dt:0; if(has.low&&low>=.4&&!active('low')){ wait('low',5); me().cardLow=now()+3; }
+      if(!p.ground||p.ko>0||Math.abs(input.x)<.1||input.x*p.vx<=0)return;
+      ran=Math.min(STRIDE.run,ran+Math.min(Math.abs(p.vx),332*tw('run',1))*dt);
+      if(ran>=STRIDE.run&&!active('stride')){ ran=0; wait('stride',STRIDE.wait); hook('stride',me()); }
     });
     on('reload',m=>{
       if(n.brass>=5)wait('reload',6);
       if(has.counted&&!active('counted')){ energy(5); wait('counted',4); }
     });
     on('hit',(e,s,crit)=>{
+      if(strike&&!e.gone){ strike=0; cardDamage(1.5,mate(s.own),e); for(const k of marks)mark(k,1,s.own); }
       if(s.cry&&crit&&has.tone&&!active('tone')){ energy(1); wait('tone',1); }
       if(s.cry&&n.shard>=5&&++shards%8===0)around(e,6,q=>cardDamage(.5,mate(s.own),q));
       if(match>0){ match--; mark('burst',1,s.own); }

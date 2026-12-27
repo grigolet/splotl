@@ -13,7 +13,7 @@ const lastStage=r=>r.i>=CHAPTERS[r.c].stages.length-1;
 function offerNow(){ const r=P.run,q=CHAPTERS[r.c].stages[r.i-1]; r.offer=drawCards(r.cards,planTeam(r.team),q&&q.hard?4:3,r.seed+r.i*97+r.draws*7919); }
 function takeCard(id){ const r=P.run,was=cardSteps(r.cards).map(s=>s.family+s.step), out=[0,0]; if(!r.offer||!r.offer.includes(id))return null; r.cards.push(id); r.offer=null; if(!P.cards[id]){ P.cards[id]=1; out[1]+=10; } for(const s of cardSteps(r.cards)){ const k=s.family+s.step; if(!was.includes(k)&&!P.fams[k]){ P.fams[k]=1; out[1]+=15; } } if(CHAPTERS[r.c].stages[r.i]&&(CHAPTERS[r.c].stages[r.i-1]||{}).hard)r.back[r.i]={n:r.cards.length-1}; store(); return out[1]?earn(0,out[1]):null; }
 function redraw(){ const r=P.run; if(!r||!r.offer||r.draws<1)return; r.draws--; offerNow(); store(); }
-function playStage(quick){ const r=P.run,C=CHAPTERS[r.c],mods=[cardMods(r.cards)]; if(C.rule&&C.rule.mod)mods.push(C.rule.mod); goRun(chapterStage(r.c,r.i),{team:planTeam(r.team),hard:C.hard,mods,run:'exp'},quick); }
+function playStage(quick){ const r=P.run,C=CHAPTERS[r.c],mods=[cardMods(r.cards)]; if(C.rule&&C.rule.mod)mods.push(C.rule.mod); mods.push(growth(r.c,C.stages[r.i])); goRun(chapterStage(r.c,r.i),{team:planTeam(r.team),hard:C.hard,mods,run:'exp'},quick); }
 // Back to just after a hard stage: the cards from there on are given back, the offers are the same as before
 function backTo(i){ const r=P.run,b=r.back[i]; if(!b)return; r.i=+i; r.cards=r.cards.slice(0,b.n); r.draws=0; for(const k in r.back)if(+k>+i)delete r.back[k]; offerNow(); store(); }
 

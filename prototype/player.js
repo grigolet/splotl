@@ -3,7 +3,7 @@
 function hurt(d,x,st){ d=Math.round(d*tw('hurt',1)*(1+RAGE*g.rage)*HARD[g.hard].hit*(g.haven>0?1-N.haven.cut:1)*(g.soft||1)*(1-Math.min(CAPS.def,heroDef(me())/1000))); const p=g.p,m=me(); if(p.ko>0||g.ready>0||g.over!==null)return false; if(p.dash>0||p.ghost>0){ if(!p.dodged){ p.dodged=1; g.dodges++; hook('dodge',d); } return false; } if(p.inv>0)return false;
   if(g.shield>0&&g.twice){ g.twice=0; g.saved=1; p.inv=.6; sfx('clink'); return false; } if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=.6; return false; }
   d=throughGuard(m,d); if(d<=0){ p.inv=.6; sfx('clink'); return true; } m.hp-=d; g.hits++; p.inv=1; p.vx=Math.sign(p.x-x||1)*420; p.vy=-420; p.ground=false; p.squash=.5; p.hang=0; shake(8); hitstop=.05; sfx('hurt'); burst(p.x,p.y-30,'#fff',9,300);
-  if(m.hp<=0){ m.hp=0; m.dead=true; m.fell=g.t; p.ko=1.3; sfx('fall'); if(alive().length)g.msg={t:1.4,s:HEROES[m.id].name+' is down!'}; else { g.over=2; g.msg={t:2,s:'Your team has fallen'}; } } else { say('ouch'); if(tw('stuns',st,d))stunHero(); } hook('hurt',m,d); return true; }
+  if(m.hp<=0){ m.hp=0; m.dead=true; m.fell=g.t; p.ko=1.3; p.hop=0; sfx('fall'); if(alive().length)g.msg={t:1.4,s:HEROES[m.id].name+' is down!'}; else { g.over=2; g.msg={t:2,s:'Your team has fallen'}; } } else { say('ouch'); if(tw('stuns',st,d))stunHero(); } hook('hurt',m,d); return true; }
 function updatePlayer(dt){ const p=g.p,bases=g.pvp&&g.pvp.bases,room=bases&&inSluice(p);
   for(const k of['coyote','buf','dash','ghost','dcd','inv','power','talk','stun','stunSafe'])p[k]=Math.max(0,(p[k]||0)-dt); p.squash*=1-dt*11; p.kick*=1-dt*14;
   if(p.ko>0&&g.over===null&&(p.ko-=dt)<=0){ const i=g.team.findIndex(m=>!m.dead); swapTo(i,1); p.inv=g.pvp?PVP.safe:2; p.vy=-500; say('go'); }
@@ -18,16 +18,16 @@ function updatePlayer(dt){ const p=g.p,bases=g.pvp&&g.pvp.bases,room=bases&&inSl
   if(ok&&p.buf>0){
     if(bases&&input.down&&p.ground&&p.y===FLOOR&&hatchAt(p.x)){ p.ground=false; p.buf=p.coyote=0; p.vy=160; p.y++; }
     // A landing can be supported by either foot at a platform edge.
-    else if(input.down&&p.ground&&(at1(solid,p.x,p.y+3)%2===1||bases&&p.y<FLOOR&&[-11,11].some(dx=>at1(solid,p.x+dx,p.y+3)%2===1))){ p.drop=.22; p.ground=false; p.buf=0; p.vy=120; } else if(p.coyote>0||p.air>0){ if(p.coyote<=0){p.air--;burst(p.x,p.y,accent(),6,180);} p.coyote=0; p.buf=0; p.vy=room&&p.y===BASES.depth&&hatchAt(p.x,room)?-1100:-820; p.ground=false; p.dash=0; p.squash=-.38; sfx('jump'); } }
+    else if(input.down&&p.ground&&(at1(solid,p.x,p.y+3)%2===1||bases&&p.y<FLOOR&&[-11,11].some(dx=>at1(solid,p.x+dx,p.y+3)%2===1))){ p.drop=.22; p.ground=false; p.buf=0; p.vy=120; } else if(p.coyote>0||p.air>0){ if(p.coyote<=0){p.air--;hook('airjump',me());burst(p.x,p.y,accent(),6,180);} p.coyote=0; p.buf=0; p.vy=room&&p.y===BASES.depth&&hatchAt(p.x,room)?-1100:-820; p.ground=false; p.dash=0; p.hop=1; p.squash=-.38; sfx('jump'); } }
   p.drop=Math.max(0,p.drop-dt); const below=room||bases&&inSluice(p); p.x=clamp(p.x+p.vx*dt,g.lo+22,g.hi-22);
   if(below)moveSluice(p,below,dt);
   else {
     const foot=y=>{ for(const o of[-11,0,11]){ const v=at1(solid,p.x+o,y); if(v===2||(v&&p.drop<=0))return true; } return false; };
     const was=p.ground, vy=p.vy, y0=p.y; if(p.vy>=0){ let ny=y0+p.vy*dt+(was?11:0), y=y0-(was?12:0), hit=false; if(!foot(y0-(was?13:4)))for(;y<=ny;y+=1)if(foot(y)){hit=true;break;}
-      if(hit){ p.y=Math.floor(y/CELL)*CELL; p.vy=0; p.ground=true; p.coyote=.1; p.air=1; if(!was){ p.squash=Math.min(.45,vy/1700); if(vy>300){sfx('land');burst(p.x,p.y,'#f7dc9a',5,140);} } } else { p.y=y0+p.vy*dt; p.ground=false; } }
-    else { p.y+=p.vy*dt; p.ground=false; } if(p.y>FLOOR){p.y=FLOOR;p.vy=0;p.ground=true;p.coyote=.1;p.air=1;} if(p.y<-20){p.y=-20;p.vy=Math.max(0,p.vy);}
+      if(hit){ p.y=Math.floor(y/CELL)*CELL; p.vy=0; p.ground=true; p.coyote=.1; p.air=1; if(!was){ if(p.hop){ p.hop=0; hook('land',me()); } p.squash=Math.min(.45,vy/1700); if(vy>300){sfx('land');burst(p.x,p.y,'#f7dc9a',5,140);} } } else { p.y=y0+p.vy*dt; p.ground=false; } }
+    else { p.y+=p.vy*dt; p.ground=false; } if(p.y>FLOOR){if(p.hop){p.hop=0;hook('land',me());}p.y=FLOOR;p.vy=0;p.ground=true;p.coyote=.1;p.air=1;} if(p.y<-20){p.y=-20;p.vy=Math.max(0,p.vy);}
   }
-  p.phase+=Math.abs(p.vx)*dt*.05; 
+  if(p.ground&&ix)g.ran=(g.ran||0)+Math.abs(p.vx)*dt; p.phase+=Math.abs(p.vx)*dt*.05; 
   if(!(p.stun>0))p.aim=aimAt(); if(p.stun>0); else if(input.fire||input.aim!==null)p.face=Math.cos(p.aim)<0?-1:1; else if(Math.abs(ix)>.1)p.face=Math.sign(ix);
   p.cd-=dt; if(g.ready<=0)updateAmmo(dt); if(ok&&input.fire&&p.cd<=0&&!reloading(me())){ p.cd=Math.max(0,p.cd+1/(g.w.rate*fireRate(me()))); if(p.cd<=0||p.cd>2)p.cd=1/g.w.rate; fire(); } else if(p.cd<0)p.cd=0;
   if(input.swap>=0){ const i=input.swap; input.swap=-1; swapTo(i); } if(input.combo>=0){ g.want={i:input.combo,t:ULTT+.3}; input.combo=-1; } if(g.want){ if((g.want.t-=dt)<=0)g.want=null; else if(callUlt(g.want.i))g.want=null; } if(input.buddy){input.buddy=false;if(ok)useSkill();} if(input.ult){input.ult=false;if(ok)useUlt();} }

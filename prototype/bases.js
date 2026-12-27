@@ -173,7 +173,7 @@ function thinkBases(v,q,dt){
   const goal=v.retreat?baseSpawn(v)+dir*180:b.x+clamp(v.offset||0,-94,94);
   const dx=goal-p.x,d=Math.abs(dx),sign=Math.sign(dx);
   q.x=d>18?sign:0;
-  q.fire=!rest&&range<PVP.range;
+  q.fire=!rest&&range<h.w.range;
   const room=inSluice(p);
   if(room){
     const exit=room.doors[goal>room.x?1:0];
@@ -184,7 +184,7 @@ function thinkBases(v,q,dt){
   if(!p.ground||v.retreat)return;
   if(p.y<b.y&&d<160){
     // Briefly fire from the overlook before dropping onto the ring.
-    if(v.route==='high'&&range<PVP.range){
+    if(v.route==='high'&&range<h.w.range){
       v.perch=(v.perch||0)+dt;
       if(v.perch<.7)return;
     }

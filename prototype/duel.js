@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,bases:1.35,gang:.3,gangT:1.5,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 // Steps rise 136 units at a time. The outer overlooks span the side
 // rings, and the two high approaches meet on a deck above the bridge.
@@ -34,16 +34,16 @@ const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 // me: the view that is shown; you: the view that is played here, -1 for someone who only watches
 function newMatch(sels,opt={}){ const level=opt.brawl?'ring':opt.bases?'bases':'breakwater', L=LEVELS[level], m={me:opt.me||0,you:opt.you??(opt.me||0),brawl:!!opt.brawl,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
   sels.forEach((s,i)=>{ newGame({team:s.team.map(q=>q.slice(0,2)),boss:'rival',level,hard:0}); g.pvp=m; g.i=i; g.kos=0; g.c=s.c??i; g.side=opt.brawl?i:i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=opt.brawl?brawlStart(i,sels.length):L.start[g.side]; g.p.face=g.p.x>L.w/2?-1:1; m.views.push(g); m.ins.push(freshInput()); });
-  for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.bases)startBases(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
+  for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(opt.bases?PVP.bases:1)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.bases)startBases(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
 function pvpDamage(e,d,ult,kind,own){
   if(e.v.pvp.bases&&(baseSafe(e.v)||!baseVisible(g.p,e.v.p)||!baseVisible(e.v.p,g.p)))return 0;
   d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
-    if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); d=throughGuard(q,softer(d)); q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
+    if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); if(v.pvp.bases)d*=crowded(v,by.i,PVP.gang,PVP.gangT); d=throughGuard(q,softer(d)); q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.bases){ p.ko=BASES.back; v.falls++; } else if(!alive().length)p.ko=999; } return d; }); }
-function crowded(v,by){ const L=v.hitBy||(v.hitBy={}); L[by]=v.pvp.t; let n=0; for(const k in L)if(v.pvp.t-L[k]<BRAWL.crowdT)n++; return 1/(1+BRAWL.crowd*(n-1)); }
+function crowded(v,by,k=BRAWL.crowd,T=BRAWL.crowdT){ const L=v.hitBy||(v.hitBy={}); L[by]=v.pvp.t; let n=0; for(const k in L)if(v.pvp.t-L[k]<T)n++; return 1/(1+k*(n-1)); }
 const softer=d=>d*(g.haven>0?1-PVP.haven:1); // Tali's Sanctuary, weaker between people
 
 function stepMatch(m,dt){ [W,CW,solid]=m.world; const keep=g, held={...input}; m.tick++; if(m.ready>0)m.ready-=dt; else if(!m.over)m.t+=dt;
