@@ -11,7 +11,7 @@ with P() as p:
     def back(sel,want,w): click(sel); eq(w,at(),want)
     click('#go-heroes'); click('#tab-gun'); click('#gun-prism'); eq('locked weapon is shown',g.evaluate("document.querySelector('.armname b').textContent"),'Prism Halo'); click('#toshop'); eq('to the shop',at(),'shop')
     back('#backbtn','hero','shop to weapon'); eq('still the locked weapon',g.evaluate("!!$('toshop')&&document.querySelector('.armname b').textContent"),'Prism Halo'); back('#heroback','map','hero to harbour')
-    click('#go-expedition'); click('#allcards'); eq('cards',at(),'collection'); back('#backbtn','expedition','cards to expedition'); click('#teamstrip'); eq('team',at(),'hero'); back('#heroback','expedition','team to expedition'); back('#backbtn','map','expedition to harbour')
+    click('#go-expedition'); click('#allcards'); eq('cards',at(),'collection'); back('#backbtn','expedition','cards to expedition'); click('#teamstrip'); eq('team',at(),'dedit'); click('#editinfo'); eq('skills',at(),'hero'); back('#heroback','dedit','hero to team'); back('#editdone','expedition','team to expedition'); back('#backbtn','map','expedition to harbour')
     click('#go-shop'); click('#shop-own'); eq('armory',at(),'collection'); back('#backbtn','shop','armory to shop'); back('#backbtn','map','shop to harbour')
     click('#go-expedition'); click('#expgo'); eq('choose a card',at(),'cards'); g.evaluate("()=>{P.run.offer=null;playStage()}"); g.wait_for_timeout(200); eq('fight',g.evaluate('state'),'play')
     g.go_back(); g.wait_for_timeout(200); eq('Back key pauses',g.evaluate("state+!$('paused').hidden"),'pausetrue'); g.click('#quit'); g.wait_for_timeout(150); eq('out of a fight',at(),'expedition'); g.go_back(); g.wait_for_timeout(200); eq('Back key on a page',at(),'map')

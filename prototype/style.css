@@ -328,3 +328,21 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 .guns.eight{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}@media(max-width:560px){.guns.eight{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.growhint{flex-wrap:wrap}.growhint span:not(.ico){flex:1 1 230px}.growhint button{flex:1 0 auto}.growhint button span{flex:none!important}.startrow.dock{flex-wrap:wrap;justify-content:space-between}.dock .teamstrip{flex-direction:row}.dock .teamstrip .armpic{display:none}.dock>.big{flex:1 0 100%}.crest b{font-size:16px}.crest .ico:last-child{width:22px;height:22px}}
 @media(max-width:560px){#challenge .dock{flex-wrap:wrap}#challenge .dock>*{flex:none}#challenge .dock .teamstrip{flex-wrap:nowrap}#challenge .dock>.big{flex:1 0 100%}}
+.cardline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}.cardline .cardask{margin:0!important}.cardline .won .plus{display:inline-flex}.won,.won .chip{white-space:nowrap;flex:none}
+#expedition .dock{flex-wrap:nowrap}#expedition .dock button{white-space:nowrap}
+@media(max-width:1000px){#expedition .tm :is(.armpic,.ic){display:none!important}}
+@media(max-width:760px) and (orientation:portrait){#expedition .dock{flex-wrap:wrap}}
+.thero{position:relative}.thero .seatno{position:absolute;right:7px;top:3px;color:#ffe08a}
+@media(max-width:800px) and (orientation:landscape){.page header .tab .ic{display:none!important}}
+.dock .stageinfo{flex:1 1 0;min-width:0;max-width:none!important;align-self:stretch;align-content:center;margin:0!important;overflow:hidden}.exptop .expname{margin-left:auto}
+#expedition .dock .stageinfo>*{white-space:nowrap}
+@media(max-width:1000px) and (orientation:landscape){.dock .stageinfo{padding:3px 9px;gap:1px 9px;font-size:16px;max-height:52px}.dock .stageinfo b{flex:0 1 auto;font-size:17px}.dock .stageinfo>span:not(.chip){order:9;flex:1 0 100%;overflow:hidden;text-overflow:ellipsis;width:0}.dock .stageinfo .chip{font-size:16px;gap:2px}.dock .stageinfo .chip .ic{width:18px;height:18px}.dock .stageinfo .chip{padding:0;background:none}#expedition .dock{gap:8px}#expedition .dock button{padding-left:9px;padding-right:9px;font-size:18px}#expedition .dock .big{font-size:22px}#expedition .pennant{width:30px;height:32px;font-size:17px}.exptop{flex-wrap:nowrap}.expname{padding:2px 9px 3px}.expname .rule{margin:0}}
+@media(max-height:350px) and (orientation:landscape){#expedition .node{width:35px;height:35px;font-size:18px}#expedition .node.last{width:46px;height:46px}#expedition .node.now{width:41px;height:41px}}
+@media(max-width:760px) and (orientation:portrait){.dock .stageinfo{flex:1 0 100%;order:-1}#expedition .mapview{bottom:165px}}
+.cardline>button{min-height:0;padding:3px 9px}
+@media(max-height:480px){.cardline{flex-wrap:nowrap;overflow:hidden}}
+@media(max-height:350px) and (orientation:landscape){#expedition .pennant{width:27px;height:25px;font-size:14px;padding-bottom:7px}}
+@media(max-height:480px){.cardline .newtitle>span{display:none}.cardline .cardask{white-space:nowrap}}
+.cardline{flex:none}
+@media(max-height:350px) and (orientation:landscape){.dock .stageinfo>span:not(.chip){display:none}}
+@media(max-width:560px) and (orientation:portrait){.thero i{display:none}}

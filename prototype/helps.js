@@ -14,8 +14,8 @@ const HELPS={
   ['clock','A stage','Beat everybody in 60 seconds. The clock stops while you run to the second fight.'],
   ['cards','Cards','Pick 1 of 3 cards before each stage, 1 of 4 after a hard one. They all work together until the chapter ends.'],
   ['again','Redraw','The round arrow deals new cards, 3 times per chapter.'],
-  ['heal','Team down?','Try again with full health and the same deck, as often as you like.'],
-  ['check','Saving','Every win is saved. Your team stays for the chapter, weapons and cores can change.'],
+  ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone.'],
+  ['heroes','Team','You can change heroes, weapons and cores between two stages. Every win is saved.'],
   ['gift','Pay',`A stage pays 16 XP and ${PART[0]} to ${PART[5]} coins. Hard stages pay 3 times as much, bosses 6 times.`]]],
  cards:()=>['Cards',[
   ['cards','Pick one','It works at once and stays until the chapter ends.'],

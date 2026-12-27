@@ -463,6 +463,7 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Footwork instead of Dash**: there has been no dash button for many rounds, so 11 cards and one family did nothing. They now react to running (a stride: 4 m, once per 4 s), jumping, landing and crouching. The internal key is still `dash`.
 - **Bases**: 40% wider, overlooks above every base, longer tunnels, a grey field while fallen, 20% HP per second at the start, 5% after 3 s of calm. Heroes have 20% more HP, and several attackers at once count a little less each (`PVP.bases`, `PVP.gang`).
 - **Sir Pinchalot lands where the mark is.** 3, 2, 1 is counted in full. The buttons can be moved from the pause. The Challenge page no longer blinks and says where a team grows until the boss is beaten. An iron gargoyle guards the tower.
+- **After the first play test**: one team for everything (`save.team`), a chapter no longer keeps its own copy, so a change on any page reaches the next fight. The team page of Versus (`openTeam` in room.js) is used in all modes: tap a place, then a hero. After a loss the button says which stage is retried; any stage that was won can be tapped to go back to it (`backTo`). `checks/team.py`.
 
 ## Next, depending on your feedback
 
