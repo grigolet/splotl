@@ -18,9 +18,7 @@ function rankBar(from){ const n=rankNow(),q=RANKS[n]; if(!q)return el('span'); c
 let boatOut=0;
 function home(){ state='menu'; RUN=null; if(P.step<OPENING.length)return road(); const r=P.run,H=MAPS.harbour, pts=CHALLENGES.map(c=>bestOf(c.id).pts).filter(p=>p>=0), shopnew=['gun','core','enh'].some(k=>shopList(k).some(i=>!mayBuy(i)));
   const spot=(id,name,sub,fn,cls='')=>{ const[x,y,R=.07]=H[id],b=el('button','spot '+cls,el('i','halo'),el('span','plate',ico(id,34),el('span','',el('b','',name),sub?el('em','',sub):''))); b.id='go-'+id; b.spot=[x,y,R]; b.keep=[50,4,12,4]; b.onclick=()=>{ const q=b.getBoundingClientRect(); zoomTo=[q.x+q.width/2,q.y+q.height/2]; fn(); zoomTo=null; }; return b; };
-  const T=save.team,W=CREW.filter(h=>mayHero(h)), F=(k,dx,dy,z,fn,free)=>[H[k][0]+dx,H[k][1]+dy,z,fn,free];
-  const figs=[F('expedition',.088,.125,56,figHero(T[0]||'rhea',{face:-1})),F('challenge',0,-.09,25,figFoe('crab')),F('heroes',-.03,.05,58,figHero(W[W.length-1],{face:1})),F('heroes',.02,.055,58,figHero(W[W.length-2]||'rhea',{face:-1})),F('versus',-.03,.02,54,figHero('ilvara')),F('versus',.035,.02,54,figHero('nyra',{face:-1})),F('training',-.035,.05,56,figHero(T[1]||'oren')),
-    [t=>((t*.021)%1.3)-.15,t=>.13+.02*Math.sin(t*.7),34,figGull(0),1],[t=>((t*.017+.5)%1.3)-.15,t=>.2+.015*Math.sin(t*.9+2),24,figGull(1.3),1],[t=>1.15-((t*.013+.2)%1.3),t=>.09+.015*Math.sin(t*.6+1),28,figGull(2.1),1],...(H.water||[]).map(([x,y],i)=>[x,y,30,figGlint(i),1])];
+  const figs=harbourFigs();
   fill('map',mapView('harbour',figs,
       spot('expedition','Expedition',r?`Chapter ${r.c+1}, stage ${r.i+1}`:P.done[CHAPTERS.length-1]?'All chapters done':`Chapter ${P.chapter+1}`,()=>expeditionPage(),'main'),
       spot('challenge','Challenge',pts.length?`Best: ${Math.max(...pts)} points`:'Four fights, one clock',()=>challengePage(),'main'),
