@@ -63,7 +63,7 @@ const bossName=e=>(BOSSES.find(o=>o.id===e.id)||BOSS[e.id]).name, mmss=t=>Math.f
 
 /* ---------- starting, and starting again from a gate ---------- */
 function newStage(id,from,sel){ const L=LEVELS[id]; if(L.exp)from=stageCheck=null; newGame({...loadout(),...sel,boss:'none',level:id}); const none=g.b, i=from?from.i:0, x=i?L.scenes[i-1].hi-240:200; none.gone=1; g.mobs=[]; g.p.x=x; g.timed=false; g.falls=0; g.taken=0;
-  g.stage={L,i,phase:'walk',t:0,none,queue:[],wait:0,way:0,wave:-1,gate:0,opened:-9,healed:0,look:1,cam:{x:0,v:0,soft:.5},seen:g.team.map(m=>[m.hp,m.dead])}; const S=g.stage;
+  g.stage={L,i,phase:'walk',t:0,none,queue:[],wait:0,way:0,wave:-1,healed:0,cam:{x:0,v:0,soft:.5},seen:g.team.map(m=>[m.hp,m.dead])}; const S=g.stage;
   if(from){ for(const k of['t','falls','taken','hits','bursts','doubles','ults','dodges','score'])g[k]=from[k]; g.src={...from.src}; g.team.forEach((m,j)=>{ const q=from.team[j]; if(q&&q.id===m.id){ m.hp=Math.max(q.hp,m.max*.6); m.en=q.en; } }); S.healed=from.healed; } // everyone stands again, with at least 60% health; time and falls stay
   g.lo=i?L.scenes[i-1].lo:0; g.hi=L.scenes[i].hi; seat(); S.cam.x=clamp(x-vw/2,...camBox(0,W)); if(L.rush)rushReady(); g.ready=from?.7:COUNT*3; g.b0={}; lookX=S.cam.x+vw/2; g.msg=null; S.seen=g.team.map(m=>[m.hp,m.dead]); return g; }
 function startStage(from){ if(levelNow()==='prologue')return startSchool(from); initAudio(); stageCheck=from||null; newStage(from&&from.level||levelNow(),from); release(); beat=0; state='play'; camF=g.stage.cam.x; CREW.forEach(bannerOf); show(null); document.activeElement&&document.activeElement.blur(); }
@@ -82,11 +82,12 @@ function callBoss(){ const S=g.stage,L=S.L,id=L.boss,A=S.L.scenes[S.i],e=enemy(i
 function walkIn(b,dt){ const k0=1-b.walkin/WALKIN; b.walkin=Math.max(0,b.walkin-dt); const k=1-b.walkin/WALKIN,B=BOSS[b.id],A=g.stage.L.scenes[g.stage.i]; if(B.enter)B.enter(b,k,dt); else { const at=q=>A.hi+260+(b.home-A.hi-260)*(1-(1-q)**1.6); b.x=at(k); b.walk+=dt*11; b.f=-1; if((k*6|0)!==(k0*6|0)){ shake(5); dust(b.x,6,240); } } if(b.walkin<=0){ b.walkin=0; b.state='idle'; b.t=.9; } }
 // Everyone who still stands gets back to 60% health, and the fallen come back
 function mendAll(k=.6){ for(const m of g.team){ if(m.dead){ m.dead=false; m.hp=0; } m.hp=Math.max(m.hp,Math.round(m.max*k)); } g.msg={t:1.6,s:'The light mends your team'}; cue('gate'); if(!sim){ burst(g.p.x,g.p.y-40,'#ffe08a',20,420); nova&&ring(g.p.x,g.p.y-40,150,'#fff0b8',.5); } }
-function lockArena(){ const S=g.stage,A=S.L.scenes[S.i],c=S.cam; if(S.crossing){ S.walked=g.t-S.used; S.crossing=false; } S.phase='glide'; S.t=0; S.wave=-1; S.locked=1; S.shut=g.t; g.lo=A.lo; g.hi=A.hi; c.x0=c.x; c.v0=c.v; c.k=0; cue('gate'); S.way=99;
+function lockArena(){ const S=g.stage,A=S.L.scenes[S.i]; if(S.crossing){ S.walked=g.t-S.used; S.crossing=false; } S.phase='glide'; S.t=0; S.wave=-1; S.locked=1; g.lo=A.lo; g.hi=A.hi; cue('gate'); S.way=99;
   for(const e of g.mobs)if(!e.gone&&e.state!=='enter'&&(e.x<g.lo+30||e.x>g.hi-30)){ e.state='enter'; e.drop=0; e.tx=clamp(e.x,g.lo+90,g.hi-90); } else if(e.state==='enter')e.tx=clamp(e.tx,g.lo+90,g.hi-90); }
-function openGate(){ const S=g.stage,L=S.L,p=g.p; cue('bell'+Math.min(4,S.i)); cue('gate'); S.locked=0; S.opened=g.t; S.openX=L.exp?[g.hi]:[g.lo,g.hi]; S.cam.soft=1.25; S.look=0; shake(5); S.phase='walk'; S.t=0; S.i++; S.way=0; S.from=p.x; g.hi=L.scenes[S.i].hi; if(!sim)for(let i=0;i<16;i++)bit(S.openX[S.openX.length-1],FLOOR-rnd(420),rnd(200,-200),-rnd(120),i%2?'#ffe08a':'#ffffff',rnd(10,5),.7);
-  if(L.exp){ S.wave=-1; S.crossing=true; S.cam.soft=.45; return; }
-  stageCheck={level:L.id,i:S.i,healed:S.healed,src:{...g.src},team:g.team.map(m=>({id:m.id,hp:m.hp,en:m.en}))}; for(const k of['t','falls','taken','hits','bursts','doubles','ults','dodges','score'])stageCheck[k]=g[k]; }
+function freeCamera(){ const S=g.stage; cue('gate'); S.locked=0; S.cam.soft=.45; S.phase='walk'; S.t=0; S.way=0; }
+function openGate(){ const S=g.stage,L=S.L; freeCamera(); S.i++; g.hi=L.scenes[S.i].hi;
+  if(L.exp){ S.wave=-1; S.crossing=true; return; }
+  S.cam.soft=1.25; stageCheck={level:L.id,i:S.i,healed:S.healed,src:{...g.src},team:g.team.map(m=>({id:m.id,hp:m.hp,en:m.en}))}; for(const k of['t','falls','taken','hits','bursts','doubles','ults','dodges','score'])stageCheck[k]=g[k]; }
 function stageHealth(){ const S=g.stage; g.team.forEach((m,i)=>{ const q=S.seen[i]; if(m.hp<q[0]-.01)g.taken+=q[0]-m.hp; if(m.dead&&!q[1])g.falls++; q[0]=m.hp; q[1]=m.dead; }); }
 function updateStage(dt){ if(g.stage.L.school)return updateSchool(dt); const S=g.stage,L=S.L,p=g.p,A=L.scenes[S.i]; glideCam(dt);
   stageHealth();
@@ -98,14 +99,16 @@ function updateStage(dt){ if(g.stage.L.school)return updateSchool(dt); const S=g
   else if(S.phase==='glide'){ if(S.t>(L.exp?.35:GLIDE*.85)){ S.phase='fight'; S.t=0; S.wait=0; } }
   else if(S.phase==='fight'){ if(!S.queue.length&&S.wait<=0&&nobody()){ if(++S.wave<A.waves.length){ const w=A.waves[S.wave],boss=w[0][0]==='boss'; S.queue=w.slice(); S.wait=L.rush?.3:S.wave?.7:.1; if(boss){ S.wait=2.6; S.toll=0; } S.t=0; } else { S.phase='calm'; S.t=0; } }
     if(S.toll!==undefined&&S.toll<3&&S.t>.35+S.toll*.75){ cue('bell'+S.toll++); shake(4+S.toll*2); for(const r of[180,330])ring((A.lo+A.hi)/2,200,r,'#ecc8ff',.8); } }
-  else if(S.phase==='calm'){ for(const f of g.foes)burst(f.x,f.y,'#ecc8ff',4,150); g.foes=[]; const last=S.i===L.scenes.length-1; if(!last&&S.t>.6)openGate(); else if(last){ if(S.t>.5&&!S.won){ S.won=1; cue('bell4'); } if(S.t>(L.rush?1.5:2.4))g.done=1; } }
+  else if(S.phase==='calm'){ for(const f of g.foes)burst(f.x,f.y,'#ecc8ff',4,150); g.foes=[]; const last=S.i===L.scenes.length-1; if(!last)openGate(); else if(last){ if(S.t>.5&&!S.won){ S.won=1; cue('bell4'); } if(S.t>(L.rush?1.5:2.4))g.done=1; } }
   if(unseen())seat(); }
 
 /* ---------- the camera ---------- */
-// It follows the hero with weight, as in every fight (camGo in view.js). In an arena it may look only a little past the gates.
+// Keep a little room for the hero's weapon at each edge. Wide views frame the same playing field.
+const ARENA_PAD=32, arenaBox=(lo,hi)=>{ const a=lo-ARENA_PAD,b=hi+ARENA_PAD-vw; return a<b?[a,b]:[(a+b)/2,(a+b)/2]; };
 const damp=(c,to,T,dt,cap)=>{ const o=2/T,x=o*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=clamp(c.x-to,-cap*T,cap*T),q=(c.v+o*d)*dt,goal=c.x-d; c.v=(c.v-o*q)*e; c.x=goal+(d+q)*e; };
 function glideCam(dt){ const S=g.stage,c=S.cam,p=g.p,A=S.L.scenes[S.i];
-  c.soft+=(CAMT-c.soft)*Math.min(1,dt*1.1); const[a,b]=S.locked?camBox(A.lo,A.hi):camBox(0,W); const glide=S.phase==='glide'; damp(c,clamp(p.x-vw/2,a,b),glide?S.L.exp?.32:.9:c.soft,dt,glide&&S.L.exp?2200:900); }
+  c.soft+=(CAMT-c.soft)*Math.min(1,dt*1.1); const[a,b]=S.locked?arenaBox(A.lo,A.hi):camBox(0,W);
+  c.frame=clamp((c.frame||0)+(S.locked?1:-1)*dt*(S.locked?1.6:3),0,1); const glide=S.phase==='glide'; damp(c,clamp(p.x-vw/2,a,b),glide?S.L.exp?.32:.9:c.soft,dt,glide&&S.L.exp?2200:680); }
 const stageCam=()=>g.stage.cam.x;
 
 /* ---------- drawing ---------- */
@@ -120,16 +123,13 @@ const PROP={ post(){ hz(HAZE[1],box(-5,-190,10,190)); hz(HAZE[0],box(-14,-14,28,
   pipes(){ for(const[x,h,w]of[[-78,230,30],[-40,310,34],[0,380,38],[42,290,34],[80,210,30]]){ hz(HAZE[0],box(x-w/2,-h,w,h)); paint1(HAZE[3],box(x-w/2+4,-h+4,6,h-8)); paint1(HAZE[1],box(x+w/2-9,-h+3,7,h-6)); paint1('#c4b69b',box(x-w/2+1,-h+26,w-2,8)); paint1(HAZE[2],()=>{G.moveTo(x-w*.26,-70);G.lineTo(x,-100);G.lineTo(x+w*.26,-70);G.closePath();}); } hz(HAZE[1],box(-108,-34,216,34)); },
   arch(){ for(const d of[-1,1]){ hz(HAZE[0],box(d*96-13,-250,26,250)); paint1(HAZE[3],box(d*96-9,-246,6,240)); hz(HAZE[1],box(d*96-20,-18,40,18)); } hz(HAZE[0],()=>{G.moveTo(-128,-250);G.lineTo(-104,-282);G.lineTo(104,-282);G.lineTo(128,-250);G.closePath();}); line1(()=>{G.moveTo(0,-250);G.lineTo(0,-226);},4,HAZE[2]); hz('#c4b69b',()=>{G.moveTo(-18,-226);G.lineTo(18,-226);G.quadraticCurveTo(24,-180,40,-166);G.lineTo(-40,-166);G.quadraticCurveTo(-24,-180,-18,-226);G.closePath();}); paint1('#ddcdb0',box(-38,-173,76,4)); } };
 function drawProps(L,x0,x1){ if(!L.scenes||!ART.ready)return; for(const s of L.scenes)for(const[k,x,z]of s.props||[]){ const X=s.lo+x; if(X>x0-300&&X<x1+300)at(X,FLOOR,()=>PROP[k](),0,z); } }
-// Gate of light: bars that rise out of the ground, with diamonds that travel up. Violet while shut, golden while it dissolves
-function drawGate(x,k,gold,t){ if(k<=0)return; const h=FLOOR+SKY+40,c=gold?'#ffe08a':'#c25ee2',l=gold?'#ffffff':'#ecc8ff',H1=h*eo(k); alpha(.26,()=>paint1(c,()=>G.rect(x-15,FLOOR-H1,30,H1))); for(const d of[-15,15])for(const[w,q]of[[7,INK],[3.4,c]])line1(()=>{G.moveTo(x+d,FLOOR);G.lineTo(x+d,FLOOR-H1);},w,q); line1(()=>{G.moveTo(x,FLOOR);G.lineTo(x,FLOOR-H1);},3,l);
-  for(let i=0;i<8;i++){ const y=FLOOR-((i*92+turn(t*46))%736); if(FLOOR-y<H1)at(x,y,()=>{ shape(c,gem(0,0,13,Math.PI/2),3); paint1(l,gem(0,0,5,Math.PI/2)); }); } shape('#c48222',()=>{G.moveTo(x-30,FLOOR);G.lineTo(x-21,FLOOR-17);G.lineTo(x+21,FLOOR-17);G.lineTo(x+30,FLOOR);G.closePath();},3.4); }
-function drawStage(t){ const S=g.stage,L=S.L; if(S.locked){ const k=clamp((g.t-S.shut)/(L.exp?.35:.55),0,1); drawGate(g.lo,k,0,t); drawGate(g.hi,k,0,t); } else if(S.openX){ const k=1-(g.t-S.opened)/(L.exp?.45:.7); if(k>0)for(const x of S.openX)drawGate(x,Math.min(1,k),1,t); }
+function drawStage(t){ const S=g.stage,L=S.L;
   if(L.school)drawSchool(t); for(const[i,x]of heals(L).entries())if(Math.abs(x-cam-vw/2)<vw){ const on=S.healed<=i; if(on)for(const[w,a]of[[74,.16],[44,.22],[16,.4]])alpha(a+.03*Math.sin(t*3),()=>beam(x,-SKY-40,FLOOR,w,'#fff0b8')); alpha(on?1:.45,()=>{ line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),7,INK); line1(()=>G.ellipse(x,FLOOR+2,70,12,0,0,TAU),3.6,'#ffe08a'); }); if(on)for(let i=0;i<5;i++){ const q=(turn(t)*.35+i/5)%1; alpha(Math.min(1,(1-q)*2),()=>{ const X=x+Math.sin(i*2.4+t)*42,Y=FLOOR-20-q*250; paint1('#c48222',star4(X,Y,19,0,.38)); paint1(i%2?'#ffe08a':'#ffffff',star4(X,Y,14,0,.36)); }); } } }
 // Clock, one diamond per arena, the way on, and the health of the boss
 function stageHud(t){ if(g.stage.L.school)return schoolHud(t); if(g.stage.L.rush)return rushHud(t); plate(hw/2-60,10,120,58); text(mmss(g.t),hw/2,38,26,'#fff'); stageDiamonds(hw/2,54); bossBar(t); wayOn(t); }
 function stageDiamonds(mid,y){ const S=g.stage,n=S.L.scenes.length; for(let i=0;i<n;i++){ const x=mid+(i-(n-1)/2)*24,on=i<S.i||S.won; paint1(INK,gem(x,y,7.5)); paint1(on?'#ffd23f':i===S.i&&S.locked?'#c25ee2':'#6d6878',gem(x,y,5)); } }
 function wayOn(t){ const S=g.stage;
-  if(S.phase==='walk'&&S.i&&nobody()&&!S.queue.length&&g.over===null&&g.p.x<S.L.scenes[S.i].lo+(S.L.exp?150:100)){ const x=hw*.7+(still?0:Math.sin(t*6)*9),y=250; at(x,y,()=>{ shape('#ffc12e',poly(-46,-15,4,-15,4,-36,48,0,4,36,4,15,-46,15),6); }); text('Go',x-8,y-44,40,'#fff'); } }
+  if(g.over===null&&(S.crossing||S.phase==='walk'&&S.i&&nobody()&&!S.queue.length&&g.p.x<S.L.scenes[S.i].lo+100)){ const x=hw*.7+(still?0:Math.sin(t*6)*9),y=250; at(x,y,()=>{ shape('#ffc12e',poly(-46,-15,4,-15,4,-36,48,0,4,36,4,15,-46,15),6); }); text('Go',x-8,y-44,40,'#fff'); } }
 
 /* ---------- result ---------- */
 const starsOf=(L,t,falls)=>[true,falls===0,t<=L.target], starRow=(q,z=30)=>pic(q.length*36,34,()=>q.forEach((on,i)=>shape(on?'#ffd23f':'#4a4666',star4((i-(q.length-1)/2)*36,0,16,0,.42),3)),'stars');

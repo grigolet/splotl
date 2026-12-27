@@ -215,9 +215,10 @@ Image cost in total after round 9: $4.29 of $10.
 - **Feedback:** sound like an old arcade machine; cast animations longer and more visible, effects geometric; no crouching; rocks of the Monolith hard to see; bullets must not bounce; full screen on the phone; beginner heroes, stages, an easier boss that stands on the ground; 1v1 and 3v3.
 - **Council:** two other models (GPT Astra and Gemini Neon) and Claude agreed on 29 points: `docs/council/decision.md`.
 - **Crouch** (stick down or S): the body is half as high, she walks at 150 instead of 332. **Plasma** explodes at the end of its range. **Casts** take .62 s (skill) and 1.15 s (ultimate) with wind-up and strike.
-- **Versus** (`duel.js` rules, `relay.js` rules, `duelview.js` screens, `server/rooms.js` rooms). Every player has a complete fight of their own, in which the others are the enemies. So all marks, skills and weapons work without special cases, only the damage is scaled.
+- **Versus** (`duel.js` rules, `bases.js` rules, `duelview.js` screens, `server/rooms.js` rooms). Every player has a complete fight of their own, in which the others are the enemies. So all marks, skills and weapons work without special cases, only the damage is scaled.
   - *Duel 1v1:* map Breakwater, 3,000 wide, 120 s, walls of light from second 80. Weapon damage x.17 (the council said x.35; two computers then finished in 30 s, now about 48), at most 28 per hit and 45 from an ultimate, healing half.
-  - *Bell Relay 3v3:* carry or throw the clapper into the rival bell. 1, 2 or 3 points for 1, 2 or 3 different carriers. First to 7 or most after 3 minutes. Back after 6 s. Friends share the marks they leave.
+  - *Bases 3v3* (`bases.js`, drawn in `duelview.js`). One hero each. Breakwater has three flat, 260-wide bases at 520, 1,500 and 2,480. Stand on a neutral base for 3 seconds to take it, 2 with a friend or 1.5 with both. The ring stops when both teams are present. On an empty base it drains at 35% of solo speed. A rival base takes one ring to turn neutral and a second to take. Ownership persists when empty or contested. Every held base adds 0.51 points per second. First to 100 wins, or the higher score after 180 seconds. Equal scores draw.
+    - Friends share marks. A fallen hero returns on their own side after 5 seconds at full health with 1.2 seconds of protection. The server counts rivals beaten, falls, captures and seconds standing on any base. Bots split up and reinforce contested bases. Future gadgets can use the input and state hook in `stepBases`.
   - *Online:* four letter codes. The server plays the fight and sends 30 states per second (about 40 KB/s in 3v3), the phone moves its own hero at once and is corrected softly. Who loses the line is replaced by the computer and can come back.
 ## Stage 1: The Silent Quay
 Run, get locked into an arena by gates of light, beat the waves, run on. Four arenas, then the boss. Decided by the council (`docs/council/decision.md`, points 5 to 17). Pictures: `docs/stage-1.png`, `docs/servants.png`, `docs/precentor.png`, `docs/stage-1-moments.png`.
@@ -426,6 +427,20 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Movement** (`motion.js`): pages rise in and fade out, cards are dealt and fly to the pile, numbers count up, stars pop, a curtain with the name opens a fight. Off with "reduced motion".
 - **Help** (`helps.js`): a round ? on every page of a mode, full sentences in simple English with the numbers of the game, never advice. New things say what they are and where they are.
 - **Stars** are explained on the story page and ticked after a stage (`P.story[id].won`). **The introduction** opens with a view of the quay and the name of Rhea.
+
+## Round 28: bases, a collection, versus in steps
+
+- **How one hit is counted** (`HITSTEPS` in menu.js): five steps with one worked example. The rule itself is unchanged: same kind adds, different kinds multiply. Both council members advised against a real subtraction (docs/council/round28).
+- **Focus** (`focusBox`): a way with six stones, third and sixth large, and where the points come from: weapon, cores, enhancements.
+- **Pause**: the settings fill the window, Leave and Resume stand below in the middle. Online it says that the fight goes on.
+- **Versus in steps** (`VS`, `versusSteps` in room.js): name (once), game, team and start. A code or a link has its own way. The room shows its three steps too.
+- **Bases** (`bases.js`) replaces the relay: three bases, 3 s to take one, the bar fills up to 100.
+- **After a fight** (`versus.js`): both teams face each other, winners in their pose, with rivals beaten, falls, bases taken and time on a base. The brawl has a row by rank.
+- **What XP opens** (`wayPage` in collection.js): pictures on a line, swiped sideways. A hero stands there with the weapon that comes along.
+- **Shop** in three groups: can be bought now, not enough coins, not open yet. What is owned stands in the **armory**.
+- **Collection** (`collectionPage`): armory, all 48 cards by family with the effects at 3, 5 and 7 cards, and the enemies one has met (`P.met`), with a story and strong and weak sides in words.
+- **Challenge**: only penalties use up the limit of points, pacts need 4, 8 and 12 points; a run never scores above the limit (`hurdleScore`).
+- **Enemies in the collection** are met by fighting them; before that only the outline shows.
 
 ## Next, depending on your feedback
 

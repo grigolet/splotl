@@ -82,13 +82,13 @@ function bellOver(b,t){ if(b.gone)return; const C=bellC(b),[x0,x1]=bellEnds(b),w
     else if(w==='high'){ for(const e of[x0,x1])fxDraught(b.x,e,y,BELL_HALF,C,u,t); fxGather(b.x,y,90+90*u,C,u,t,18,.62); const r=16+34*u*u; paint1(C.m,star4(b.x,y,r*1.5,T*4,.3)); paint1('#ffffff',star4(b.x,y,r,-T*5,.34)); fxGlint(b.x,y,130,b,C); }
     else fxTarget(b.lock,BELL_COL,C,u,t,-SKY,0); }
   if(b.state==='high'){ const age=(sec(.6)-b.t)/MOBT,ign=clamp(1-age/.13,0,1),k=Math.min(1,b.t*14); for(const[e,d]of[[x1,1],[x0,-1]])at(b.x,y,()=>fxBeam(Math.abs(e-b.x),BELL_HALF,C,t+d,{ign,k}),0,d,1);
-    fxGlow(C.m,b.x,y,150,90,.8*k); fxFlare(b.x,y,(58+60*ign)*k,C,t); if(ign>0){ const z=1-ign; for(const[q,c]of[[13,INK],[8,C.m],[3.5,'#ffffff']])line1(oval(b.x,y,40+150*eo(z)),q*ign+.4,c); }
+    fxGlow(C.m,b.x,y,150,90,.8*k); fxFlare(b.x,y,(58+60*ign)*k,C,t); if(ign>0){ const z=1-ign; const r=40+150*eo(z); fxWave(b.x,y,r,r,C.m,z,10*ign); }
     // the ground below the beam catches its light, and dust is torn along
     fxGlow(C.m,(x0+x1)/2,FLOOR,(x1-x0)/2,13,.5*k); for(let i=0;i<16;i++){ const q=(T*1.4+fxr(i))%1,d=i%2?1:-1,X=b.x+d*(60+q*(d>0?x1-b.x:b.x-x0)),h=4+9*fxr(i*3); line1(()=>{G.moveTo(X,FLOOR-h);G.lineTo(X+d*(26+20*fxr(i*7)),FLOOR-h);},2.6*(1-q)+.6,i%3?'#dcc79a':C.l); } }
   if(b.state==='dizzy'){ const gx=b.x,gy=b.y-BELL_GEM,a=BELL_OPEN-b.t/MOBT,z=Math.min(1,a*5,b.t*3); // the shell stands open: light falls out in blades, the heart beats
     alpha(.5*z,()=>{ for(let i=0;i<5;i++){ const an=Math.PI/2+(i-2)*.42+Math.sin(T*1.7+i)*.09; paint1(i%2?C.m:C.l,poly(gx+(i-2)*12,gy-64,gx+Math.cos(an-.09)*190,Math.min(FLOOR+4,gy-20+Math.sin(an-.09)*190),gx+Math.cos(an+.09)*190,Math.min(FLOOR+4,gy-20+Math.sin(an+.09)*190))); } });
-    fxGlow(C.m,gx,gy,(120+14*Math.sin(T*9))*z,(120+14*Math.sin(T*9))*z,.34); for(const o of[0,.5]){ const q=(T*1.3+o)%1; line1(oval(gx,gy,34+60*q),(5*(1-q)+.5)*z,q<.3?'#ffffff':C.l); }
-    for(let i=0;i<4;i++){ const an=T*1.5+i*TAU/4,l=()=>G.arc(gx,gy,62+3*Math.sin(T*9),an,an+.7); line1(l,8.4*z,INK); line1(l,4.6*z,i%2?'#ffffff':C.l); } fxSparks(gx,gy-30,-Math.PI/2,2.4,130,9,C,t,1.6); if(a<.2)fxFlare(gx,gy,125*(1-a*5),C,t); } }
+    fxGlow(C.m,gx,gy,(120+14*Math.sin(T*9))*z,(120+14*Math.sin(T*9))*z,.34); for(const o of[0,.5]){ const q=(T*1.3+o)%1; fxWave(gx,gy,34+60*q,34+60*q,C.l,q,6*(1-q)*z); }
+    for(let i=0;i<4;i++){ const an=T*1.5+i*TAU/4,r=62+3*Math.sin(T*9); fxArc(gx,gy+2,r,r,an,.92,9*z,C.i); fxArc(gx,gy,r,r,an,.9,6*z,i%2?'#ffffff':C.l); } fxSparks(gx,gy-30,-Math.PI/2,2.4,130,9,C,t,1.6); if(a<.2)fxFlare(gx,gy,125*(1-a*5),C,t); } }
 // Over everything: the falling hammer. With hints on also the lines and words of a first lesson: low = jump, high = crouch, column = get out.
 function bellAlert(b,t){ const w=b.next,p=g.p,tele=b.state==='tele',less=b.lesson;
   if(tele&&w==='hammer'){ if(hintsOn())warnColumn(b,b.lock-BELL_COL,b.lock+BELL_COL,-SKY,t); const T=bellThrown(b,b.x,b.y-300),u=windK(b); if(u>.84&&T){ const C=bellC(b); for(let i=0;i<7;i++){ const x=T[0]+(i-3)*30,l=120+150*fxr(i+(t*30|0)); paint1(i%2?C.m:C.l,poly(x-6,T[1]-190,x,T[1]-190-l,x+6,T[1]-190)); } at(T[0],T[1],()=>part(bellSheet(b),BELLART.hammer,1599,946,T[2])); } }

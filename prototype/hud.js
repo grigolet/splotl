@@ -6,7 +6,7 @@ function drawHud(t){ if(state==='done'||g.stage&&g.stage.open)return; const u=cs
 let btns=[];
 function hud(t){ const p=g.p,cur=me(),sa=26; spots=[]; if(g.pvp)duelHud(t); else if(g.stage)stageHud(t); else { text(Math.max(0,Math.ceil(DUR-g.t)),hw/2,42,42,g.t>50?'#ff8a7a':'#ffc12e'); bossBar(t); }
   if(g.msg&&!g.outro)text(g.msg.s,hw/2,g.cut?296:176,Math.min(46,hw*.6/g.msg.s.length*2),'#fff'); countDown(t); drawOutro(t); if(winNow())return;
-  const ox=g.b.x-cam; if(g.b.id!=='none'&&!(g.pvp&&g.pvp.relay)&&(ox<-50||ox>vw+50)){ const e=ox<0?-1:1; at(e<0?34:hw-34,300,()=>shape('#ff5c5c',poly(-14,-20,20,0,-14,20),4),0,e*(1+Math.sin(t*8)*.12),1); }
+  const ox=g.b.x-cam; if(g.b.id!=='none'&&!(g.pvp&&g.pvp.bases)&&(ox<-50||ox>vw+50)){ const e=ox<0?-1:1; at(e<0?34:hw-34,300,()=>shape('#ff5c5c',poly(-14,-20,20,0,-14,20),4),0,e*(1+Math.sin(t*8)*.12),1); }
   const eyes=state!=='edit'&&watching(); if(eyes)btns=[]; // someone who watches sees the same signs, without keys: on a phone at the right, because sound and pause are at the left
   const fx=eyes&&touch.on?hw-242:sa+36,up=eyes?72:0;
   if(eyes||!touch.on&&state!=='edit'){ if(g.team.length>1)g.team.forEach((m,i)=>{ faceBtn({x:fx+i*92,y:56,r:36},i,t,eyes?'':i+1+''); callBtn({x:fx+i*92,y:134,r:24},i,t,eyes?'':'ZXC'[i]); }); const A=[{x:sa+38,y:hh-60-up,r:38},{x:sa+130,y:hh-60-up,r:38},{x:sa+228,y:hh-66-up,r:46}],P=g.lesson&&g.lesson.pulse; if(!locked('fire'))fireBtn(A[2],t); if(!locked('buddy'))abilityBtn(A[0],0,t,eyes?'':'E'); if(!locked('ult'))abilityBtn(A[1],1,t,eyes?'':'Q'); if(P){ const q=P==='buddy'?A[0]:P==='ult'?A[1]:P[0]==='h'&&g.team[P[1]]?{x:sa+36+P[1]*92,y:56,r:36}:null; if(q)drawPulse(q,t); } fxBar(t); drawInfo(); return; } fxBar(t);

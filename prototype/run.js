@@ -1,5 +1,5 @@
 // Runs: several stages, one after the other. Expedition (a card after every stage, saved after each) and Challenge (one clock, health carries over). The pages are in pages.js.
-let RUN=null; // the challenge being played: {kind:'chal',ch,picks,i,used,carry}. The running expedition is kept in the save: P.run
+let RUN=null; // the challenge being played: {kind:'chal',ch,picks,i,used}. The running expedition is kept in the save: P.run
 const EVEN=Object.fromEntries(TUNES.map(k=>[k,1])); // the sliders of the workshop do not count here
 const planTeam=ids=>(ids||save.team).filter(mayHero).map(id=>[id,gunOf(id),coresOf(id),mythOf(gunOf(id)),enhOf(id)]);
 const COINS=[[0,20],[5,30],[10,40],[15,50],[20,70],[25,90],[30,110]], coinsFor=p=>{ let v=20; for(let i=1;i<COINS.length;i++){ const[a,x]=COINS[i-1],[b,y]=COINS[i]; if(p>=a)v=x+(y-x)*Math.min(1,(p-a)/(b-a)); } return Math.round(v); }, SEALS=[[10,100],[20,200],[30,350]];
@@ -19,10 +19,27 @@ function backTo(i){ const r=P.run,b=r.back[i]; if(!b)return; r.i=+i; r.cards=r.c
 
 /* ---------- Challenge ---------- */
 const bestOf=id=>P.best[id]||{pts:-1,t:0};
-function startChallenge(ch,picks){ RUN={kind:'chal',ch,picks,i:0,used:0,carry:null,src:{},pts:hurdlePoints(picks)}; playScene(); }
-function playScene(){ const r=RUN,team=planTeam(); goRun(r.ch.scenes[r.i],{team,hard:0,mods:[hurdleMods(r.picks)],run:'chal',limit:hurdleTime(r.picks)-r.used},r.i>0); const c=r.carry; if(c){ g.team.forEach((m,j)=>{ const q=c[j]; m.dead=q.dead; m.hp=q.dead?0:Math.min(m.max,q.hp); m.en=q.en; m.cd=q.cd; m.fell=q.fell; if(r.i===2){ const h=tw('heal',m.max*.6)/m.max; if(m.dead||m.hp<m.max*h){ m.dead=false; m.hp=Math.max(m.hp,Math.round(m.max*h)); } } }); if(r.i===2)g.msg={t:1.4,s:'Your team is healed'}; const a=c.a; const i=g.team[a]&&!g.team[a].dead?a:g.team.findIndex(m=>!m.dead); g.a=i; g.w=g.team[i].w; g.src={...r.src}; g.stage.seen=g.team.map(m=>[m.hp,m.dead]); } }
-// A scene is won and another one follows: no result page in between
-function nextScene(){ const r=RUN; if(!r||g.run!=='chal'||g.over!==null||r.i>=r.ch.scenes.length-1)return false; r.used+=g.stage.at??g.t; r.src={...g.src}; r.carry=g.team.map(m=>({hp:m.hp,dead:m.dead,en:m.en,cd:m.cd,fell:m.fell})); r.carry.a=g.a; r.i++; playScene(); return true; }
+function startChallenge(ch,picks){ RUN={kind:'chal',ch,picks,i:0,used:0,pts:hurdleScore(picks,Math.max(...CHALLENGES.map(c=>bestOf(c.id).pts)))}; goRun(ch.scenes[0],{team:planTeam(),hard:0,mods:[hurdleMods(picks)],run:'chal',limit:hurdleTime(picks)}); prepareScene(); }
+// Get the next pictures while the fight is on. Keep the current scenery until both sides can be drawn.
+function prepareScene(){ const S=g.stage; if(sim||!S.L.next)return; const L=LEVELS[S.L.next]; S.loading=true; loadPlace(L.place).then(()=>{ S.loading=false; }); }
+// Both floors are solid on the crossing. The handoff moves the camera and hero together back to local coordinates.
+function crossScene(){ const S=g.stage; freeCamera(); S.crossing=true; S.next=LEVELS[S.L.next]; S.join=(S.L.w+CHALSTEP)/2; S.arrive=CHALSTEP+rushStart(S.next); g.hi=S.arrive+22; g.foes=[]; g.shots=[]; g.want=null; seat();
+  buildTerrain(S.L.id+'walk'); if(!sim){ drawTerrain(S.L.id); if(S.next.boss)S.waiting=enemy(S.next.boss,{x:1160,t:.9}); } }
+function walkScene(dt){ const S=g.stage,c=S.cam,p=g.p; S.t+=dt; updateEnemies(dt); seat();
+  const fire=input.fire; input.fire=input.buddy=input.ult=false; input.swap=input.combo=-1; updatePlayer(dt); input.fire=fire;
+  // The old victory pause allowed 1.5 seconds of recovery, however long the player waits.
+  if(S.t<=1.5)updateSkills(dt);
+  const a=arenaBox(0,S.L.w)[0],b=clamp(S.arrive-vw/2,...arenaBox(CHALSTEP,W)),lead=Math.min(490,vw*.28);
+  if(S.loading){ p.x=Math.min(p.x,S.L.w-22); return; }
+  damp(c,clamp(p.x+lead-vw/2,a,b),.46,dt,1200);
+  if(p.x>=S.arrive&&c.x+Math.max(0,(vw-S.next.w)/2-ARENA_PAD)>=S.join+90)g.done=1; }
+function nextScene(){ const r=RUN,S=g.stage; if(!r||g.run!=='chal'||g.over!==null||!S.next||!g.done)return false;
+  const old=g,p=old.p; r.used+=S.at; r.i++;
+  const limit=hurdleTime(r.picks)-r.used; newStage(S.next.id,null,{...old.sel,mods:[hurdleMods(r.picks)],limit}); g.run='chal'; g.limit=limit; g.ready=0;
+  g.team.forEach((m,j)=>{ const q=old.team[j]; m.dead=q.dead; m.hp=q.dead?0:Math.min(m.max,q.hp); m.en=q.en; m.cd=q.cd; m.fell=q.fell; if(r.i===2){ const h=tw('heal',m.max*.6); if(m.dead||m.hp<h){ m.dead=false; m.hp=Math.max(m.hp,Math.round(h)); } } });
+  if(r.i===2)g.msg={t:1.4,s:'Your team is healed'}; g.a=g.team[old.a].dead?g.team.findIndex(m=>!m.dead):old.a; g.w=me().w; g.src={...old.src}; g.stage.seen=g.team.map(m=>[m.hp,m.dead]);
+  for(const k of['y','vx','vy','ground','air','phase','face','aim','coyote','buf','drop','dash','dcd','duck','squash'])g.p[k]=p[k];
+  g.stage.cam={...S.cam,x:S.cam.x-CHALSTEP}; seat(); prepareScene(); return true; }
 
 /* ---------- the end ---------- */
 function runDone(){ state='done'; release(); const won=g.over===null,S=g.stage; if(S.L.rush)g.t=rushTime(); if(g.run==='chal')return chalDone(won); if(g.run==='exp')return expDone(won); return storyDone(won); }

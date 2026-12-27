@@ -16,6 +16,7 @@ function stepLast(dt){ const q=g.last; if(!q)return; q.t+=dt; g.shake*=1-dt*7; f
 function stepOutro(dt){ const q=g.outro,k=dt*(g.win?1:g.last?Math.max(.12,lastPace()):q.t<.5?.25:.8); if(q.pose!=null&&q.t>=q.pose){ q.pose=null; triumph(g); } stepLast(dt); q.t+=dt; if(!q.said&&q.t>=q.say)sayEnd(); g.shake*=1-dt*6; const p=g.p; if(!p.ground){ p.vy=Math.min(p.vy+2400*k,900); p.y=Math.min(p.y+p.vy*k,under(p.x,p.y)); if(p.y>=under(p.x,p.y-8)){ p.ground=true; p.vy=0; } } p.vx*=1-dt*8; for(const b of g.bits){b.life-=k;b.vy+=900*k;b.x+=b.vx*k;b.y+=b.vy*k;} g.bits=g.bits.filter(b=>b.life>0); for(const L of['rings'])g[L]=g[L].filter(o=>(o.life-=k)>0); for(const w of g.words)w.age+=k; g.words=g.words.filter(w=>w.age<.9); for(const n of g.nums)n.age+=k; g.nums=g.nums.filter(n=>n.age<.8); updateSkillFx(k); return q.t>OUTRO+q.say; }
 // One fixed step of the fight
 function updateFight(dt){
+  if(g.stage&&g.stage.next)return walkScene(dt);
   if(g.ready>0){ const c=Math.ceil(g.ready/COUNT); g.ready-=dt; if(!sim&&!g.pvp){ if(c!==g.count&&c<=3){ g.count=c; cry(['','one','two','three'][c]); sfx('count'); } if(g.ready<=0){ g.goAt=g.t; g.cheer=.8; cry('go'); sfx('gohit'); } } }
   else { if(g.over===null)g.t+=dt; const r=!g.timed||g.t<20?0:g.t<40?1:2; if(r>g.rage){ g.rage=r; if(g.b.id!=='dummy')g.msg={t:1.2,s:r===1?'It is getting angry':'It is furious'}; sfx('tele'); } if(g.sleep<=0)updateEnemies(dt*.92*(g.dream>0?1-N.hour.slow:1)); }
   if(g.stage)updateStage(dt); focus();

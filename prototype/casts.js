@@ -97,7 +97,8 @@ const castBlade=k=>{ if(ART.ready)part('skillfx',SX.sword[0],1281,95,.09*k); };
 function castAround(h,C,X,Y,front){ const c=C.p,k=c.prop;
   if(h.id==='tali'&&k>.05){ const n=20,a0=-c.turn*1.15-1.2,P=i=>{ const q=i/n,a=a0+q*4.6,r=(15+27*q)*Math.min(1,k*1.2); return[X+Math.cos(a)*r,Y-4+q*9*Math.sin(C.t*16+q*5)-q*7+Math.sin(a)*r*.3,Math.sin(a)>0,3.4*(1-q*.45)*k]; };
     for(const[w,col]of[[1.15,INK],[0,'#fff0d8']])for(let i=0;i<n;i++){ const a=P(i),b=P(i+1); if(a[2]!==!!front)continue; line1(()=>{G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1])},a[3]*1.7+w*2,col); } }
-  if(h.id==='oren'&&C.ult&&!front&&C.t>.12&&C.t<.98){ const hit=eo(ramp(C.t,.72,.98)), a0=95*Math.PI/180, a1=Math.min(a0,-c.fa), done=C.t>=.52, r=35+16*hit; at(8+30*hit,Y-13-6*hit,()=>alpha(1-hit*hit,()=>{ const arc=()=>done?G.arc(0,0,r,0,TAU):G.arc(0,0,r,a0,a1,true); line1(arc,5.4,GLASS.ink); line1(arc,2.8,GLASS.pale); if(hit>0)for(let i=0;i<6;i++)at(0,0,()=>shape(i%2?GLASS.mid:GLASS.blue,poly(r*.3,-r*.13,r*.92*hit,0,r*.3,r*.13),1.6),i*TAU/6+hit); })); } }
+  if(h.id==='oren'&&C.ult&&!front&&C.t>.12&&C.t<.98){ const hit=eo(ramp(C.t,.72,.98)), a0=95*Math.PI/180, a1=Math.min(a0,-c.fa), done=C.t>=.52, r=35+16*hit; at(8+30*hit,Y-13-6*hit,()=>alpha(1-hit*hit,()=>{ if(done)fxWave(0,0,r,r,GLASS.blue,hit,4);
+    else { const l=(a0-a1)/3; for(let i=0;i<3;i++)fxArc(0,0,r,r,a1+i*l,l,4,i===1?GLASS.blue:GLASS.pale); } if(hit>0)for(let i=0;i<6;i++)at(0,0,()=>shape(i%2?GLASS.mid:GLASS.blue,poly(r*.3,-r*.13,r*.92*hit,0,r*.3,r*.13),1.6),i*TAU/6+hit); })); } }
 for(const h in CASTS)for(const k in CASTS[h]){ const A=CASTS[h][k]; A.keys.sort((a,b)=>a[0]-b[0]); A.T=castTracks(A.keys); }
 const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff',rhea:'#ffc12e',oren:'#dff4ff',tali:'#7fe0b0'};
 const castMix=(a,b,k)=>{ const o={}; for(const n in b)o[n]=CSTEP[n]?(k<.5?a[n]:b[n]):a[n]+(b[n]-a[n])*k; return o; };
@@ -135,5 +136,24 @@ function castGhosts(s,t,C){ const v=vis(),l=v.ghosts; if(!l||still)return; const
 
 /* ---------- what she carries ---------- */
 // Active effects as calm rings on the ground, at most three. col: colour, k: part of the time that is left. A gem runs back along the ring as it runs out; it blinks at the end.
-function heroAura(list){ const l=list.slice(0,3), T=performance.now()/1000; l.forEach((q,i)=>{ const r=40+i*10,k=clamp(q.k,0,1),a=-Math.PI/2,b=a+TAU*k,low=k<.18&&!still?.55+.45*Math.sin(T*12):1; if(k<=0)return; alpha(low,()=>{ line1(()=>G.ellipse(0,4,r,r*.27,0,a,b),4.6,INK); line1(()=>G.ellipse(0,4,r,r*.27,0,a,b),2.6,q.col); shape(q.col,star4(Math.cos(b)*r,4+Math.sin(b)*r*.27,5.5,0,.5),1.8); }); }); }
-const auraList=()=>(g.fxlist||[]).filter(q=>q.t>0).slice(0,3).map(q=>({col:q.col,icon:q.icon,k:q.max?q.t/q.max:1}));
+function heroAura(list,t){
+  const o=combatLight(); if(!o)return;
+  for(let i=0,n=0;i<list.length&&n<3;i++){
+    const q=list[i]; if(q.t<=0)continue;
+    const r=41+n*9,h=r*.22,k=q.max?clamp(q.t/q.max,0,1):1,
+      a=-Math.PI/2,b=a+TAU*k,x=Math.cos(b)*r,y=4+Math.sin(b)*h,
+      low=k<.18&&!still?.66+.34*Math.sin(t*12):1;
+    if(!n)fxPool(0,4,r+12,q.col,o*.75);
+    n++;
+    const old=G.globalAlpha; G.globalAlpha=old*low*o;
+    // The bright tip still reads out the remaining duration. Split long
+    // arcs into quarters to keep the curve smooth even on the short axis.
+    for(let u=a;u<b;u+=TAU/4){
+      const l=Math.min(b-u,TAU/4);
+      fxArc(0,5,r,h,u,l,3.7,'#2818399c');
+      fxArc(0,4,r,h,u,l,3.1,q.col);
+    }
+    fxGlow(q.col,x,y,10,7,.9); paint1('#fffbe5',star4(x,y,4.7,0,.42));
+    G.globalAlpha=old;
+  }
+}

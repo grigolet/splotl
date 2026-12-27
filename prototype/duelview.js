@@ -12,14 +12,13 @@ function fromGun(s,fn){ const o=s.off??=gunOut(Math.atan2(s.vy,s.vx),s.w&&s.w.id
 const TEAMC=['#6fd0ff','#ff8a7a'], BRAWLC=['#6fd0ff','#ff8a7a','#8fe36a','#ffcf4a','#c9a0ff','#ff9ad8'], sideC=v=>v.pvp.brawl?BRAWLC[v.c%6]:v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red; in a brawl everyone has a colour of their own
 const SHOTS={n:0};
 // In a brawl five rows of marks would lie on top of each other over your head: only the fullest is drawn (most)
-function drawOthers(t){ const mine=g,m=g.pvp; if(m.relay)drawGoals(t); let most=null,mn=0; if(m.brawl)for(const v of m.views)for(const e of v.mobs)if(e.v===mine){ let n=0; for(const k in e.mk)if(e.mk[k])n+=e.mk[k].n; if(n>mn){ mn=n; most=v; } } if(m.brawl&&!winNow())for(const v of m.views)if(v.p.ko<=0){ const p=v.p,y=under(p.x,p.y)+4; line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),9,INK); line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),5,sideC(v)); } for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });
+function drawOthers(t){ const mine=g,m=g.pvp; let most=null,mn=0; if(m.brawl)for(const v of m.views)for(const e of v.mobs)if(e.v===mine){ let n=0; for(const k in e.mk)if(e.mk[k])n+=e.mk[k].n; if(n>mn){ mn=n; most=v; } } if(m.brawl&&!winNow())for(const v of m.views)if(v.p.ko<=0){ const p=v.p,y=under(p.x,p.y)+4; line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),9,INK); line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),5,sideC(v)); } for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });
       if(p.ko<=0&&!winNow()){ const c=sideC(v),y=inView(v,()=>barY(p))-13; paint1(INK,()=>G.rect(p.x-37,y,74,13)); paint1('#4a2230',()=>G.rect(p.x-34,y+3,68,7)); paint1(c,()=>G.rect(p.x-34,y+3,68*q.hp/q.max,7)); } }
     if(v.side!==mine.side)for(const e of v.mobs)if(e.v===mine&&mine.p.ko<=0)inView(v,()=>onto(e,()=>{ drawMarks(t); if(!m.brawl||v===most)drawMarkRow(e.x,e.y+BOSS.rival.top,t); })); }
-  if(m.relay)drawClapper(t);
   // the walls of light that close in at the end
   if(m.walls[0]>0)for(const[x,s]of[[m.walls[0],-1],[m.walls[1],1]]){ G.globalAlpha=.3; paint1('#2f2358',()=>G.rect(s<0?x-900:x,-200,900,H+240)); G.globalAlpha=.85; paint1('#ffe9a8',()=>G.rect(x-4,-200,8,H+240)); for(let i=0;i<9;i++)paint1('#ffc12e',star4(x,((i*97+t*60)%820)-180,16,t*2,.3)); G.globalAlpha=1; } }
 // Clock and both teams, in place of the score
-function duelHud(t){ if(g.pvp.relay)return relayHud(t); if(g.pvp.brawl)return brawlHud(t); const m=g.pvp,left=Math.max(0,Math.ceil(PVP.time-m.t)); plate(hw/2-60,10,120,58); text(left,hw/2,52,46,left<=40?'#ff8a7a':'#fff'); const e=g.b.v; if(!e)return;
+function duelHud(t){ if(g.pvp.bases)return basesHud(t); if(g.pvp.brawl)return brawlHud(t); const m=g.pvp,left=Math.max(0,Math.ceil(PVP.time-m.t)); plate(hw/2-60,10,120,58); text(left,hw/2,52,46,left<=40?'#ff8a7a':'#fff'); const e=g.b.v; if(!e)return;
   const x0=hw/2+82; e.team.forEach((q,i)=>{ const x=x0+i*62+22,y=38,r=i===e.a?25:21; G.globalAlpha=q.dead?.45:1; paint1(INK,cut8(x,y,r+3)); paint1(q.dead?'#6d6878':i===e.a?TEAMC[1]:'#e6dfd2',cut8(x,y,r)); G.save(); G.beginPath(); cut8(x,y,r-4)(); G.clip(); paint1(mix(HEROES[q.id].col,'#ffffff',.18),()=>G.rect(x-r,y-r,r*2,r*2)); at(x,y+2,()=>faceIcon(q.id,r*2)); G.restore(); G.globalAlpha=1; if(q.dead)line1(()=>{G.moveTo(x-13,y-13);G.lineTo(x+13,y+13);G.moveTo(x+13,y-13);G.lineTo(x-13,y+13)},6,'#ff5c5c'); hpBar(x-22,y+24,44,8,q); });
   text(e.name||'Rival',x0,92,19,'#ffd0c8','left'); if(m.t>PVP.close-1&&m.t<PVP.close+3)text('The walls are closing!',hw/2,150,34,'#ffe9a8'); netWords(m); }
 
@@ -35,14 +34,14 @@ const netWords=m=>{ if(m.net&&m.net.lost)text('Connection lost. Trying again...'
 const myTeam=()=>loadout().team.map(q=>q.slice(0,2)); // cores do not count between players
 let duelSet={bot:1,mode:'1v1'}; // what "Again" starts
 function beginMatch(m){ match=m; match.done=0; camF=clamp(g.p.x-vw/2,0,Math.max(0,W-vw)); release(); beat=0; state='play'; CREW.forEach(bannerOf); show(null); watchBar(); document.activeElement&&document.activeElement.blur(); last=performance.now(); acc=0; }
-const playAlone=mode=>mode==='brawl'?brawlBot():mode==='3v3'?relayBot():duelBot();
+const playAlone=mode=>mode==='brawl'?brawlBot():mode==='3v3'?basesBot():duelBot();
 function brawlBot(){ duelSet={bot:1,mode:'brawl'}; hangUp(); initAudio(); const L=[{team:myTeam(),name:save.name||'You',me:1},...brawlBots(BRAWL.max-1,HEROES)].map((q,c)=>({...q,c})).sort(()=>Math.random()-.5); beginMatch(newMatch(L,{brawl:1,me:L.findIndex(q=>q.me)})); }
 function duelBot(){ duelSet={bot:1,mode:'1v1'}; hangUp(); initAudio(); const ids=Object.keys(HEROES),dps=ids.filter(i=>HEROES[i].role==='DPS'),sup=ids.filter(i=>HEROES[i].role!=='DPS').sort(()=>Math.random()-.5); const T=[dps[Math.random()*dps.length|0],...sup.slice(0,2)].map(i=>[i,HEROES[i].sig]); beginMatch(newMatch([{team:myTeam(),name:save.name||'You'},{team:T,name:'Computer',bot:1}])); }
 function stepDuel(dt){ const m=match,own=!watching()&&stillIn(g); readKeys(); music(); if(own)takeInput(m); else { for(const k of['jump','dash','buddy','ult'])input[k]=false; input.swap=input.combo=-1; if(m.you>=0){ Object.assign(m.ins[m.you],freshInput()); if(m.net&&!m.over)netSend(m); } }
   acc+=dt; while(acc>=DT){ acc-=DT; stepMatch(m,DT); } watchStep(m,dt);
   if(m.over){ if(!m.done&&m.over.side>=0){ if(m.brawl)look(m.over.side); for(const v of[g,...m.views])if(v.side===m.over.side)triumph(v); } if((m.done+=dt)>WINT+.3)duelEnd(); } }
 function takeInput(m){ const q=m.ins[m.you]; for(const k of['jump','dash','buddy','ult'])if(input[k]){ q[k]=true; if(m.net)m.net.ev[k]=1; input[k]=false; } if(input.swap>=0){ q.swap=input.swap; if(m.net)m.net.ev.w=input.swap; m.swapAt=performance.now(); input.swap=-1; } if(input.combo>=0){ q.combo=input.combo; if(m.net)m.net.ev.c=input.combo; m.swapAt=performance.now(); input.combo=-1; }
-  q.x=input.x; q.down=input.down; q.jumpHeld=input.jumpHeld; q.fire=carrying(g)?!!(keys.j||mouse.down||touch.fire!=null):input.fire; q.aim=input.aim; if(m.net)netSend(m); }
+  q.x=input.x; q.down=input.down; q.jumpHeld=input.jumpHeld; q.fire=input.fire; q.aim=input.aim; if(m.net)netSend(m); }
 function leaveMatch(){ if(match){ match=null; hangUp(); watchBar(); } }
 
 /* ---------- online ---------- */
@@ -57,18 +56,134 @@ function dial(first,old){ const l=old||{ev:{},n:0,hist:[],tries:0,first}; line_=
 function hear(l,d){ if(d.t==='room'){ l.code=d.code; l.token=d.token; l.tries=0; l.room=d; if(match&&match.net===l&&!match.over&&!d.live){ match=null; duelPage(); } if(!$('duel').hidden)room(d); else if(!$('duelend').hidden)waitWords(d); }
   if(d.t==='say')tell(d.s);
   if(d.t==='no'){ l.bye=1; l.ws.close(); line_=null; if(match&&match.net===l||$('duel').hidden){ match=null; duelPage(); } room(null); tell(d.why); }
-  if(d.t==='start'){ duelSet={net:1}; initAudio(); l.hist=[]; l.n=0; l.round=d.round; const m=newMatch(d.views,{me:Math.max(0,d.you),you:d.you,remote:1,relay:d.mode==='3v3',brawl:d.mode==='brawl'}); m.net=l; beginMatch(m); }
+  if(d.t==='start'){ duelSet={net:1}; initAudio(); l.hist=[]; l.n=0; l.round=d.round; const m=newMatch(d.views,{me:Math.max(0,d.you),you:d.you,remote:1,bases:d.mode==='3v3',brawl:d.mode==='brawl'}); m.net=l; beginMatch(m); }
   if(d.t==='s'&&match&&match.net===l){ let past=null; while(l.hist.length&&l.hist[0].n<=d.k)past=l.hist.shift(); applySnap(match,d.s,match.you,past); } }
 function netSend(m){ const l=m.net,q=m.ins[m.you],p=m.views[m.you].p; if(l.ws.readyState!==1)return; const now=performance.now(); const o=[q.x,q.down?1:0,q.jumpHeld?1:0,q.fire?1:0,q.aim===null?null:r2(q.aim)], ev=Object.keys(l.ev).length; if(!ev&&now-(l.at||0)<15)return; l.at=now; l.n++; l.hist.push({n:l.n,x:p.x,y:p.y}); if(l.hist.length>240)l.hist.shift(); l.ws.send(JSON.stringify({t:'i',n:l.n,o,...(ev?{e:l.ev}:{})})); l.ev={}; }
 
-/* ---------- Relay: how it looks ---------- */
-// The goals: a ring of light between two posts, in the colour of its side
-function drawGoals(t){ const m=g.pvp; for(const s of[0,1]){ const x=bellX(s),y=RELAY.bellY,c=s===g.side?TEAMC[0]:TEAMC[1],hit=m.goal&&m.goal.side!==s?m.goal.t:0,R=RELAY.bellR; for(const d of[-1,1]){ paint1(INK,()=>G.rect(x+d*(R+17)-9,y-26,18,FLOOR-y+26)); paint1('#59658c',()=>G.rect(x+d*(R+17)-5,y-22,10,FLOOR-y+22)); paint1('#8e9cc4',()=>G.rect(x+d*(R+17)-5,y-22,4,FLOOR-y+22)); }
-    G.globalAlpha=.22+(hit?.3:.06*Math.sin(t*3)); paint1(c,oval(x,y,R-6,R-6)); G.globalAlpha=1; line1(oval(x,y,R),20,INK); line1(oval(x,y,R),12,c); line1(oval(x,y,R+2),3,'#ffffff'); for(let i=0;i<6;i++){ const a=t*(hit?6:1.1)+i*TAU/6; at(x+Math.cos(a)*R,y+Math.sin(a)*R,()=>shape('#ffffff',gem(0,0,8,a),3)); }
-    if(hit>0)for(let i=0;i<3;i++){ G.globalAlpha=Math.max(0,hit/2.2-i*.15); line1(oval(x,y,90+(2.2-hit)*260-i*40),7,'#ffe9a8'); G.globalAlpha=1; } } }
-function drawClapper(t){ const m=g.pvp,c=m.c; if(m.goal&&c.wait>.6)return; const col=c.side<0?'#ffd23f':c.side===g.side?TEAMC[0]:TEAMC[1],n=Math.max(1,c.notes.length); G.globalAlpha=.3; paint1(col,oval(c.x,c.y,34+Math.sin(t*6)*4)); G.globalAlpha=1; at(c.x,c.y,()=>{ shape('#ffc12e',star4(0,0,27,t*1.8,.52),4); paint1('#fff6d0',star4(0,0,14,-t*2.4,.4)); for(let i=0;i<n;i++){ const a=t*2.6+i*TAU/n; shape(col,oval(Math.cos(a)*36,Math.sin(a)*36,8),3); } });
-  if(c.by<0&&c.idle>RELAY.reset-3)text(Math.ceil(RELAY.reset-c.idle),c.x,c.y-46,28,'#fff'); if(carrying(g)&&!watching()&&g.aimHeld!==null&&g.aimHeld!==undefined){ const a=g.aimHeld==='auto'?throwAim(g):g.aimHeld,vx=Math.cos(a)*RELAY.speed+g.p.vx*.3,vy=Math.sin(a)*RELAY.speed-RELAY.lift; for(let i=1;i<13;i++){ const k=i*.075,x=c.x+vx*k,y=c.y+vy*k+RELAY.g*k*k/2; if(y>FLOOR)break; shape('#ffffff',oval(x,y,7-i*.3),3); } } }
-function relayHud(t){ const m=g.pvp,left=Math.max(0,Math.ceil(RELAY.time-m.t)),s=g.side; plate(hw/2-120,10,240,76); text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),hw/2,46,34,left<=20?'#ff8a7a':'#fff'); text(m.score[s],hw/2-84,64,52,TEAMC[0]); text(m.score[1-s],hw/2+84,64,52,TEAMC[1]); text('first to '+RELAY.win,hw/2,74,18,'#ffe9a8');
-  if(m.goal){ const mine=m.goal.side===s; text((mine?'Goal! ':'Their goal. ')+m.goal.n+(m.goal.n>1?' points':' point'),hw/2,170,48,mine?'#ffd23f':'#ffb0a0'); } else if(carrying(g)&&!watching())text('Run into the red ring, or hold Fire and let go to throw',hw/2,126,24,'#fff'); if(g.p.ko>0&&g.team[0].dead)text('Back in '+Math.ceil(g.p.ko),hw/2,230,44,'#fff'); if(m.net&&m.net.lost)text('Connection lost. Trying again...',hw/2,290,32,'#ff8a7a'); if(m.ready>0)text(Math.ceil(m.ready),hw/2,262,66,'#ffd23f');
-  const x=m.c.x-cam; if(x<-20||x>vw+20){ const e=x<0?-1:1; at(e<0?34:hw-34,360,()=>{ shape('#ffd23f',poly(-14,-20,20,0,-14,20),4); },0,e*(1+Math.sin(t*8)*.12),1); } }
-function relayBot(){ duelSet={bot:1,mode:'3v3'}; hangUp(); initAudio(); beginMatch(newMatch(fillSix([{team:[myPick()],name:save.name||'You',side:0}],HEROES),{relay:1})); }
+function basesBot(){ duelSet={bot:1,mode:'3v3'}; hangUp(); initAudio(); beginMatch(newMatch(fillSix([{team:[myPick()],name:save.name||'You',side:0}],HEROES),{bases:1})); }
+
+/* ---------- Bases ---------- */
+const baseColour=side=>side<0?'#fff5d5':TEAMC[side===g.side?0:1];
+const baseName=v=>v.i===v.pvp.you?'You':v.name||HEROES[v.team[0].id].name;
+function baseBadge(b,x,y,r){
+  const c=baseColour(b.side),light=mix(c,'#fff',.55),shade=mix(c,'#241439',.52);
+  paint1(INK,oval(x,y,r+3));
+  paint1(vgrad(G,y-r,y+r,light,c,shade),oval(x,y,r));
+  paint1('#302942',oval(x,y,r*.89));
+  paint1(vgrad(G,y-r,y+r,light,c,shade),oval(x,y,r*.62));
+  if(b.progress>0){
+    const a=TAU*(b.progress-.25),tint=baseColour(b.taking);
+    line1(()=>G.arc(x,y,r*.766,-TAU/4,a),r*.23,tint);
+    paint1('#fff',oval(x+Math.cos(a)*r*.766,y+Math.sin(a)*r*.766,r*.1));
+  }
+  text(b.id,x,y+r*.29,r*.82,'#fff');
+}
+// The inlaid platform marks the exact width that counts. The same crest and
+// capture ring fly over it and appear under the clock, even when off screen.
+function drawBases(t){
+  for(const b of g.pvp.bases){
+    if(b.x<cam-180||b.x>cam+vw+180)continue;
+    const c=baseColour(b.side),shade=mix(c,'#29173d',.54),light=mix(c,'#fff',.58),w=BASES.radius;
+    at(b.x,FLOOR,()=>{
+      const y=-300+Math.sin(t*2+b.x)*4;
+      paint1(vgrad(G,-235,0,rgba(c,0),rgba(c,.12),rgba(c,.59)),()=>G.rect(-w,-235,w*2,235));
+      paint1(INK,poly(-w-5,-4,w+5,-4,w+5,16,w-14,35,-w+14,35,-w-5,16));
+      paint1(vgrad(G,0,32,light,c,shade),poly(-w,0,w,0,w,14,w-16,30,-w+16,30,-w,14));
+      paint1(shade,poly(-w+31,10,w-31,10,w-43,21,-w+43,21));
+      paint1(light,rr(-w+40,11,2*w-80,4,2));
+      for(const d of[-1,1])at(d*w,0,()=>{
+        paint1(vgrad(G,-126,0,rgba(c,0),rgba(c,.6)),poly(-3,-126,4,-126,12,0,-12,0));
+        paint1(INK,gem(0,0,22)); paint1(c,gem(0,0,16)); paint1('#fff',gem(-2,-4,8));
+      });
+      for(let i=0;i<9;i++){
+        const k=(i*.382+t*.4)%1;
+        paint1(rgba(c,Math.sin(k*Math.PI)),star4((i*97%244)-122,-18-k*150,5+5*Math.sin(k*Math.PI),TAU/4,.27));
+      }
+      const glow=G.createRadialGradient(0,y,34,0,y,122);
+      glow.addColorStop(0,rgba(c,.64)); glow.addColorStop(1,rgba(c,0));
+      paint1(glow,oval(0,y,122));
+      for(const d of[-1,1])at(0,y,()=>{
+        const tail=poly(28,-18,72,-12,104,-20,90,4,102,24,61,32,28,21);
+        line1(tail,8,INK); paint1(vgrad(G,-18,32,light,c,shade),tail);
+        paint1(shade,poly(43,-14,68,-11,52,22,32,24));
+        paint1(light,star4(75,6,12,TAU/4,.36));
+      },0,d,1);
+      baseBadge(b,0,y,54);
+      if(b.contested){
+        paint1(INK,rr(-106,y-97,212,43,12));
+        text('Contested',0,y-65,31,'#ffdb60');
+      }
+    });
+  }
+}
+function baseTags(m){
+  const k=wcss/css,used=[];
+  for(const v of m.views){
+    const p=v.p,x=(p.x-cam)*k;
+    if(p.ko>0||x<0||x>hw)continue;
+    const s=baseName(v),w=Math.max(44,s.length*13.4+20);
+    const marked=m.views.some(o=>o.mobs.some(e=>e.v===v&&Object.values(e.mk).some(Boolean)));
+    let y=Math.max(138,(p.y+(inView(v,()=>vis().topY)??-120)-26-(marked?40:0)+sky+camY)*k);
+    // When heroes meet, keep both names off the crest and above the action.
+    let left=clamp(x,w/2+4,hw-w/2-4);
+    for(let i=0;i<6;i++){
+      const other=used.find(a=>Math.abs(a.x-left)<(w+a.w)/2+4&&Math.abs(a.y-y)<36);
+      if(!other)break;
+      const gap=(w+other.w)/2+5,shift=other.x+(left<other.x?-gap:gap);
+      if(Math.abs(x-shift)<34&&shift>w/2&&shift<hw-w/2)left=shift;
+      else y-=38;
+    }
+    used.push({x:left,y,w}); nameTag(s,left,y,sideC(v));
+  }
+}
+function baseRoster(v,x){
+  const h=v.team[0],down=h.dead,c=sideC(v),s=baseName(v);
+  G.globalAlpha=down?.48:1;
+  paint1(INK,cut8(x,37,30)); paint1(c,cut8(x,37,27));
+  G.save(); G.beginPath(); cut8(x,37,23)(); G.clip();
+  paint1(mix(HEROES[h.id].col,'#fff',.24),oval(x,37,26));
+  at(x,39,()=>faceIcon(h.id,55)); G.restore(); G.globalAlpha=1;
+  if(down)text('×',x,51,43,'#ffdc96');
+  else hpBar(x-27,61,54,6,h);
+  G.font='24px '+LK.font+',sans-serif';
+  at(x,93,()=>text(s,0,0,21,down?'#bfbac6':c),0,Math.min(1,89/Math.max(1,G.measureText(s).width)),1);
+}
+function basesHud(t){
+  const m=g.pvp,mid=hw/2,left=Math.max(0,Math.ceil(BASES.time-m.t));
+  if(!winNow())baseTags(m);
+  plate(mid-225,7,450,50);
+  text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),mid,44,32,left<=20?TEAMC[1]:'#fff');
+  for(const d of[-1,1]){
+    const side=d<0?g.side:1-g.side,c=baseColour(side),score=m.score[side],w=118;
+    at(mid+d*54,19,()=>{
+      paint1(INK,rr(-4,-4,w+8,33,10)); paint1('#4b445e',rr(0,0,w,25,6));
+      if(score>0)paint1(vgrad(G,0,25,mix(c,'#fff',.6),c,mix(c,INK,.35)),rr(0,0,w*score/BASES.win,25,5));
+      for(let i=1;i<4;i++)paint1(rgba(INK,.45),()=>G.rect(i*w/4-1,0,2,25));
+    },0,d,1);
+    text(Math.floor(score),mid+d*198,44,29,c);
+    m.views.filter(v=>v.side===side).forEach((v,i)=>baseRoster(v,mid+d*(281+96*i)));
+  }
+  m.bases.forEach((b,i)=>{
+    const x=mid+(i-1)*77;
+    baseBadge(b,x,93,30);
+    if(b.contested)text('!',x+27,96,26,'#ffdb60');
+  });
+  const loss=m.bases.filter(b=>b.side===g.side&&b.active&&(b.x<cam||b.x>cam+vw)).sort((a,b)=>b.progress-a.progress)[0];
+  if(loss){
+    const d=loss.x<cam?-1:1,x=mid+d*(mid-64);
+    at(x,260,()=>{ const arrow=poly(-18,-23,14,-23,14,-34,53,0,14,34,14,23,-18,23);
+      line1(arrow,8,INK); paint1(vgrad(G,-25,25,'#ffce94',TEAMC[1],'#bd3642'),arrow);
+    },0,d,1); text(loss.id,x,272,32,'#fff');
+  }
+  const b=m.bases.filter(o=>o.event&&m.t-o.event.at<1.8&&(o.side===g.side||o.event.previous===g.side))
+    .sort((a,b)=>b.event.at-a.event.at||+b.event.by.includes(m.you)-a.event.by.includes(m.you))[0];
+  if(g.team[0].dead)text('Back in '+Math.max(1,Math.ceil(g.p.ko)),mid,166,34,'#fff');
+  else if(b)text(b.side<0?b.id+' is lost':(b.event.by.includes(m.you)?'You':'Your team')+' took '+b.id,mid,172,33,b.side<0?TEAMC[1]:TEAMC[0]);
+  else if(m.t<3){
+    const y=hh-110;
+    plate(mid-270,y,540,80);
+    text('Stand on a base for 3 seconds.',mid,y+32,26,'#fff');
+    text('Each base fills your bar. First to 100 wins.',mid,y+66,24,'#fff1c8');
+  }
+  netWords(m);
+}

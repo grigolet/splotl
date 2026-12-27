@@ -27,12 +27,30 @@ const starAt=(x,y,r,c,a)=>shape(c,star4(x,y,r*1.25,a,.38),2.4), glassAt=(x,y,r,c
 const DIZZY={ piper:noteAt, precentor:noteAt, cantrix:noteAt, chime:noteAt, bell:noteAt, crab:bubAt, gulp:bubAt, monolith:stoneAt, rhea:starAt, oren:glassAt, tali:leafAt, ilvara:crownAt, nyra:moonAt, lumi:moonAt };
 const DIZZYC={ rhea:'#ffc12e', oren:'#9ff0ff', tali:'#8dedb6', ilvara:'#ff6a5a', nyra:'#dfe8ff', lumi:'#c98bff', crab:'#8fe0ff', gulp:'#8fe0ff', monolith:'#c98bff' };
 // Signs on a tilted ring, those behind the head are drawn first (front: which half)
-function dizzyRing(x,y,w,r,id,t,k,front){ const f=DIZZY[id]||cogAt,c=DIZZYC[id]||'#ffd23f',n=w>70?5:3; for(let i=0;i<n;i++){ const a=t*5.2+i*TAU/n,z=Math.sin(a); if(z>0!==front)continue; f(x+Math.cos(a)*w,y+z*w*.24,r*(1+.22*z)*Math.min(1,k*5),i%2?'#fff0b8':c,a); }
-  if(front)alpha(.5*Math.min(1,k*4),()=>line1(()=>G.ellipse(x,y,w,w*.24,0,t*5.2,t*5.2+1.1),2.4,'#ffffff')); }
+function dizzyRing(x,y,w,r,id,t,k,front){
+  const f=DIZZY[id]||cogAt,c=DIZZYC[id]||'#ffd23f',n=w>70?5:3;
+  for(let i=0;i<n;i++){
+    const a=t*5.2+i*TAU/n,z=Math.sin(a); if(z>0!==front)continue;
+    const X=x+Math.cos(a)*w,Y=y+z*w*.24,s=r*(1+.22*z)*Math.min(1,k*5),col=i%2?'#fff0b8':c;
+    fxArc(x,y,w,w*.24,a-1.1,1.1,s*.31,col);
+    fxGlow(c,X,Y,s*1.8,s*1.6,.68);
+    f(X,Y,s,col,a);
+    paint1('#ffffff',oval(X-s*.25,Y-s*.24,s*.16));
+  }
+}
 function drawStunned(b,t){ const B=BOSS[b.id],k=clamp(b.stun*2.2,0,1),T=still?0:t,big=!!B.big||b.hp===null,y=B.top+(big?34:26),w=big?78:isElite(b)?52:34,r=big?17:isElite(b)?14:10.5; dizzyRing(0,y,w,r,b.id,T,b.stun,false);
   const q={...b,state:b.state==='tele'||b.state==='rest'?'idle':b.state,flash:b.flash}; G.save(); (REEL[b.id]||((c,u,z,draw)=>tip(0,0,Math.sin(u*8)*.15*z,draw)))(q,T,still?.4:k,()=>B.draw(q,t)); G.restore(); dizzyRing(0,y,w,r,b.id,T,b.stun,true); }
 // The moment of the blow: a yellow jag round the enemy and the sign jumping out
-function stunHitFx(e){ const c=bossMid(),big=BOSS[e.id].big,R=big?150:isElite(e)?110:66; sfx('chime',4); sfx('clink'); eff(.36,k=>{ const o=1-k; for(const[z,q]of[[1.14,INK],[1,'#ffd23f'],[.72,'#ffffff']])line1(()=>{ for(let i=0;i<=18;i++){ const a=i*TAU/18,r=R*(.55+.75*eo(k))*(i%2?1:.8)*z; i?G.lineTo(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*.9):G.moveTo(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*.9); } },(z>1?9:z<1?2.4:5)*o+.3,q); }); g.words.push({x:c.x,y:c.y+BOSS[e.id].top*.5-10,s:'Stunned',z:30,c:'#ffd23f',age:0}); }
+function stunHitFx(e){ const c=bossMid(),big=BOSS[e.id].big,R=big?150:isElite(e)?110:66; sfx('chime',4); sfx('clink'); eff(.36,k=>{
+    const o=1-k,r=R*(.55+.75*eo(k));
+    fxWave(c.x,c.y,r*.84,r*.76,'#ffd23f',k,10*o);
+    for(let i=0;i<9;i++){
+      const a=i*TAU/9+.17,x=r*Math.cos(a),y=r*.9*Math.sin(a);
+      fxDash(c.x+x*.72,c.y+y*.72,c.x+x*1.14,c.y+y*1.14,16*o,'#c36e26');
+      fxDash(c.x+x*.72,c.y+y*.72,c.x+x*1.08,c.y+y*1.08,11*o,'#ffe064');
+      if(i%3===0)paint1('#fff9dc',star4(c.x+x,c.y+y,16*o,a,.35));
+    }
+  }); g.words.push({x:c.x,y:c.y+BOSS[e.id].top*.5-10,s:'Stunned',z:30,c:'#ffd23f',age:0}); }
 function stunHeroFx(){ const p=g.p; sfx('clink'); sfx('chime',1); g.words.push({x:p.x,y:p.y-190,s:'Stunned',z:30,c:'#ffd23f',age:0}); for(let i=0;i<10;i++)bit(p.x,p.y-80,rnd(260,-260),-rnd(320,60),i%2?'#ffd23f':'#ffffff',rnd(9,5),.5); }
 // Before a blow that stuns: small stars circle over the enemy and close in
 function stunSigns(t){ for(const e of g.mobs)if(!e.gone&&e.state==='tele'&&STUNNERS[e.id]===e.next&&!(e.stun>0)){ const u=windK(e),B=BOSS[e.id],big=B.big||e.hp===null,y=e.y+B.top+(big?26:14); for(let i=0;i<4;i++){ const a=(still?0:t*7)+i*TAU/4,w=(big?84:44)*(1.25-.6*u); starAt(e.x+Math.cos(a)*w,y+Math.sin(a)*w*.26,(big?13:8)*(.5+.6*u),i%2?'#ffffff':'#ffd23f',a); } } }

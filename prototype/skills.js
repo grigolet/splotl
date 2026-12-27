@@ -3,7 +3,7 @@
 const ULTT=1.15, SWAP=ULTT, ENERGY=100, LAST={...Object.fromEntries(Object.entries(EFF).map(([k,e])=>[k,e.max])),dream:N.hour.slowT,sleep:N.night.sleep};
 const gunOf=id=>save.guns[id]||HEROES[id].sig, coresOf=id=>save.cores[id]||(save.realm==='plan'?[]:WORN[id]), loadout=()=>({boss:save.boss,team:save.team.map(id=>[id,gunOf(id),coresOf(id),mythOf(gunOf(id)),enhOf(id)])});
 const me=()=>g.team[g.a], has=id=>g.team.some(m=>m.id===id&&!m.dead), alive=()=>g.team.filter(m=>!m.dead), gunNow=id=>{ const m=g.team.find(q=>q.id===id); return m&&m.w.id; };
-const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead){ n=tw('heal',n); const o=m.hp+n-m.max; m.hp=Math.min(m.max,m.hp+n*(g.pvp?PVP.heal:1)); if(g.on.heal)hook('heal',m,n,Math.max(0,o)); if(g.pvp&&g.pvp.relay)for(const v of g.pvp.views)if(v!==g&&v.side===g.side&&v.p.ko<=0&&Math.abs(v.p.x-g.p.x)<420)v.team[0].hp=Math.min(v.team[0].max,v.team[0].hp+n*PVP.heal*.7); } };
+const bossMid=()=>({x:g.b.x,y:g.b.y+BOSS[g.b.id].mid}), heal=(m,n)=>{ if(!m.dead){ n=tw('heal',n); const o=m.hp+n-m.max; m.hp=Math.min(m.max,m.hp+n*(g.pvp?PVP.heal:1)); if(g.on.heal)hook('heal',m,n,Math.max(0,o)); if(g.pvp&&g.pvp.bases)for(const v of g.pvp.views)if(v!==g&&v.side===g.side&&v.p.ko<=0&&Math.abs(v.p.x-g.p.x)<420)v.team[0].hp=Math.min(v.team[0].max,v.team[0].hp+n*PVP.heal*.7); } };
 
 const maxHp=m=>Math.round(gear(m,'hp'));
 // The living hero with the smallest share of their health: the one Mend will heal

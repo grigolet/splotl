@@ -1,9 +1,11 @@
-// Fights between people: 1v1, teams of three (relay.js), and the brawl, everyone against everyone. The same file runs in the browser and on the server, and never draws.
+// Fights between people: 1v1, teams of three (bases.js), and the brawl, everyone against everyone. The same file runs in the browser and on the server, and never draws.
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
 const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
+// Breakwater in Bases has a clear stretch of ground at each of A, B and C.
+LEVELS.bases={...LEVELS.breakwater,layout:[[952,512,64,48,3],[1984,512,64,48,3],[844,368,280,40],[1876,368,280,40]]};
 // The brawl: up to six players, each a side of their own. The last one with a hero standing wins.
 // crowd: for every further rival who hit you within the last crowdT seconds, each hit counts less: 1 / (1 + crowd x further rivals). At 1 a crowd hurts no more than a single rival; dmg (for every player beyond the first) makes up for the time that costs. Without it the two who start at the edges win nearly always, because the others are shot from both sides.
 const BRAWL={max:6,dmg:.12,crowd:1,crowdT:2.5,time:150,close:85,gap:1200,wide:3000};
@@ -18,35 +20,38 @@ let match=null; // the one being played here
 
 BOSS.rival={ x:0,y:0,mid:0,top:-78,body:[],tip:'',shadow:()=>0,layout:[],
   parts:b=>{ const p=b.v.p; if(p.ko>0||p.inv>0||p.dash>0||p.ghost>0)return[]; return p.low?[{x:p.x,y:p.y-20,r:19}]:[{x:p.x,y:p.y-26,r:19},{x:p.x,y:p.y-56,r:19}]; },
-  draw(b,t){ const k=b.v.p.ko; if(k<=0||k>.3&&!(k>9&&k<997.6))inView(b.v,()=>at(-b.x,-b.y,()=>drawFighter(b.v.p,t))); }, foe(){} };
+  draw(b,t){
+    // Put the light from the platforms behind all six heroes, including rivals.
+    if(g.pvp.bases&&b===g.mobs[0])at(-b.x,-b.y,()=>drawBases(t));
+    const k=b.v.p.ko; if(k<=0||k>.3&&!(k>9&&k<997.6))inView(b.v,()=>at(-b.x,-b.y,()=>drawFighter(b.v.p,t))); }, foe(){} };
 const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 
 // me: the view that is shown; you: the view that is played here, -1 for someone who only watches
-function newMatch(sels,opt={}){ const L=LEVELS[opt.brawl?'ring':'breakwater'], m={me:opt.me||0,you:opt.you??(opt.me||0),brawl:!!opt.brawl,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
-  sels.forEach((s,i)=>{ newGame({team:s.team.map(q=>q.slice(0,2)),boss:'rival',level:opt.brawl?'ring':'breakwater',hard:0}); g.pvp=m; g.i=i; g.kos=0; g.c=s.c??i; g.side=opt.brawl?i:i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=opt.brawl?brawlStart(i,sels.length):L.start[g.side]; g.p.face=g.p.x>L.w/2?-1:1; m.views.push(g); m.ins.push(freshInput()); });
-  for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.relay)startRelay(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
+function newMatch(sels,opt={}){ const level=opt.brawl?'ring':opt.bases?'bases':'breakwater', L=LEVELS[level], m={me:opt.me||0,you:opt.you??(opt.me||0),brawl:!!opt.brawl,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
+  sels.forEach((s,i)=>{ newGame({team:s.team.map(q=>q.slice(0,2)),boss:'rival',level,hard:0}); g.pvp=m; g.i=i; g.kos=0; g.c=s.c??i; g.side=opt.brawl?i:i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=opt.brawl?brawlStart(i,sels.length):L.start[g.side]; g.p.face=g.p.x>L.w/2?-1:1; m.views.push(g); m.ins.push(freshInput()); });
+  for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.bases)startBases(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
 function pvpDamage(e,d,ult,kind,own){ d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
     if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); d=throughGuard(q,softer(d)); q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
-    if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.relay)p.ko=RELAY.back; else if(!alive().length)p.ko=999; } return d; }); }
+    if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.bases){ p.ko=BASES.back; v.falls++; } else if(!alive().length)p.ko=999; } return d; }); }
 function crowded(v,by){ const L=v.hitBy||(v.hitBy={}); L[by]=v.pvp.t; let n=0; for(const k in L)if(v.pvp.t-L[k]<BRAWL.crowdT)n++; return 1/(1+BRAWL.crowd*(n-1)); }
 const softer=d=>d*(g.haven>0?1-PVP.haven:1); // Tali's Sanctuary, weaker between people
 
 function stepMatch(m,dt){ [W,CW,solid]=m.world; const keep=g, held={...input}; m.tick++; if(m.ready>0)m.ready-=dt; else if(!m.over)m.t+=dt;
-  if(m.relay)stepRelay(m,dt); else if(m.t>closeAt(m)){ const L=m.world[0],k=Math.min(1,(m.t-closeAt(m))/PVP.closing),in2=(L-1420)/2*k; m.walls=[in2,L-in2]; }
+  if(m.bases)stepBases(m,dt); else if(m.t>closeAt(m)){ const L=m.world[0],k=Math.min(1,(m.t-closeAt(m))/PVP.closing),in2=(L-1420)/2*k; m.walls=[in2,L-in2]; }
   m.views.forEach((v,i)=>{ g=v; v.lo=m.walls[0]; v.hi=m.walls[1]; for(const e of v.mobs){ e.x=e.v.p.x; e.y=e.v.p.y-44; e.gone=e.v.p.ko>0?1:0; e.left=9; e.took=Math.max(0,(e.took||0)-dt*PVP.hit*9); if(e.gone)for(const k in e.mk)e.mk[k]=null; }
-    if(v.bot&&!m.remote)(m.relay?thinkRelay:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.relay){ relayInput(m,v,input); v.wasFire=input.fire; if(carrying(v))input.fire=false; } if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
+    if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
   g=keep; Object.assign(input,held); hitstop=slow=0;
-  for(const v of m.views)if(v.out===undefined&&!m.relay&&v.team.every(q=>q.dead))v.out=m.t;
-  if(!m.relay&&!m.over&&!m.remote){ const left=m.views.filter(v=>v.out===undefined).length, time=m.t>=matchTime(m); if(left<2||time){ const R=standing(m), d=betterThan(R[1],R[0]); m.over={side:Math.abs(d)<.01?-1:R[0].side,why:time?'time':'ko',rank:R.map(v=>v.i)}; } } }
+  for(const v of m.views)if(v.out===undefined&&!m.bases&&v.team.every(q=>q.dead))v.out=m.t;
+  if(!m.bases&&!m.over&&!m.remote){ const left=m.views.filter(v=>v.out===undefined).length, time=m.t>=matchTime(m); if(left<2||time){ const R=standing(m), d=betterThan(R[1],R[0]); m.over={side:Math.abs(d)<.01?-1:R[0].side,why:time?'time':'ko',rank:R.map(v=>v.i)}; } } }
 // Who is ahead: whoever fell later, then more heroes standing, then more health. Below 0: a is better
 const sizeUp=v=>({out:v.out??1e9,live:v.team.filter(q=>!q.dead).length,hp:v.team.reduce((a,q)=>a+q.hp/q.max,0)});
 function betterThan(b,a){ const x=sizeUp(a),y=sizeUp(b); return y.out-x.out||y.live-x.live||y.hp-x.hp; }
 const standing=m=>[...m.views].sort((a,b)=>betterThan(b,a));
 // How much slower a hero walks because of what the other side did
-const pvpSlow=()=>{ const s=g.mobs.some(e=>e.v.sleep>0||e.v.dream>0); return (s?1-PVP.slow:1)*(carrying(g)?RELAY.slow:1); };
+const pvpSlow=()=>{ const s=g.mobs.some(e=>e.v.sleep>0||e.v.dream>0); return s?1-PVP.slow:1; };
 // Auto aim against people: only near enough and with a free line
 function pvpAim(){ const p=g.p,y0=p.y-gunH(p); let best=null,bd=PVP.range; for(const e of g.mobs){ if(e.gone)continue; const q=e.v.p,ty=q.y-(q.low?20:44),d=Math.hypot(q.x-p.x,ty-y0); if(d>bd)continue; let free=true; for(let s=20;s<d;s+=10)if(at1(solid,p.x+(q.x-p.x)*s/d,y0+(ty-y0)*s/d)===3){ free=false; break; } if(free){ best=Math.atan2(ty-y0,q.x-p.x); bd=d; } } return best??(p.face<0?Math.PI:0); }
 
@@ -62,14 +67,16 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
 
 /* ---------- what travels over the network ---------- */
 const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'dream','sleep','shield','hits','casts','ults','kos'], r2=v=>Math.round(v*100)/100;
-function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.relay?{c:[r2(m.c.x),r2(m.c.y),r2(m.c.vx),r2(m.c.vy),m.c.by,m.c.side,r2(m.c.idle),r2(m.c.wait)],cn:m.c.notes,sc:m.score,go:m.goal}:{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n,q.ammo,r2(q.load)]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0}))}; }
+function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.bases?basesSnap(m):{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n,q.ammo,r2(q.load)]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0}))}; }
 // Brings the local copy in line with the server. A correction also moves the places remembered for the inputs still on their way: otherwise the next messages correct the same error again, and after a pause the hero swings from wall to wall. me: which view is mine; past: where I thought I was when the server's last known input was made
-function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w; if(s.c)relaySnap(m,s); s.v.forEach((q,i)=>{ const v=m.views[i],p=v.p,o={}; PKEYS.forEach((k,j)=>o[k]=q.p[j]); v.name=q.n; v.bot=!!q.b; v.ready=s.r;
-    const a=q.g[0], was=v.team.map(t=>t.hp); if(a!==v.a&&!(i===me_&&m.swapAt&&performance.now()-m.swapAt<400))inView(v,()=>{ if(!v.team[a].dead||true){ enterFx(a); v.a=a; v.w=v.team[a].w; p.squash=-.3; sfx('swap'); say('go'); } });
+function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w; if(s.bases)applyBases(m,s); s.v.forEach((q,i)=>{ const v=m.views[i],p=v.p,o={}; PKEYS.forEach((k,j)=>o[k]=q.p[j]); v.name=q.n; v.bot=!!q.b; v.ready=s.r;
+    const a=q.g[0], was=v.team.map(t=>t.hp), back=m.bases&&v.team[0].dead&&!q.m[0][3]; if(a!==v.a&&!(i===me_&&m.swapAt&&performance.now()-m.swapAt<400))inView(v,()=>{ if(!v.team[a].dead||true){ enterFx(a); v.a=a; v.w=v.team[a].w; p.squash=-.3; sfx('swap'); say('go'); } });
     q.m.forEach(([hp,en,cd,dead,n,ammo,load],j)=>{ const t=v.team[j]; t.hp=hp; t.dead=!!dead; if(i!==me_){ t.en=en; t.cd=cd; t.n=n; t.ammo=ammo; t.load=load; } else { if(Math.abs(t.en-en)>4)t.en=en; if(Math.abs(t.cd-cd)>.6)t.cd=cd; if(!load&&!t.load&&Math.abs(t.ammo-ammo)>t.w.mag*.2)t.ammo=ammo; } });
     if(i===me_){ const lost=was[v.a]-v.team[v.a].hp; if(lost>0){ shake(3); m.sore=(m.sore||0)+lost; if(m.sore>12){ m.sore=0; sfx('hurt'); inView(v,()=>say('ouch')); } } }
     if(o.ko>0&&p.ko<=0)sfx('fall'); p.ko=o.ko; p.inv=o.inv;
-    if(i===me_){ if(past){ const ex=o.x-past.x,ey=o.y-past.y,X=p.x,Y=p.y; if(Math.hypot(ex,ey)>140||o.ko>0){ p.x+=ex; p.y+=ey; p.vx=o.vx; p.vy=o.vy; } else { p.x+=ex*.12; if(p.ground)p.y+=Math.abs(ey)>30?ey:0; else p.y+=ey*.1; } if(m.net&&m.net.hist)for(const h of m.net.hist){ h.x+=p.x-X; h.y+=p.y-Y; } } }
+    // A respawn is a teleport, even when the last input has already been acknowledged.
+    if(i===me_&&back){ past={x:p.x,y:p.y}; p.face=o.face; p.ground=!!q.gr; }
+    if(i===me_){ if(past){ const ex=o.x-past.x,ey=o.y-past.y,X=p.x,Y=p.y; if(back||Math.hypot(ex,ey)>140||o.ko>0){ p.x+=ex; p.y+=ey; p.vx=o.vx; p.vy=o.vy; } else { p.x+=ex*.12; if(p.ground)p.y+=Math.abs(ey)>30?ey:0; else p.y+=ey*.1; } if(m.net&&m.net.hist)for(const h of m.net.hist){ h.x+=p.x-X; h.y+=p.y-Y; } } }
     else { const ex=o.x-p.x,ey=o.y-p.y,far=Math.hypot(ex,ey)>150; p.x+=far?ex:ex*.35; p.y+=far?ey:ey*.35; p.vx=o.vx; p.vy=o.vy; p.face=o.face; p.low=o.low; if(o.dash>0&&p.dash<=0)p.dash=o.dash; p.ghost=o.ghost; const n=m.ins[i]; n.x=q.i.x; n.fire=!!q.i.f; n.aim=q.i.a===null?null:o.aim; n.down=!!q.i.d; }
     if(i!==me_)inView(v,()=>{ const c=q.g[GKEYS.indexOf('casts')],u=q.g[GKEYS.indexOf('ults')],h=me(); if(c>(g.casts||0)){ h.cd=0; useSkill(); } if(u>g.ults){ h.en=ENERGY; useUlt(); } g.casts=c; g.ults=u; }); // the others' skills are played here too, so they are seen
     GKEYS.forEach((k,j)=>{ if(k==='a'||k==='casts'||k==='ults')return; const x=q.g[j]; if(i===me_&&k==='swapT'){ return; } if(x>0&&!(v[k]>0)){ v[k]=x; } else if(Math.abs((v[k]||0)-x)>.35)v[k]=x; });

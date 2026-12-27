@@ -29,10 +29,19 @@ const flame=(r,t)=>{ for(const[z,c]of[[1.35,'#2a1150'],[1,'#9a3df0'],[.55,'#f7e8
 const gash=(r,c='#19c4d8')=>{ shape('#0f3a55',()=>{G.moveTo(-r*1.7,r*.5);G.quadraticCurveTo(-r*.2,-r*.75,r*1.7,-r*.5);G.quadraticCurveTo(r*.3,r*.9,-r*1.7,r*.5);G.closePath()},2.5); paint1(c,()=>{G.moveTo(-r*1.1,r*.3);G.quadraticCurveTo(-r*.1,-r*.3,r*1.1,-r*.3);G.quadraticCurveTo(r*.2,r*.5,-r*1.1,r*.3);G.closePath()}); paint1('#ffffff',oval(0,0,r*.4,r*.14,-.3)); };
 const shard=(r,t)=>{ for(const[a,c]of[[0,'#ff8fe8'],[TAU/4,'#7fe9ff'],[TAU/2,'#ff8fe8'],[TAU*.75,'#7fe9ff']])at(0,0,()=>shape(c,()=>{G.moveTo(0,-r*1.5);G.lineTo(r*.38,-r*.2);G.lineTo(0,0);G.lineTo(-r*.38,-r*.2);G.closePath()},2.2),a+t); paint1('#ffffff',star4(0,0,r*.7,t,.3)); };
 const MARKART={burst:()=>icon('burst',32),wound:()=>icon('wound',32),haunt:()=>icon('haunt',32),crystal:()=>icon('crystal',32)};
-function drawMarks(t){ const M=g.mk,c=bossMid(); if(M.burst)for(let i=0;i<4;i++){ const a=t*1.4+i*TAU/4,r=58+Math.sin(t*5)*2,on=i<M.burst.n; at(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*.5,()=>{ if(on){ shape('#ffc12e',star4(0,0,12+M.burst.n,t*2,.36),2.6); paint1('#ffffff',star4(0,0,5,t*2,.4)); } }); }
+function drawMarks(t){
+  const o=combatLight(); if(!o)return;
+  alpha(o,()=>drawMarkLights(t));
+}
+function drawMarkLights(t){ const M=g.mk,c=bossMid(); if(M.burst)for(let i=0;i<4;i++){ const a=t*1.4+i*TAU/4,r=58+Math.sin(t*5)*2,on=i<M.burst.n; at(c.x+Math.cos(a)*r,c.y+Math.sin(a)*r*.5,()=>{ if(on){ shape('#ffc12e',star4(0,0,12+M.burst.n,t*2,.36),2.6); paint1('#ffffff',star4(0,0,5,t*2,.4)); } }); }
   if(M.wound)M.wound.pts.forEach((q,i)=>{ const[x,y]=markPos(q,c); at(x,y,()=>gash(13+Math.sin(t*6+i)*1.5),q[2]*.3-.9); if(!sim&&Math.random()<.03)bit(x,y,rnd(40,-40),rnd(60),'#7ff0ff',5,.5); });
   if(M.haunt)M.haunt.pts.forEach((q,i)=>{ const[x,y]=markPos(q,c); at(x,y,()=>flame(9+Math.sin(t*9+i*2)*1.2,t*9+i*1.7)); });
-  if(M.crystal){ const m=M.crystal,[x,y]=markPos(m.pts[0],c),k=Math.min(1,(g.t-m.born)*6); at(x,y,()=>{ const r=CR*(1+.05*Math.sin(t*7)); line1(oval(0,0,r),6,INK); line1(oval(0,0,r),3,'#ffffff'); for(let i=0;i<4;i++){const a=t*1.6+i*TAU/4;line1(()=>G.arc(0,0,r+7,a,a+.7),3.5,'#ff7de0');} shard(20,Math.sin(t*3)*.15); },0,k*(m.t<1?.7+.3*Math.abs(Math.sin(t*14)):1)); } }
+  if(M.crystal){ const m=M.crystal,[x,y]=markPos(m.pts[0],c),k=Math.min(1,(g.t-m.born)*6); at(x,y,()=>{ const r=CR*(1+.05*Math.sin(t*7)); fxRim(0,0,r,r,'#67c9ff',.86);
+    for(let i=0;i<4;i++){const a=turn(t*1.6)+i*TAU/4;
+      fxArc(0,1,r,r,a,1.48,6,'#442454'); fxArc(0,0,r,r,a,1.48,3.8,'#eaffff');
+      fxArc(0,0,r+7,r+7,a,.85,4,'#ff7de0');
+    }
+    shard(20,Math.sin(t*3)*.15); },0,k*(m.t<1?.7+.3*Math.abs(Math.sin(t*14)):1)); } }
 // A row of icons over the boss: which marks are on, how many, and for how long
 const passiveOn=k=>g.team.some(q=>!q.dead&&q.w.mark===k&&q.w.need&&g.mk[k].n>=q.w.need); // golden rim: a weapon passive works right now
 function drawMarkRow(x,y,t){ const L=Object.entries(g.mk).filter(q=>q[1]); L.forEach(([k,m],i)=>{ const X=x+(i-(L.length-1)/2)*84,on=k==='burst'?m.n>=3:passiveOn(k); paint1(INK,()=>G.rect(X-41,y-26,82,44)); paint1(on?'#6b5313':'#262433',()=>G.rect(X-38,y-23,76,38)); at(X-15,y-5,()=>icon(k,38)); if(MARKS[k].max>1)text(m.n,X+17,y+6,28,m.n>=MARKS[k].max?'#ffd23f':'#ffffff'); else paint1('#ffffff',star4(X+17,y-4,10,t*2,.35)); paint1(MARKS[k].col,()=>G.rect(X-35,y+7,70*clamp(m.t/m.max,0,1),5)); }); }

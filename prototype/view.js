@@ -36,12 +36,12 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky+camY);
-  const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; const Z=closer(),z=Z?Z.z:1; if(px)c.imageSmoothingEnabled=z>1; { c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
-  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(px)c.imageSmoothingEnabled=false;
+  const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; const Z=closer(),z=Z?Z.z:1; if(px)c.imageSmoothingEnabled=z>1; { c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; const crossing=g.stage&&g.stage.next; if(crossing)lookX=sceneLook(cam); drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
+  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(crossing)drawCrossing(c,t); if(px)c.imageSmoothingEnabled=false;
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); drawLastFar(); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
   for(const e of g.mobs)onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); });
-  if(g.stage)drawStage(t); else if(!g.pvp)drawEnds(t);
+  if(g.stage){ drawStage(t); frameArena(c); } else if(!g.pvp)drawEnds(t);
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(!g.pvp)stunSigns(t);
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
@@ -53,13 +53,40 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawLast();
   for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
   for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
-  if(px){ const f=slowPix>90?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0,n=Math.round(px*scale); main.drawImage(img,0,0,low.width*n,low.height*n); /* closer or not, a pixel stays a pixel */ c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
+  if(px){ const f=slowPix>90||crossing?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0,n=Math.round(px*scale); main.drawImage(img,0,0,low.width*n,low.height*n); /* closer or not, a pixel stays a pixel */ c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
   for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
   if(state!=='menu')drawHud(t); }
 
 /* ---------- the place around the fight ---------- */
+// A Challenge crossing has two independent sets of tiles. Both skies keep their single-arena parallax.
+const sceneLook=x=>880+(x+vw/2-880)*.34/.62;
+function drawCrossing(c,t){ const S=g.stage,join=S.join,x=cam-CHALSTEP; if(S.loading||join>cam+vw+140)return;
+  const old=place,ground=tileOf,cache=tiles,look=lookX; c.save();
+  try{ c.beginPath(); c.rect(join,-1000,vw+CHALSTEP,lowest+2000); c.clip(); c.translate(cam,0);
+    place=S.next.place; tileOf=S.next; tiles=S.tiles||(S.tiles=[]); lookX=sceneLook(x);
+    drawScenery(c,t,vw); c.translate(-x,0); drawGround(c,x,x+vw); drawPropLife(t,x,x+vw); drawDeep(c,x,x+vw);
+    const e=S.waiting; if(e){ paint1('rgba(43,27,61,.22)',oval(e.x,FLOOR+5,BOSS[e.id].shadow(e),7)); onto(e,()=>at(e.x,e.y,()=>drawBoss(e,t))); }
+  } finally { c.restore(); place=old; tileOf=ground; tiles=cache; lookX=look; }
+  // The hero passes in front of a stone pier. Its foot covers the join in the road.
+  at(join,FLOOR,()=>{
+    const slab=(x,y,w,h,k)=>{ c.fillStyle=k; c.fillRect(x,y,w,h); };
+    slab(-60,-1000,120,1000,'#2e2a41');
+    for(let i=0;i<13;i++){ const y=-82*i; slab(-55,y-77,110,73,'#514967'); slab(-48,y-77,68,73,'#6e6680'); slab(-55,y-77,108,5,'#8c83a0'); }
+    for(const y of[-510,-116,-45]){ slab(-72,y,144,36,'#342c43'); slab(-68,y+4,136,18,'#ae7652'); slab(-68,y+4,136,6,'#f1bc72'); }
+    slab(-84,-27,168,28,'#332c43'); slab(-80,-23,160,14,'#766781');
+    shape('#af7449',gem(0,-320,40),6); paint1('#ffe390',gem(0,-320,27)); paint1('#704857',gem(0,-320,14));
+    slab(-12,0,24,lowest+400,'#272538'); slab(-8,0,16,8,'#be9063');
+  }); }
+// On a wide screen the foreground frames the playable width, then draws back as the camera is released.
+function frameArena(c){ const S=g.stage,A=S.L.scenes[S.i],k=S.cam.frame||0,w=(vw-(A.hi-A.lo))/2-ARENA_PAD; if(w<12||!k)return;
+  const margin=w*k*k*(3-2*k);
+  for(const d of[-1,1]){ c.save(); c.translate(cam+(d===1?vw:0),0); c.scale(-d,1);
+    const y=-1000,h=lowest+2000; c.fillStyle='#171526'; c.fillRect(-120,y,margin+120,h);
+    c.fillStyle='#302a42'; c.fillRect(margin-16,y,12,h); c.fillStyle='#51445a'; c.fillRect(margin-5,y,3,h);
+    for(let i=-5;i<10;i++){ const v=i*164; c.fillStyle='#211c30'; c.fillRect(margin-96,v,86,154); c.fillStyle='#393047'; c.fillRect(margin-96,v,86,6); }
+    c.restore(); } }
 // Under the painted quay: dark stone that sinks into black. On a phone the thumbs rest here, so nothing important is drawn.
 function drawDeep(c,x0,x1){ const y0=H-4,y1=lowest+camY+20; if(y1<=y0)return; const D=deepOf(); c.fillStyle=vgrad(c,y0,y0+230,D[0],D[1],D[2]); c.fillRect(x0-40,y0,x1-x0+80,y1-y0);
   for(let j=0;j<4;j++){ const y=y0+6+j*52,h=46,w=168; if(y>y1)break; G.globalAlpha=.5-j*.13; for(let i=Math.floor((x0-60)/w);i*w<x1+60;i++){ const x=i*w+(j%2?w/2:0),r=((i*7+j*13)%5+5)%5; paint1(r===1?D[3]:r===3?D[4]:D[5],()=>G.rect(x+3,y+3,w-6,h-6)); paint1(D[6],()=>G.rect(x+3,y+3,w-6,4)); } } G.globalAlpha=1; }

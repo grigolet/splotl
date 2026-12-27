@@ -28,7 +28,7 @@ function mobBase(b,dt){ b.turn=(b.turn??b.f)+(b.f-(b.turn??b.f))*Math.min(1,dt*1
 
 /* ---------- breaking up ---------- */
 // pieces: [part, x, y, size, turn]. They fly apart, bounce once and shrink away.
-function mobDie(e){ const B=BOSS[e.id],big=e.max>400; if(!sim){ const x=e.x,y=e.y+B.mid,R=big?190:80; eff(big?1:.6,(k,a)=>{ const q=eo(k); if(k<.5)fxGlow('#b04cff',x,y,R*(1+q),R*(1+q),1-k*2); for(const[w,c]of[[13,INK],[8,'#b04cff'],[3,'#ffffff']])line1(oval(x,y,R*(.3+1.1*q)),w*(big?1.4:1)*(1-k)**1.5+.3,c); for(let i=0;i<(big?20:10);i++){ const an=fxr(i*5+(x|0))*TAU,d=R*(.3+1.3*q*fxr(i*3)); paint1(i%3?'#ecc8ff':'#b04cff',gem(x+Math.cos(an)*d,y+Math.sin(an)*d+60*k*k,(big?9:6)*(1-k)+.4,an+a*7)); } }); if(big)fxImpact(x,130,FXP.violet,1.4); } e.y0=e.y; e.gib=B.pieces.map(([n,x,y,s,a=0],i)=>({n,s,a,x:x*e.f,y,vx:x*e.f*4+rnd(230,-230)+Math.sign(e.x-g.p.x)*110,vy:-rnd(big?760:600,260)-(i%2)*90,w:rnd(9,-9)})); cue('mob_die'); sfx('pop'); shake(big?16:4); if(!sim)hitstop=Math.max(hitstop,big?.12:.035); const y=e.y+B.mid; burst(e.x,y,'#c25ee2',big?16:6,big?700:460); g.foes=g.foes.filter(f=>f.src!==e||f.k==='mdart'); return big?1.5:.95; }
+function mobDie(e){ const B=BOSS[e.id],big=e.max>400; if(!sim){ const x=e.x,y=e.y+B.mid,R=big?190:80; eff(big?1:.6,(k,a)=>{ const q=eo(k); if(k<.5)fxGlow('#b04cff',x,y,R*(1+q),R*(1+q),1-k*2); fxWave(x,y,R*(.3+1.1*q),R*(.3+1.1*q),'#b04cff',a,(big?14:10)*(1-k)**1.5); for(let i=0;i<(big?20:10);i++){ const an=fxr(i*5+(x|0))*TAU,d=R*(.3+1.3*q*fxr(i*3)); paint1(i%3?'#ecc8ff':'#b04cff',gem(x+Math.cos(an)*d,y+Math.sin(an)*d+60*k*k,(big?9:6)*(1-k)+.4,an+a*7)); } }); if(big)fxImpact(x,130,FXP.violet,1.4); } e.y0=e.y; e.gib=B.pieces.map(([n,x,y,s,a=0],i)=>({n,s,a,x:x*e.f,y,vx:x*e.f*4+rnd(230,-230)+Math.sign(e.x-g.p.x)*110,vy:-rnd(big?760:600,260)-(i%2)*90,w:rnd(9,-9)})); cue('mob_die'); sfx('pop'); shake(big?16:4); if(!sim)hitstop=Math.max(hitstop,big?.12:.035); const y=e.y+B.mid; burst(e.x,y,'#c25ee2',big?16:6,big?700:460); g.foes=g.foes.filter(f=>f.src!==e||f.k==='mdart'); return big?1.5:.95; }
 function drawGone(e){ const T=BOSS[e.id].pieces&&e.max>400?1.5:.95,k=clamp(e.t/T,0,1),c=BOSS[e.id].mid; if(!e.gib)return;
   if(e.t<.2){ const z=1-e.t/.2,R=e.max>400?190:84; at(0,c,()=>{ paint1(INK,star4(0,0,R*z+9,.5,.3)); paint1('#c25ee2',star4(0,0,R*z,.5,.28)); paint1('#ffffff',star4(0,0,R*.6*z,.5+TAU/8,.3)); }); }
   for(const q of e.gib){ let y=q.y+q.vy*e.t+950*e.t*e.t,z=k>.62?1-(k-.62)/.38:1; const low=FLOOR-e.y0-10; let w=q.w; if(y>low){ y=low-Math.abs(Math.sin((y-low)*.02))*16*(1-k); w*=.6; } at(q.x+q.vx*e.t*(1-k*.3),y,()=>mpart(q.n,0,0,q.s),q.a+w*e.t,e.f*z,z); } }
@@ -48,11 +48,14 @@ const spark=(x,y,r,t,k=1)=>{ if(k<=0)return; paint1('#8d4dbf',star4(x,y,r*k*1.35
 const RED='#ff3030', chev=(x,y,r,a)=>at(x,y,()=>{ const p=()=>{G.moveTo(-r,r*.55);G.lineTo(0,-r*.55);G.lineTo(r,r*.55);}; line1(p,r*.95,INK); line1(p,r*.5,'#ffffff'); },a);
 const lesson=(b,s,x,y)=>{ if(b.lesson&&hintsOn())text(s,x,y,40,'#ffffff'); };
 // low and high lines: x0 is at the attacker. The white core runs along the line and arrives when the attack starts.
-function warnLine(b,x0,x1,y,up,t){ const k=windK(b),d=Math.sign(x1-x0)||1,l=Math.abs(x1-x0),on=Math.sin(t*26)>-.3||still; for(const[w,c]of[[20,INK],[13,on?RED:'#b12126']])line1(()=>{G.moveTo(x0,y);G.lineTo(x1,y);},w,c); line1(()=>{G.moveTo(x0,y);G.lineTo(x0+d*l*k,y);},5,'#ffffff');
+function warnLine(b,x0,x1,y,up,t){ const k=windK(b),d=Math.sign(x1-x0)||1,l=Math.abs(x1-x0),on=Math.sin(t*26)>-.3||still; G.drawImage(fxBand(RED),Math.min(x0,x1),y-23,l,46);
+  for(const[w,c]of[[20,INK],[13,on?RED:'#b12126']])line1(()=>{G.moveTo(x0,y);G.lineTo(x1,y);},w,c); fxDash(x0,y-3,x1,y-3,6,'#ff9944');
+  line1(()=>{G.moveTo(x0,y);G.lineTo(x0+d*l*k,y);},5,'#ffffff');
+  fxGlow('#ffffff',x0+d*l*k,y,19,13,.83);
   const n=Math.max(1,Math.floor(l/150)); for(let i=0;i<n;i++)chev(x0+d*l*(i+.5)/n,y+(up?-1:1)*(up?26:-26)+(up?-1:1)*((t*1.6)%1)*10,13,up?0:Math.PI); lesson(b,up?'Jump!':'Crouch!',x0+d*Math.min(l*.5,260),y-54); }
 const lowLine=(b,x0,x1,t)=>warnLine(b,x0,x1,FLOOR-14,true,t), highLine=(b,x0,x1,t)=>warnLine(b,x0,x1,FLOOR-LINEY,false,t);
-function warnColumn(b,x0,x1,y0,t){ const k=windK(b),w=x1-x0,m=(x0+x1)/2,o=G.globalAlpha; G.globalAlpha=.24+.1*Math.sin(t*26); paint1(RED,()=>G.rect(x0,y0,w,FLOOR-y0)); G.globalAlpha=.5; paint1(RED,()=>G.rect(m-w*k/2,y0,w*k,FLOOR-y0)); G.globalAlpha=o;
-  for(const x of[x0,x1])for(const[z,c]of[[12,INK],[6,RED]])line1(()=>{G.moveTo(x,y0);G.lineTo(x,FLOOR);},z,c); for(const d of[-1,1])chev(m+d*(w/2+24+((t*1.6)%1)*10),FLOOR-52,13,d*Math.PI/2); line1(()=>G.ellipse(m,FLOOR,w/2,9,0,0,TAU),5,RED); lesson(b,'Away!',m,Math.max(y0,FLOOR-190)-24); }
+function warnColumn(b,x0,x1,y0,t){ const k=windK(b),w=x1-x0,m=(x0+x1)/2,o=G.globalAlpha; G.globalAlpha=.24+.1*Math.sin(t*26); fxWarningArea(x0,y0,w,FLOOR-y0); G.globalAlpha=.5; paint1(RED,()=>G.rect(m-w*k/2,y0,w*k,FLOOR-y0)); G.globalAlpha=o;
+  for(const x of[x0,x1])for(const[z,c]of[[12,INK],[6,RED]])line1(()=>{G.moveTo(x,y0);G.lineTo(x,FLOOR);},z,c); for(const d of[-1,1])chev(m+d*(w/2+24+((t*1.6)%1)*10),FLOOR-52,13,d*Math.PI/2); fxWarningOval(m,FLOOR,w/2,9,RED,t,5); lesson(b,'Away!',m,Math.max(y0,FLOOR-190)-24); }
 
 /* ---------- Skid: a wedge on two feet that folds and slides ---------- */
 const mobShared={ mob:1, body:[], tip:'Get behind the shield!', die:mobDie, foe:mobFoe };

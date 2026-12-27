@@ -1,5 +1,5 @@
-// Challenge uses four separate arenas and one clock. Each row gives the place, floor and waves.
-const CHALLENGES=[];
+// Four arenas, three crossings and one clock. Each row gives the place, floor and waves.
+const CHALLENGES=[], CHALSTEP=2080;
 function addChallenge(boss,hp,rows,arena=BOSS[boss].layout){
   const name=bossName({id:boss}),C={id:boss,name,boss,place:rows[0][0],scenes:[]}; CHALLENGES.push(C);
   rows.concat([[boss,null,[['boss']]]]).forEach(([place,floor,...waves],i)=>{
@@ -10,6 +10,8 @@ function addChallenge(boss,hp,rows,arena=BOSS[boss].layout){
     if(last){ L.boss=boss; L.hp=hp; }
     else { const base=waves.flat().reduce((n,[k])=>n+BOSS[k].hp*(ELITES.includes(k)?ELITE:1),0);
       L.tough=[13200,22000,33000][i]/(base*TOUGH); }
+    if(i){ const prev=LEVELS[C.scenes[i-1]]; prev.next=id;
+      LEVELS[prev.id+'walk']={w:CHALSTEP+L.w,place:prev.place,layout:prev.layout.concat(layout.map(([x,...a])=>[x+CHALSTEP,...a]))}; }
     C.scenes.push(id);
   });
 }
@@ -62,6 +64,8 @@ const HURDLES=[
 const hurdleCap=best=>best>=20?Infinity:best>=10?24:12, hurdleTime=p=>210-20*(p.time||0);
 const hurdleCost=(h,s)=>h.id==='nomark'?PREP.includes(s)?2:0:Number.isInteger(s)&&h.steps[s-1]||0;
 const hurdlePoints=p=>HURDLES.reduce((n,h)=>n+hurdleCost(h,p[h.id]),0);
+// Pacts never use up the limit: only penalties do. The score (records, coins, what opens) stays within the limit, pacts included
+const penaltyPoints=p=>HURDLES.reduce((n,h)=>n+(h.twist?0:hurdleCost(h,p[h.id])),0), hurdleScore=(p,best)=>Math.min(hurdleCap(best),hurdlePoints(p));
 const hurdleMarks=team=>PREP.filter(k=>team.some(m=>{
   const w=typeof m==='string'?gunOf(m):Array.isArray(m)?m[1]:m.w;
   return (typeof w==='string'?pick(WEAPONS,w):w)?.mark===k;
@@ -80,10 +84,10 @@ function hurdleBlocked(p,id,s,team,best){
   const next={...p,[id]:s};
   if(h.twist){
     const n=HURDLES.filter(q=>q.twist&&next[q.id]).length;
-    if(n>3)return 'At most 3 pacts.';
-    if(HURDLES.reduce((v,q)=>v+(q.twist?0:hurdleCost(q,next[q.id])),0)<4*n)return 'Choose '+4*n+' points of penalties first.';
+    if(n>3)return 'You have 3 pacts. Take one off first.';
+    if(penaltyPoints(next)<4*n)return (n===1?'A pact needs 4 penalty points. ':'Pact number '+n+' needs '+4*n+' penalty points. ')+'You have '+penaltyPoints(next)+'.';
   }
-  return hurdlePoints(next)>hurdleCap(best)?'Limit of '+hurdleCap(best)+' points.':'';
+  return !h.twist&&penaltyPoints(next)>hurdleCap(best)?'All '+hurdleCap(best)+' penalty points are used. Take another penalty off first.':'';
 }
 function cleanPicks(p,team,best){
   const out={}; // Check the penalties before the pacts that need them.

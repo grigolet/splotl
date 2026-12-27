@@ -53,6 +53,25 @@ rules="""()=>{
   ok(block({hp:3},'close')&&!block({hp:4},'close')&&block({hp:7,close:1},'stand')&&block({hp:8,atk:4,def:3,time:3,close:1,air:1,ammo:1},'swap'),'twist count');
   ok(block({hp:4},'drain')&&!block({hp:3,atk:1},'drain'),'threat');
   eq(JSON.stringify(cleanPicks({drain:1,hp:4,nomark:'haunt',air:1,stand:1,atk:7,bad:8},team,20)),'{"hp":4,"air":1}','clean');
+  // The trip is real. Waiting does not reset a pact, spend time, cause damage or recharge skills forever.
+  const prior=RUN,ch=CHALLENGES[0],picks={drain:1,skull:2,elite:1,noheal:1,stand:1};
+  RUN={ch,picks,i:0,used:0}; put(picks); g.run='chal'; g.limit=g.sel.limit=hurdleTime(picks);
+  me().hp=20; g.team[2].dead=true; g.team[2].hp=0; g.src.core=87;
+  for(let i=0;i<3;i++){
+    const S=g.stage; g.mobs=[]; S.wave=S.L.scenes[0].waves.length; S.queue=[]; S.phase='calm'; S.t=.2;
+    g.t=11; me().cd=8; me().en=5; g.foes=[{k:'shell'}]; rushClock(); input.x=0; input.fire=true;
+    ok(S.crossing&&!S.locked&&S.next&&!nextScene(),'wait for player');
+    const hp=me().hp; for(let j=0;j<1200;j++)update(DT);
+    eq(g.t,11,'time held'); eq(me().hp,hp,'no drain'); eq(g.foes.length+g.shots.length,0,'quiet road');
+    eq(me().cd,6.5,'same recovery'); const energy=me().en; input.fire=false; input.x=1;
+    for(let j=0;j<2000&&!g.done;j++)update(DT);
+    const screen=g.p.x-S.cam.x,vx=g.p.vx; ok(g.done&&nextScene(),'arrive');
+    eq(g.p.x-g.stage.cam.x,screen,'same position'); eq(g.p.vx,vx,'running'); eq(g.stage.L.id,ch.scenes[i+1],'one scene');
+    eq(g.sel.limit,hurdleTime(picks)-11*(i+1),'time carried'); eq(g.src.core,87,'damage carried'); eq(me().cd,6.5,'cooldown carried'); eq(me().en,energy,'energy carried');
+    eq(g.team[2].dead,i===0,'revival'); eq(me().hp,i===1?Math.round(me().max*.6*.6):hp,'healing before scene 3');
+    input.x=0; update(DT); eq(g.stage.wave,0,'first wave'); if(!g.stage.L.boss)eq(g.stage.queue.at(-1)[0],ELITES[i+1],'elite restarts');
+  }
+  RUN=prior;
   g=keep;sim=false;release();return tested;
 }"""
 robot="""([boss,points,gear,seed])=>{
@@ -63,20 +82,12 @@ robot="""([boss,points,gear,seed])=>{
   const picks=({0:{},10:{atk:2,slowskill:1,noenergy:1,swapslow:1,reload:1,clock:1,close:1},
     20:{hp:1,atk:2,def:1,slowskill:2,noenergy:1,swapslow:1,skull:2,ember:1,res:1,reload:1,clock:1,close:1,powder:1},
     30:{atk:4,def:1,time:1,reload:2,slowskill:2,noenergy:2,swapslow:2,noheal:1,clock:1,skull:2,ember:1,res:1,nomark:'wound',close:1,powder:1,stand:1}})[points];
-  const limit=hurdleTime(picks),scenes=CHALLENGES.find(c=>c.id===boss).scenes;
+  const limit=hurdleTime(picks),challenge=CHALLENGES.find(c=>c.id===boss);
   if(hurdlePoints(picks)!==points||hurdlePoints(cleanPicks(picks,team,20))!==points)throw Error('invalid picks '+points);
-  let prev,time=0,win=true; const times=[];
-  try{ for(const [i,level] of scenes.entries()){
-    const sel={team,hard:0,limit:limit-time,mods:[hurdleMods(picks)]};
-    const q=simStage({level,sel,fire:.6,care:.85,max:limit+3,carry:()=>{ g.limit=sel.limit;
-      if(prev){ g.ready=.75; g.team.forEach((m,j)=>{ const {hp,en,cd,dead}=prev.team[j]; Object.assign(m,{hp,en,cd,dead}); });
-        if(i===2)mendAll(tw('heal',.6)); g.a=g.team[prev.a].dead?g.team.findIndex(m=>!m.dead):prev.a; g.w=me().w; }
-      prev=g;
-    }});
-    const t=prev.stage.at??prev.t; times.push(+t.toFixed(1)); time+=t;
-    if(!q.done){win=false;break;}
-  } }finally{Math.random=random;}
-  return [win,+time.toFixed(1),times,prev.timeup?'timeout':win?'win':'fallen'];
+  try{ const sel={team,hard:0,limit,mods:[hurdleMods(picks)]};
+    const q=simStage({level:challenge.scenes[0],challenge,picks,sel,fire:.6,care:.85,max:limit+3});
+    return [!!q.done,q.time,q.arenas,q.timeout?'timeout':q.done?'win':'fallen'];
+  }finally{Math.random=random;}
 }"""
 with sync_playwright() as p:
     browser=p.chromium.launch()
@@ -87,10 +98,7 @@ with sync_playwright() as p:
     assert not errors,errors[:3]
     if page.evaluate("typeof CHALLENGES==='undefined'"):
         page.add_script_tag(path=str(here.parent/'prototype/challenge.js'))
-    # Restore the team just after newStage and retain the live scene for the next handoff.
-    bot=(here/'stagebot.js').read_text()
-    assert bot.count('o.from,o.sel);')==1
-    page.add_script_tag(content=bot.replace('o.from,o.sel);','o.from,o.sel); o.carry();'))
+    page.add_script_tag(path=str(here/'stagebot.js'))
     page.evaluate("()=>{window.requestAnimationFrame=()=>0; if(!g)newGame(loadout());}")
     print("Steps tested",page.evaluate(rules),flush=True)
     runs=3 if 'full' in sys.argv else 1

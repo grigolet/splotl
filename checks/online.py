@@ -5,14 +5,15 @@ O=sys.argv[1] if len(sys.argv)>1 else '/tmp'; here=os.path.join(os.path.dirname(
 srv=subprocess.Popen(['node',here+'/server/server.js'],env={**os.environ,'PORT':str(port)},stderr=subprocess.PIPE); time.sleep(1.2); bad=0
 def ok(n,v,good):
     global bad; bad+=not good; print('ok  ' if good else 'FAIL',n,v)
-LAG="""ms=>{ const S=WebSocket.prototype.send; WebSocket.prototype.send=function(x){ setTimeout(()=>this.readyState===1&&S.call(this,x),ms); }; const h=hear; hear=(l,d)=>{setTimeout(()=>h(l,d),ms+Math.random()*12);}; return 1; }"""
+# late and uneven, but in order, as a real line does it
+LAG="""ms=>{ const S=WebSocket.prototype.send; WebSocket.prototype.send=function(x){ setTimeout(()=>this.readyState===1&&S.call(this,x),ms); }; const h=hear; const Q=[]; hear=(l,d)=>{ Q.push([l,d]); setTimeout(()=>h(...Q.shift()),ms+Math.random()*12); }; return 1; }"""
 try:
   with P() as p:
     b=p.chromium.launch(); errs=[]; pages=[]
     for i in range(2):
         g=b.new_context(viewport={'width':780,'height':360}).new_page(); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto('http://127.0.0.1:%d/?menu'%port); g.wait_for_function("ART.ready"); g.evaluate("nextLook('animepix'); save.name='P'+%d"%(i+1)); g.evaluate(LAG,40); pages.append(g)
-    A,B=pages; A.click('#duelbtn'); A.click('#dmake'); A.wait_for_function("!$('droom').hidden"); code=A.inner_text('#droomcode'); ok('room code',code,len(code)==4); A.screenshot(path=O+'/online-room.png')
-    B.click('#duelbtn'); B.fill('#dcode','AAAA'); B.click('#djoin'); B.wait_for_function("/no room/.test($('dmsg').textContent)"); ok('wrong code is explained',B.inner_text('#dmsg'),True)
+    A,B=pages; A.click('#duelbtn'); A.click('#vmode-1v1'); A.click('#vmake'); A.wait_for_function("!$('droom').hidden"); code=A.inner_text('#droomcode'); ok('room code',code,len(code)==4); A.screenshot(path=O+'/online-room.png')
+    B.click('#duelbtn'); B.click('#vcode'); B.fill('#dcode','AAAA'); B.click('#djoin'); B.wait_for_function("/no room/.test($('dmsg').textContent)"); ok('wrong code is explained',B.inner_text('#dmsg'),True)
     B.fill('#dcode',code.lower()); B.click('#djoin'); A.wait_for_function("line_.room.who.length===2"); ok('nothing starts before both are ready',A.evaluate("state"),A.evaluate("state")=='menu')
     for g in pages: g.click('#dgo')
     for g in pages: g.wait_for_function("state==='play'&&match&&match.net")

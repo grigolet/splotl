@@ -17,3 +17,9 @@ function winCloser(){ const v=winNow(); if(!v||still)return null; const q=v.win,
   return{z,x:to(v.p.x,cam+vw/2,cam,cam+vw),y:to(v.p.y-50,top+(lowest+sky)*.62,top,lowest-camY)}; }
 // A tap or a key after the leap brings the word at once
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>{ const q=g&&g.outro; if(q&&g.win&&!q.said&&g.win.t>1.2)q.say=Math.min(q.say,q.t); });
+// Skill timers freeze when play ends. Dim every combat layer by the
+// presentation clock instead, leaving the victory animation and its own sparks.
+function combatLight(){
+  const t=g.outro?g.outro.t:g.pvp&&g.pvp.over?g.pvp.done:g.win?g.win.t:0;
+  return t?1-ease3(clamp(t/.46,0,1)):1;
+}
