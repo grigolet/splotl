@@ -442,6 +442,19 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Challenge**: only penalties use up the limit of points, pacts need 4, 8 and 12 points; a run never scores above the limit (`hurdleScore`).
 - **Enemies in the collection** are met by fighting them; before that only the outline shows.
 
+## Round 29: a slower way, one boss after the other, titles
+
+- **The way of XP is longer** (`RANKS` in progress.js): from 0 (Rhea) to 7,000 (Enhancement 3), about one new thing every 25 minutes by estimate, not measured with people. **Heroes join with Daybreak**; their own weapon is bought in the shop later. Old saves keep everything they had, open shop parts too (`P.kept`).
+- **The challenge has its four bosses one after the other** (`chalTier`, `chalOpen`). Each boss that is beaten opens the next one, more signs and one more pact. The points go up to 12, 18, 24 and then without limit. The enemies of the first boss have 60% HP, the second 80%, the last 110% (`CHALEASE`), so that the first can be won with starting weapons.
+- **Titles** (`titles.js`): 36 in five levels of prestige. What each one asks for is shown from the start. One is worn and seen by others in the room and on the end page.
+- **Collection**: armory, enemies, titles. The cards are in the expedition now.
+- **Back goes where one came from** (`PAGES` in trail.js), for the button on the page and for the Back key of phone and browser.
+- **Weapons that are not owned can be looked at** on the page of a hero, with a way to the shop.
+- **Descriptions are bubbles** (`tipOn`, `tipDot`): mouse over, long press or the small i.
+- **Harbour** (`harbour.js`): its own painted people, ship, dragon and archer, no heroes of the game. **Versus** has three paintings (`img/vs-*.webp`).
+- **Bases**: a wider map with tunnels, a small map in the corner, faster to take with more people on it, more points in the middle.
+- **Twisted heroes in the menus** came from textures that belonged to a graphics context the browser had thrown away. `texOf` in portraits.js makes them again.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

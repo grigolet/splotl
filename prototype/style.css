@@ -314,3 +314,4 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 @media(min-height:760px) and (min-width:1100px){.titletile{font-size:23px;min-height:52px}.titleband>div{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.titlecard h2{font-size:48px}.titlecard p{font-size:26px}.titlebar{font-size:23px}.titleface .fc{width:130px}}
 @media(min-height:760px) and (min-width:1100px){#editbox{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#editslots{height:min(100%,470px)}#editslots.solo{height:min(100%,620px)}}
 .rankbar .armpic{width:76px;height:auto}@media(max-height:480px){.rankbar .armpic{width:50px}}
+@media(min-height:760px) and (min-width:1100px){.vback{object-position:50% 74%}.v-team .vgo{margin:auto 0 0}}

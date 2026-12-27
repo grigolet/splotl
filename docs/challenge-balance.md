@@ -33,3 +33,7 @@ These are examples. Stacking Enemy HP with Less time can be much harder at the s
 The first three scenes have 13,200, 22,000 and 33,000 HP before summons. Boss HP is 62,000 for Sir Pinchalot, 71,500 for The Ninth Bell, 60,000 for Baron Gulp and 66,000 for The Monolith. Totals range from 128,200 to 139,700. The crab and Gulp have lower budgets because they took longer to hit effectively in the first trials.
 
 With prototype served on localhost, run `PORT=8931 python checks/challenge.py full` in the Playwright environment for this table. Omit `full` for one seed without the 30-point gift comparison. Both modes also check the effect and score of each step and the selection rules.
+
+## Since round 29
+
+The bosses open one after the other. `CHALEASE` multiplies enemy HP by 0.6, 0.8, 1 and 1.1 from the first to the fourth, so the tables above no longer describe the crab, the bell and the monolith exactly. The balance bot with three Daybreaks and no cores beat the crab without signs in 3 of 3 runs (182 to 189 s of 210). With cores it beat the bell in 3 of 3 runs (123 to 138 s).
