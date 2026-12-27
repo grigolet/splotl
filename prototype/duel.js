@@ -4,12 +4,14 @@
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
 const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
-// A high road above the hatches and a lower crossing under the central bridge.
-const quayHalf=[[480,424,292,40],[808,288,316,40],[1152,152,272,40],
-  [1112,424,224,40],[1640,424,216,40],[1712,288,300,40],[1920,152,244,40]];
+// Steps rise 136 units at a time. The outer overlooks span the side
+// rings, and the two high approaches meet on a deck above the bridge.
+const quayHalf=[[456,424,380,40],[752,288,416,40],[1048,424,288,40],
+  [1264,152,480,40],[1672,424,280,40],[1840,288,392,40],
+  [2112,152,320,40],[2256,424,360,40],[2480,288,352,40],[2688,152,336,40]];
 LEVELS.bases={w:BASES.width,start:[104,BASES.width-104],layout:[
   ...quayHalf,...quayHalf.map(([x,y,w,h])=>[BASES.width-x-w,y,w,h]),
-  [BASES.width/2-196,BASES.bridge,392,44]],
+  [BASES.width/2-256,BASES.bridge,512,44],[BASES.width/2-208,288,416,40]],
   scenes:[{lo:0,props:[['arch',192,1],['post',900,.8],['post',BASES.width-900,.8],['arch',BASES.width-192,1]]}]};
 // The brawl: up to six players, each a side of their own. The last one with a hero standing wins.
 // crowd: for every further rival who hit you within the last crowdT seconds, each hit counts less: 1 / (1 + crowd x further rivals). At 1 a crowd hurts no more than a single rival; dmg (for every player beyond the first) makes up for the time that costs. Without it the two who start at the edges win nearly always, because the others are shot from both sides.
@@ -58,7 +60,8 @@ function stepMatch(m,dt){ [W,CW,solid]=m.world; const keep=g, held={...input}; m
       // Losing sight of a rival must not wipe the team's shared marks.
       if(protectedHero)for(const k in e.mk)e.mk[k]=null;
     }
-    if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
+    if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.bases)input.dash=false; if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
+  if(m.bases&&!m.remote&&!m.over&&m.ready<=0)healBases(m,dt);
   g=keep; Object.assign(input,held); hitstop=slow=0;
   for(const v of m.views)if(v.out===undefined&&!m.bases&&v.team.every(q=>q.dead))v.out=m.t;
   if(!m.bases&&!m.over&&!m.remote){ const left=m.views.filter(v=>v.out===undefined).length, time=m.t>=matchTime(m); if(left<2||time){ const R=standing(m), d=betterThan(R[1],R[0]); m.over={side:Math.abs(d)<.01?-1:R[0].side,why:time?'time':'ko',rank:R.map(v=>v.i)}; } } }

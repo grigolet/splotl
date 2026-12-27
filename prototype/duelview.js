@@ -85,7 +85,7 @@ function drawBases(t){
     if(b.x<cam-180||b.x>cam+vw+180)continue;
     const c=baseColour(b.side),shade=mix(c,'#29173d',.54),light=mix(c,'#fff',.58),w=BASES.radius;
     at(b.x,b.y,()=>{
-      const y=-264+Math.sin(t*2+b.x)*4;
+      const y=(b.weight>1?-276:-264)+Math.sin(t*2+b.x)*4;
       paint1(vgrad(G,-235,0,rgba(c,0),rgba(c,.12),rgba(c,.59)),()=>G.rect(-w,-235,w*2,235));
       paint1(INK,poly(-w-5,-4,w+5,-4,w+5,16,w-14,35,-w+14,35,-w-5,16));
       paint1(vgrad(G,0,32,light,c,shade),poly(-w,0,w,0,w,14,w-16,30,-w+16,30,-w,14));
@@ -118,6 +118,20 @@ function drawBases(t){
         text('Contested',-153,y+10,28,'#ffdb60');
       }
     });
+  }
+}
+function baseHealing(t){
+  for(const v of g.pvp.views){
+    const p=v.p;
+    if(!v.healing||v.team[0].dead||!baseVisible(g.p,p)||p.x<cam-60||p.x>cam+vw+60)continue;
+    for(const d of [-1,1]){
+      const phase=still?.5:(t+v.i*.17+d*.25)%1;
+      alpha(Math.sin(phase*Math.PI),()=>at(p.x+d*47,p.y-18-phase*70,()=>{
+        for(const [r,w,c] of [[11,5,'#24402e'],[9,3,'#a5ec4d']]){
+          paint1(c,()=>{ G.rect(-r,-w,2*r,2*w); G.rect(-w,-r,2*w,2*r); });
+        }
+      }));
+    }
   }
 }
 function baseTags(m,loss){
@@ -187,7 +201,7 @@ function basesHud(t){
   }
   const b=m.bases.filter(o=>o.event&&m.t-o.event.at<1.8&&(o.side===g.side||o.event.previous===g.side))
     .sort((a,b)=>b.event.at-a.event.at||+b.event.by.includes(m.you)-a.event.by.includes(m.you))[0];
-  if(g.team[0].dead)text('Back in '+Math.max(1,Math.ceil(g.p.ko)),mid,166,34,'#fff');
+  if(!watching()&&g.team[0].dead)text('Back in '+Math.max(1,Math.ceil(g.p.ko)),mid,166,34,'#fff');
   else if(b)text(b.side<0?b.id+' is lost':(b.event.by.includes(m.you)?'You':'Your team')+' took '+b.id,mid,hh-(watching()?113:58),31,b.side<0?TEAMC[1]:TEAMC[0]);
   else if(m.t<3){
     const y=hh-110;
@@ -216,7 +230,7 @@ function drawSluices(t,dt,reset){
   SLUICES.forEach((s,i)=>{
     const target=+seeSluice(g.p,s);
     fade[i]=reset||still?target:(fade[i]||0)+(target-(fade[i]||0))*(1-Math.exp(-dt*12));
-    if(Math.abs(s.x-cam-vw/2)>vw/2+560)return;
+    if(Math.abs(s.x-cam-vw/2)>vw/2+BASES.tunnelHalf+BASES.hatch+32)return;
     if(fade[i]>.005)alpha(fade[i],()=>drawVault(s,t));
     for(const x of s.doors)at(x,FLOOR,()=>{
       const w=BASES.hatch;
@@ -240,12 +254,12 @@ function drawVault(s,t){
   G.save();
   G.beginPath(); G.rect(left,FLOOR+18,width,bottom-FLOOR+54); G.clip();
   paint1(vgrad(G,FLOOR+18,bottom,'#18152d','#363150','#202037'),()=>G.rect(left,FLOOR,width,300));
-  for(let i=-2;i<=2;i++)at(s.x+i*216,bottom,()=>{
+  for(let i=-3;i<=3;i++)at(s.x+i*BASES.tunnelHalf/3,bottom,()=>{
     const arch=()=>{ G.moveTo(-92,0); G.lineTo(-92,-94); G.arc(0,-94,92,Math.PI,TAU); G.lineTo(92,0); };
     line1(arch,24,'#51425f'); line1(arch,12,'#282339'); paint1('#15162e',arch);
     for(let j=-2;j<=2;j++)paint1('#27253f',()=>G.rect(j*30-5,-148,10,148));
     for(const d of[-1,1])paint1('#67556c',()=>G.rect(d*94-15,-108,30,17));
-    if(i%2){
+    if(Math.abs(i)===1){
       flicker(0,-128,82,t,'#ffc56c');
       shape('#ffa548',rr(-12,-145,24,36,6),5);
       paint1('#fff6ba',rr(-6,-140,12,22,4));
@@ -283,7 +297,7 @@ function baseMap(m){
   for(const b of m.bases){
     if(b.x<lo||b.x>lo+span)continue;
     const u=clamp(X(b.x),x+21,x+w-21),v=y+h-7,c=baseColour(b.side);
-    paint1(c,()=>G.rect(X(b.x)-17,Y(b.y)-2,34,6));
+    paint1(c,()=>G.rect(X(b.x-BASES.radius),Y(b.y)-2,2*BASES.radius*k,6));
     paint1(c,rr(u-16,v-21,32,25,5));
     text(b.id,u,v,19,'#fff');
   }
