@@ -25,22 +25,29 @@ function preview(){ const w=g.w,p=g.p; if(input.aim===null||state!=='play'||p.ko
 // Where the shot will arrive. It slides along the line instead of jumping
 const CROSS={d:300}; function crosshair(x0,y0,a,d,on){ CROSS.d+=(clamp(d,60,620)-CROSS.d)*.3; const x=x0+Math.cos(a)*CROSS.d,y=y0+Math.sin(a)*CROSS.d,r=on?17:21,c=on?'#ffd23f':'#ffffff'; for(const[w,k]of[[8,INK],[3.6,c]]){ line1(oval(x,y,r),w,k); line1(()=>{ for(let i=0;i<4;i++){ const b=i*TAU/4,u=Math.cos(b),v=Math.sin(b); G.moveTo(x+u*(r-7),y+v*(r-7)); G.lineTo(x+u*(r+11),y+v*(r+11)); } },w,k); } paint1(INK,oval(x,y,5)); paint1(c,oval(x,y,3)); }
 function drawBit(q){ const k=q.r*(.4+.6*q.life/q.max); if(px){ const z=Math.max(2,k*1.6); G.fillStyle=q.c; G.fillRect(q.x-z/2,q.y-z/2,z,z); } else paint1(q.c,oval(q.x,q.y,k)); }
-const under=(x,y)=>{ for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
+const under=(x,y)=>{ if(g.pvp&&g.pvp.bases&&y>FLOOR)return BASES.depth; for(let q=y-6;q<FLOOR;q+=CELL)if(at1(solid,x,q))return Math.floor(q/CELL)*CELL; return FLOOR; };
 // The camera keeps the hero in the middle, but with weight: running, the hero gets ahead of it; standing, it slowly catches up. It may look EDGE beyond a wall, so nobody hides under a thumb in a corner.
 const EDGE=240, CAMT=.68, camBox=(lo,hi)=>{ const a=lo-EDGE,b=hi+EDGE-vw; return a<b?[a,b]:[(a+b)/2,(a+b)/2]; };
 const camGo=(c,lo,hi,dt,x=g.p.x)=>{ const[a,b]=camBox(lo,hi); damp(c,clamp(x-vw/2,a,b),CAMT,dt,1600); };
 const eye={x:0,v:0,g:null,t:0};
 function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if(seenBy!==thumbs())resize(); cx.setTransform(1,0,0,1,0,0); const dtc=clamp(t-eye.t,0,.05); eye.t=t;
-  if(g.stage)camF=stageCam(); else { if(eye.g!==g.b0||state==='menu'){ eye.g=g.b0; const[a,z]=camBox(0,W); eye.x=clamp(p.x-vw/2,a,z); eye.v=0; } // upright phones see little: there the camera leans towards the enemy
+  const bases=g.pvp&&g.pvp.bases,reset=bases&&(eye.g!==g.b0||Math.abs(p.x-(eye.lastX??p.x))>600);
+  eye.lastX=p.x;
+  if(g.stage)camF=stageCam(); else { if(reset||eye.g!==g.b0||state==='menu'){ eye.g=g.b0; const[a,z]=camBox(0,W); eye.x=clamp(p.x-vw/2,a,z); eye.v=0; } // upright phones see little: there the camera leans towards the enemy
     camGo(eye,0,W,dtc,vw<W*.7&&!g.pvp?p.x*.62+b.x*.38:p.x); camF=eye.x; } cam=camF; const sn=v=>px?Math.round(v/px)*px:v; cam=sn(cam);
-  camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
+  if(bases){
+    // Leave room above for tags and below for the two thumbs. Follow a
+    // change of deck more closely than the brief arc of a jump.
+    const vh=lowest+sky,goal=vh*(thumbs()?.66:.72)-sky-p.y-clamp((FLOOR-p.y)*.31,0,158);
+    camY=reset?goal:camY+(goal-camY)*(1-Math.exp(-dtc*8));
+  } else camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; }
   G=c; c.setTransform(1,0,0,1,0,0); c.fillStyle=LK.sand; c.fillRect(0,0,c.canvas.width,c.canvas.height); const oy=sn(sky+camY);
   const kd=Math.exp(-dtc*17), sx=sn(rnd(g.shake,-g.shake)+KICK.x),sy=sn(rnd(g.shake,-g.shake)+KICK.y); KICK.x*=kd; KICK.y*=kd; const Z=closer(),z=Z?Z.z:1; if(px)c.imageSmoothingEnabled=z>1; { c.setTransform(k*z,0,0,k*z,sx*k+(Z?(Z.x-cam)*k*(1-z):0),(sy+oy)*k+(Z?Z.y*k*(1-z):0)); } if(g.stage)lookX=cam+vw/2; else lookX+=((p.x*.75+b.x*.25)-lookX)*.06; lookY+=((FLOOR-p.y)-lookY)*.08; const crossing=g.stage&&g.stage.next; if(crossing)lookX=sceneLook(cam); drawScenery(c,t,vw); c.translate(-cam,0); if(g.stage)stageBack(t);
-  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(crossing)drawCrossing(c,t); if(px)c.imageSmoothingEnabled=false;
+  drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(bases){ drawSluices(t,dtc,reset); drawBases(t); } if(crossing)drawCrossing(c,t); if(px)c.imageSmoothingEnabled=false;
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawSkillFar(t); drawLastFar(); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
-  for(const e of g.mobs)onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); });
+  for(const e of g.mobs)if(!bases||baseVisible(p,e.v.p))onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); });
   if(g.stage){ drawStage(t); frameArena(c); } else if(!g.pvp)drawEnds(t);
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(!g.pvp)stunSigns(t);
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
@@ -88,7 +95,7 @@ function frameArena(c){ const S=g.stage,A=S.L.scenes[S.i],k=S.cam.frame||0,w=(vw
     for(let i=-5;i<10;i++){ const v=i*164; c.fillStyle='#211c30'; c.fillRect(margin-96,v,86,154); c.fillStyle='#393047'; c.fillRect(margin-96,v,86,6); }
     c.restore(); } }
 // Under the painted quay: dark stone that sinks into black. On a phone the thumbs rest here, so nothing important is drawn.
-function drawDeep(c,x0,x1){ const y0=H-4,y1=lowest+camY+20; if(y1<=y0)return; const D=deepOf(); c.fillStyle=vgrad(c,y0,y0+230,D[0],D[1],D[2]); c.fillRect(x0-40,y0,x1-x0+80,y1-y0);
+function drawDeep(c,x0,x1){ const y0=H-4,y1=lowest-camY+20; if(y1<=y0)return; const D=deepOf(); c.fillStyle=vgrad(c,y0,y0+230,D[0],D[1],D[2]); c.fillRect(x0-40,y0,x1-x0+80,y1-y0);
   for(let j=0;j<4;j++){ const y=y0+6+j*52,h=46,w=168; if(y>y1)break; G.globalAlpha=.5-j*.13; for(let i=Math.floor((x0-60)/w);i*w<x1+60;i++){ const x=i*w+(j%2?w/2:0),r=((i*7+j*13)%5+5)%5; paint1(r===1?D[3]:r===3?D[4]:D[5],()=>G.rect(x+3,y+3,w-6,h-6)); paint1(D[6],()=>G.rect(x+3,y+3,w-6,4)); } } G.globalAlpha=1; }
 // Where the arena ends: a curtain of light that shows itself when the hero comes near
 function drawEnds(t){ for(const[x,d]of[[0,-1],[W,1]]){ const k=clamp(1-(Math.abs(g.p.x-x)-60)/300,0,1); alpha(.35,()=>paint1('#ffe08a',()=>G.rect(x+d*5-3,FLOOR-26,6,26))); if(k<=0)continue; for(let i=0;i<4;i++)alpha(k*(.34-.075*i),()=>paint1(i?'#c25ee2':'#ecc8ff',()=>G.rect(x+(d>0?0:-1)*(i*16+14)+(d>0?i*16:0),FLOOR-330,i?16:6,330)));

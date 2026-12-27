@@ -4,8 +4,13 @@
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
 const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
-// Breakwater in Bases has a clear stretch of ground at each of A, B and C.
-LEVELS.bases={...LEVELS.breakwater,layout:[[952,512,64,48,3],[1984,512,64,48,3],[844,368,280,40],[1876,368,280,40]]};
+// A high road above the hatches and a lower crossing under the central bridge.
+const quayHalf=[[480,424,292,40],[808,288,316,40],[1152,152,272,40],
+  [1112,424,224,40],[1640,424,216,40],[1712,288,300,40],[1920,152,244,40]];
+LEVELS.bases={w:BASES.width,start:[104,BASES.width-104],layout:[
+  ...quayHalf,...quayHalf.map(([x,y,w,h])=>[BASES.width-x-w,y,w,h]),
+  [BASES.width/2-196,BASES.bridge,392,44]],
+  scenes:[{lo:0,props:[['arch',192,1],['post',900,.8],['post',BASES.width-900,.8],['arch',BASES.width-192,1]]}]};
 // The brawl: up to six players, each a side of their own. The last one with a hero standing wins.
 // crowd: for every further rival who hit you within the last crowdT seconds, each hit counts less: 1 / (1 + crowd x further rivals). At 1 a crowd hurts no more than a single rival; dmg (for every player beyond the first) makes up for the time that costs. Without it the two who start at the edges win nearly always, because the others are shot from both sides.
 const BRAWL={max:6,dmg:.12,crowd:1,crowdT:2.5,time:150,close:85,gap:1200,wide:3000};
@@ -21,8 +26,6 @@ let match=null; // the one being played here
 BOSS.rival={ x:0,y:0,mid:0,top:-78,body:[],tip:'',shadow:()=>0,layout:[],
   parts:b=>{ const p=b.v.p; if(p.ko>0||p.inv>0||p.dash>0||p.ghost>0)return[]; return p.low?[{x:p.x,y:p.y-20,r:19}]:[{x:p.x,y:p.y-26,r:19},{x:p.x,y:p.y-56,r:19}]; },
   draw(b,t){
-    // Put the light from the platforms behind all six heroes, including rivals.
-    if(g.pvp.bases&&b===g.mobs[0])at(-b.x,-b.y,()=>drawBases(t));
     const k=b.v.p.ko; if(k<=0||k>.3&&!(k>9&&k<997.6))inView(b.v,()=>at(-b.x,-b.y,()=>drawFighter(b.v.p,t))); }, foe(){} };
 const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 
@@ -32,7 +35,9 @@ function newMatch(sels,opt={}){ const level=opt.brawl?'ring':opt.bases?'bases':'
   for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.bases)startBases(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.
-function pvpDamage(e,d,ult,kind,own){ d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
+function pvpDamage(e,d,ult,kind,own){
+  if(e.v.pvp.bases&&(baseSafe(e.v)||!baseVisible(g.p,e.v.p)||!baseVisible(e.v.p,g.p)))return 0;
+  d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
     if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); d=throughGuard(q,softer(d)); q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.bases){ p.ko=BASES.back; v.falls++; } else if(!alive().length)p.ko=999; } return d; }); }
@@ -41,7 +46,18 @@ const softer=d=>d*(g.haven>0?1-PVP.haven:1); // Tali's Sanctuary, weaker between
 
 function stepMatch(m,dt){ [W,CW,solid]=m.world; const keep=g, held={...input}; m.tick++; if(m.ready>0)m.ready-=dt; else if(!m.over)m.t+=dt;
   if(m.bases)stepBases(m,dt); else if(m.t>closeAt(m)){ const L=m.world[0],k=Math.min(1,(m.t-closeAt(m))/PVP.closing),in2=(L-1420)/2*k; m.walls=[in2,L-in2]; }
-  m.views.forEach((v,i)=>{ g=v; v.lo=m.walls[0]; v.hi=m.walls[1]; for(const e of v.mobs){ e.x=e.v.p.x; e.y=e.v.p.y-44; e.gone=e.v.p.ko>0?1:0; e.left=9; e.took=Math.max(0,(e.took||0)-dt*PVP.hit*9); if(e.gone)for(const k in e.mk)e.mk[k]=null; }
+  m.views.forEach((v,i)=>{
+    g=v;
+    v.lo=m.bases&&v.side?BASES.safe:m.walls[0];
+    v.hi=m.bases&&!v.side?BASES.width-BASES.safe:m.walls[1];
+    for(const e of v.mobs){
+      const p=e.v.p, protectedHero=p.ko>0||m.bases&&baseSafe(e.v);
+      e.x=p.x; e.y=p.y-44;
+      e.gone=protectedHero||m.bases&&!baseVisible(v.p,p)?1:0;
+      e.left=9; e.took=Math.max(0,(e.took||0)-dt*PVP.hit*9);
+      // Losing sight of a rival must not wipe the team's shared marks.
+      if(protectedHero)for(const k in e.mk)e.mk[k]=null;
+    }
     if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
   g=keep; Object.assign(input,held); hitstop=slow=0;
   for(const v of m.views)if(v.out===undefined&&!m.bases&&v.team.every(q=>q.dead))v.out=m.t;
@@ -75,9 +91,16 @@ function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w;
     if(i===me_){ const lost=was[v.a]-v.team[v.a].hp; if(lost>0){ shake(3); m.sore=(m.sore||0)+lost; if(m.sore>12){ m.sore=0; sfx('hurt'); inView(v,()=>say('ouch')); } } }
     if(o.ko>0&&p.ko<=0)sfx('fall'); p.ko=o.ko; p.inv=o.inv;
     // A respawn is a teleport, even when the last input has already been acknowledged.
-    if(i===me_&&back){ past={x:p.x,y:p.y}; p.face=o.face; p.ground=!!q.gr; }
-    if(i===me_){ if(past){ const ex=o.x-past.x,ey=o.y-past.y,X=p.x,Y=p.y; if(back||Math.hypot(ex,ey)>140||o.ko>0){ p.x+=ex; p.y+=ey; p.vx=o.vx; p.vy=o.vy; } else { p.x+=ex*.12; if(p.ground)p.y+=Math.abs(ey)>30?ey:0; else p.y+=ey*.1; } if(m.net&&m.net.hist)for(const h of m.net.hist){ h.x+=p.x-X; h.y+=p.y-Y; } } }
-    else { const ex=o.x-p.x,ey=o.y-p.y,far=Math.hypot(ex,ey)>150; p.x+=far?ex:ex*.35; p.y+=far?ey:ey*.35; p.vx=o.vx; p.vy=o.vy; p.face=o.face; p.low=o.low; if(o.dash>0&&p.dash<=0)p.dash=o.dash; p.ghost=o.ghost; const n=m.ins[i]; n.x=q.i.x; n.fire=!!q.i.f; n.aim=q.i.a===null?null:o.aim; n.down=!!q.i.d; }
+    // A packet from the other floor cannot be blended through the ceiling.
+    // For our hero compare with the acknowledged position, so that a new
+    // jump or drop still in flight isn't undone by the previous packet.
+    const from=i===me_&&past||p;
+    const floorChange=m.bases&&((from.y>FLOOR)!==(o.y>FLOOR)||q.gr&&Math.abs(o.y-from.y)>90);
+    if(i===me_&&(back||floorChange)){ past={x:p.x,y:p.y}; p.face=o.face; p.ground=!!q.gr; }
+    if(i===me_){ if(past){ const ex=o.x-past.x,ey=o.y-past.y,X=p.x,Y=p.y; if(back||floorChange||Math.hypot(ex,ey)>140||o.ko>0){ p.x+=ex; p.y+=ey; p.vx=o.vx; p.vy=o.vy; } else { p.x+=ex*.12; if(p.ground)p.y+=Math.abs(ey)>30?ey:0; else p.y+=ey*.1; } if(m.net&&m.net.hist)for(const h of m.net.hist){ h.x+=p.x-X; h.y+=p.y-Y; } } }
+    else { const ex=o.x-p.x,ey=o.y-p.y,far=Math.hypot(ex,ey)>150; p.x+=far?ex:ex*.35; p.y+=far?ey:ey*.35;
+      if(m.bases){ if(q.gr||floorChange)p.y=o.y; p.ground=!!q.gr; }
+      p.vx=o.vx; p.vy=o.vy; p.face=o.face; p.low=o.low; if(o.dash>0&&p.dash<=0)p.dash=o.dash; p.ghost=o.ghost; const n=m.ins[i]; n.x=q.i.x; n.fire=!!q.i.f; n.aim=q.i.a===null?null:o.aim; n.down=!!q.i.d; }
     if(i!==me_)inView(v,()=>{ const c=q.g[GKEYS.indexOf('casts')],u=q.g[GKEYS.indexOf('ults')],h=me(); if(c>(g.casts||0)){ h.cd=0; useSkill(); } if(u>g.ults){ h.en=ENERGY; useUlt(); } g.casts=c; g.ults=u; }); // the others' skills are played here too, so they are seen
     GKEYS.forEach((k,j)=>{ if(k==='a'||k==='casts'||k==='ults')return; const x=q.g[j]; if(i===me_&&k==='swapT'){ return; } if(x>0&&!(v[k]>0)){ v[k]=x; } else if(Math.abs((v[k]||0)-x)>.35)v[k]=x; });
     q.k.forEach((mk,j)=>{ const e=v.mobs[j]; Object.keys(e.mk).forEach((k,z)=>{ const x=mk[z]; if(!x){ if(e.mk[k]&&e.mk[k].t<e.mk[k].max-.5)e.mk[k]=null; return; } if(!e.mk[k])inView(v,()=>onto(e,()=>addMark(k,x[2],e.x,e.y))); if(e.mk[k]){ e.mk[k].t=x[1]; } }); }); }); }

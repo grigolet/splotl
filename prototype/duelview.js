@@ -12,7 +12,7 @@ function fromGun(s,fn){ const o=s.off??=gunOut(Math.atan2(s.vy,s.vx),s.w&&s.w.id
 const TEAMC=['#6fd0ff','#ff8a7a'], BRAWLC=['#6fd0ff','#ff8a7a','#8fe36a','#ffcf4a','#c9a0ff','#ff9ad8'], sideC=v=>v.pvp.brawl?BRAWLC[v.c%6]:v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red; in a brawl everyone has a colour of their own
 const SHOTS={n:0};
 // In a brawl five rows of marks would lie on top of each other over your head: only the fullest is drawn (most)
-function drawOthers(t){ const mine=g,m=g.pvp; let most=null,mn=0; if(m.brawl)for(const v of m.views)for(const e of v.mobs)if(e.v===mine){ let n=0; for(const k in e.mk)if(e.mk[k])n+=e.mk[k].n; if(n>mn){ mn=n; most=v; } } if(m.brawl&&!winNow())for(const v of m.views)if(v.p.ko<=0){ const p=v.p,y=under(p.x,p.y)+4; line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),9,INK); line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),5,sideC(v)); } for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });
+function drawOthers(t){ const mine=g,m=g.pvp; let most=null,mn=0; if(m.brawl)for(const v of m.views)for(const e of v.mobs)if(e.v===mine){ let n=0; for(const k in e.mk)if(e.mk[k])n+=e.mk[k].n; if(n>mn){ mn=n; most=v; } } if(m.brawl&&!winNow())for(const v of m.views)if(v.p.ko<=0){ const p=v.p,y=under(p.x,p.y)+4; line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),9,INK); line1(()=>G.ellipse(p.x,y,40,9,0,0,TAU),5,sideC(v)); } for(const v of m.views){ const p=v.p,q=v.team[v.a]; if(m.bases&&!baseVisible(mine.p,p))continue; if(v!==mine){ if(v.side===mine.side)inView(v,()=>drawFighter(p,t)); inView(v,()=>{ drawSkillBack(t); for(const r of g.rings)drawRing(r); drawShots(t); drawMuzzle(p,t); drawSkillFront(t); for(const b of g.bits){ G.globalAlpha=clamp(b.life/b.max*1.6,0,1); drawBit(b); } G.globalAlpha=1; });
       if(p.ko<=0&&!winNow()){ const c=sideC(v),y=inView(v,()=>barY(p))-13; paint1(INK,()=>G.rect(p.x-37,y,74,13)); paint1('#4a2230',()=>G.rect(p.x-34,y+3,68,7)); paint1(c,()=>G.rect(p.x-34,y+3,68*q.hp/q.max,7)); } }
     if(v.side!==mine.side)for(const e of v.mobs)if(e.v===mine&&mine.p.ko<=0)inView(v,()=>onto(e,()=>{ drawMarks(t); if(!m.brawl||v===most)drawMarkRow(e.x,e.y+BOSS.rival.top,t); })); }
   // the walls of light that close in at the end
@@ -84,8 +84,8 @@ function drawBases(t){
   for(const b of g.pvp.bases){
     if(b.x<cam-180||b.x>cam+vw+180)continue;
     const c=baseColour(b.side),shade=mix(c,'#29173d',.54),light=mix(c,'#fff',.58),w=BASES.radius;
-    at(b.x,FLOOR,()=>{
-      const y=-300+Math.sin(t*2+b.x)*4;
+    at(b.x,b.y,()=>{
+      const y=-264+Math.sin(t*2+b.x)*4;
       paint1(vgrad(G,-235,0,rgba(c,0),rgba(c,.12),rgba(c,.59)),()=>G.rect(-w,-235,w*2,235));
       paint1(INK,poly(-w-5,-4,w+5,-4,w+5,16,w-14,35,-w+14,35,-w-5,16));
       paint1(vgrad(G,0,32,light,c,shade),poly(-w,0,w,0,w,14,w-16,30,-w+16,30,-w,14));
@@ -108,24 +108,33 @@ function drawBases(t){
         paint1(shade,poly(43,-14,68,-11,52,22,32,24));
         paint1(light,star4(75,6,12,TAU/4,.36));
       },0,d,1);
-      baseBadge(b,0,y,54);
+      baseBadge(b,0,y,b.weight>1?64:52);
+      if(b.weight>1){
+        paint1(INK,rr(52,y-24,98,48,9));
+        text('x1.5',100,y+12,32,'#ffe690');
+      }
       if(b.contested){
-        paint1(INK,rr(-106,y-97,212,43,12));
-        text('Contested',0,y-65,31,'#ffdb60');
+        paint1(INK,rr(-241,y-22,176,44,10));
+        text('Contested',-153,y+10,28,'#ffdb60');
       }
     });
   }
 }
-function baseTags(m){
+function baseTags(m,loss){
   const k=wcss/css,used=[];
   for(const v of m.views){
     const p=v.p,x=(p.x-cam)*k;
-    if(p.ko>0||x<0||x>hw)continue;
+    if(p.ko>0||x<0||x>hw||!baseVisible(g.p,p))continue;
     const s=baseName(v),w=Math.max(44,s.length*13.4+20);
     const marked=m.views.some(o=>o.mobs.some(e=>e.v===v&&Object.values(e.mk).some(Boolean)));
     let y=Math.max(138,(p.y+(inView(v,()=>vis().topY)??-120)-26-(marked?40:0)+sky+camY)*k);
     // When heroes meet, keep both names off the crest and above the action.
     let left=clamp(x,w/2+4,hw-w/2-4);
+    if(left+w/2>hw-306&&y<272)left=Math.min(left,hw-306-w/2);
+    if(loss&&Math.abs(y-288)<62){
+      if(loss.x<cam)left=Math.max(left,100+w/2);
+      else left=Math.min(left,hw-100-w/2);
+    }
     for(let i=0;i<6;i++){
       const other=used.find(a=>Math.abs(a.x-left)<(w+a.w)/2+4&&Math.abs(a.y-y)<36);
       if(!other)break;
@@ -150,7 +159,8 @@ function baseRoster(v,x){
 }
 function basesHud(t){
   const m=g.pvp,mid=hw/2,left=Math.max(0,Math.ceil(BASES.time-m.t));
-  if(!winNow())baseTags(m);
+  const loss=m.bases.filter(b=>b.side===g.side&&b.active&&(b.x<cam||b.x>cam+vw)).sort((a,b)=>b.progress-a.progress)[0];
+  if(!winNow())baseTags(m,loss);
   plate(mid-225,7,450,50);
   text(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),mid,44,32,left<=20?TEAMC[1]:'#fff');
   for(const d of[-1,1]){
@@ -165,25 +175,126 @@ function basesHud(t){
   }
   m.bases.forEach((b,i)=>{
     const x=mid+(i-1)*77;
-    baseBadge(b,x,93,30);
+    baseBadge(b,x,93,b.weight>1?34:29);
     if(b.contested)text('!',x+27,96,26,'#ffdb60');
   });
-  const loss=m.bases.filter(b=>b.side===g.side&&b.active&&(b.x<cam||b.x>cam+vw)).sort((a,b)=>b.progress-a.progress)[0];
+  baseMap(m);
   if(loss){
     const d=loss.x<cam?-1:1,x=mid+d*(mid-64);
-    at(x,260,()=>{ const arrow=poly(-18,-23,14,-23,14,-34,53,0,14,34,14,23,-18,23);
+    at(x,288,()=>{ const arrow=poly(-18,-23,14,-23,14,-34,53,0,14,34,14,23,-18,23);
       line1(arrow,8,INK); paint1(vgrad(G,-25,25,'#ffce94',TEAMC[1],'#bd3642'),arrow);
-    },0,d,1); text(loss.id,x,272,32,'#fff');
+    },0,d,1); text(loss.id,x,300,32,'#fff');
   }
   const b=m.bases.filter(o=>o.event&&m.t-o.event.at<1.8&&(o.side===g.side||o.event.previous===g.side))
     .sort((a,b)=>b.event.at-a.event.at||+b.event.by.includes(m.you)-a.event.by.includes(m.you))[0];
   if(g.team[0].dead)text('Back in '+Math.max(1,Math.ceil(g.p.ko)),mid,166,34,'#fff');
-  else if(b)text(b.side<0?b.id+' is lost':(b.event.by.includes(m.you)?'You':'Your team')+' took '+b.id,mid,172,33,b.side<0?TEAMC[1]:TEAMC[0]);
+  else if(b)text(b.side<0?b.id+' is lost':(b.event.by.includes(m.you)?'You':'Your team')+' took '+b.id,mid,hh-(watching()?113:58),31,b.side<0?TEAMC[1]:TEAMC[0]);
   else if(m.t<3){
     const y=hh-110;
     plate(mid-270,y,540,80);
-    text('Stand on a base for 3 seconds.',mid,y+32,26,'#fff');
-    text('Each base fills your bar. First to 100 wins.',mid,y+66,24,'#fff1c8');
+    text('Take a base in 2.4 s. Faster together!',mid,y+32,26,'#fff');
+    text('B scores 50% more. First to 100 wins.',mid,y+66,24,'#fff1c8');
   }
   netWords(m);
+}
+
+// A portcullis of light marks the boundary that only the home team crosses.
+function drawSluices(t,dt,reset){
+  for(const side of [0,1]){
+    const x=side?W-BASES.safe:BASES.safe,c=baseColour(side);
+    if(x<cam-400||x>cam+vw+400)continue;
+    at(x,FLOOR,()=>{
+      paint1(vgrad(G,-480,0,rgba(c,0),rgba(c,.11),rgba(c,.44)),()=>G.rect(-BASES.safe,-480,BASES.safe,480));
+      paint1(vgrad(G,-540,0,rgba(c,0),c,c),()=>G.rect(-4,-540,8,540));
+      for(let j=0;j<6;j++)paint1(c,gem(0,-((t*44+83*j)%498),9));
+      paint1(INK,rr(-BASES.safe,-5,BASES.safe+8,26,6));
+      paint1(c,rr(-BASES.safe,0,BASES.safe,11,4));
+      for(let j=0;j<3;j++)paint1(c,poly(-48-j*34,-46,-26-j*34,-32,-48-j*34,-18,-48-j*34,-27,-41-j*34,-32,-48-j*34,-37));
+    },0,side?-1:1,1);
+  }
+  const fade=g.sluiceFade||(g.sluiceFade=[]);
+  SLUICES.forEach((s,i)=>{
+    const target=+seeSluice(g.p,s);
+    fade[i]=reset||still?target:(fade[i]||0)+(target-(fade[i]||0))*(1-Math.exp(-dt*12));
+    if(Math.abs(s.x-cam-vw/2)>vw/2+560)return;
+    if(fade[i]>.005)alpha(fade[i],()=>drawVault(s,t));
+    for(const x of s.doors)at(x,FLOOR,()=>{
+      const w=BASES.hatch;
+      paint1(INK,rr(-w,-5,w*2,35,5));
+      for(let j=-w+6;j<w;j+=18)paint1('#926752',()=>G.rect(j,0,11,22));
+      for(const d of[-1,1])paint1('#ffc556',()=>G.rect(d*(w-10)-6,-5,12,35));
+      if(g.p.ko<=0&&g.p.ground&&Math.abs(g.p.x-x)<=w){
+        const below=g.p.y===BASES.depth;
+        if(below||g.p.y===FLOOR){
+          const top=58+(below?BASES.depth-FLOOR:0);
+          paint1(INK,rr(-104,top,208,42,10));
+          text(below?'Jump out':'Down + Jump',0,top+31,28,'#ffe282');
+        }
+      }
+      for(const y of[10,26])shape('#ffe282',poly(-23,y,0,y+12,23,y,23,y+9,0,y+23,-23,y+9),4);
+    });
+  });
+}
+function drawVault(s,t){
+  const [a,b]=s.doors,w=BASES.hatch,left=a-w,width=b-a+w*2,bottom=BASES.depth;
+  G.save();
+  G.beginPath(); G.rect(left,FLOOR+18,width,bottom-FLOOR+54); G.clip();
+  paint1(vgrad(G,FLOOR+18,bottom,'#18152d','#363150','#202037'),()=>G.rect(left,FLOOR,width,300));
+  for(let i=-2;i<=2;i++)at(s.x+i*216,bottom,()=>{
+    const arch=()=>{ G.moveTo(-92,0); G.lineTo(-92,-94); G.arc(0,-94,92,Math.PI,TAU); G.lineTo(92,0); };
+    line1(arch,24,'#51425f'); line1(arch,12,'#282339'); paint1('#15162e',arch);
+    for(let j=-2;j<=2;j++)paint1('#27253f',()=>G.rect(j*30-5,-148,10,148));
+    for(const d of[-1,1])paint1('#67556c',()=>G.rect(d*94-15,-108,30,17));
+    if(i%2){
+      flicker(0,-128,82,t,'#ffc56c');
+      shape('#ffa548',rr(-12,-145,24,36,6),5);
+      paint1('#fff6ba',rr(-6,-140,12,22,4));
+    }
+  });
+  for(const x of s.doors){
+    for(const d of[-1,1])paint1('#ba8753',()=>G.rect(x+d*44-5,FLOOR+16,10,224));
+    for(let j=0;j<8;j++)paint1('#e5b878',()=>G.rect(x-44,FLOOR+41+j*28,88,7));
+  }
+  LK.platform(left,bottom,width,55);
+  at(s.x,bottom,()=>{
+    paint1(vgrad(G,-170,0,'#52ffc400','#53ffc43d','#53ffc499'),()=>G.rect(-84,-170,168,170));
+    paint1('#8affd6',rr(-84,-4,168,9,4));
+    flicker(0,-111,66,t,'#6cffdc');
+    for(const r of[0,TAU/4])at(0,-110,()=>paint1('#b4ffe1',rr(-9,-27,18,54,3)),r);
+  });
+  G.restore();
+}
+
+// Show a moving 42% of the field. Marks are drawn in order so the diamond
+// remains visible even when all six players contest the same point.
+function baseMap(m){
+  const w=286,h=128,x=hw-w-14,y=108,span=W*.42,k=(w-22)/span,lo=clamp(g.p.x-span/2,0,W-span);
+  const X=u=>x+11+(u-lo)*k,Y=v=>y+12+v*(h-46)/BASES.depth;
+  paint1('#171628df',rr(x,y,w,h,13));
+  line1(rr(x,y,w,h,13),3,'#998aa3');
+  G.save(); G.beginPath(); G.rect(x+3,y+3,w-6,h-6); G.clip();
+  for(const s of SLUICES)if(seeSluice(g.p,s)){
+    const [a,b]=s.doors;
+    line1(()=>{G.moveTo(X(a),Y(FLOOR)); G.lineTo(X(a),Y(BASES.depth)); G.lineTo(X(b),Y(BASES.depth)); G.lineTo(X(b),Y(FLOOR));},4,'#7b809b');
+  }
+  for(const [u,v,l]of [[0,FLOOR,W],...LEVELS.bases.layout])
+    paint1('#b9b8cb',()=>G.rect(X(u),Y(v),l*k,4));
+  for(const s of SLUICES)for(const d of s.doors)paint1('#ffc556',()=>G.rect(X(d)-7,Y(FLOOR),14,5));
+  for(const b of m.bases){
+    if(b.x<lo||b.x>lo+span)continue;
+    const u=clamp(X(b.x),x+21,x+w-21),v=y+h-7,c=baseColour(b.side);
+    paint1(c,()=>G.rect(X(b.x)-17,Y(b.y)-2,34,6));
+    paint1(c,rr(u-16,v-21,32,25,5));
+    text(b.id,u,v,19,'#fff');
+  }
+  for(const v of [...m.views.filter(v=>v!==g),g]){
+    if(v.p.ko>0||v.p.x<lo||v.p.x>lo+span||!baseVisible(g.p,v.p))continue;
+    const u=X(v.p.x),a=Math.max(y+16,Y(v.p.y)-8);
+    if(v===g){
+      const diamond=r=>poly(u,a-r,u+r,a,u,a+r,u-r,a);
+      shape('#fff',diamond(13),4); paint1('#178bc9',diamond(7));
+    }
+    else shape(sideC(v),oval(u,a,7),4);
+  }
+  G.restore();
 }
