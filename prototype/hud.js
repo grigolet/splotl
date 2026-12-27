@@ -24,7 +24,9 @@ const baseY=()=>hh>H+150?H+(hh-H)*.5+90:H;
 function layout(){ const team=state==='edit'||g.team.length>1; return BTNS.filter(k=>k[0]==='h'?team&&(state==='edit'||!!g.team[k[1]]):k[0]==='v'?state!=='edit'&&team&&!!g.team[k[1]]&&+k[1]!==g.a&&!g.team[k[1]].dead:true).map(k=>{ let c; if(k[0]==='v'){ c=ctl('h'+k[1]); const right=c.x<hw/2; c={x:c.x+(right?1:-1)*(c.r*1.95+4),y:c.y,r:c.r*.8,s:'',o:c.o}; } else c=ctl(k); return{k,x:clamp(hw-c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r,s:c.s,o:c.o}; }); }
 function stickHome(){ const c=ctl('stick'); return{x:clamp(c.x,c.r,hw-c.r),y:clamp(baseY()-c.y,c.r,hh-c.r),r:c.r,o:c.o}; }
 const edit={k:'jump',id:null};
-function openEdit(){ state='edit'; $('options').hidden=true; $('editbar').hidden=false; edit.k='jump'; newGame(loadout()); showSize(); }
+// From the options with a hero to look at; from the pause over the fight as it stands (online it goes on)
+function openEdit(back){ edit.back=back===1; if(edit.back)release(); state='edit'; $('options').hidden=$('paused').hidden=true; $('editbar').hidden=false; edit.k='jump'; if(!edit.back)newGame(loadout()); showSize(); }
+function closeEdit(){ if(!edit.back)return options(); $('editbar').hidden=true; state='play'; pause(); }
 function showSize(){ $('size').value=(save.ctl[edit.k]||{}).s||1; $('solid').value=1-((save.ctl[edit.k]||{}).o??1); $('which').textContent={fire:'Fire',jump:'Jump',buddy:'Skill',ult:'Ultimate',h0:nameAt(0),h1:nameAt(1),h2:nameAt(2),stick:'Move'}[edit.k]; }
 const nameAt=i=>save.team[i]?HEROES[save.team[i]].name:'Hero '+(i+1);
 function setCtl(o){ save.ctl[edit.k]={...save.ctl[edit.k],...o}; store(); }

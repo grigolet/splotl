@@ -92,8 +92,8 @@ function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const b=Math.sin
 // No limb is ever stretched: the weapon comes to the hands (round 21).
 // gunOff: how far the weapon is then held away from the body [across the aim, along it], in units of the figure. Flash and shots start there too (shots.js).
 const level=a=>Math.atan2(Math.sin(a),Math.abs(Math.cos(a))), steep=a=>{ const l=level(a); return{d:l<0?-1:1,e:ease3(clamp(l<0?(-l-.1)/1.1:(l-.3)/.95,0,1))}; };
-// gunUp: kneeling and in the air the weapon is held higher, with the body
-const gunUp=p=>5*(p.duck||0)+(p.ground?0:6);
+// gunUp: kneeling, running and in the air the weapon is held higher, with the body
+const gunUp=p=>5*(p.duck||0)+(p.ground?4.5*(1-(p.duck||0))*clamp((Math.abs(p.vx||0)-40)/160,0,1):6);
 const gunOff=(a,id,up=0)=>{ const q=steep(a),LIFT1=LIFT-(LOWER[id]||0)+up; return q.d>0?[-LIFT1-2*q.e,12*q.e]:[6*q.e-LIFT1*Math.max(0,1+level(a)/.4),-4*q.e]; };
 // the same in the arena, from the middle of the hero
 const gunOut=(a,id,up)=>{ const[s,l]=gunOff(a,id,up),f=Math.cos(a)<0?-1:1,z=HZ*1.12; return[(Math.cos(a)*l-Math.sin(a)*s*f)*z,(Math.sin(a)*l+Math.cos(a)*s*f)*z]; };

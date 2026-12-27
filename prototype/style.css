@@ -315,3 +315,11 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 @media(min-height:760px) and (min-width:1100px){#editbox{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#editslots{height:min(100%,470px)}#editslots.solo{height:min(100%,620px)}}
 .rankbar .armpic{width:76px;height:auto}@media(max-height:480px){.rankbar .armpic{width:50px}}
 @media(min-height:760px) and (min-width:1100px){.vback{object-position:50% 74%}.v-team .vgo{margin:auto 0 0}}
+/* upright phone: the painting on top, name and buttons below it */
+@media(orientation:portrait) and (max-width:900px){#title{justify-content:flex-end;align-items:center;padding:0 20px 7vh;background:linear-gradient(transparent 38%,#22222c 62%)}#title>div{width:100%;align-items:center;text-align:center;gap:14px}#title h1{font-size:min(27vw,150px)}#title .row{justify-content:center;flex-wrap:nowrap}#title .big{font-size:34px;padding:4px 44px}}
+/* cards of one offer: picture, name, words and families stand on the same lines */
+@supports(grid-template-rows:subgrid){.cardlist .card{display:grid;grid-row:span 5;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:6px;margin-bottom:11px}.cardlist{row-gap:0}.cardlist .ctext{align-self:start}
+@media(orientation:landscape),(min-width:761px){.offer{grid-template-rows:minmax(0,1fr) repeat(4,auto);row-gap:0}.offer .card{display:grid;grid-row:span 5;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:6px}.offer .cart{aspect-ratio:auto}.offer .card .ctext{align-self:start}}}
+/* the page after a fight: both teams stand in the place where they fought */
+.cside{background:none!important}.cside::before,.cside::after{content:"";position:absolute;inset:0;z-index:-1}.cside{isolation:isolate}.cside::before{background:var(--place,none) 50% 78%/cover;image-rendering:pixelated}.cside::after{background:color-mix(in srgb,var(--c) 30%,#1b1830);opacity:.62}.cside .cname{padding:3px 8px;margin:-2px -4px 0;background:color-mix(in srgb,var(--c) 38%,#15131f)}.cside .cman>b,.cside .estats,.cside .cman>i,.cside .cman>span{position:relative}.cman{padding-bottom:5px}
+.cside .cname{align-self:stretch}

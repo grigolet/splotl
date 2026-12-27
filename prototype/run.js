@@ -4,7 +4,7 @@ const EVEN=Object.fromEntries(TUNES.map(k=>[k,1])); // the sliders of the worksh
 const planTeam=ids=>(ids||save.team).filter(mayHero).map(id=>[id,gunOf(id),coresOf(id),mythOf(gunOf(id)),enhOf(id)]);
 const COINS=[[0,20],[5,30],[10,40],[15,50],[20,70],[25,90],[30,110]], coinsFor=p=>{ let v=20; for(let i=1;i<COINS.length;i++){ const[a,x]=COINS[i-1],[b,y]=COINS[i]; if(p>=a)v=x+(y-x)*Math.min(1,(p-a)/(b-a)); } return Math.round(v); }, SEALS=[[10,100],[20,200],[30,350]];
 const PART=[8,10,12,14,16,18], partsOf=q=>q.boss?6:q.hard?3:1;
-function goRun(level,o,quick){ initAudio(); stageCheck=null; newStage(level,null,{...EVEN,...o}); g.run=o.run; if(o.limit)g.limit=o.limit; if(quick)g.ready=.75; release(); beat=0; state='play'; camF=g.stage.cam.x; g.team.forEach(m=>{ bannerOf(m.id); winArt(m.id); dazeArt(m.id); }); show(null); document.activeElement&&document.activeElement.blur();
+function goRun(level,o,quick){ initAudio(); stageCheck=null; newStage(level,null,{...EVEN,...o}); g.run=o.run; if(o.limit)g.limit=o.limit; if(!still)g.ready=COUNT*3+(quick?.7:.55); release(); beat=0; state='play'; camF=g.stage.cam.x; g.team.forEach(m=>{ bannerOf(m.id); winArt(m.id); dazeArt(m.id); }); show(null); document.activeElement&&document.activeElement.blur();
   if(g.run==='exp')curtain('Stage '+g.stage.L.number,g.stage.L.name); else if(g.run==='chal'&&!RUN.i)curtain(RUN.ch.name,'4 scenes, '+mmss(limitOf())); }
 
 /* ---------- Expedition ---------- */

@@ -39,7 +39,7 @@ function getBender(){ if(bender!==undefined)return bender; bender=null; try{ con
 
 /* ---------- pictures ---------- */
 const POR={live:{},film:{},all:{},comp:null,turn:0,cost:2,warm:0};
-const loadPic=(box,id,src,ready)=>{ if(box[id])return box[id]; const i=new Image(); box[id]={i,ok:false}; i.onload=()=>{ box[id].ok=true; ready&&ready(box[id]); }; i.onerror=()=>{ box[id].bad=true; }; i.src=src; return box[id]; };
+const loadPic=(box,id,src,ready)=>{ if(box[id])return box[id]; const i=new Image(); box[id]={i,ok:false}; i.onload=()=>{ box[id].ok=true; ready&&ready(box[id]); }; let n=0; i.onerror=()=>{ if(n++<6)setTimeout(()=>i.src=src+'?'+n,700*n); else box[id].bad=true; }; i.src=src; return box[id]; };
 const liveOf=id=>loadPic(POR.live,id,'img/live-'+id+'.webp'), bendMap=()=>loadPic(POR.live,'map','img/live-weights.png');
 // A texture belongs to the chip that made it. After the browser has reset the graphics there is a new bender, and it needs its own: with the old ones it would bend whatever picture came last
 const texOf=(B,q)=>{ if(q.by!==B){ q.by=B; q.t=B.tex(q.i); } return q.t; };
@@ -81,6 +81,7 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
     const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[id].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
     const fig=B.fig(W,H,texOf(B,q.pic),texOf(B,map),{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[id],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[id].eye?LIVE[id].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[id].eye?[LIVE[id].eye[4],LIVE[id].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
+  else if(fade>0&&!film){ const b=bannerOf(id); if(b){ place(); k.drawImage(b,0,0,600,1000); } }
   place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
 const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali'.split(' ').map((h,i)=>[h,i]));
 
