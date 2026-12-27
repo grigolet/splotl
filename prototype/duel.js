@@ -69,17 +69,17 @@ const standing=m=>[...m.views].sort((a,b)=>betterThan(b,a));
 // How much slower a hero walks because of what the other side did
 const pvpSlow=()=>{ const s=g.mobs.some(e=>e.v.sleep>0||e.v.dream>0); return s?1-PVP.slow:1; };
 // Auto aim against people: only near enough and with a free line
-function pvpAim(){ const p=g.p,y0=p.y-gunH(p); let best=null,bd=PVP.range; for(const e of g.mobs){ if(e.gone)continue; const q=e.v.p,ty=q.y-(q.low?20:44),d=Math.hypot(q.x-p.x,ty-y0); if(d>bd)continue; let free=true; for(let s=20;s<d;s+=10)if(at1(solid,p.x+(q.x-p.x)*s/d,y0+(ty-y0)*s/d)===3){ free=false; break; } if(free){ best=Math.atan2(ty-y0,q.x-p.x); bd=d; } } return best??(p.face<0?Math.PI:0); }
+function pvpAim(ask){ const p=g.p,y0=p.y-gunH(p); let best=null,bd=g.w.range+20; for(const e of g.mobs){ if(e.gone)continue; const q=e.v.p,ty=q.y-(q.low?20:44),d=Math.hypot(q.x-p.x,ty-y0); if(d>bd)continue; let free=true; for(let s=20;s<d;s+=10)if(at1(solid,p.x+(q.x-p.x)*s/d,y0+(ty-y0)*s/d)===3){ free=false; break; } if(free){ best=Math.atan2(ty-y0,q.x-p.x); bd=d; } } return best??(ask?null:p.face<0?Math.PI:0); }
 
 /* ---------- a player played by the computer ---------- */
 function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire:0}), p=v.p, e=v.b, r=e.v.p, m=v.team[v.a]; q.jumpHeld=true; b.t-=dt; b.duck-=dt; if(p.ko>0||v.ready>0){ q.x=0; q.fire=false; return; }
   const dx=r.x-p.x,d=Math.abs(dx),s=Math.sign(dx)||1;
-  if(b.t<=0){ b.t=rnd(.55,.25); b.want=m.id==='rhea'?rnd(590,510):rnd(470,230); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
+  if(b.t<=0){ b.t=rnd(.55,.25); b.want=Math.min(m.id==='rhea'?rnd(590,510):rnd(470,230),m.w.range*.85); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
     const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
   for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.ground)q.jump=true; } }
-  if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<900&&!e.gone; q.aim=null; }
+  if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<m.w.range+30&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */
 const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'dream','sleep','shield','hits','casts','ults','kos'], r2=v=>Math.round(v*100)/100;

@@ -67,7 +67,7 @@ const CARDS=[
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }
 function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of[3,5,7])if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
-function cardMarks(team){ const marks=new Set(); for(const[id,w]of team){ const k=pick(WEAPONS,w||HEROES[id].sig).mark; if(k)marks.add(k); if(id==='rhea'||id==='ilvara')marks.add('burst'); if(id==='oren')marks.add('crystal'); if(id==='lumi')marks.add('haunt'); } return marks; }
+function cardMarks(team){ const marks=new Set(); for(const[id,w]of team){ const k=anyGun(w||HEROES[id].sig).mark; if(k)marks.add(k); if(id==='rhea'||id==='ilvara')marks.add('burst'); if(id==='oren')marks.add('crystal'); if(id==='lumi')marks.add('haunt'); } return marks; }
 function cardPool(team){ const marks=cardMarks(team); return CARDS.filter(q=>q.craft==='brass'||q.craft==='hearth'||marks.has(FAMILIES[q.craft].name.toLowerCase())); }
 function drawCards(have,team,n,seed){
   const pool=cardPool(team).filter(q=>!have.includes(q.id)),counts=cardCount(have),out=[];

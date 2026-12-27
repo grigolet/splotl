@@ -59,5 +59,5 @@ function helpSheet(title,rows){ closeHelp(); helpBack=document.activeElement; co
 function closeHelp(){ const d=$('helper'); if(!d)return; d.remove(); if(helpBack&&helpBack.isConnected)helpBack.focus({preventScroll:true}); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('helper')){ closeHelp(); e.stopPropagation(); } },true);
 // One line for everything on the way of XP, shown in a bubble
-const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a Daybreak in hand.`,gun:v=>`In the shop for ${gunCost(v)} coins. Made for ${HEROES[weapon(v).best].name}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
+const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. Made for ${HEROES[weapon(v).best].name}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
 const aboutPurse=()=>helpSheet('Coins and XP',HELPS.harbour()[1].filter(q=>q[0]==='coin'||q[0]==='xp'));

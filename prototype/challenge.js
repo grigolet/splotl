@@ -71,7 +71,7 @@ const hurdlePoints=p=>HURDLES.reduce((n,h)=>n+hurdleCost(h,p[h.id]),0);
 const penaltyPoints=p=>HURDLES.reduce((n,h)=>n+(h.twist?0:hurdleCost(h,p[h.id])),0), hurdleScore=(p,tier)=>Math.min(hurdleCap(tier),hurdlePoints(p));
 const hurdleMarks=team=>PREP.filter(k=>team.some(m=>{
   const w=typeof m==='string'?gunOf(m):Array.isArray(m)?m[1]:m.w;
-  return (typeof w==='string'?pick(WEAPONS,w):w)?.mark===k;
+  return (typeof w==='string'?anyGun(w):w)?.mark===k;
 }));
 function hurdleBlocked(p,id,s,team,tier){
   const h=HURDLES.find(q=>q.id===id);

@@ -16,11 +16,11 @@ const FOES={ bell:{def:300,rpen:0,rcr:0,rcd:0}, monolith:{def:400,rpen:.08,rcr:0
   precentor:{def:330,rpen:0,rcr:0,rcd:.2}, marshal:{def:380,rpen:.1,rcr:0,rcd:0}, cantrix:{def:240,rpen:0,rcr:.15,rcd:.2}, orb:{def:100,rpen:0,rcr:0,rcd:0} }, FOEMOB={def:200,rpen:0,rcr:0,rcd:0};
 const SPOT={weak:1.4,armor:.5,dizzy:1.3,crystal:1.18};
 const N={ // every number of the skills and talents. xcr, xcd: what the enemies lose of CRIT RES and CRIT DMG RES (it may fall below zero)
-  ray:{pow:2.1,w:30,l:1700,burst:2,more:2,dur:6,dmg:.22,rof:.15}, noon:{pow:3.8,r:220,at:.55,tick:.75,ticks:6,dur:10,rof:.3,again:1.9,gap:.5,cd:.5,more:.2},
-  verdict:{pow:1.8,burst:2,dur:7,dmg:.25,below:.4,again:1.8}, decree:{pow:4.4,burst:4,r:240,tick:.65,ticks:5,dur:8,hot:.35}, tax:10,
+  ray:{pow:2.1,w:30,l:1200,burst:2,more:2,dur:6,dmg:.22,rof:.15}, noon:{pow:3.8,r:220,at:.55,tick:.75,ticks:6,dur:10,rof:.3,again:1.9,gap:.5,cd:.5,more:.2},
+  verdict:{reach:600,pow:1.8,burst:2,dur:7,dmg:.25,below:.4,again:1.8}, decree:{pow:4.4,burst:4,r:240,tick:.65,ticks:5,dur:8,hot:.35}, tax:10,
   veil:{stun:1,shield:4,pow:1.2,r:400,hitPow:2,hitR:700,dur:9,dmg:.12,more:2,heal:15,en:12}, full:{heal:35,dur:9,dmg:.2,regen:2,more:2}, lance:{pow:.55,cd:2.5}, dawn:50,
   hour:{slow:.5,slowT:5,dur:8,twice:2,xcd:.2}, night:{sleep:4.5,dur:9,vul:.15,haunt:2,fast:.25}, echo:{burst:.12,haunt:2}, escape:{in:3,cd:3,en:12,wait:10},
-  glass:{stun:1,pow:1.3,l:1700,speed:1200,r:20,dur:8,xcr:.1}, rose:{pow:1.8,dur:9,rof:.25,dmg:.1,more:2,r:400,morePow:.9}, good:{t:2,dmg:.1},
+  glass:{stun:1,pow:1.3,l:1300,speed:1200,r:20,dur:8,xcr:.1}, rose:{pow:1.8,dur:9,rof:.25,dmg:.1,more:2,r:400,morePow:.9}, good:{t:2,dmg:.1},
   mend:{heal:45,dur:9,regen:2,dmg:.1,more:20,guard:25,guardT:6}, haven:{dur:10,cut:.6,over:.5,dmg:.2,at:5}, warm:{heal:25,en:12,wait:8},
   // a weapon in the hands of the hero it was made for
   toll:{rof:.1,burst:.2}, first:{sun:.25,cr:.1,cd:.18}, tide:{heal:4,each:.025}, shift:{en:11,def:25}, edge:{hits:2,pen:.09}, reed:{hits:2,dmg:.09} };
@@ -38,38 +38,44 @@ const WEAPONS=[
   {id:'world',name:'Worldender',kind:'DPS',cls:'Artillery',type:'Plasma ball',col:'#6a35ff',lite:'#d8f6ff',best:'ilvara',mark:'burst',more:{cd:.2,pen:.03,atk:10},add:{atk:130,cr:.36,cd:.95,pen:.25,close:.25,hp:20,def:150},
     sign:{by:'ilvara',name:"Empress's Toll",get text(){return `+${pc(N.toll.rof)} [Fire Rate], and her Bursts do +${pc(N.toll.burst)} [DMG].`;}},pas:['Gravity Well',{pen:.08}],
     sum:'A furnace under the palace gave it its core. It has never cooled down.',
-    dmg:.96,rate:1.25,mag:8,load:1.9,n:1,speed:640,spread:0,r:34,life:1.7,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.5/.96,r:54,aoe:230},
-    get text(){return[['Plasma',`A ball for ${pc(this.dmg)} of [ATK]. It explodes on whatever it touches or at the end of its flight.|Enemies within ${mt(this.aoe)} take ${pc(this.splash)} of that, and enemy shots in the blast disappear.|A direct hit applies 1 [Burst].`],['Supernova',`Every ${this.every}th shot: ${pc(this.dmg*this.ch.dmg)} of [ATK], blast ${mt(this.ch.aoe)}, and it breaks stone. Applies 1 [Burst].`],[this.pas[0],`Bursts set off by the hero who carries it ignore ${pc(this.pas[1].pen)} more of the enemy's DEF ([DEF Pen]).`]];}},
+    range:450,dmg:1.1,rate:1.25,mag:8,load:1.6,n:1,speed:640,spread:0,r:34,life:1.7,aoe:120,splash:.6,kick:170,every:4,ch:{dmg:1.7/1.1,r:54,aoe:230},
+    get text(){return[['Plasma',`A ball for ${pc(this.dmg)} of [ATK]. It explodes on whatever it touches or after ${mt(this.range)}.|Enemies within ${mt(this.aoe)} take ${pc(this.splash)} of that, and enemy shots in the blast disappear.|A direct hit applies 1 [Burst].`],['Supernova',`Every ${this.every}th shot: ${pc(this.dmg*this.ch.dmg)} of [ATK], blast ${mt(this.ch.aoe)}, and it breaks stone. Applies 1 [Burst].`],[this.pas[0],`Bursts set off by the hero who carries it ignore ${pc(this.pas[1].pen)} more of the enemy's DEF ([DEF Pen]).`]];}},
   {id:'tide',name:'Tidepiercer',kind:'Support',cls:'Piercer',type:'Rapid stream',col:'#1c9fb8',lite:'#c8fbff',best:'nyra',mark:'wound',need:6,more:{def:50,cr:.06,atk:20},add:{atk:122,cr:.28,cd:.8,pen:.16,close:.1,long:.06,hp:50,def:240},
     sign:{by:'nyra',name:'High Tide',get text(){return `Each hit of Riptide heals all living heroes by ${N.tide.heal} HP. Her Wounds give +${pc(N.tide.each)} [Vulnerable] per stack instead of ${pc(MARKS.wound.vul)}, up to +${pc(N.tide.each*MARKS.wound.max)}.`;}},pas:['Undertow',{atk:.07}],per:4,
     sum:'Built by the divers of the lower harbour, from pumps and patience.',
-    dmg:.12,rate:12,mag:72,load:1.5,n:1,speed:1180,spread:.035,r:8,life:1.6,kick:26,every:12,ch:{dmg:.28/.12,r:26,thru:2,home:3,speed:.6,life:3},
+    range:750,dmg:.13,rate:12,mag:72,load:1.4,n:1,speed:1180,spread:.035,r:8,life:1.6,kick:26,every:12,ch:{dmg:.3/.13,r:26,thru:2,home:3,speed:.6,life:3},
     get text(){return[['Needles',`${pc(this.dmg)} of [ATK] each. Every ${this.per}th hit applies 1 [Wound].`],['Riptide',`Every ${this.every}th shot is a drill that goes through the enemy: 3 hits of ${pc(this.dmg*this.ch.dmg)} of [ATK], each applies 1 [Wound].`],[this.pas[0],`While the enemy has ${this.need} Wounds, the whole team has +${pc(this.pas[1].atk)} [ATK] against it. Works on after a swap.`]];}},
   {id:'lantern',name:'Wraith Lantern',kind:'Support',cls:'Hexer',type:'Homing flames',col:'#9a3df0',lite:'#ecc8ff',best:'lumi',mark:'haunt',need:4,more:{cd:.2,atk:14},add:{atk:114,cr:.3,cd:.85,pen:.26,long:.14,hp:30,def:180},
-    sign:{by:'lumi',name:'Night Shift',get text(){return `Soul Vortex gives ${N.shift.en} energy instead of 7. Her Haunts take ${N.shift.def} [DEF] per stack instead of ${MARKS.haunt.def}, up to ${N.shift.def*MARKS.haunt.max}.`;}},pas:['Lingering Dread',{cd:.1}],vortex:{pow:1.05,wait:8,en:7},
+    sign:{by:'lumi',name:'Night Shift',get text(){return `Soul Vortex gives ${N.shift.en} energy instead of 7. Her Haunts take ${N.shift.def} [DEF] per stack instead of ${MARKS.haunt.def}, up to ${N.shift.def*MARKS.haunt.max}.`;}},pas:['Lingering Dread',{cd:.1}],vortex:{pow:1.1,wait:8,en:7},
     sum:'Its lamp was lit once, at a funeral. Nobody has managed to put it out.',
-    dmg:.19,rate:2.5,mag:12,load:1.6,n:2,speed:430,spread:.9,r:9,life:3.2,home:7,thru:1,kick:20,ch:{dmg:1.05/.19,r:28,thru:0,n:1,speed:1.15},
+    range:775,dmg:.2,rate:2.5,mag:12,load:1.6,n:2,speed:430,spread:.9,r:9,life:3.2,home:7,thru:1,kick:20,ch:{dmg:1.1/.2,r:28,thru:0,n:1,speed:1.15},
     get text(){return[['Flames',`Two at a time, ${pc(this.dmg)} of [ATK] each. A flame flies through the enemy, turns back once and hits again for ${pc(this.dmg*.7)}.|The first contact of each flame applies 1 [Haunt].`],['Soul Vortex',`When the enemy has ${MARKS.haunt.max} Haunts, the next shot is a vortex: ${pc(this.vortex.pow)} of [ATK]. It keeps the Haunts and starts their time again.|Every living hero gets ${this.vortex.en} energy. At most once every ${this.vortex.wait} s.`],[this.pas[0],`While the enemy has at least ${this.need} Haunts, the whole team has +${pc(this.pas[1].cd)} [Crit DMG] against it. Works on after a swap.`]];}},
-  {id:'prism',name:'Prism Halo',kind:'Support',cls:'Prism',type:'Beam of light',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',need:1,more:{cr:.08,atk:18},add:{atk:114,cr:.44,cd:.85,pen:.18,close:.08,long:.12,hp:35,def:190},pas:['Refraction',{close:.08,long:.08}],
+  {id:'prism',name:'Prism Halo',kind:'Support',cls:'Prism',type:'Beam of light',col:'#e05fd0',lite:'#d9fbff',mark:'crystal',need:1,more:{cr:.08,atk:18},add:{atk:114,cr:.44,cd:.85,pen:.18,close:.2,hp:35,def:190},pas:['Refraction',{close:.08,long:.08}],
     sum:'Ground from the great lens of the lighthouse, after the storm broke it.',
-    dmg:.14,rate:10,mag:60,load:1.6,n:1,speed:1000,spread:0,r:10,life:1.6,beam:900,kick:9,every:10,wait:4,ch:{dmg:3,r:28,ret:.5,speed:.95},
-    get text(){return[['Beam',`${this.rate} hits per second, ${pc(this.dmg)} of [ATK] each, as long as you hold Fire. Reaches ${mt(this.beam)}, platforms do not stop it.`],['Halo',`Every ${this.every}th hit sends out a ring that returns: 2 hits of ${pc(this.dmg*this.ch.dmg)} of [ATK]. The first one plants 1 [Crystal]. At most once every ${this.wait} s.`],[this.pas[0],`While a Crystal is on the enemy, the whole team has +${pc(this.pas[1].close)} [Close DMG] and [Long DMG] against it. Works on after a swap.`]];}},
+    range:475,dmg:.19,rate:10,mag:60,load:1.3,n:1,speed:1000,spread:0,r:10,life:1.6,beam:475,kick:9,every:10,wait:4,ch:{dmg:3,r:28,ret:.5,speed:1.2},
+    get text(){return[['Beam',`${this.rate} hits per second, ${pc(this.dmg)} of [ATK] each, as long as you hold Fire. Platforms do not stop it.`],['Halo',`Every ${this.every}th hit sends out a ring that returns: 2 hits of ${pc(this.dmg*this.ch.dmg)} of [ATK]. The first one plants 1 [Crystal]. At most once every ${this.wait} s.`],[this.pas[0],`While a Crystal is on the enemy, the whole team has +${pc(this.pas[1].close)} [Close DMG] and [Long DMG] against it. Works on after a swap.`]];}},
   {id:'day',name:'Daybreak',kind:'DPS',cls:'Artillery',type:'Straight shots',col:'#e0a020',lite:'#fff0b8',best:'rhea',mark:'burst',more:{cr:.1,atk:18},add:{atk:128,cr:.42,cd:1,pen:.18,long:.25,hp:25,def:160},
     sign:{by:'rhea',name:'First Light',get text(){return `Sun Rounds do +${pc(N.first.sun)} [DMG]. Dawn Focus gives +${pc(N.first.cr)} [Crit Rate] and +${pc(N.first.cd)} [Crit DMG] instead of ${pc(.08)} and ${pc(.12)}.`;}},pas:['Dawn Focus',{cr:.08,cd:.12}],per:4,focus:6,
     sum:'The rifle of the dawn watch. Its brass sun is polished every morning.',
-    dmg:.25,rate:6,mag:30,load:1.4,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:2.75,r:18},
+    range:1200,dmg:.25,rate:6,mag:30,load:1.4,n:1,speed:1300,spread:.012,r:8,life:1.5,kick:34,every:10,ch:{dmg:2.75,r:18},
     get text(){return[['Rounds',`Straight and quick, ${pc(this.dmg)} of [ATK] each. Every ${this.per}th hit applies 1 [Burst].`],['Sun Round',`Every ${this.every}th shot: ${pc(this.dmg*this.ch.dmg)} of [ATK]. It counts like any other hit.`],[this.pas[0],`After ${this.focus} hits the carrier has +${pc(this.pas[1].cr)} [Crit Rate] and +${pc(this.pas[1].cd)} [Crit DMG] for 5 s. Every further hit starts the time again. Lost when leaving the field.`]];}},
   {id:'facet',name:'Facet',kind:'Support',cls:'Prism',type:'Glass bolts',col:'#a878d8',lite:'#dff4ff',best:'oren',mark:'crystal',need:1,more:{pen:.06,atk:14},add:{atk:114,cr:.32,cd:1.1,pen:.22,long:.16,hp:40,def:200},
     sign:{by:'oren',name:'Diamond Edge',get text(){return `Every ${N.edge.hits}nd hit is a Prismatic Bolt instead of every 3rd. Sharp Edge gives +${pc(N.edge.pen)} [DEF Pen] instead of ${pc(.06)}.`;}},pas:['Sharp Edge',{pen:.06}],
     sum:'A crossbow from the palace glassworks. The bolts are offcuts of a rose window.',
-    dmg:.56,rate:2.5,mag:12,load:1.5,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3,big:.82,
+    range:1300,dmg:.56,rate:2.5,mag:12,load:1.5,n:1,speed:1050,spread:0,r:11,life:1.7,kick:60,hits:3,big:.82,
     get text(){return[['Glass bolts',`Slow and heavy, ${pc(this.dmg)} of [ATK] each.`],['Prismatic Bolt',`Every ${this.hits}rd hit does ${pc(this.big)} of [ATK], ignores armour and plants 1 [Crystal]. Misses do not count.`],[this.pas[0],`While a Crystal is on the enemy, the whole team has +${pc(this.pas[1].pen)} [DEF Pen] against it. Works on after a swap.`]];}},
   {id:'reed',name:'Reed',kind:'Support',cls:'Piercer',type:'Jade needles',col:'#2f9e78',lite:'#d2ffe6',best:'tali',mark:'wound',need:3,more:{hp:20,atk:22},add:{atk:118,cr:.26,cd:.8,pen:.14,close:.14,long:.05,hp:50,def:220},
     sign:{by:'tali',name:'Sacred Reed',get text(){return `Every ${N.reed.hits}nd hit applies 1 [Wound] instead of every 3rd. Jade Current gives +${pc(N.reed.dmg)} [DMG] instead of ${pc(.06)}.`;}},pas:['Jade Current',{dmg:.06}],per:3,
     sum:'Carved from the jade pipes of the river shrine. It hums between shots.',
-    dmg:.18,rate:8,mag:48,load:1.4,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1,
+    range:700,dmg:.21,rate:8,mag:48,load:1.3,n:1,speed:1000,spread:.03,r:9,life:1.5,kick:16,through:1,
     get text(){return[['Needles',`${pc(this.dmg)} of [ATK] each. A needle flies through ${this.through} enemy and hits the next one for the same.`],['Steady',`No charged shot. Every ${this.per}rd hit applies 1 [Wound].`],[this.pas[0],`While the enemy has at least ${this.need} Wounds, the whole team has +${pc(this.pas[1].dmg)} [DMG] against it. Works on after a swap.`]];}},
 ];
+// What every hero has from the start. No rack, no shop, no mark. id stays 'day' because its shots look like small ones of Daybreak; look says which picture is in the hand
+const PISTOL={...WEAPONS.find(w=>w.id==='day'),key:'pistol',look:'pistol',name:'Cadet pistol',kind:'Support',type:'Plain shots',mark:null,best:null,sign:null,more:{},add:{atk:100,cr:.2,cd:.6,def:160,hp:20},sum:'Every recruit gets one. It has never let anybody down, and never impressed anybody either.',
+  range:650,dmg:.3,rate:4.5,mag:15,load:1.15,every:0,ch:null,per:1e9,focus:1e9,kick:18,pas:null,
+  get text(){return[['Rounds',`${pc(this.dmg)} of [ATK] each. No mark, no charged shot.`]];}};
+// How far a weapon reaches: short below 10 m, long from 20 m. Half of what one sees at once is 17 m
+const reachWord=w=>w.range<500?'Short':w.range<1000?'Medium':'Long';
 /* ---------- heroes ---------- */
 // skill, ult: [name, what happens, what it leaves behind ("Passive")]. talents: [name, text]. All three talents are active; later they may be chosen (knows() in combat.js).
 // A skill, an ultimate or a talent never changes an attribute of a hero. It deals a share of ATK, leaves marks, and gives DMG, Fire Rate, healing, time.

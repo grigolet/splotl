@@ -8,7 +8,7 @@ const gear=(m,k)=>BODY[k]+(m.w.add[k]||0)+plus(m,k)+(m.enh&&FOCUS[m.id].stat===k
 // The focus of a hero: one attribute that makes the hero better in steps. How many steps are reached. Not between players
 const focusN=m=>{ if(!m||m.enh===undefined||g&&g.pvp)return 0; const F=FOCUS[m.id]; return clamp(Math.floor((gear(m,F.stat)-F.from)/F.step+1e-6)+1,0,F.max); };
 // Legendary weapons are the ones in the table. The mythic one is the same weapon with more of some attributes
-const MYTHIC={}, gunFor=(id,myth)=>{ const w=pick(WEAPONS,id); if(!myth)return w; return MYTHIC[w.id]||(MYTHIC[w.id]=Object.assign(Object.create(w),{myth:1,add:Object.fromEntries([...new Set([...Object.keys(w.add),...Object.keys(w.more)])].map(k=>[k,(w.add[k]||0)+(w.more[k]||0)]))})); }; // an attribute of a hero, from everything equipped, and from bought enhancements (gift)
+const anyGun=id=>id==='pistol'?PISTOL:pick(WEAPONS,id), MYTHIC={}, gunFor=(id,myth)=>{ const w=anyGun(id); if(!myth||w.key)return w; return MYTHIC[w.id]||(MYTHIC[w.id]=Object.assign(Object.create(w),{myth:1,add:Object.fromEntries([...new Set([...Object.keys(w.add),...Object.keys(w.more)])].map(k=>[k,(w.add[k]||0)+(w.more[k]||0)]))})); }; // an attribute of a hero, from everything equipped, and from bought enhancements (gift)
 const magOf=m=>Math.max(1,Math.round(tw('mag',m.w.mag*(1+plus(m,'mag')),m))); // shots in the magazine of this hero
 // What the team gets from two cores of a living hero. The same set twice counts once
 const teamGift=(T,k)=>CORES.reduce((s,c)=>s+(c.two[k]&&T.some(q=>!q.dead&&(q.cs||[]).includes(c.id))?c.two[k]:0),0);
@@ -27,7 +27,7 @@ function kit(m,bare){ const w=m.w,L=[], add=(o,who='',n=1)=>{ for(const k in o)L
   if(m.cs)for(const k in STATS)if(!['atk','hp','def','mag','tatk'].includes(k)&&k[0]!=='r'&&plus(m,k))L.push([k,plus(m,k),'core']);
   { const v=teamGift(bare?[m]:g.team,'tatk'); if(v)L.push(['atk',v,'core']); }
   { const C=CORE[four(m)]; if(C)for(const k of{tempo:['rof'],deadeye:['cr'],hunter:['dmg'],rush:['rof'],siege:['atk'],arsenal:['rof']}[four(m)]||[])L.push([k,C[k],'core']); }
-  if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(w.id==='day'&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
+  if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(w.id==='day'&&!w.key&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
   if(bare)return{id:m.id,atk:gear(m,'atk'),L};
   for(const k in EFF){ const n=stacks(k),E=EFF[k]; if(!n||E.gun||E.own&&!(m===me()&&wears(E.core,m))||E.now&&m!==me()||E.self&&E.by!==m.id||E.if&&!E.if(m))continue; add(E.add,E.core?'core':giver(m,E.by),n); if(E.talent&&knows(E.by,E.talent[0]))add(E.talent[1],giver(m,E.by)); if(E.high&&focusN(mate(E.by))>=6)add(E.high,giver(m,E.by)); }
   if(m.id==='rhea'){ const n=focusN(m); if(n)L.push(['cd',n*FOCUS.rhea.each,'']); } for(const f of g.kits)for(const[k,v]of f(m)||[])if(v)L.push([k,v,'run']);
