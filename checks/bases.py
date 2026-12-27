@@ -25,13 +25,26 @@ def page(name,phone=True):
     p.evaluate('n=>{save.name=n; backStage=()=>{}}',name)
     p.click('#duelbtn')
     return p
+# Compare colour across the field separately from the opaque part of the HUD.
+colour="""()=>{
+  const w=cv.width,h=cv.height;
+  const sample=(x,y,width,height)=>{
+    const a=cx.getImageData(x*w/hw,y*h/hh,width*w/hw,height*h/hh).data;
+    let sum=0;
+    for(let i=0;i<a.length;i+=16)sum+=Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2]);
+    return sum*16/a.length;
+  };
+  // The score bar is opaque. The sky around the portraits is part of the field.
+  return [sample(0,hh*.42,hw,hh*.28),sample(hw/2+62,23,42,16)];
+}"""
 # Pin the combatants in place for the pictures. The capture ring is filled
 # by the real rules before the rival steps in.
 scene="""()=>{ const m=match; m.ready=0; m.t=76; m.score=[36,54];
     m.bases[0].side=0; m.bases[2].side=1;
-    m.views.forEach((v,i)=>{v.ready=0; v.bot=false; v.p.x=[2230,2800,1512,1970,2620,3180][i]; v.p.y=[424,560,560,288,288,560][i];});
+    const mid=m.bases[1].x;
+    m.views.forEach((v,i)=>{v.ready=0; v.bot=false; v.p.x=mid+[-90,480,-808,-416,178,860][i]; v.p.y=[424,560,560,152,288,560][i];});
     for(let i=0;i<168;i++)stepBases(m,DT);
-    Object.assign(m.views[1].p,{x:2410,y:424});
+    Object.assign(m.views[1].p,{x:mid+90,y:424});
 }"""
 rules="""()=>{
   const results={},make=()=>{ const m=newMatch(fillSix([],HEROES),{bases:1,ready:0}); for(const v of m.views)v.bot=false; return m; };
@@ -49,26 +62,77 @@ rules="""()=>{
   results['three seconds from closest start']=nearest.p.x<a.x-BASES.radius;
   for(const d of[-1,1]){
     const edge=make(),p=edge.views[0].p;
-    p.x=d>0?1426:BASES.width-1426; p.y=152;
+    p.x=BASES.width/2-d*222; p.y=152;
     stepMatch(edge,DT); edge.ins[0].down=edge.ins[0].jump=true;
     for(let i=0;i<100;i++)stepMatch(edge,DT);
-    results['drop with one foot on ledge '+d]=p.y===FLOOR&&p.ground;
+    results['drop with one foot on ledge '+d]=p.y===BASES.bridge&&p.ground;
   }
+  for(const [i,base] of m.bases.entries()){
+    const n=make(),p=n.views[0].p,k=n.ins[0];
+    const step=t=>{while(t-->0)stepMatch(n,DT)};
+    // One jump from the bridge or two from the step beside an outer ring.
+    const d=i===2?-1:1;
+    p.x=base.x-(i===1?0:d*224); p.y=BASES.bridge; step(2);
+    k.jumpHeld=k.jump=true;
+    if(i!==1){ k.x=d; step(45); k.jump=true; step(36); k.x=0; }
+    step(120);
+    results['overlook '+base.id]=p.ground&&p.y===(i===1?288:152)&&Math.abs(p.x-base.x)<130&&!n.bases[i].progress;
+  }
+  const squad=make(),bot=squad.views[0],ring=squad.bases[0];
+  bot.bot=true; bot.target=ring; bot.p.x=ring.x; bot.team[0].hp=bot.team[0].max*.2;
+  ring.taking=bot.side; ring.progress=.95;
+  for(let i=0;i<20;i++)stepMatch(squad,DT);
+  results['wounded bot finishes close capture then retreats']=ring.side===bot.side&&bot.retreat;
+  for(let i=0;i<500;i++)stepMatch(squad,DT);
+  results['bot reaches home without firing']=baseSafe(bot)&&bot.healing&&!bot.p.n;
+  for(let i=0;i<480;i++)stepMatch(squad,DT);
+  results['healthy bot returns to play']=!bot.retreat&&!baseSafe(bot)&&bot.team[0].hp>=bot.team[0].max*.9;
   const guard=make(),[home,away]=guard.views;
+  guard.server=true;
   away.p.x=BASES.safe+50; guard.ins[1].x=-1; guard.ins[1].dash=true; guard.ins[1].fire=true;
-  for(let i=0;i<180;i++)stepMatch(guard,DT);
+  stepMatch(guard,DT);
+  results['server ignores dash']=!away.p.dash&&!away.p.ghost&&!away.p.dcd;
+  for(let i=1;i<180;i++)stepMatch(guard,DT);
   inView(away,()=>pvpDamage(away.mobs[0],500,false,'shot','ilvara'));
   results['protected start']=away.p.x>=BASES.safe+22&&home.team[0].hp===home.team[0].max;
+  const heal=make(),hero=heal.views[0],h=hero.team[0],k=heal.ins[0],step=t=>{while(t-->0)stepMatch(heal,DT)};
+  const atHP=f=>Math.abs(h.hp/h.max-f)<1e-6;
+  h.hp=h.max*.1; step(480);
+  results['home heals 20% each second without stacking']=atHP(.9)&&hero.healing;
+  step(120); results['healing capped']=atHP(1)&&!hero.healing;
+  hero.p.x=700; h.hp=h.max*.4; k.fire=true; step(1); k.fire=false;
+  step(360); results['no healing in first three seconds']=atHP(.4)&&!hero.healing;
+  step(120); results['quiet heals 5% each second']=atHP(.45)&&hero.healing;
+  const remote=make(); remote.remote=true; applySnap(remote,snapMatch(heal),0,null);
+  const hp=remote.views[0].team[0].hp;
+  for(let i=0;i<480;i++)stepMatch(remote,DT);
+  results['client shows healing but waits for HP']=remote.views[0].healing&&remote.views[0].team[0].hp===hp;
+  k.fire=true; step(1); k.fire=false;
+  results['shot stops healing']=!hero.healing&&atHP(.45);
+  step(420);
+  const foe=heal.views[1],before=h.hp;
+  inView(foe,()=>pvpDamage(foe.mobs[0],50,false,'shot','ilvara'));
+  const hurt=h.hp; step(1); // finish the step in which the hit landed
+  step(360);
+  results['hit stops healing']=hurt<before&&h.hp===hurt&&!hero.healing;
+  step(1); results['quiet resumes after hit']=hero.healing&&h.hp>hurt;
+  // Oren needs a visible target to cast.
+  foe.p.x=1300; step(1); k.buddy=true; step(1);
+  results['skill stops healing']=hero.casts===1&&!hero.healing;
+  step(370); h.en=ENERGY; k.ult=true; step(1);
+  results['ultimate stops healing']=hero.ults===1&&!hero.healing;
   for(const [i,s] of SLUICES.entries()){
     const n=make(),[hero,foe]=n.views,p=hero.p,k=n.ins[0],step=t=>{while(t-->0)stepMatch(n,DT)};
     p.x=s.doors[0]; k.down=k.jump=true; step(60);
     results['hatch '+i]=p.y===BASES.depth&&p.ground;
     foe.p.x=s.x; step(1); results['hidden '+i]=!baseVisible(foe.p,p)&&foe.mobs[0].gone===1;
     foe.p.x=s.doors[1]; results['visible from entrance '+i]=baseVisible(foe.p,p);
-    hero.team[0].hp=10; k.down=false; k.x=1; step(156); k.x=0; step(50);
+    hero.team[0].hp=10; k.down=false; k.x=1; step(234); k.x=0; step(150);
     results['healing light '+i]=hero.team[0].hp>10&&p.y===BASES.depth;
+    const h=hero.team[0],before=h.hp; step(120);
+    results['light heals 12% without stacking '+i]=Math.abs(h.hp-before-h.max*.12)<.001;
     k.jump=true; step(90); results['roof '+i]=p.y===BASES.depth;
-    k.x=1; step(152); k.x=0; step(24); k.jump=true; step(116);
+    k.x=1; step(230); k.x=0; step(24); k.jump=true; step(116);
     results['exit '+i]=p.y===FLOOR&&p.ground;
     const remote=make(); remote.remote=true;
     p.y=BASES.depth;
@@ -114,9 +178,9 @@ try:
       for name,value in A.evaluate(rules).items(): check(name,value)
       A.evaluate(scene); A.wait_for_timeout(950); shot(A,'phone')
       check('on the field',A.evaluate("match.bases[1].contested&&match.views.length===6&&match.views.every(v=>v.team.length===1)"))
-      A.evaluate("()=>{match.views[1].p.x=2800; match.bases[1].progress=.99}")
+      A.evaluate("()=>{match.views[1].p.x=match.bases[1].x+480; match.bases[1].progress=.99}")
       A.wait_for_function("g.takes===1"); shot(A,'taken')
-      A.evaluate("""()=>{const m=match; m.bases[2].side=g.side; m.views[1].p.x=m.bases[2].x;
+      A.evaluate("""()=>{const m=match; m.bases[2].side=g.side; Object.assign(m.views[1].p,{x:m.bases[2].x,y:FLOOR});
         m.views[0].p.x=1970; m.views[5].p.x=2930; m.views[4].p.x=1660;
         inView(m.views[1],()=>{m.views[2].team[0].hp=1; pvpDamage(g.mobs[1],500,false,'shot','ilvara')});
       }""")
@@ -124,10 +188,20 @@ try:
       check('offscreen attack and fallen friend',A.evaluate("match.bases[2].active&&match.views[2].falls===1"))
       A.evaluate("()=>{g.p.x=SLUICES[0].doors[0]; g.p.y=FLOOR; Object.assign(match.views[3].p,{x:1700,y:BASES.depth})}")
       A.wait_for_timeout(650); shot(A,'entrance')
-      A.evaluate("()=>{g.p.x=1504; g.p.y=BASES.depth}"); shot(A,'tunnel')
+      A.evaluate("()=>{g.p.x=BASES.sideX; g.p.y=BASES.depth; g.team[0].hp=g.team[0].max*.6}"); shot(A,'tunnel')
       check('camera follows underground',A.evaluate("g.p.y===BASES.depth&&(g.p.y+camY+sky)*wcss<innerHeight*.72"))
-      A.evaluate("()=>{g.p.x=1240; g.p.y=152}"); shot(A,'high')
-      check('camera follows high road',A.evaluate("g.p.y===152&&(g.p.y+camY+sky)*wcss>innerHeight*.36"))
+      A.evaluate("()=>{g.p.x=BASES.sideX; g.p.y=152}"); A.wait_for_timeout(500); shot(A,'high')
+      check('camera follows high road',A.evaluate("g.p.y===152&&(g.p.y+camY+sky)*wcss>innerHeight*.36&&(FLOOR+35+camY+sky)*wcss<innerHeight"))
+      active=A.evaluate(colour)
+      A.evaluate("""()=>{ g.team[0].hp=1; inView(match.views[1],()=>pvpDamage(g.mobs[0],500,false,'shot','ilvara')); }""")
+      shot(A,'fallen'); fallen=A.evaluate(colour)
+      check('grey field while fallen',A.evaluate('g.team[0].dead') and fallen[0]<active[0]*.5)
+      check('score stays in colour',fallen[1]>50 and fallen[1]>active[1]*.9)
+      A.evaluate('()=>{match.you=-1}'); A.wait_for_timeout(300)
+      check('watching a fallen hero stays in colour',A.evaluate('g.team[0].dead') and A.evaluate(colour)[0]>active[0]*.75)
+      A.evaluate('()=>{match.you=0; g.p.ko=.1}'); A.wait_for_function('!g.team[0].dead')
+      shot(A,'returned')
+      check('colour comes back on respawn',A.evaluate(colour)[0]>fallen[0]*1.8)
       A.evaluate("match.score[0]=99.999"); A.wait_for_function("state==='done'"); shot(A,'end'); A.click('#dleave')
       check('offline frames',A.evaluate('BROKE.n===0'))
       big=page('Sage',False); big.click('#vmode-3v3'); big.click('#vbot'); big.evaluate(scene); big.wait_for_timeout(1000); shot(big,'desktop')
@@ -178,6 +252,19 @@ try:
       stats=logs[0][max(keys,key=float)][2]
       check('online counters',len(stats)==6 and all(all(x is not None for x in v) for v in stats) and sum(v[2] for v in stats)>0 and sum(v[3] for v in stats)>0 and sum(v[0]-v[1] for v in stats)==0)
       W.click('#look-0')
+      # Render the same fallen snapshot for a player and watcher, then put
+      # the live snapshot back before the next network event.
+      fallen="""()=>{
+        const live=snapMatch(match),down=snapMatch(match),q=down.v[0];
+        q.p[PKEYS.indexOf('ko')]=4; q.m[0][0]=0; q.m[0][3]=1;
+        const field=()=>{ D(performance.now()); return ("""+colour+""")()[0]; };
+        const before=field();
+        applySnap(match,down,match.you,null);
+        const during=field();
+        applySnap(match,live,match.you,null);
+        return during/before;
+      }"""
+      check('online grey only for the fallen player',A.evaluate(fallen)<.5 and W.evaluate(fallen)>.75)
       W.evaluate('()=>{draw=D}'); shot(W,'watch')
       check('no frame errors',all(p.evaluate('BROKE.n===0') for p in players))
     browser.close()

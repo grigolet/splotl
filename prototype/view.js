@@ -38,7 +38,9 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   if(bases){
     // Leave room above for tags and below for the two thumbs. Follow a
     // change of deck more closely than the brief arc of a jump.
-    const vh=lowest+sky,goal=vh*(thumbs()?.66:.72)-sky-p.y-clamp((FLOOR-p.y)*.31,0,158);
+    // From the top deck keep the entire ring in sight below the hero.
+    const vh=lowest+sky,rise=clamp((FLOOR-p.y)*.31+Math.max(0,288-p.y)*.47,0,200);
+    const goal=vh*(thumbs()?.66:.72)-sky-p.y-rise;
     camY=reset?goal:camY+(goal-camY)*(1-Math.exp(-dtc*8));
   } else camY+=(clamp((250-p.y)*.5,0,110)-camY)*Math.min(1,dtc*3.2); // high up on platforms the view rises a little
   if(px){ if(!low)low=document.createElement('canvas'); const w=Math.ceil(vw/px),h=Math.ceil((lowest+sky)/px); if(low.width!==w||low.height!==h){low.width=w;low.height=h;} c=low.getContext('2d'); k=1/px; }
@@ -53,6 +55,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
   drawFighter(p,t);
+  if(bases)baseHealing(t);
   if(state!=='menu'&&!g.win&&!(g.stage&&(g.stage.intro||g.stage.open)))heroBar(p);
   drawShots(t);
   drawMuzzle(p,t); drawSkillFront(t); drawSparks();
@@ -64,6 +67,10 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   if(state==='play')preview();
   for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
   for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
+  // One translucent fill over the finished field, below every HUD layer.
+  if(bases&&g.team[0].dead&&!watching()){
+    c.setTransform(1,0,0,1,0,0); c.fillStyle='rgba(102,102,102,.68)'; c.fillRect(0,0,cv.width,cv.height);
+  }
   if(state!=='menu')drawHud(t); }
 
 /* ---------- the place around the fight ---------- */
