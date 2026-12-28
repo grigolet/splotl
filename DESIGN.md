@@ -464,6 +464,7 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Bases**: 40% wider, overlooks above every base, longer tunnels, a grey field while fallen, 20% HP per second at the start, 5% after 3 s of calm. Heroes have 20% more HP, and several attackers at once count a little less each (`PVP.bases`, `PVP.gang`).
 - **Sir Pinchalot lands where the mark is.** 3, 2, 1 is counted in full. The buttons can be moved from the pause. The Challenge page no longer blinks and says where a team grows until the boss is beaten. An iron gargoyle guards the tower.
 - **After the first play test**: one team for everything (`save.team`), a chapter no longer keeps its own copy, so a change on any page reaches the next fight. The team page of Versus (`openTeam` in room.js) is used in all modes: tap a place, then a hero. After a loss the button says which stage is retried; any stage that was won can be tapped to go back to it (`backTo`). `checks/team.py`.
+- **Threat: the expedition answers to the time left** (`THREAT`, `moreFoes` in chapters.js, `P.threat`). The first play test won every stage of chapters 1 and 2 with 30 to 40 s left, a brother lost at stage 9, so one fixed curve cannot fit both. More than 15 s left: +1, more than 25: +2, every loss: -1, a new chapter: half. Each level: 1 more enemy (at most 5 at once), +20 DEF, 3% harder hits, 10% more coins; bosses +7% HP. The level is shown on the map and the card page. Two bots (strong and weak) both end up at 40 to 55 s a stage. `checks/threat.py`.
 
 ## Next, depending on your feedback
 

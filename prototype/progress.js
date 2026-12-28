@@ -3,10 +3,12 @@
 // Heroes come without a weapon of their own (round 29): each weapon stands in the shop from its own XP. Times and coins: docs/council/round29
 const RANKS=[[0,'hero','rhea'],[100,'hero','oren'],[200,'hero','tali'],[300,'gun','facet'],[650,'gun','reed'],[1350,'cores'],[2350,'hero','ilvara'],[2850,'gun','world'],[3350,'enh',1],[3850,'hero','nyra'],[4300,'gun','tide'],[4750,'mythic'],[5150,'hero','lumi'],[5600,'gun','lantern'],[6050,'gun','prism'],[6500,'enh',2],[7000,'enh',3]];
 const COST={gun:600,first:{facet:250,reed:200},myth:900,core:400,enh:[400,600,800]}, GIFTCORES=['tempo','volley','catalyst'], gunCost=id=>COST.first[id]||COST.gun;
-const freshPlan=()=>({v:1,kept:[],r29:1,titles:{},worn:'',paid:{},step:0,xp:0,coins:0,heroes:['rhea'],guns:['day'],myth:[],cores:[],enh:{},cards:{},fams:{},story:{},best:{},chapter:0,done:{},run:null,news:[]});
+const freshPlan=()=>({v:1,kept:[],r29:1,titles:{},worn:'',paid:{},step:0,xp:0,coins:0,heroes:['rhea'],guns:['day'],myth:[],cores:[],enh:{},cards:{},fams:{},story:{},best:{},chapter:0,threat:0,done:{},run:null,news:[]});
 // Whoever played before the slower way of round 29 keeps everything, also what was already open in the shop
 function keepOld(q){ if(q.r29)return q; const x=q.xp, k=q.kept=[]; if(x>=200)for(const r of RANKS)if(r[1]==='gun')k.push('gun'+r[2]); if(x>=300)k.push('cores'); if(x>=800)k.push('enh1'); if(x>=1800)k.push('mythic','enh2'); if(x>=4000)k.push('enh3'); q.r29=1; q.titles={}; q.worn=''; q.paid={}; return q; }
 if(!save.plan||save.plan.v!==1)save.plan=freshPlan(); const P=keepOld(save.plan), inPlan=()=>save.realm==='plan', PLANLESS=location.search==='?menu'; // ?menu: the page the checks use, without progress
+// Threat (chapters.js) is newer than some saves: whoever finished chapters with at most one retry starts higher
+if(P.threat===undefined)P.threat=Math.min(4,2*Object.values(P.done).filter(d=>d.tries<2).length);
 if(PLANLESS||!save.realm)save.realm='free';
 function enterRealm(r){ if(save.realm===r)return; const keep={team:save.team,guns:save.guns,cores:save.cores,view:save.view}, to=save.other||(r==='plan'?{team:[...P.heroes].slice(0,3),guns:{},cores:{},view:P.heroes[0]}:{team:[...STARTERS],guns:{},cores:{},view:'rhea'}); Object.assign(save,{realm:r,other:keep,team:to.team,guns:to.guns,cores:to.cores,view:to.view}); if(inPlan())armUp(); store(); }
 // What is open: by XP, or kept from before. One line of RANKS: [XP, kind, which]

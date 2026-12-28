@@ -13,6 +13,7 @@ const HELPS={
   ['flag','A chapter','10 stages in chapter 1, 20 in the others. Skulls mark hard stages, and a boss waits at the end.'],
   ['clock','A stage','Beat everybody in 60 seconds. The clock stops while you run to the second fight.'],
   ['cards','Cards','Pick 1 of 3 cards before each stage, 1 of 4 after a hard one. They all work together until the chapter ends.'],
+  ['elite','Threat',`Win with more than ${THREAT.spare[0]} seconds left and it rises by 1, with more than ${THREAT.spare[1]} by 2, up to ${THREAT.max}. Each level: 1 more enemy, +${THREAT.def} DEF, ${pc(THREAT.hurt)} harder hits and ${pc(THREAT.coins)} more coins. Bosses get ${pc(THREAT.boss)} more HP instead of more enemies. Every loss lowers it by 1. A new chapter starts with half.`],
   ['again','Redraw','The round arrow deals new cards, 3 times per chapter.'],
   ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone.'],
   ['heroes','Team','You can change heroes, weapons and cores between two stages. Every win is saved.'],

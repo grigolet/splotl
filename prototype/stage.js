@@ -62,7 +62,7 @@ BOSS.crab.big=1;
 const bossName=e=>(BOSSES.find(o=>o.id===e.id)||BOSS[e.id]).name, mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
 /* ---------- starting, and starting again from a gate ---------- */
-function newStage(id,from,sel){ const L=LEVELS[id]; if(L.exp)from=stageCheck=null; newGame({...loadout(),...sel,boss:'none',level:id}); const none=g.b, i=from?from.i:0, x=i?L.scenes[i-1].hi-240:200; none.gone=1; g.mobs=[]; g.p.x=x; g.timed=false; g.falls=0; g.taken=0;
+function newStage(id,from,sel){ const L=moreFoes(LEVELS[id],sel&&sel.threat||0); if(L.exp)from=stageCheck=null; newGame({...loadout(),...sel,boss:'none',level:id}); const none=g.b, i=from?from.i:0, x=i?L.scenes[i-1].hi-240:200; none.gone=1; g.mobs=[]; g.p.x=x; g.timed=false; g.falls=0; g.taken=0;
   g.stage={L,i,phase:'walk',t:0,none,queue:[],wait:0,way:0,wave:-1,healed:0,cam:{x:0,v:0,soft:.5},seen:g.team.map(m=>[m.hp,m.dead])}; const S=g.stage;
   if(from){ for(const k of['t','falls','taken','hits','bursts','doubles','ults','ran','score'])g[k]=from[k]; g.src={...from.src}; g.team.forEach((m,j)=>{ const q=from.team[j]; if(q&&q.id===m.id){ m.hp=Math.max(q.hp,m.max*.6); m.en=q.en; } }); S.healed=from.healed; } // everyone stands again, with at least 60% health; time and falls stay
   g.lo=i?L.scenes[i-1].lo:0; g.hi=L.scenes[i].hi; seat(); S.cam.x=clamp(x-vw/2,...camBox(0,W)); if(L.rush)rushReady(); g.ready=from?.7:COUNT*3; g.b0={}; lookX=S.cam.x+vw/2; g.msg=null; S.seen=g.team.map(m=>[m.hp,m.dead]); return g; }

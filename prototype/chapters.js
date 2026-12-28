@@ -49,4 +49,15 @@ const CHAPTERS=(()=>{
   });
 })();
 // The later in a chapter, the more DEF the enemies have and the harder they hit
-const growth=(c,q)=>()=>{ const t=q.grow??1, X=q.armour??0; if(X)change('foe',e=>{ e.def=Math.max(e.def,Math.min(550,e.def+X)); return e; }); change('hurt',v=>v*(c?1+.1*t:.9+.1*t)); };
+// Threat: how strongly the stages answer to a player with time to spare. It rises with the seconds left after a win and falls with every loss.
+// Per level: one more enemy (a boss gets health instead), more DEF, harder hits, more coins. The number is always shown
+const THREAT={max:15,def:20,hurt:.03,boss:.07,coins:.1,spare:[15,25]};
+const threatUp=left=>THREAT.spare.filter(s=>left>s).length;
+const crowds=new Map();
+// The same stage with n more enemies: copies of its plain ones from the other side, the last waves first. More than 5 at once come as several waves
+function moreFoes(L,n){ if(!n)return L; const key=L.id+'+'+n; if(crowds.has(key))return crowds.get(key); let q;
+  if(L.boss)q={...L,hp:L.hp*(1+THREAT.boss*n)}; else { const scenes=L.scenes.map(s=>({...s,waves:s.waves.map(w=>[...w])})),W=scenes.flatMap(s=>s.waves).reverse(),plain=W.map((w,j)=>(p=>p.length?p:L.scenes.flatMap(s=>s.waves).flat().filter(e=>!ELITES.includes(e[0])))(w.filter(e=>!ELITES.includes(e[0])))), other={L:'R',R:'L'};
+    for(let k=0;k<n;k++){ const j=k%W.length,p=plain[j],[id,how]=p[(k/W.length|0)%p.length]; W[j].push([id,other[how]||1-how]); }
+    for(const s of scenes)s.waves=s.waves.flatMap(w=>(m=>Array.from({length:m},(_,i)=>w.slice(Math.round(i*w.length/m),Math.round((i+1)*w.length/m))))(Math.ceil(w.length/5))); q={...L,scenes}; }
+  crowds.set(key,q); return q; }
+const growth=(c,q,threat=0)=>()=>{ const t=q.grow??1, X=(q.armour??0)+threat*THREAT.def; if(threat)change('hurt',v=>v*(1+THREAT.hurt*threat)); if(X)change('foe',e=>{ e.def=Math.max(e.def,Math.min(550,e.def+X)); return e; }); change('hurt',v=>v*(c?1+.1*t:.9+.1*t)); };
