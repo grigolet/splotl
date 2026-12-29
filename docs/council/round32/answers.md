@@ -9,3 +9,8 @@
 Measured from the 480 fights (6-19, threat 0): per team, the second best card family is 8% slower than the best on average, the middle one 16%, the worst 27%. On average 4.35 of 6 families (the best included) lie within 20%.
 
 Pictures: `art-source/sia/` (1 to 5 looks, s1 to s5 outfits). Models: GPT Image 2.6 (1, 3, s1 to s3), Nano Banana Pro (2, s4, s5), Seedream 5 Lite (4), Flux 2 Max (5). Qwen was dropped: a sock was missing.
+
+## Second round of drawings
+- Decided: the crown points as Sia's skill, a partner with a third skill button, order of work: Sia approved first, then skill, hero cards, one partner. Other heroes later.
+- Figure: fuller adult figure, big wavy ginger hair, flowing gown (from the player's own renderings, not in the repo). Drawing style: between looks 2 and 5: ink outline, flat colours, hard shadows, no 3D shading.
+- `art-source/sia/b1` to `b5`, sheet `round2.webp`, all GPT Image 2.6. Closed collar and dark stockings are my choice, to keep her elegant.
