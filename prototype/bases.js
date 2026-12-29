@@ -165,7 +165,7 @@ function thinkBases(v,q,dt){
     v.decide=rnd(.65,.3);
     v.offset=dir*(v.post?76:-72)+rnd(24,-24);
     if(range<590){
-      if(h.cd<=0&&Math.random()<.58)q.buddy=true;
+      if(h.id==='ilvara'?crownBot():h.cd<=0&&Math.random()<.58)q.buddy=true;
       if(h.en>=ENERGY&&Math.random()<.65)q.ult=true;
       v.offset+=rnd(42,-42);
     }

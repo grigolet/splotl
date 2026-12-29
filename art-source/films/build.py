@@ -2,7 +2,7 @@
 # Made with fal-ai/kling-video/v3/pro/image-to-video ($0.70 a film) from a first picture (start-<id>.webp) and the painting of the hero page as the last one, so the breathing figure takes over without a jump. Prompts: prompts.py
 # The model films everything like slow motion. So every film gets a new clock (round 17): where little moves it runs up to 3 times as fast, at a blow less, and it settles at the end. A new frame is the mean of the old ones it covers, which is the blur of a real fast camera.
 import sys,subprocess,os,numpy as np,imageio_ffmpeg; F=imageio_ffmpeg.get_ffmpeg_exe(); H=os.path.dirname(os.path.abspath(__file__)); OUT=H+'/../../prototype/film/'; SRC=sys.argv[1]; only=sys.argv[2:]
-CUT={'rhea':(0,4.1),'oren':(.2,4.6),'tali':(.5,4.7),'ilvara':(.7,4.6),'nyra':(.6,4.5),'lumi':(.45,4.75)} # from, to, in the bought film
+CUT={'rhea':(0,4.1),'oren':(.2,4.6),'tali':(.5,4.7),'ilvara':(.45,4.6),'ilvara-emerald':(.45,4.6),'nyra':(.6,4.5),'lumi':(.45,4.75)} # from, to, in the bought film
 HIDE={'lumi':(1.0,1.82,(0xd9,0xa8,0xff))} # a place where the figure warps is left out, behind a flash of this colour
 SLOW,FAST,LEN,FPS,W,HH=1.45,3.0,2.15,30,600,1000 # speeds, length in seconds, pictures per second
 for h,(a,b) in CUT.items():

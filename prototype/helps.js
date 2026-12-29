@@ -17,12 +17,15 @@ const HELPS={
   ['again','Redraw','The round arrow deals new cards, 3 times per chapter.'],
   ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone.'],
   ['heroes','Team','You can change heroes, weapons and cores between two stages. Every win is saved.'],
+  ['tug','Partner',`A partner stays with you for a whole chapter and brings cards of their own. With 4 of them you get a third skill button${touch.on?'':' (R)'}.`],
   ['gift','Pay',`A stage pays 16 XP and ${PART[0]} to ${PART[5]} coins. Hard stages pay 3 times as much, bosses 6 times.`]]],
  cards:()=>['Cards',[
   ['cards','Pick one','It works at once and stays until the chapter ends.'],
   ['rank','Families','Every card counts for two families. Green shows what this card adds.'],
-  ['gift','3, 5 and 7','With 3, 5 and 7 cards a family gives a bonus. The bonuses add up.'],
-  ['deck','Your deck','The pile shows your cards, and all 10 families.'],
+  ['gift','3, 5 and 7','With 3, 5 and 7 cards a family gives a bonus. The bonuses add up. Smaller families need 2, 4 or 6.'],
+  ['crown','Cards for one hero','Crown cards only come while Sia is in your team.'],
+  ['tug','Partner','One card of every offer belongs to your partner.'],
+  ['deck','Your deck','The pile shows your cards, and all families.'],
   ['again','Redraw','The round arrow deals new cards. The number shows how often you still can.'],
   ['heroes','Your team','Tap the faces to change weapons and cores before the fight.']]],
  challenge:()=>['Challenge',[

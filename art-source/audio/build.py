@@ -26,7 +26,7 @@ USE={
  # round 14: servants of stages 2 to 5, prologue
  'mob_lid':('n1 n0',-23,.4), 'mob_burn':('n1 n2',-20.5,1.0), 'mob_dive':('n2 n3',-20.5,.75), 'mob_banner':('n4 n3',-19.5,1.1), 'mob_mortar':('n3 n1',-21,.45), 'mob_shell':('n2 n1',-18.5,.9), 'mob_gallop':('n0',-24.5,9), 'mob_lance':('n5 n0',-19,.85), 'mob_song':('n2',-18.5,1.75), 'mob_orb':('n6 n7',-22,.5),
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
- 'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
+ 'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'whistle':('n2',-19,.9), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
 FAST='pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
@@ -52,7 +52,7 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
     for _ in range(3): y=limit(y*10**((target-loud(y))/20))
     return y
 # ---------- voices ----------
-SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.skill2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
+SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
 CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0','record':'2'} # the announcer
 PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
 NAMED={'ilvara':'0.n2 2.n2','nyra':'0.n1 2.n0','lumi':'2.n1 0.n3','rhea':'2.n0 0.n0','oren':'0.n0 0.n2','tali':'0.n0 2.n1'} # the name of the ultimate, shouted (round 17): understood word for word, and heard by a listener model as a command, not as fear or pain. The cries of round 16 sounded like fear and are gone

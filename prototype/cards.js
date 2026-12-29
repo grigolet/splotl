@@ -14,8 +14,15 @@ const FAMILIES=(()=>{
     swap:family(0,'Swap','The incoming hero gains +15% [Fire Rate] and [DMG] for 5 s, once per 4 s.','The outgoing hero strikes the target for 120% of [ATK], once per 4 s.','Every 3rd voluntary swap triggers a full [Burst]. Count one swap per 4 s.'),
     // A stride: STRIDE.run of running, at most once per STRIDE.wait. The key is from the time of the dash button (round 30)
     dash:family(0,'Footwork','Each stride gives +12% [Fire Rate] for 3 s.','Each stride gives the team +20% [DMG] for 4 s.','Every 2nd stride charges the next weapon hit: 150% of [ATK] more, and 1 of each mark your team can apply.')
+    ,
+    // Cards made for one hero: only offered while that hero is in the team
+    crown:{name:'Crown',craft:1,hero:'ilvara',steps:{2:'Crown points gain +120% [DMG], both ways.',4:"7 points instead of 5, ready 3 s sooner. The [DMG] Sia gains from points that come back counts for the whole team."}},
+    // Cards of a partner: only offered in a chapter with that partner
+    tug:{name:'Tugboat',craft:1,pal:'mara',steps:{2:'The team gains +10% [DMG].',4:`A third skill button: the tugboat shoots for ${PAL().time} s, ${PAL().rate} times per second for ${pc(PAL().pow)} of [ATK]. Ready again after ${PAL().cd} s.`,6:`The tugboat shoots for ${PAL().long} s and ends with a broadside: ${pc(PAL().side)} of [ATK] to each enemy within ${mt(PAL().sideR)} of the target.`}}
   };
 })();
+const BONDS=Object.keys(FAMILIES).filter(k=>FAMILIES[k].hero||FAMILIES[k].pal), stepsOf=k=>Object.keys(FAMILIES[k].steps).map(Number), topOf=k=>Math.max(...stepsOf(k)), upTo=k=>Array.from({length:topOf(k)},(_,i)=>i+1);
+const CHANCE={again:.5,gems:.5,cargo:.3,anchor:.05,flare:.1,more:.2}, oddsOf=p=>`${pc(p)} chance`; // every chance is written on the card. After 1.5 times the usual wait it comes for sure (lucky in crown.js)
 const CARDS=[
   ['fuse','Short Fuse','After a skill, the next [Burst] gains +60% [DMG].'],
   ['horn','Powder Horn','Skills apply 2 [Burst] marks to the target.'],
@@ -65,17 +72,33 @@ const CARDS=[
   ['bowl','Second Bowl','Enter at full HP for +20% [DMG] for 6 s. Waiting heroes heal 2 HP per second.'],
   ['feet','Sure Feet','Land after a jump to heal 8 HP, once per 6 s.'],
   ['open','Open Door','For 4 s after a stride, gain +14% [DMG] while above 80% HP.']
-].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Swap bonuses trigger once per 4 s.'; if(/stride/.test(text))text+=' '+STRIDETEXT; return{id,name,text,craft:keys[i>>3],move}; });
+].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Swap bonuses trigger once per 4 s.'; if(/stride/.test(text))text+=' '+STRIDETEXT; return{id,name,text,craft:keys[i>>3],move}; }), MAINCARDS=CARDS.length;
+for(const[id,craft,move,name,text]of[
+  ['again','crown','skill','Once More',`A point that comes back has a ${oddsOf(CHANCE.again)} to fly out and back once more.`],
+  ['gems','crown','ult','Red Gems',`A thrown point has a ${oddsOf(CHANCE.gems)} to apply 1 more [Burst].`],
+  ['ripe','crown','skill','Hot Gold','Each [Burst] charges all points in the arena fully.'],
+  ['gate','crown','swap','Last Look',"When Sia leaves, her points fly back, fully charged."],
+  ['quay','crown','dash','Quay Walk','Each stride of Sia throws 1 extra point that is not taken from her crown, up to 3 at a time. '+STRIDETEXT],
+  ['luck','crown','ult','Lucky Point',`Every chance on your cards rises by ${pc(CHANCE.more)}. Sia gains +12% [Crit Rate].`],
+  ['whistle','tug','skill',"Pilot's Whistle",`Each skill calls 2 tugboat shots for ${pc(PAL().small)} of [ATK] each.`],
+  ['cargo','tug','dash','Lost Cargo',`A defeated enemy has a ${oddsOf(CHANCE.cargo)} to leave a crate: 10 HP, 6 energy and a full magazine for the active hero.`],
+  ['anchor','tug','swap','Loose Anchor',`A weapon hit has a ${oddsOf(CHANCE.anchor)} to drop an anchor: 150% of [ATK] and a 1 s stun. Once per 3 s.`],
+  ['flare','tug','ult','Signal Flare',`A tugboat shot has a ${oddsOf(CHANCE.flare)} to apply 1 of each mark your team can apply.`],
+  ['coal','tug','ult','Good Coal','Each tugboat shot that hits gives the team +2% [DMG] for 5 s, up to 8 times.'],
+  ['rope','tug','swap','Tow Rope',`Each swap calls 2 tugboat shots for ${pc(PAL().small)} of [ATK] each. Swap bonuses trigger once per 4 s.`],
+  ['wake','tug','dash','Low Pass',`Each stride calls 1 tugboat shot for ${pc(PAL().small)} of [ATK]. `+STRIDETEXT] ])CARDS.push({id,name,text,craft,move});
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }
-function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of[3,5,7])if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
+function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of stepsOf(family))if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
 function cardMarks(team){ const marks=new Set(); for(const[id,w]of team){ const k=anyGun(w||HEROES[id].sig).mark; if(k)marks.add(k); if(id==='rhea'||id==='ilvara')marks.add('burst'); if(id==='oren')marks.add('crystal'); if(id==='lumi')marks.add('haunt'); } return marks; }
-function cardPool(team){ const marks=cardMarks(team); return CARDS.filter(q=>q.craft==='brass'||q.craft==='hearth'||marks.has(FAMILIES[q.craft].name.toLowerCase())); }
-function drawCards(have,team,n,seed){
-  const pool=cardPool(team).filter(q=>!have.includes(q.id)),counts=cardCount(have),out=[];
+function cardPool(team,pal){ const marks=cardMarks(team); return CARDS.filter(q=>FAMILIES[q.craft].hero?team.some(m=>m[0]===FAMILIES[q.craft].hero):FAMILIES[q.craft].pal?FAMILIES[q.craft].pal===pal:q.craft==='brass'||q.craft==='hearth'||marks.has(FAMILIES[q.craft].name.toLowerCase())); }
+// One card of every offer belongs to the partner, and cards for a hero of the team come a little more often
+function drawCards(have,team,n,seed,pal){
+  const pool=cardPool(team,pal).filter(q=>!have.includes(q.id)),counts=cardCount(have),out=[];
   let r=2166136261; for(const ch of String(seed))r=Math.imul(r^ch.charCodeAt(0),16777619);
-  const weights=pool.map(q=>1+.08*Math.min(6,counts[q.craft])+.05*Math.min(6,counts[q.move]));
+  const weights=pool.map(q=>(FAMILIES[q.craft].hero?2.2:1)+.08*Math.min(6,counts[q.craft])+.05*Math.min(6,counts[q.move]));
   while(pool.length&&out.length<n){
+    const only=pal&&out.length===n-1&&!out.some(id=>FAMILIES[CARD_BY_ID[id].craft].pal)&&pool.some(q=>FAMILIES[q.craft].pal); if(only)for(let i=pool.length;i--;)if(!FAMILIES[pool[i].craft].pal){ pool.splice(i,1); weights.splice(i,1); }
     r^=r<<13; r^=r>>>17; r^=r<<5;
     let v=(r>>>0)/4294967296*weights.reduce((a,b)=>a+b,0),i=0;
     while(i<weights.length-1&&(v-=weights[i])>=0)i++;
@@ -90,7 +113,7 @@ function cardMods(ids){
   return g=>{
     if(!ids.length)return;
     const now=()=>g.stage?.used??g.t,marks=cardMarks(g.sel.team),p=g.p,until={},active=k=>until[k]>now(),wait=(k,t)=>until[k]=now()+t;
-    let fuse=0,casts=0,swaps=0,match=0,water=0,wounds=0,shards=0,healed=0,allHealing=0,strides=0,strike=0,ran=0,low=0;
+    let coal=[],fuse=0,casts=0,swaps=0,match=0,water=0,wounds=0,shards=0,healed=0,allHealing=0,strides=0,strike=0,ran=0,low=0;
     // Keep rolling windows, including two effects at exactly the same instant.
     const spend=(list,span,max,value=1)=>{
       while(list.length&&list[0][0]<=now()-span+1e-8)list.shift();
@@ -105,6 +128,13 @@ function cardMods(ids){
     const mark=(k,v=1,by=me().id)=>{ if(someone()){ const c=bossMid(); addMark(k,by,c.x,c.y,v); } };
     const overflow=[];
     change('skipburst',(v,e)=>v||!spend(e.cardBursts??=[],1,2));
+    if(n.tug)bringPal({act:n.tug>=6?2:n.tug>=4?1:0});
+    if(has.luck)change('luck',v=>v+CHANCE.more);
+    if(n.crown>=2)change('pointdmg',v=>v+1.2);
+    if(n.crown>=4){ change('points',v=>v+2); change('cd',(v,m)=>m&&m.id==='ilvara'?v-3:v); }
+    if(has.again)change('pointagain',()=>CHANCE.again);
+    if(has.gems)change('pointburst',v=>v+(lucky('gems',CHANCE.gems)?1:0));
+    const tugs=(k,t=.12)=>{ for(let i=0;i<k;i++)palShot(PAL().small,i*t); };
     if(n.powder>=7)change('burstneed',()=>3);
     if(n.brass>=3)change('mag',v=>v*1.3);
     if(n.salt>=3)change('max_wound',()=>8);
@@ -121,7 +151,7 @@ function cardMods(ids){
     });
     g.kits.push(m=>{
       const rate=(m.cardBelt>now()?.15:0)+(active('salute')?.30:0)+(m.cardSwap>now()?.15:0)+(m.cardBarrel>now()?.25:0)+(m.cardLow>now()?.18:0)+(active('stride3')?.12:0);
-      return[['rof',rate],['cr',(m.cardEdge>now()?.1:0)+(has.view&&m===me()&&!p.ground&&p.ko<=0?.12:0)],['cd',(m.cardEdge>now()?.2:0)+(m.cardMirror>now()?.2:0)]];
+      return[['rof',rate],['cr',(has.luck&&m.id==='ilvara'?.12:0)+(m.cardEdge>now()?.1:0)+(has.view&&m===me()&&!p.ground&&p.ko<=0?.12:0)],['cd',(m.cardEdge>now()?.2:0)+(m.cardMirror>now()?.2:0)]];
     });
     // Add all damage in one place so a Burst, skill or ultimate cannot exceed the cap.
     g.foes2.push((m,o)=>{
@@ -130,6 +160,9 @@ function cardMods(ids){
       if(o.burst)d+=(n.powder>=3?.2:0)+(fuse&&!g.cardBusy?.6:0)+(active('hot')?.3:0)+(active('running')?.25:0);
       if(o.skill&&has.sea)d+=.08*w;
       if(o.ult)d+=(n.ult>=5?.5:0)+(has.vigil?.07*h:0);
+      if(n.tug>=2)d+=.1;
+      if(n.crown>=4&&m.id!=='ilvara'&&g.pride>0)d+=N.points.dmg*(g.st.pride||1);
+      if(has.coal){ while(coal.length&&coal[0]<now())coal.shift(); d+=.02*coal.length; }
       if(active('reload'))d+=.55;
       if(n.brass>=7&&o.shot&&m.ammo*3<magOf(m))d+=.6;
       if(n.hearth>=5&&m.guard>0)d+=.55;
@@ -148,6 +181,7 @@ function cardMods(ids){
     on('skill',m=>{
       if(n.skill>=5)wait('skill',6);
       if(n.skill>=7&&++casts%3===0&&!active('free')){ m.cd=0; wait('free',5); }
+      if(has.whistle)tugs(2);
       if(has.horn)mark('burst',2);
       if(has.fuse)fuse=1;
       if(has.belt){ refill(m); m.cardBelt=now()+6; }
@@ -168,7 +202,9 @@ function cardMods(ids){
       if(has.harvest)for(const q of g.team)heal(q,30);
     });
     on('swap',(old,m,forced)=>{
+      if(has.gate&&old.id==='ilvara'&&!old.dead)callPoints(old,1,1);
       if(forced||active('swap'))return; wait('swap',4);
+      if(has.rope)tugs(2);
       if(n.swap>=3)m.cardSwap=now()+5;
       if(n.swap>=5&&someone())cardDamage(1.2,old);
       if(n.swap>=7&&++swaps%3===0&&someone())setOff(m.id,4);
@@ -190,6 +226,8 @@ function cardMods(ids){
       if(n.dash>=3)wait('stride3',3);
       if(n.dash>=5)wait('stride5',4);
       if(n.dash>=7&&strides%2===0)strike=1;
+      if(has.wake)tugs(1);
+      if(has.quay&&m.id==='ilvara'&&g.spikes.filter(q=>q.extra&&q.st<2).length<3)throwPoint(m,{extra:1});
       if(has.running)wait('running',4);
       if(has.quick&&m.load>0&&!active('quick')){ refill(m); wait('quick',6); }
       if(has.shadow)wait('shadow',2);
@@ -219,7 +257,9 @@ function cardMods(ids){
       if(n.brass>=5)wait('reload',6);
       if(has.counted&&!active('counted')){ energy(5); wait('counted',4); }
     });
+    if(n.tug)when('palhit',e=>{ if(has.coal){ if(coal.length>=8)coal.shift(); coal.push(now()+5); } if(has.flare&&!g.cardBusy&&lucky('flare',CHANCE.flare)){ g.cardBusy=1; try{ for(const k of marks)mark(k); }finally{ g.cardBusy=0; } } });
     on('hit',(e,s,crit)=>{
+      if(has.anchor&&s.own&&!e.gone&&!active('anchor')&&lucky('anchor',CHANCE.anchor)){ wait('anchor',3); cardDamage(1.5,mate(s.own),e); if(!e.gone)onto(e,()=>stunFoe(e,1)); if(!sim){ const c=bossMid(); anchorFx(c.x,c.y); } }
       if(strike&&!e.gone){ strike=0; cardDamage(1.5,mate(s.own),e); for(const k of marks)mark(k,1,s.own); }
       if(s.cry&&crit&&has.tone&&!active('tone')){ energy(1); wait('tone',1); }
       if(s.cry&&n.shard>=5&&++shards%8===0)around(e,6,q=>cardDamage(.5,mate(s.own),q));
@@ -233,10 +273,12 @@ function cardMods(ids){
     });
     on('burst',(e,by)=>{
       fuse=0;
+      if(has.ripe)for(const q of g.spikes)if(q.st===1)q.age=N.points.ripe;
       if(has.echo&&!active('echo')){ energy(3); wait('echo',1); }
       if(n.powder>=5)around(e,4,q=>cardDamage(.6,mate(by),q));
     });
     on('fall',e=>{
+      if(has.cargo&&!e.big&&lucky('cargo',CHANCE.cargo)){ const m=me(); heal(m,10); charge1(m,6); refill(m); if(!sim)crateFx(e.x,e.y); }
       const {wound:w,haunt:h}=e.mk;
       if(h&&has.smoke)energy(5);
       if(h&&n.wick>=5)around(e,6,()=>mark('haunt',Math.min(3,h.n),h.by));

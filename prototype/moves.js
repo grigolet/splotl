@@ -4,7 +4,7 @@
 const TURN=.125, HITT=.34, MOVEP=1/3, ONGROUND={1:1,2:1,3:1,5:1,7:1,8:1};
 // Rhea's ray and every throw at a steep angle belong to the puppet, whose arms can point anywhere (castAimed in casts.js).
 // Casting while running or in the air: from this second on this drawing, -1 = the puppet
-const LEAPS={ ilvara:{skill:[[0,9],[.13,10],[.5,-1]],ult:[[0,-1],[.09,11],[.43,12],[1.02,-1]]}, nyra:{skill:[[0,9],[.12,10],[.56,-1]],ult:[[0,11],[.28,12],[1.16,-1]]}, lumi:{skill:[[0,9],[.12,10],[.33,9],[.45,10],[.62,-1]],ult:[[0,-1],[.08,11],[.8,12],[1.2,-1]]},
+const LEAPS={ ilvara:{toss:[[0,9],[.08,10],[.3,-1]],skill:[[0,10],[.24,9],[.6,-1]],ult:[[0,-1],[.09,11],[.43,12],[1.02,-1]]}, nyra:{skill:[[0,9],[.12,10],[.56,-1]],ult:[[0,11],[.28,12],[1.16,-1]]}, lumi:{skill:[[0,9],[.12,10],[.33,9],[.45,10],[.62,-1]],ult:[[0,-1],[.08,11],[.8,12],[1.2,-1]]},
  rhea:{skill:[[0,-1]],ult:[[0,-1],[.08,11],[.46,12],[1.02,-1]]}, oren:{skill:[[0,9],[.17,10],[.5,-1]],ult:[[0,-1],[.55,11],[.69,12],[1.08,-1]]}, tali:{skill:[[0,9],[.22,10],[.6,-1]],ult:[[0,9],[.26,-1],[.54,11],[.77,12],[1.22,-1]]} };
 const COMING={ilvara:9,nyra:12,lumi:11,rhea:9,oren:9,tali:10}; // how each one flies in when swapped in
 
@@ -56,7 +56,7 @@ function drawMoved(h,s,t){ const m=s.mv; if(!m||!m.puffs||!MOVES[h.id]||!ART['an
   if(m.hit){ const q=m.hit,d=q.d<0?1:-1,T=q.t, n=T<.1?3:4; G.save(); G.scale(HZ,HZ); if(T<.07&&!s.flat){ paint1(INK,star4(d*13,-34,34*(1-T*6),.5,.3)); paint1('#ffffff',star4(d*13,-34,29*(1-T*6),.5,.32)); }
     moveArt(id,n,n===3?-d*3:0,n===3?0:-24,d,(n===3?-.1:-.16-T*.5)*d,1-.1*Math.exp(-T*20)); gunArt(s,d*8,n===3?-27:-25,(-.55-T*1.2)*d,d); G.restore(); return true; }
   const C=s.cast, pl=s.plant??1;
-  if(C&&(pl<.55||!s.ground||m.leap===C.c)&&!s.duck){ const L=LEAPS[id][C.ult?'ult':'skill']; let i=0; while(i<L.length-1&&L[i+1][0]<=C.t)i++; const n=L[i][1]; if(n<0||C.c.steep)return false; m.leap=C.c; /* begun as a leap, it ends as one, even if she lands meanwhile */ const T=C.t-L[i][0], b=.13*Math.exp(-T*14)*Math.cos(T*27), hop=s.ground?7+3*Math.sin(Math.min(1,C.t*3)*Math.PI):0, strike=n===10||n===12, sway=Math.sin(C.t*7)*(n===11&&id==='lumi'?.16:.04);
+  if(C&&(pl<.55||!s.ground||m.leap===C.c)&&!s.duck){ const L=LEAPS[id][C.c.kind]; let i=0; while(i<L.length-1&&L[i+1][0]<=C.t)i++; const n=L[i][1]; if(n<0||C.c.steep)return false; m.leap=C.c; /* begun as a leap, it ends as one, even if she lands meanwhile */ const T=C.t-L[i][0], b=.13*Math.exp(-T*14)*Math.cos(T*27), hop=s.ground?7+3*Math.sin(Math.min(1,C.t*3)*Math.PI):0, strike=n===10||n===12, sway=Math.sin(C.t*7)*(n===11&&id==='lumi'?.16:.04);
     G.save(); G.scale(HZ,HZ); castAround(h,C,0,-h.leg,0); const Y=-27-hop; if(strike&&T<.09&&!still&&!s.flat)alpha(.45*(1-T/.09),()=>moveArt(id,n-1,-f*4,Y,f)); // the wind-up is still seen for a moment
     if(armed&&id!=='rhea')gunArt(s,-3*f,Y+4,level(s.aim)*f,f); moveArt(id,n,strike?f*2.5*(1-Math.exp(-T*20)):0,Y,f*(1+b*.8),(sway-(strike?b*.6:0))*f,1-b); if(id==='rhea'&&!C.ult)gunArt(s,f*3,Y+1,level(s.aim)*f,f); castAround(h,C,0,-h.leg,1); G.restore(); return true; }
   if(s.come<.2&&!C){ G.save(); G.scale(HZ,HZ); const k=s.come/.2; moveArt(id,COMING[id],0,-27-5*(1-k),f,(id==='lumi'?(1-k)*-1.2:-.1*(1-k))*f); if(armed)gunArt(s,-2*f,-23,level(s.aim)*f,f); G.restore(); return true; }

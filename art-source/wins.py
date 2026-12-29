@@ -4,10 +4,11 @@
 import sys,subprocess,os,json,numpy as np,imageio_ffmpeg
 from PIL import Image,ImageDraw
 from scipy import ndimage as N
+ONLY=os.environ.get('ONLY','').split() # only these heroes, the others keep their pictures
 here=os.path.dirname(os.path.abspath(__file__)); F=imageio_ffmpeg.get_ffmpeg_exe(); S=720; RES=2.3 # pixels per unit of the arena
 # Which pictures of the film are used, blurred ones are left out. After '|' comes the pose that is held, played forwards and backwards
 TAKE=dict(rhea=('13 15 16 17 18 20 23 27 32 35 36 37 38 39 47 48 50 52 54 56 58 60 62',(64,94,3)), oren=('11 13 14 16 18 20 21 22 23 24 27 28 29 30 31 35 36 37 39 40 42 43 45 47 49 51 52 53 54',(57,94,4)),
- tali=('14 16 18 20 23 27 29 30 31 32 35 36 37 45 46 47 48 51 52 53 54 57 61 63 64 66 67 68 70',(72,94,3)), ilvara=('13 14 15 17 19 20 21 27 28 30 31 35 36 38 39 42 44 46 48 50 52 54 56 58 61 64',(66,94,3)),
+ tali=('14 16 18 20 23 27 29 30 31 32 35 36 37 45 46 47 48 51 52 53 54 57 61 63 64 66 67 68 70',(72,94,3)), ilvara=('23 24 25 27 30 31 33 35 36 37 39 40 55 56 59 61 62 63 64 65 67 68 70 71 73 75',(77,95,3)),
  nyra=('20 22 23 25 27 30 32 35 37 38 39 40 41 43 44 45 47 48 50 51 52 54 55 57 59 61',(64,94,4)), lumi=('10 12 14 16 18 20 22 23 27 28 31 32 37 39 40 42 43 45 47 48 50 51 52 54 55 56 58 59 60 61',(63,94,4)))
 def film(p): return np.frombuffer(subprocess.run([F,'-v','error','-i',p,'-vf',f'scale={S}:{S}:flags=lanczos','-pix_fmt','rgb24','-f','rawvideo','-'],capture_output=True,check=True).stdout,'u1').reshape(-1,S,S,3)
 def key(f):
@@ -27,8 +28,8 @@ if __name__=='__main__' and 'look' in sys.argv:
 
 def box(q,t=40): a=q[...,3]>t; y=np.where(a.any(1))[0]; x=np.where(a.any(0))[0]; return x[0],y[0],x[-1]+1,y[-1]+1
 if __name__=='__main__' and 'look' not in sys.argv:
-    out={}
-    for h in TAKE:
+    W0=f'{here}/../prototype/windata.js'; out=json.loads(open(W0).read().split('WINS=')[1].rstrip().rstrip(';')) if ONLY else {}
+    for h in [k for k in TAKE if not ONLY or k in ONLY]:
         v=film(f'{sys.argv[1]}/{h}.mp4'); one=key(v[0]); x0,y0,x1,y1=box(one); p=np.array(Image.open(f'{here}/anim/puppet-{h}.webp').convert('RGBA')); b=box(p,200); tall=(b[3]-b[1])*1.12/6.6 # how tall the hero stands in the arena
         feet=one[y1-30:y1,:,3]>120; fx=np.where(feet.any(0))[0]; X=(fx[0]+fx[-1])/2; z=tall*RES/(y1-y0); act,(a,e,d)=TAKE[h]; act=[int(i) for i in act.split()]; hold=list(range(a,e,d)); I=[]
         for i in act+hold:

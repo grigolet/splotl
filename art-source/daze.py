@@ -1,7 +1,7 @@
 # Stunned heroes. daze.py <folder with <id>.mp4> : each film (kling-video, first and last picture from gpt-image, prompts in daze/) shows the hero swaying on the spot. Every STEP-th picture goes to prototype/img/daze-<id>.webp, the positions to prototype/dazedata.js. Keying and packing as in wins.py
 import sys,os,json,numpy as np
 from PIL import Image
-from wins import film,key,box,here
+from wins import film,key,box,here,ONLY
 RES=2.3; TAKE=dict(rhea=(0,72,4),oren=(0,72,4),tali=(0,72,4),ilvara=(0,72,4),nyra=(0,72,4),lumi=(8,64,4))
 if 'look' in sys.argv:
     Z=150; o=Image.new('RGB',(Z*12,Z*6),(120,140,190))
@@ -9,8 +9,9 @@ if 'look' in sys.argv:
         v=film(f'{sys.argv[1]}/{h}.mp4')
         for k in range(12): q=Image.fromarray(key(v[min(len(v)-1,k*6)])).resize((Z,Z),Image.LANCZOS); o.paste(q,(k*Z,r*Z),q)
     o.save(sys.argv[1]+'/look.png'); sys.exit()
-out={}
+W0=f'{here}/../prototype/dazedata.js'; out=json.loads(open(W0).read().split('DAZES=')[1].rstrip().rstrip(';')) if ONLY else {}
 for h,(a,e,d) in TAKE.items():
+    if ONLY and h not in ONLY: continue
     v=film(f'{sys.argv[1]}/{h}.mp4'); one=key(v[0]); x0,y0,x1,y1=box(one); p=np.array(Image.open(f'{here}/anim/puppet-{h}.webp').convert('RGBA')); b=box(p,200); tall=(b[3]-b[1])*1.12/6.6*float(dict(ilvara=.93,nyra=.95,oren=.94).get(h,.97))
     feet=one[y1-30:y1,:,3]>120; fx=np.where(feet.any(0))[0]; X=(fx[0]+fx[-1])/2; z=tall*RES/(y1-y0); n=round(720*z); I=[]
     for i in range(a,min(e,len(v)),d):

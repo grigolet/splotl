@@ -57,12 +57,12 @@ def checks(page):
       const keep=g,old=Math.random; sim=true; Math.random=()=>.999;
       let checks=0,errors=[];
       const eq=(name,v,w)=>{ checks++; if(!(Math.abs(v-w)<1e-6))errors.push(name+' got '+v+' expected '+w); };
-      const count=cardCount(CARDS.map(q=>q.id));
-      eq('cards',CARDS.length,48); eq('ids',new Set(CARDS.map(q=>q.id)).size,48); eq('names',new Set(CARDS.map(q=>q.name)).size,48);
-      for(const [k,F]of Object.entries(FAMILIES))eq(k,count[k],F.craft?8:12);
-      for(const q of CARDS){
+      const MAIN=CARDS.slice(0,MAINCARDS),count=cardCount(MAIN.map(q=>q.id));
+      eq('cards',MAIN.length,48); eq('more cards',CARDS.length,61); eq('ids',new Set(CARDS.map(q=>q.id)).size,61); eq('names',new Set(CARDS.map(q=>q.name)).size,61);
+      for(const [k,F]of Object.entries(FAMILIES))if(!BONDS.includes(k))eq(k,count[k],F.craft?8:12);
+      for(const q of MAIN){
         eq(q.id,/bell/i.test(q.name+q.text),false);
-        eq('pair '+q.id,CARDS.filter(c=>c.craft===q.craft&&c.move===q.move).length,2);
+        eq('pair '+q.id,MAIN.filter(c=>c.craft===q.craft&&c.move===q.move).length,2);
       }
       eq('distinct waves',new Set(CHAPTERS.flatMap(C=>C.stages.map(q=>JSON.stringify(q.waves)))).size>=24,true);
       for(const C of CHAPTERS)for(const s of C.stages)eq('plain stage',/bell/i.test(s.name),false);
@@ -72,6 +72,7 @@ def checks(page):
       house(4); g.b.x=g.p.x+501; eq('distance',total(against(me(),g.w,{}),'dmg'),-.25);
       house(5); eq('mark time',tw('marktime',10,'wound'),8);
       eq('starter pool',cardPool(lineup(1)).length,40);
+      eq('no crown without Sia',cardPool(lineup(1),'mara').some(q=>q.craft==='crown'),false); eq('crown with Sia',cardPool([['ilvara','world']]).filter(q=>q.craft==='crown').length,6); for(let i=0;i<30;i++)eq('one card of the partner',drawCards([],lineup(1),3,i,'mara').some(id=>CARD_BY_ID[id].craft==='tug'),true); eq('none without a partner',cardPool(lineup(1)).some(q=>q.craft==='tug'),false);
       eq('replay',drawCards([],lineup(1),4,99).join()===drawCards([],lineup(1),4,99).join(),true);
       eq('chapters',CHAPTERS.length,6);
       for(const [c,C]of CHAPTERS.entries()){
@@ -172,6 +173,18 @@ def checks(page):
       init('bowl');g.team[1].hp=1;swap();hook('step',1);eq('bowl',dmg(),.2);eq('bowl heal',g.team[1].hp,3);
       m=init('feet');m.hp=1;event('land');eq('feet',m.hp,9);
       m=init('open');event('stride');eq('open',dmg(),.14);m.hp=m.max*.8;eq('open threshold',dmg(),0);
+      // Sia's crown and the partner
+      const sia=(...ids)=>{ newGame({boss:'skid',level:'r11',team:[['ilvara','world'],['rhea','day'],['tali','reed']],mods:[cardMods(ids)]}); g.ready=0; g.b.x=g.p.x+200; g.b.y=g.p.y; return me(); };
+      sia('ripe');throwPoint(me());g.spikes[0].st=1;setOff('ilvara',4);eq('ripe',g.spikes[0].age,N.points.ripe);
+      m=sia('gate');throwPoint(m);g.spikes[0].st=1;hook('swap',m,g.team[1],false);eq('gate',g.spikes[0].st,2);eq('gate age',g.spikes[0].age,N.points.ripe);
+      m=sia('quay');for(let i=0;i<5;i++)event('stride');eq('quay',g.spikes.length,3);eq('quay crown',crownLeft(),N.points.n);
+      sia('luck');eq('luck',chanceOf(.25),.45);eq('luck cr',amount('cr'),.12);
+      sia('gems','ripe');eq('crown 2',tw('pointdmg',0),1.2);sia('gems','ripe','gate','quay');eq('crown 4',crownAll(),7);eq('crown 4 cd',tw('cd',8,me()),5);g.pride=5;g.st.pride=4;g.a=1;eq('pride for all',dmg(),.2);
+      sia('again');{ let n=0,worst=0,row=0; const R=Math.random; Math.random=()=>.99; for(let i=0;i<20;i++){ if(lucky('x',.25)){ worst=Math.max(worst,row); row=0; n++; } else row++; } Math.random=R; eq('bad luck ends',worst,5); }
+      init();eq('nobody',g.pal===null||g.pal===undefined,true);init('whistle');eq('no third button',g.pal.act,0);init('whistle','cargo','anchor','flare');eq('third button',g.pal.act,1);init('whistle','cargo','anchor','flare','coal','rope');eq('broadside',g.pal.act,2);eq('tug 2',dmg(),.1);
+      init('whistle','cargo','anchor','flare');g.b.hp=g.b.max=1e6;usePal();eq('pal on',g.pal.on>0,true);eq('pal waits',palReady(),false);
+      m=init('cargo');m.hp=1;m.ammo=0;{ const R=Math.random; Math.random=()=>0; hook('fall',{...g.b,big:0}); Math.random=R; }eq('cargo',m.hp,11);eq('cargo ammo',m.ammo,magOf(m));
+      init('coal');for(let i=0;i<10;i++)hook('palhit',g.b);eq('coal',dmg(),.16);
       // Test each threshold against the actual modifiers and events it installs.
       const family=(k,v)=>init(...CARDS.filter(q=>q.craft===k||q.move===k).slice(0,v).map(q=>q.id));
       family('powder',3);eq('burst 3',burst(),.2);

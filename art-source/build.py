@@ -14,23 +14,30 @@ def save(f,k,p):
     im[...,:3]=np.clip(im[...,:3]*255/np.maximum(al,1),0,255); im[...,3:]=al; Image.fromarray(im.astype(np.uint8)).save(p,quality=90,method=5)
 # Hands and boots are cut from the forearm and the shin, so that they turn by themselves (round 20). The line runs from left to right in sheet pixels; what lies below it (boot) or behind its end (hand) becomes a part of its own in a third row.
 # over: the hand is drawn over the sleeve, so the sleeve goes on a little below it. Otherwise the hand goes on under the sleeve
-BOOT=dict(ilvara=[(540,1228),(625,1234),(675,1264),(700,1252),(752,1222),(790,1228),(980,1228)],nyra=[(540,1194),(622,1196),(682,1234),(735,1190),(770,1188),(805,1200),(980,1200)],lumi=[(540,1200),(640,1205),(700,1215),(790,1225),(980,1235)],
+BOOT=dict(ilvara=[(540,1216),(980,1216)],nyra=[(540,1194),(622,1196),(682,1234),(735,1190),(770,1188),(805,1200),(980,1200)],lumi=[(540,1200),(640,1205),(700,1215),(790,1225),(980,1235)],
  rhea=[(540,1240),(980,1236)],oren=[(540,1210),(980,1210)],tali=[(540,1226),(980,1226)])
 # The bent arm of the sheet is a whole arm, from the shoulder to the fist (round 23). SMOOTH: the seam of a doll's joint under its round top is painted over, down to this line.
 # CAP: what lies over the shoulder (plates, a puffed sleeve) is cut from the piece next to it
-SMOOTH=dict(ilvara=330,rhea=340,oren=345,tali=340)
-CAP=dict(ilvara=[(1091,124),(1477,124),(1477,270),(1396,316),(1328,422),(1134,426),(1108,313)],nyra=[(1143,116),(1314,116),(1425,253),(1391,316),(1271,364),(1194,419),(1146,408),(1146,373),(1198,313),(1191,193)],lumi=[(1100,150),(1450,150),(1450,640),(1100,640)])
-ROW3=dict(boot=360,cap=1320)
+SMOOTH=dict(rhea=340,oren=345,tali=340)
+CAP=dict(nyra=[(1143,116),(1314,116),(1425,253),(1391,316),(1271,364),(1194,419),(1146,408),(1146,373),(1198,313),(1191,193)],lumi=[(1100,150),(1450,150),(1450,640),(1100,640)])
+SKIN=dict(ilvara=[(120,870,400,985),(660,850,880,972)])   # bare legs: the line of the doll's joint is painted over with skin (boxes in shifted sheet pixels)
+# The front of a skirt, cut from the piece that hangs behind the legs, is drawn over the thighs (third row as well)
+FRONT=dict(ilvara=[(1150,880),(1375,880),(1400,1010),(1436,1130),(1335,1182),(1255,1196),(1205,1190),(1195,1160),(1110,1170),(1056,1130),(1110,1010)])
+ROW3=dict(boot=360,cap=1320,front=580)
 def split(b,name):   # b: the sheet with its shifted columns
     from PIL import ImageDraw
     o=np.zeros((1960,b.shape[1],4),np.uint8); o[:1440]=b
     grow=lambda m,n:N.binary_dilation(m,iterations=n)
     cell=np.zeros((1440,b.shape[1]),bool); cell[760:,600:1040]=1; m=Image.new('L',(b.shape[1],1440)); l=[(x+60,y) for x,y in BOOT[name]]; ImageDraw.Draw(m).polygon(l+[(l[-1][0],1439),(l[0][0],1439)],fill=255); m=(np.array(m)>0)&cell
     big=grow(m,34)&cell; d=ROW3['boot']; ys,xs=np.where(big&(b[...,3]>0)); o[ys+d,xs]=b[ys,xs]; o[:1440][m]=0
+    for x0,y0,x1,y1 in SKIN.get(name,[]):
+        q=o[y0:y1,x0:x1]; deep=N.distance_transform_edt(o[y0-60:y1+60,x0-60:x1+60,3]>128)[60:-60,60:-60]>17; m=np.median(q[deep][:,:3],0); w=deep&(np.abs(q[...,:3].astype(int)-m).sum(-1)>30); w=N.binary_dilation(w,iterations=3)&deep; q[w,:3]=m
     if name in SMOOTH:
         y1=SMOOTH[name]; q=o[60:y1,1730:2230]; deep=N.distance_transform_edt(o[:1000,1730:2230,3]>128)[60:y1]>15; lum=q[...,:3].astype(int).sum(-1); m=np.median(q[deep][:,:3],0); w=deep&(np.abs(q[...,:3].astype(int)-m).sum(-1)>24); w=N.binary_dilation(w,iterations=3)&deep; q[w,:3]=m
     if name in CAP:
         cell[:]=0; cell[:760,1140:1640]=1; m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in CAP[name]],fill=255); ys,xs=np.where((np.array(m)>0)&cell&(b[...,3]>0)); o[ys+ROW3['cap'],xs]=b[ys,xs]
+    if name in FRONT:
+        m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in FRONT[name]],fill=255); ys,xs=np.where((np.array(m)>0)&(b[...,3]>0)); o[ys+ROW3['front'],xs]=b[ys,xs]
     return o
 # A shoulder stock pokes through the hero who holds the weapon at the hip (round 21). The starters lose theirs, the great weapons keep half of its length.
 # [left end, join, line along the back of the grip (stays), how much is left]

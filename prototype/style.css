@@ -349,3 +349,13 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 
 .threat{color:#ffb0a0;white-space:nowrap}.threat small{font-size:.86em;color:#e9d9d5}
 @media(max-width:700px) and (orientation:landscape){.dock .stageinfo .threat{order:5}.dock .stageinfo{gap:1px 6px}.dock .stageinfo .threat,.dock .stageinfo .chip{font-size:14px}}
+/* the partner of an Expedition */
+.palstrip{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px}.palface{width:46px;height:46px;object-fit:contain;display:block}
+.palleft{flex:0 0 38%;overflow:auto;display:flex;flex-direction:column;gap:10px}.palcard{background:#211e33}.palbig{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.palwords{padding:10px 14px}.palwords p{margin:6px 0 0}
+@media(max-width:1000px) and (orientation:landscape){.palstrip span{display:none}.palstrip{padding:2px 5px}.palface{width:38px;height:38px}}
+/* outfits */
+.skinpic{width:132px;height:178px;object-fit:cover;object-position:50% 8%;flex:none;display:block}.skinware{align-items:stretch}.skinware>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.skinware>div>:last-child{margin-top:auto}.skinware p{margin:0}
+.skinrow{display:flex;align-items:center;gap:9px;margin:4px 0 8px}.skinrow small{color:var(--dim)}.cloth{display:flex;align-items:center;gap:8px;padding:4px 12px}.cloth i{width:20px;height:20px;background:var(--c);box-shadow:inset -6px -6px 0 rgba(0,0,0,.3)}.cloth.shut{background:#262338}
+.famview.withpal{grid-template-columns:minmax(230px,34%) minmax(0,1fr)}
+@media(max-width:760px) and (orientation:portrait){.famview.withpal{grid-template-columns:1fr}.palleft,.withpal .famcards{overflow:visible}}
+@media(max-height:480px) and (orientation:landscape){.skinpic{width:92px;height:124px}}

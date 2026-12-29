@@ -14,7 +14,7 @@ def sheet(L,cols,w,path):
 with P() as p:
     b=p.chromium.launch(); errs=[]
     def page():
-        g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); g.set_default_timeout(50000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function('ART.ready'); g.add_script_tag(path=HERE+'/stagebot.js'); g.evaluate(SETUP); return g
+        g=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2); g.set_default_timeout(50000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400])); g.goto(URL); g.wait_for_function('ART.ready'); g.evaluate('N.points.guard=0'); g.add_script_tag(path=HERE+'/stagebot.js'); g.evaluate(SETUP); return g
     if 'bot' in PART:
         g=page(); ok=lambda n,v,t: print('ok  ' if t else 'FAIL',n,v)
         for name,o,n in[(f'{l} {k}',{'level':l,**o},m) for l,m in(('quay',4),('causeway',4),('foundry',4),('ramparts',4),('gate',3)) for k,o in(('careful',{'care':.9}),('average',{'care':.6,'fire':.7}))]:

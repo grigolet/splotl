@@ -8,9 +8,9 @@ function goRun(level,o,quick){ initAudio(); stageCheck=null; newStage(level,null
   if(g.run==='exp')curtain('Stage '+g.stage.L.number,g.stage.L.name); else if(g.run==='chal'&&!RUN.i)curtain(RUN.ch.name,'4 scenes, '+mmss(limitOf())); }
 
 /* ---------- Expedition ---------- */
-function startExpedition(c){ P.threat=P.threat>>1; P.run={c,i:0,cards:[],offer:null,seed:1+(Math.random()*1e9|0),draws:3,tries:0,t:0}; offerNow(); store(); }
+function startExpedition(c){ P.threat=P.threat>>1; P.run={c,pal:P.pal,i:0,cards:[],offer:null,seed:1+(Math.random()*1e9|0),draws:3,tries:0,t:0}; offerNow(); store(); }
 const lastStage=r=>r.i>=CHAPTERS[r.c].stages.length-1;
-function offerNow(){ const r=P.run,q=CHAPTERS[r.c].stages[r.i-1]; r.offer=drawCards(r.cards,planTeam(),q&&q.hard?4:3,r.seed+r.i*97+r.draws*7919); }
+function offerNow(){ const r=P.run,q=CHAPTERS[r.c].stages[r.i-1]; r.offer=drawCards(r.cards,planTeam(),q&&q.hard?4:3,r.seed+r.i*97+r.draws*7919,r.pal); }
 function takeCard(id){ const r=P.run,was=cardSteps(r.cards).map(s=>s.family+s.step), out=[0,0]; if(!r.offer||!r.offer.includes(id))return null; r.cards.push(id); r.offer=null; if(!P.cards[id]){ P.cards[id]=1; out[1]+=10; } for(const s of cardSteps(r.cards)){ const k=s.family+s.step; if(!was.includes(k)&&!P.fams[k]){ P.fams[k]=1; out[1]+=15; } } store(); return out[1]?earn(0,out[1]):null; }
 function redraw(){ const r=P.run; if(!r||!r.offer||r.draws<1)return; r.draws--; offerNow(); store(); }
 function playStage(quick){ const r=P.run,C=CHAPTERS[r.c],mods=[cardMods(r.cards)]; if(C.rule&&C.rule.mod)mods.push(C.rule.mod); mods.push(growth(r.c,C.stages[r.i],P.threat)); goRun(chapterStage(r.c,r.i),{threat:P.threat,team:planTeam(),hard:C.hard,mods,run:'exp'},quick); }
@@ -26,7 +26,7 @@ function prepareScene(){ const S=g.stage; if(sim||!S.L.next)return; const L=LEVE
 function crossScene(){ const S=g.stage; freeCamera(); S.crossing=true; S.next=LEVELS[S.L.next]; S.join=(S.L.w+CHALSTEP)/2; S.arrive=CHALSTEP+rushStart(S.next); g.hi=S.arrive+22; g.foes=[]; g.shots=[]; g.want=null; seat();
   buildTerrain(S.L.id+'walk'); if(!sim){ drawTerrain(S.L.id); if(S.next.boss)S.waiting=enemy(S.next.boss,{x:1160,t:.9}); } }
 function walkScene(dt){ const S=g.stage,c=S.cam,p=g.p; S.t+=dt; updateEnemies(dt); seat();
-  const fire=input.fire; input.fire=input.buddy=input.ult=false; input.swap=input.combo=-1; updatePlayer(dt); input.fire=fire;
+  const fire=input.fire; input.fire=input.buddy=input.recall=input.pal=input.ult=false; input.swap=input.combo=-1; updatePlayer(dt); input.fire=fire;
   // The old victory pause allowed 1.5 seconds of recovery, however long the player waits.
   if(S.t<=1.5)updateSkills(dt);
   const a=arenaBox(0,S.L.w)[0],b=clamp(S.arrive-vw/2,...arenaBox(CHALSTEP,W)),lead=Math.min(490,vw*.28);

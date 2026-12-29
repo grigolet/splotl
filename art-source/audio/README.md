@@ -15,7 +15,7 @@ Rebuild: `. ~/.local/share/splotl-tools/env.sh`, then `RAW=<folder with fx, voic
 
 ## Models
 - Effects: `fal-ai/elevenlabs/sound-effects/v2`, prompt influence .5. Asking for "deep sub-bass" gave sounds under 60 Hz that a phone cannot play, so the second round (`AGAIN`, files `.b0` and up) asks for loud, punchy sounds.
-- Voices: `fal-ai/elevenlabs/tts/eleven-v3`. Announcer: Charlie. Ilvara: Alice. Nyra: Sarah. Lumi: Lily. Rhea: Jessica. Oren: George. Tali: Matilda.
+- Voices: `fal-ai/elevenlabs/tts/eleven-v3`. Announcer: Charlie. Sia (`ilvara`): Alice. Nyra: Sarah. Lumi: Lily. Rhea: Jessica. Oren: George. Tali: Matilda.
 - Music: `fal-ai/lyria3/pro` ($0.08 a take). It keeps the tempo it is asked for exactly: fight and rage 172, stage 145, menu 105 beats per minute. (`minimax-music/v2.6`, used before, missed it by 10.) Every "rage" it made was only as dense as the fight, so `music.harder` puts double-time drums, distortion and treble on top.
 
 ## Music by place

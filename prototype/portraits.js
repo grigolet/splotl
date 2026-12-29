@@ -18,7 +18,7 @@ function getBender(){ if(bender!==undefined)return bender; bender=null; try{ con
   // Where does the colour of this pixel come from? The weights say how far this place has moved. d: breath, extra lift and drift of the head, sway, phase of the sway
   const F=prog(`uniform sampler2D t,w;uniform vec4 v,d,chest,eye,lid;uniform vec3 who,wipe;uniform vec2 up;uniform vec3 tint;
    float s(float x){return clamp(x,0.,1.);}
-   void main(){vec2 p=v.xy+u*v.zw; vec3 m=texture2D(w,vec2((who.x+clamp(p.x/600.,.006,.994))/6.,clamp(p.y/1000.,.004,.996))).rgb;
+   void main(){vec2 p=v.xy+u*v.zw; vec3 m=texture2D(w,vec2((who.x+clamp(p.x/600.,.006,.994))/7.,clamp(p.y/1000.,.004,.996))).rgb;
     float sw=m.b*m.b*(.35+.65*m.b); vec2 o=vec2(d.z*m.g,-d.x*m.r-d.y*m.g);
     float a=d.w-p.y*.0085-p.x*.004; o+=sw*who.y*vec2(sin(a)+.35*sin(a*2.3+1.),.45*sin(a*1.7+.6)); o.x+=sw*who.z;
     vec2 q=p-chest.xy; float r=dot(q,q)/(chest.z*chest.z); o.x+=q.x*chest.w*exp(-r)*(1.-m.g); o+=up; p-=o;
@@ -48,14 +48,14 @@ const filmTag=()=>POR.tag||(POR.tag=Object.assign(document.createElement('video'
 function filmOf(id){ let q=POR.film[id]; if(q)return q; q=POR.film[id]={}; const t=filmTag().canPlayType('video/webm; codecs="vp9"')?'webm':'mp4'; fetch('film/'+id+'.'+t).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{ q.src=URL.createObjectURL(b); q.ok=true; }).catch(()=>{ q.bad=true; }); return q; }
 const filmEnd=q=>{ if(q.in&&q.in.on)filmTag().pause(); q.in=null; };
 // A portrait is one canvas that is used again and again, so nothing jumps when a page is built anew. frame: [left to right, top to bottom, zoom], like photo() in menu.js
-function portrait(id,where,...frame){ if(!getBender())return photo('img/full-'+id+'.webp',...frame); const key=where+id; let q=POR.all[key]; if(!q){ const c=el('canvas','photo live'); q=POR.all[key]={id,where,c,t:Math.random()*9,in:null,away:true,shown:0,gust:0,gustT:0,blink:2+Math.random()*3}; if(where==='po')c.onclick=()=>enterNow(q,1); } q.frame=frame; q.done=''; liveOf(id); bendMap(); if(!still&&where==='po')filmOf(id); requestAnimationFrame(()=>livePortraits(performance.now(),1)); return q.c; }
+function portrait(id,where,...frame){ if(!getBender())return photo('img/full-'+lookId(id)+'.webp',...frame); const pic=lookId(id),key=where+pic; let q=POR.all[key]; if(!q){ const c=el('canvas','photo live'); q=POR.all[key]={id,look:pic,where,c,t:Math.random()*9,in:null,away:true,shown:0,gust:0,gustT:0,blink:2+Math.random()*3}; if(where==='po')c.onclick=()=>enterNow(q,1); } q.frame=frame; q.done=''; liveOf(pic); bendMap(); if(!still&&where==='po')filmOf(pic); requestAnimationFrame(()=>livePortraits(performance.now(),1)); return q.c; }
 function enterNow(q){ if(still||q.where!=='po')return; for(const k in POR.all)if(POR.all[k].in)filmEnd(POR.all[k]); q.in={t:0,wait:0,on:false}; if(AU.voice&&AU.voice.pick){ hush(AU.voice,.1); AU.voice=null; } }
 function heroSpeaks(id){ if(!ac||ac.state!=='running'||!AU.ix||!AU.buf.voice)return; const k=id+'.pick',i=voicePick(k); if(i<0)return; quietHeroes(); const c=AU.ix.voice[k][i],mu=curve(volume('music')), vo=curve(volume('voice')), v=mu>0&&vo>0?Math.min(1,mu/vo*curve(VOL.voice)/curve(VOL.music)):1, q=playClip('voice',c,{name:'voice',rate:1,v}); q.rank=3; q.who=id; q.pick=1; AU.voice=q; } // never louder than the music, wherever the two sliders stand
 
 /* ---------- every frame of the menus ---------- */
 // At most two portraits are drawn per frame of the screen: introductions first and at full speed, breathing figures take turns, each about 30 times a second.
 function livePortraits(now,first){ const D=cv.width/innerWidth, n=menuPix(), L=[]; const map=bendMap();
-  for(const k in POR.all){ const q=POR.all[k],c=q.c; if(!c.isConnected||!c.clientWidth){ q.away=true; continue; } const pic=liveOf(q.id), dt=clamp((now-q.shown)/1000,0,.15);
+  for(const k in POR.all){ const q=POR.all[k],c=q.c; if(!c.isConnected||!c.clientWidth){ q.away=true; continue; } const pic=liveOf(q.look), dt=clamp((now-q.shown)/1000,0,.15);
     if(q.away){ q.away=false; if(!still)enterNow(q); } q.pic=pic; const w=Math.round(c.clientWidth*D/n),h=Math.round(c.clientHeight*D/n); q.w=w; q.h=h;
     if(still){ const key=w+'x'+h+LK.id+pic.ok+map.ok; if(q.done!==key){ q.done=key; q.t=0; paintPortrait(q,map); } continue; }
     L.push(q); q.dt=dt; }
@@ -63,8 +63,8 @@ function livePortraits(now,first){ const D=cv.width/innerWidth, n=menuPix(), L=[
   const todo=busy.length>2?busy.filter((q,i)=>i!==POR.turn%busy.length):[...busy]; if(todo.length<2&&calm.length)todo.push(calm[0]); POR.turn++;
   for(const q of todo){ const a=performance.now(); q.shown=now; stepPortrait(q,q.dt); paintPortrait(q,map); if(!q.in)POR.cost+=(performance.now()-a-POR.cost)*.1; }
   // while somebody looks at the hero page, the other heroes are fetched one after the other
-  if(L[0].where==='po'&&!L[0].in&&now>POR.warm){ POR.warm=now+900; const id=CREW.find(h=>!POR.live[h]||!POR.live[h].ok&&!POR.live[h].bad); if(id)liveOf(id); else if(!CREW.some(h=>POR.film[h]&&!POR.film[h].ok&&!POR.film[h].bad)){ const e=CREW.find(h=>!POR.film[h]); if(e)filmOf(e); } } }
-function stepPortrait(q,dt){ q.t+=dt; q.gust*=Math.exp(-dt*1.9); q.gustT=(q.gustT||0)+dt; if((q.blink-=dt)<-.17)q.blink=Math.random()<.16?.12:2.4+Math.random()*3.6; const e=q.in; if(!e)return; const F=filmOf(q.id),v=filmTag();
+  if(L[0].where==='po'&&!L[0].in&&now>POR.warm){ POR.warm=now+900; const id=CREW.map(lookId).find(h=>!POR.live[h]||!POR.live[h].ok&&!POR.live[h].bad); if(id)liveOf(id); else if(!CREW.map(lookId).some(h=>POR.film[h]&&!POR.film[h].ok&&!POR.film[h].bad)){ const e=CREW.map(lookId).find(h=>!POR.film[h]); if(e)filmOf(e); } } }
+function stepPortrait(q,dt){ q.t+=dt; q.gust*=Math.exp(-dt*1.9); q.gustT=(q.gustT||0)+dt; if((q.blink-=dt)<-.17)q.blink=Math.random()<.16?.12:2.4+Math.random()*3.6; const e=q.in; if(!e)return; const F=filmOf(q.look),v=filmTag();
   if(!e.on){ e.wait+=dt; if(F.bad||e.wait>FILMWAIT){ q.in=null; return; } if(!F.ok)return; e.on=true; if(v.src!==F.src)v.src=F.src; v.currentTime=0; v.play().catch(()=>{ if(q.in===e)q.in=null; }); return; }
   if(v.readyState<2){ e.wait+=dt; if(e.wait>FILMWAIT+3)filmEnd(q); return; } e.t=v.currentTime; e.end=v.duration-FILMFADE; if(!e.said&&e.t>=FILM[q.id].voice){ e.said=true; heroSpeaks(q.id); }
   if(e.t<e.end){ q.t=0; q.blink=1.6; } else if(v.ended||e.t>=v.duration-.02){ e.out=(e.out||0)+dt; if(e.out>.1)filmEnd(q); } }
@@ -78,12 +78,12 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
   k.fillStyle='#20202a'; k.fillRect(0,0,W,H); const pulse=.5+.5*Math.sin(q.t*TAU/V.breath[0]*.5), gl=k.createRadialGradient(x0+310*s,y0+330*s,0,x0+310*s,y0+330*s,470*s); gl.addColorStop(0,V.glow); gl.addColorStop(.45,V.glow+'88'); gl.addColorStop(1,V.glow+'00'); k.globalAlpha=.34+.12*pulse; k.fillStyle=gl; k.fillRect(0,0,W,H); k.globalAlpha=1;
   const place=()=>k.setTransform(s,0,0,s,x0,y0); place(); motes(id,q.t,0); place();
   if(fade>0&&q.pic.ok&&map.ok){ // the painting, bent by breath and wind
-    const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[id].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
-    const fig=B.fig(W,H,texOf(B,q.pic),texOf(B,map),{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[id],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[id].eye?LIVE[id].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[id].eye?[LIVE[id].eye[4],LIVE[id].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
+    const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[q.look].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
+    const fig=B.fig(W,H,texOf(B,q.pic),texOf(B,map),{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[q.look],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[q.look].eye?LIVE[q.look].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[q.look].eye?[LIVE[q.look].eye[4],LIVE[q.look].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
   else if(fade>0&&!film){ const b=bannerOf(id); if(b){ place(); k.drawImage(b,0,0,600,1000); } }
   place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
-const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali'.split(' ').map((h,i)=>[h,i]));
+const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali ilvara-emerald'.split(' ').map((h,i)=>[h,i]));
 
 /* ---------- what floats round a figure, always ---------- */
 // No memory: the place of every speck follows from the time alone

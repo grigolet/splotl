@@ -1,6 +1,6 @@
 // The workshop's copy of the game: the very same rule files, run in a closed box without screen or sound, with some numbers changed.
 // loadBox() fetches the files once. makeBox(files, edits) builds a game with those edits: {'WEAPONS.day.dmg': .3, 'N.ray.pow': 2, ...}. Used by the page (lab.js) and by the worker (lab-work.js).
-const BOXFILES='data looks art sound core shots bosses stun boss-monolith boss-crab boss-bell boss-gulp boss-dummy mobs combat weapons marks skills player game bases duel bot'.split(' ');
+const BOXFILES='data looks art sound core shots bosses stun boss-monolith boss-crab boss-bell boss-gulp boss-dummy mobs combat weapons marks skills crown pal player game bases duel bot'.split(' ');
 const loadBox=()=>Promise.all(BOXFILES.map(f=>fetch(f+'.js').then(r=>{ if(!r.ok)throw Error(f+'.js: '+r.status); return r.text(); })));
 // Texts and talents are written while data.js runs, so the edits go in between its parts
 const SEAMS=[['/* ---------- marks ---------- */','N','SPOT','BODY','FOES','RELOAD'],['/* ---------- weapons ---------- */','MARKS'],['/* ---------- heroes ---------- */','WEAPONS'],['const STARTERS=','HEROES'],['const CORES=[','CORE']];
@@ -23,6 +23,6 @@ function probe(sc){ FOES.dummy=FOES[sc.foe]; newGame({boss:'dummy',hard:0,team:s
   const stacks=w.mark!=='burst'?0:w.id==='world'?hits:hits/w.per, max=MARKS.burst.max, bp=burstParts(m,max), burst=hit(bp.pow,{burst:1,dmg:bp.dmg}), flat=p=>p?hit(p,{}).avg:0;
   const H=g.mk.haunt, own=H&&mate(H.by), burn=H&&own?hit(MARKS.haunt.burn*H.n,{nocrit:1},H.S||kit(own)).avg:0;
   const core=0;
-  const q=N, sk={ilvara:q.verdict.pow,rhea:q.ray.pow,nyra:q.veil.pow,oren:q.glass.pow}[m.id]||0, ul={ilvara:q.decree.pow+q.decree.tick*q.decree.ticks,rhea:q.noon.pow+q.noon.tick*q.noon.ticks,oren:q.rose.pow}[m.id]||0;
+  const q=N, sk={ilvara:q.points.n*(q.points.pow+q.points.back),rhea:q.ray.pow,nyra:q.veil.pow,oren:q.glass.pow}[m.id]||0, ul={ilvara:q.decree.pow+q.decree.tick*q.decree.ticks,rhea:q.noon.pow+q.noon.tick*q.noon.ticks,oren:q.rose.pow}[m.id]||0;
   return{hero:m.id,gun:w.id,atk:S.atk*one.F.atk,shot:hit(w.dmg,{...O,shot:1}),one,burst:burst.avg,skill:flat(sk),ult:flat(ul),parts:{shots:one.avg*power,bursts:stacks/max*burst.avg,core,burn},rate,load,mag:w.mag,empty:w.mag/(w.rate*rof),stacks}; }
 return{WEAPONS,HEROES,MARKS,CORE,CORES,EFF,N,SPOT,STATS,BODY,FOES,RELOAD,BOSSES,CREW,METRE,NEAR,pc,powerPerSecond,duty,statSheet,probe,simulate};`;

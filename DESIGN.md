@@ -466,6 +466,16 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **After the first play test**: one team for everything (`save.team`), a chapter no longer keeps its own copy, so a change on any page reaches the next fight. The team page of Versus (`openTeam` in room.js) is used in all modes: tap a place, then a hero. After a loss the button says which stage is retried; any stage that was won can be tapped to go back to it (`backTo`). `checks/team.py`.
 - **Threat: the expedition answers to the time left** (`THREAT`, `moreFoes` in chapters.js, `P.threat`). The first play test won every stage of chapters 1 and 2 with 30 to 40 s left, a brother lost at stage 9, so one fixed curve cannot fit both. More than 15 s left: +1, more than 25: +2, every loss: -1, a new chapter: half. Each level: 1 more enemy (at most 5 at once), +20 DEF, 3% harder hits, 10% more coins; bosses +7% HP. The level is shown on the map and the card page. Two bots (strong and weak) both end up at 40 to 55 s a stage. `checks/threat.py`.
 
+## Round 33: Sia, crown points, a partner, outfits
+
+- **Ilvara is called Sia now** (the id in code and saves stays `ilvara`). New painting, film, part sheet, drawn movement, victory, icon. Ink outlines, flat colours, hard shadows; the other heroes keep their old style until they are redrawn. The app icon is her broken crown.
+- **Crown Points** (`crown.js`, `N.points`): the skill button throws one of five points of her crown; it stays in the enemy or in the ground and grows hotter for 5 s. With none left, or when the button is held for .28 s (`input.recall`), all fly back through everything. Each point on her crown lowers the damage she takes, each one that comes back raises her DMG. Final Decree: a giant point falls, and what is left of her crown rains down with it, fully hot. State `g.spikes`; online it travels in the snapshot (`takePoints` in duel.js).
+- **Cards for one hero, cards of a partner** (`BONDS` in cards.js): Crown (6 cards, steps 2/4, only with Sia in the team), Tugboat (7 cards, steps 2/4/6, only with Mara). `stepsOf(k)` gives the steps of a family, never write 3/5/7 again.
+- **The partner** (`pal.js`, `P.pal` for the next chapter, `P.run.pal` for the running one): Mara, harbour pilot. One card of every offer is hers. With 4 there is a third skill button (key R, `input.pal`, `CTL.pal`).
+- **Chances** (`CHANCE`, `lucky`): every chance is written on the card, the card Lucky Point raises them all, and after 1.5 times the usual wait it comes for sure.
+- **Outfits** (`skins.js`, `P.skins`, `P.worn`): bought with coins, only for the eye. Own painting and film, the small figure is dyed at run time (`dressUp`). `lookId(id)` names the pictures. Online the others see the normal outfit.
+- Measured with the bot (6-19, Sia's ten teams, seconds): Ammo 33, Tugboat 33, Haunt and Wound 36, Burst 37, Crown 36 to 38. Before this round the same teams: Ammo 34.5, Burst 37, Healing 40.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

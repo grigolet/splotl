@@ -50,7 +50,7 @@ function nextStep(i){ const S=g.stage; if(S.until&&i===STEPOF(S.until))i=STEPOF(
 function updateSchool(dt){ const S=g.stage,p=g.p; if(S.say&&(S.say.t+=dt)>S.say.end)S.say=null; if(S.open)return stepShot(dt); glideCam(dt); S.st+=dt; S.wait-=dt; const q=STEPS[S.step];
   g.team.forEach((m,i)=>{ const s=S.seen[i]; if(!s)return; if(m.hp<s[0]-.01)g.taken+=s[0]-m.hp; if(m.dead&&!s[1])g.falls++; s[0]=m.hp; s[1]=m.dead; });
   if(q.id!=='boss'&&q.id!=='end')for(const m of g.team)if(m.hp<m.max*.3){ m.hp=m.max*.6; m.dead=false; } // nobody falls while learning
-  const no=g.lesson?g.lesson.no:{}; if(no.fire){ input.fire=false; } if(no.jump)input.jump=false; if(no.buddy)input.buddy=false; if(no.ult){ input.ult=false; for(const m of g.team)m.en=0; } if(no.stick)input.x=0;
+  const no=g.lesson?g.lesson.no:{}; if(no.fire){ input.fire=false; } if(no.jump)input.jump=false; if(no.buddy)input.buddy=input.recall=false; if(no.ult){ input.ult=false; for(const m of g.team)m.en=0; } if(no.stick)input.x=0;
   S.far=q.arena&&!S.locked; if(S.far&&p.x>q.hi-ARENA+70){ S.far=0; S.locked=1; S.L.scenes[0].lo=g.lo=q.hi-ARENA; S.cam.soft=.9; cue('gate'); }
   if(S.foes&&!S.far&&S.st>.4){ S.queue=S.foes.slice(); S.foes=null; } if(S.queue.length&&S.wait<=0&&g.sleep<=0){ callMob(S.queue.shift()); S.wait=.12; }
   for(const f of S.flags.slice())if(f[2]?p.low&&Math.abs(f[0]-p.x)<62:Math.hypot(f[0]-p.x,f[1]-(p.y-45))<66){ S.flags=S.flags.filter(z=>z!==f); sfx('pickup'); if(!sim){ burst(f[0],f[1],'#ffd23f',22,460); ring(f[0],f[1],110,'#fff0b8',.45); } }

@@ -22,7 +22,7 @@ const matchTime=m=>m.brawl?BRAWL.time:PVP.time, closeAt=m=>m.brawl?BRAWL.close:P
 // Computer players for a brawl: a damage dealer first, then two others, every team different
 function brawlBots(n,H){ const mix=L=>L.sort(()=>Math.random()-.5), ids=Object.keys(H), D=mix(ids.filter(i=>H[i].role==='DPS')), S=ids.filter(i=>H[i].role!=='DPS'); return Array.from({length:n},(_,i)=>{ const d=D[i%D.length]; return{team:[d,...mix([...S]).slice(0,2)].map(q=>[q,H[q].sig]),name:'Computer '+(i+1),bot:1}; }); }
 const inView=(v,fn)=>{ const was=g; g=v; try{ return fn(); } finally{ g=was; } };
-const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,ult:false,swap:-1,combo:-1,fire:false,aim:null});
+const freshInput=()=>({x:0,down:false,jump:false,jumpHeld:false,dash:false,buddy:false,recall:false,ult:false,swap:-1,combo:-1,fire:false,aim:null});
 let match=null; // the one being played here
 
 BOSS.rival={ x:0,y:0,mid:0,top:-78,body:[],tip:'',shadow:()=>0,layout:[],
@@ -60,7 +60,7 @@ function stepMatch(m,dt){ [W,CW,solid]=m.world; const keep=g, held={...input}; m
       // Losing sight of a rival must not wipe the team's shared marks.
       if(protectedHero)for(const k in e.mk)e.mk[k]=null;
     }
-    if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.bases)input.dash=false; if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.ult=false; q.swap=q.combo=-1; });
+    if(v.bot&&!m.remote)(m.bases?thinkBases:think)(v,m.ins[i],dt); Object.assign(input,m.ins[i]); if(m.bases)input.dash=false; if(m.over)Object.assign(input,freshInput()); update(dt); const q=m.ins[i]; q.jump=q.dash=q.buddy=q.recall=q.ult=false; q.swap=q.combo=-1; });
   if(m.bases&&!m.remote&&!m.over&&m.ready<=0)healBases(m,dt);
   g=keep; Object.assign(input,held); hitstop=slow=0;
   for(const v of m.views)if(v.out===undefined&&!m.bases&&v.team.every(q=>q.dead))v.out=m.t;
@@ -79,14 +79,18 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
   const dx=r.x-p.x,d=Math.abs(dx),s=Math.sign(dx)||1;
   if(b.t<=0){ b.t=rnd(.55,.25); b.want=Math.min(m.id==='rhea'?rnd(590,510):rnd(470,230),m.w.range*.85); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
-    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
+    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(m.id==='ilvara'){ if(d<760&&m.cd<=0&&(crownBot()||pointsOut().length&&crownLeft()<=2&&Math.random()<.15))q.buddy=true; } else if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
   for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.ground)q.jump=true; } }
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<m.w.range+30&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */
 const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'dream','sleep','shield','hits','casts','ults','kos'], r2=v=>Math.round(v*100)/100;
-function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.bases?basesSnap(m):{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n,q.ammo,r2(q.load)]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0}))}; }
+function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.bases?basesSnap(m):{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n,q.ammo,r2(q.load)]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0,...(v.spikes.length?{s:v.spikes.map(q=>[Math.round(q.x),Math.round(q.y),r2(q.a),q.st,r2(q.age),q.extra?1:0,q.boom?1:0])}:{})}))}; }
+// Sia's points (crown.js). Those of others are taken over as they are. One's own fly at once on the button; only when the server has seen something else for half a second, its points count
+function takePoints(L=[],all){ const my=g.spikes, same=my.length===L.length&&my.every((q,i)=>(q.st===2)===(L[i][3]===2)); if(!all){ if(same){ g.pointsOff=0; return; } if(!g.pointsOff)g.pointsOff=g.t; if(g.t-g.pointsOff<.5)return; g.pointsOff=0; }
+  if(all&&L.length>my.length&&me().id==='ilvara'&&L[L.length-1][3]===0){ castFx('toss'); sfx('shard'); }
+  g.spikes=L.map((s,i)=>{ const o=my[i], q=o&&o.st===s[3]?o:{met:[],go:0,go2:1,v:N.points.speed,S:kit(mate('ilvara')||me())}; return Object.assign(q,{x:o&&o.st===s[3]?q.x+(s[0]-q.x)*.4:s[0],y:o&&o.st===s[3]?q.y+(s[1]-q.y)*.4:s[1],a:s[2],st:s[3],age:s[4],extra:s[5],boom:s[6],e:null,fall:0}); }); }
 // Brings the local copy in line with the server. A correction also moves the places remembered for the inputs still on their way: otherwise the next messages correct the same error again, and after a pause the hero swings from wall to wall. me: which view is mine; past: where I thought I was when the server's last known input was made
 function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w; if(s.bases)applyBases(m,s); s.v.forEach((q,i)=>{ const v=m.views[i],p=v.p,o={}; PKEYS.forEach((k,j)=>o[k]=q.p[j]); v.name=q.n; v.bot=!!q.b; v.ready=s.r;
     const a=q.g[0], was=v.team.map(t=>t.hp), back=m.bases&&v.team[0].dead&&!q.m[0][3]; if(a!==v.a&&!(i===me_&&m.swapAt&&performance.now()-m.swapAt<400))inView(v,()=>{ if(!v.team[a].dead||true){ enterFx(a); v.a=a; v.w=v.team[a].w; p.squash=-.3; sfx('swap'); say('go'); } });
@@ -104,6 +108,7 @@ function applySnap(m,s,me_,past){ m.t=s.t; m.ready=s.r; m.over=s.o; m.walls=s.w;
     else { const ex=o.x-p.x,ey=o.y-p.y,far=Math.hypot(ex,ey)>150; p.x+=far?ex:ex*.35; p.y+=far?ey:ey*.35;
       if(m.bases){ if(q.gr||floorChange)p.y=o.y; p.ground=!!q.gr; }
       p.vx=o.vx; p.vy=o.vy; p.face=o.face; p.low=o.low; if(o.dash>0&&p.dash<=0)p.dash=o.dash; p.ghost=o.ghost; const n=m.ins[i]; n.x=q.i.x; n.fire=!!q.i.f; n.aim=q.i.a===null?null:o.aim; n.down=!!q.i.d; }
-    if(i!==me_)inView(v,()=>{ const c=q.g[GKEYS.indexOf('casts')],u=q.g[GKEYS.indexOf('ults')],h=me(); if(c>(g.casts||0)){ h.cd=0; useSkill(); } if(u>g.ults){ h.en=ENERGY; useUlt(); } g.casts=c; g.ults=u; }); // the others' skills are played here too, so they are seen
+    if(i!==me_)inView(v,()=>{ const c=q.g[GKEYS.indexOf('casts')],u=q.g[GKEYS.indexOf('ults')],h=me(); if(c>(g.casts||0)&&h.id!=='ilvara'){ h.cd=0; useSkill(); } takePoints(q.s,1); if(u>g.ults){ h.en=ENERGY; useUlt(); } g.casts=c; g.ults=u; }); // the others' skills are played here too, so they are seen
+    if(i===me_)inView(v,()=>takePoints(q.s));
     GKEYS.forEach((k,j)=>{ if(k==='a'||k==='casts'||k==='ults')return; const x=q.g[j]; if(i===me_&&k==='swapT'){ return; } if(x>0&&!(v[k]>0)){ v[k]=x; } else if(Math.abs((v[k]||0)-x)>.35)v[k]=x; });
     q.k.forEach((mk,j)=>{ const e=v.mobs[j]; Object.keys(e.mk).forEach((k,z)=>{ const x=mk[z]; if(!x){ if(e.mk[k]&&e.mk[k].t<e.mk[k].max-.5)e.mk[k]=null; return; } if(!e.mk[k])inView(v,()=>onto(e,()=>addMark(k,x[2],e.x,e.y))); if(e.mk[k]){ e.mk[k].t=x[1]; } }); }); }); }

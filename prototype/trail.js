@@ -1,5 +1,5 @@
 // The way back. Every page says here('name', how to open it again); goBack opens the one before it, whatever that was. The same page is never twice on the trail, so going back always ends at the harbour.
-const PAGES=[], ABOVE={cards:['expedition',()=>expeditionPage()],allcards:['expedition',()=>expeditionPage()]}; // these two lie inside another page
+const PAGES=[], ABOVE={cards:['expedition',()=>expeditionPage()],allcards:['expedition',()=>expeditionPage()],partner:['expedition',()=>expeditionPage()]}; // these two lie inside another page
 function here(key,re){ const i=PAGES.findIndex(q=>q.key===key),up=ABOVE[key]; if(key==='map')PAGES.length=0; else if(i>=0)PAGES.length=i; if(up&&!PAGES.some(q=>q.key===up[0]))PAGES.push({key:up[0],re:up[1],realm:save.realm}); PAGES.push({key,re,realm:save.realm}); guardBack(); }
 const reopen=q=>{ if(!q)return goHome(); if(!PLANLESS)enterRealm(q.realm); q.re(); };
 function goBack(){ PAGES.pop(); reopen(PAGES.pop()); }

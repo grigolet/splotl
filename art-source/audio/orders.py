@@ -92,7 +92,7 @@ def prompt(n): return FX[n][0]+(', cinematic fantasy game sound, clean' if n in 
 # NAMED lists the lines that contain the name of a skill or an ultimate: drop them if a name changes (SKIPLINE in sound.js, no rebuild needed).
 VOICE={
  'ilvara':['Alice',.3,{'enter':['[commanding, fast] Kneel!','[commanding, fast] My turn!','[commanding, fast] Bow down!','[commanding, fast] Stand aside!'],
-   'skill':["[shouting aggressively] CROWN'S VERDICT!",'[shouting aggressively] JUDGED!','[shouting aggressively] HAH! SUBMIT!'],
+   'skill':['[commanding shout, confident] Come BACK to me!','[confident, a proud smile, loud] Those are MINE!','[shouting a command] RETURN!'],
    'ult':['[screaming a furious battle cry] HYAAAAAAH!','[shouting at full force] HAAAH! FINAL DECREE!','[roaring with rage] FINAL DECREE!!','[screaming with rage] KNEEL, ALL OF YOU!'],
    'fall':['[screams in pain] AAAARGH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Ugh!','[angry grunt] Tch!','[gasps in pain] Hah!'],
    'dodge':['[cold] Too slow.'],'win':['[proud] As I decreed.']}],
@@ -235,6 +235,7 @@ MUSIC.update({
  'gate':'Stage theme for an action video game, an ancient sea gate below a castle on a violet night just before the final boss: dark ominous half-time drum and bass metal. Exactly 140 BPM, 4/4, strict steady tempo from start to finish, C sharp minor. Heavy half-time breakbeat with big snare on beat three, deep growling reese bass, slow crushing distorted guitar riffs, uneasy tremolo strings, distant dark bell strokes on the first beat of a phrase, cold glassy synth arpeggio. Brooding, huge, threatening, marching forward.'+_C,
 })
 MUSIC['foundry2']='Heavy industrial metal and drum and bass stage theme for an action video game: a giant iron forge full of fire. Exactly 164 BPM, 4/4, strict steady tempo from start to finish, D minor. In the foreground all the time: loud ringing blacksmith anvil hits on every second beat and clanking chains and hammers as percussion. Pounding breakbeat with double kick, down-tuned chugging distorted guitars, grinding distorted synth bass, deep monastic male choir holding dark wordless chords, low brass stabs. Brutal, hot, merciless, slow riffs over fast drums.'+_C # the first wording gave neither anvils nor choir
+NEW.update({'whistle':['Steam tugboat whistle, two short cheerful toots, bright and loud',.9,3]})
 NEW.update({ # second wordings
  'mob_banner':['Flag snapping loudly in a gust of wind, crisp cloth flap and flutter, then one small bright brass gong hit, close, no rumble.',1.4,8],
  'mob_lance':['Sword and armour rushing past at high speed, sharp metallic whoosh ending in a bright ringing blade scrape.'+_M,1.0,8],

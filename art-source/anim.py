@@ -8,7 +8,8 @@ import numpy as np, os, sys, json
 from PIL import Image, ImageSequence
 from scipy import ndimage as N
 from build import here, save
-OUT=f'{here}/../prototype/img'; IDS='ilvara nyra lumi rhea oren tali'.split(); SRC=f'{here}/anim'; CREAM=np.array([228,205,186],np.float32)
+OUT=f'{here}/../prototype/img'; IDS='ilvara nyra lumi rhea oren tali'.split(); FIGS=IDS+['ilvara-emerald'];   # a second dress has its own banner, eyelids and weights, but no small figure (skins.js dyes that one)
+SRC=f'{here}/anim'; CREAM=np.array([228,205,186],np.float32)
 ONLY=os.environ.get('ONLY','').split() or None
 HF=1200; WF=720   # the figure, in pixels. All positions in the game are on a sheet of 600 x 1000
 frames=lambda p:[np.array(f.convert('RGBA')).astype(np.float32) for f in ImageSequence.Iterator(Image.open(p))]
@@ -29,7 +30,7 @@ def figure(n):   # the background is a smooth dark grey, and a light line runs r
 def bleed(f):   # colour under the clear parts, so that no dark fringe appears
     al=f[...,3]>200; i=N.distance_transform_edt(~al,return_distances=False,return_indices=True); f=f.copy(); f[...,:3]=np.where(al[...,None],f[...,:3],f[i[0],i[1],:3]); return f
 FACE=dict(  # rhea has no eyelids since her new pose of round 16
- ilvara=(362,140),lumi=(345,210),oren=(290,110),tali=(328,140))
+ ilvara=(330,182),lumi=(345,210),oren=(290,110),tali=(328,140),**{'ilvara-emerald':(322,180)})
 def lids(n):   # what differs between open and closed eyes, with soft edges
     if n not in FACE: return None
     F=[f[...,:3] for f in frames(f'{SRC}/blink-{n}.gif')]; x,y=FACE[n]; k=WF/600; s=round(320/1.92*k); d=N.gaussian_filter(np.abs(F[2]-F[0]).max(-1),5); d[:150]=0; d[450:]=0; d[:,:120]=0; d[:,520:]=0; m=d>18; l,c=N.label(N.binary_dilation(m,iterations=10)); z=np.bincount(l.ravel()); z[0]=0; m=np.isin(l,[i for i in range(1,c+1) if z[i]>.25*z.max()]); al=np.clip(N.gaussian_filter(N.binary_dilation(m,iterations=4).astype(np.float32),7)*1.6-.2,0,1)*255
@@ -42,7 +43,7 @@ if os.path.exists(J): DATA=json.load(open(J))
 def jade(f,k):   # Tali's green lies on the edge between olive and green in the palette of the menus: drawing and painting are both set down on the green side
     g=np.clip((f[...,1]-np.maximum(f[...,0],f[...,2])-1)/9,0,1)[...,None]; f[...,:3]=np.clip(f[...,:3]*(1+g*np.array(k)),0,255); return f
 def live():
-    for n in ONLY or IDS:
+    for n in ONLY or FIGS:
         f=size(bleed(figure(n)),WF,HF); f=jade(f.astype(np.float32),[-.24,0,-.03]) if n=='tali' else f; L=lids(n); S=np.zeros((HF+112,WF,4),np.float32); S[:HF]=f; e=None
         if L: (a,b),e,w,h=L; assert h<=108 and w<WF//2,(w,h); S[HF+2:HF+2+h,2:2+w]=a; S[HF+2:HF+2+h,WF//2+2:WF//2+2+w]=b; e+=[w,h]
         put(f'{OUT}/live-{n}.webp',S,85); DATA.setdefault(n,{})['eye']=e
@@ -52,7 +53,8 @@ MATCH={'tali':0}   # how far the colours of the frames are pulled towards the ba
 TURNED={'oren':[4]}   # frames shown mirrored: the drawing arm comes down on the other side
 # Strokes that sway: (x,y,weight),(x,y,weight),...,radius. Strokes that stay stiff: the same without weights. lift: from here down to there the breath fades out. head: centre and size.
 W=dict(
- ilvara=dict(lift=(300,430),head=(362,120,86),sway=[[(265,235,.1),(110,330,.7),(45,520,1),70],[(300,150,0),(235,200,.4),35],[(405,140,0),(415,235,.35),26],[(225,500,0),(150,700,.7),(80,860,1),95],[(455,500,0),(500,700,.7),(530,850,1),65]],stiff=[[(255,460),(225,740),(210,960),48],[(395,460),(410,740),(440,960),48],[(362,150),62],[(120,215),(240,240),45]]),
+ ilvara=dict(lift=(300,430),head=(325,165,90),sway=[[(270,205,0),(150,310,.6),(60,470,1),62],[(255,330,0),(110,470,.8),(60,560,1),50],[(385,215,0),(440,330,.6),(500,570,1),46],[(150,440,.1),(120,620,.8),(50,790,1),62],[(500,440,.1),(470,560,.6),(570,740,1),60],[(230,560,0),(150,790,.7),(60,930,1),80],[(430,640,0),(480,800,.7),(550,930,1),70]],stiff=[[(328,168),58],[(335,280),(345,390),62],[(100,410),46],[(525,405),46],[(300,620),(300,780),(345,950),40]]),
+ **{'ilvara-emerald':dict(lift=(300,430),head=(318,165,90),sway=[[(262,205,0),(150,310,.6),(60,470,1),62],[(250,330,0),(110,470,.8),(60,560,1),50],[(395,260,0),(470,400,.5),(530,540,1),46],[(140,440,.1),(110,620,.8),(50,790,1),62],[(480,300,.2),(530,420,.6),(560,700,1),60],[(230,560,0),(140,760,.7),(50,870,1),80],[(430,640,0),(500,800,.7),(560,880,1),70]],stiff=[[(320,168),58],[(330,280),(338,390),62],[(120,425),46],[(400,300),(410,220),(370,135),46],[(310,620),(300,780),(335,950),40]])},
  nyra=dict(lift=(320,470),head=(330,135,86),sway=[[(180,180,.2),(95,330,.7),(45,490,1),48],[(270,110,0),(120,170,.6),50],[(230,330,0),(130,480,.6),(80,600,1),62],[(445,300,0),(530,430,.6),(540,600,1),55],[(240,540,0),(130,700,1),85],[(420,560,0),(455,720,.9),60],[(345,430,.1),(355,590,.5),38]],stiff=[[(325,165),60],[(355,265),(420,250),44],[(290,740),(295,950),44]]),
  lumi=dict(lift=(330,480),head=(345,170,120),sway=[[(230,60,0),(140,60,.6),(118,175,1),34],[(200,260,.1),(75,360,.8),(40,490,1),72],[(420,240,.1),(540,330,.8),(555,480,1),60],[(230,520,0),(130,690,.7),(110,830,1),95],[(480,540,.1),(515,590,.5),40]],stiff=[[(345,205),66],[(100,240),45],[(420,240),40],[(400,420),(500,740),46],[(370,500),(310,930),46]]),
  rhea=dict(lift=(340,500),head=(360,200,100),sway=[[(320,305,0),(170,260,.6),(65,185,1),60],[(290,320,0),(120,290,.7),(30,280,1),60],[(230,340,.1),(120,350,.7),(45,390,1),44],[(300,170,.1),(220,170,.8),40],[(290,215,.1),(215,210,.7),30],[(330,480,0),(330,545,.35),40]],stiff=[[(372,248),58],[(440,370),(490,370),(485,290),46],[(240,360),(180,430),(125,510),42]]),
@@ -64,7 +66,7 @@ def weights():
         best=np.full_like(X,1e9); W0=np.zeros_like(X)
         for a,b in zip(P,P[1:] or P): dx,dy=b[0]-a[0],b[1]-a[1]; t=np.clip(((X-a[0])*dx+(Y-a[1])*dy)/max(1,dx*dx+dy*dy),0,1); d=np.hypot(X-a[0]-t*dx,Y-a[1]-t*dy); n=d<best; best=np.where(n,d,best); W0=np.where(n,(a[2]+(b[2]-a[2])*t) if len(a)>2 else 1,W0)
         return W0*smooth(1.75-best/r)
-    for n in IDS:
+    for n in FIGS:
         q=W[n]; lift=1-smooth((Y-q['lift'][0])/(q['lift'][1]-q['lift'][0])); hx,hy,hr=q['head']; head=smooth((1.7-np.hypot(X-hx,(Y-hy)*.85)/hr)/.7)*(1-smooth((Y-hy-hr*.9)/60)); s=np.zeros_like(X); k=np.zeros_like(X)
         for p in q['sway']: s=np.maximum(s,stroke(p[:-1],p[-1]))
         for p in q['stiff']: k=np.maximum(k,smooth(stroke(p[:-1],p[-1])*1.0))
@@ -100,8 +102,8 @@ if __name__=='__main__':
     WHAT=sys.argv[1:] or ['live','weights','moves']; DONE={'eye' if q=='live' else q for q in WHAT}
     for q in WHAT: globals()[q]()
     was=json.load(open(J)) if os.path.exists(J) else {}   # two runs side by side do not undo each other
-    for n in IDS:
+    for n in FIGS:
         o=was.get(n,{}); o.update({k:v for k,v in DATA.get(n,{}).items() if k in DONE}); o.pop('f',None); o.pop('k',None); was[n]=o
     if 'moves' in DONE: was['moves']=DATA['moves']
     DATA=was; json.dump(DATA,open(J,'w')); M=DATA.get('moves',{}); js=lambda o:json.dumps(o,separators=(',',':'))
-    open(f'{here}/../prototype/portraitdata.js','w').write('// Written by art-source/anim.py: where the pictures of the living portraits (LIVE) and of the drawn movement (MOVES) lie on their sheets.\n// eye: [x,y,w,h on the 600 x 1000 figure, w,h in pixels]. MOVES: [box, point that stands on the ground or is the middle of the body]\nconst LIVE={\n'+',\n'.join(f' {n}:{js(DATA[n])}' for n in IDS if n in DATA)+' };\nconst MOVES={\n'+',\n'.join(f' {n}:{js(M[n])}' for n in IDS if n in M)+' };\n')
+    open(f'{here}/../prototype/portraitdata.js','w').write('// Written by art-source/anim.py: where the pictures of the living portraits (LIVE) and of the drawn movement (MOVES) lie on their sheets.\n// eye: [x,y,w,h on the 600 x 1000 figure, w,h in pixels]. MOVES: [box, point that stands on the ground or is the middle of the body]\nconst LIVE={\n'+',\n'.join(f' "{n}":{js(DATA[n])}' for n in FIGS if n in DATA)+' };\nconst MOVES={\n'+',\n'.join(f' {n}:{js(M[n])}' for n in IDS if n in M)+' };\n')

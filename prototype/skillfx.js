@@ -2,7 +2,7 @@
 // Layers: sky = behind the platforms, far = behind the boss, back = behind the hero, front = over the hero. Enemy shots are always drawn on top of all of it.
 // g.vis holds what only the eye needs. updateSkillFx moves it on, and simulate() never calls that.
 const IN=.6, OUT=.32, eo=k=>1-(1-k)**3, pop=k=>1+2.4*(k-1)**3+1.4*(k-1)**2, ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1), turn=t=>still?0:t;
-const vis=()=>g.vis||(g.vis={in:null,out:null,cast:null,safe:0,dash:0,seal:0,near:0,break:null,veil:0,gone:null,clock:0,spin:0,foot:0,ember:0});
+const vis=()=>g.vis||(g.vis={in:null,out:null,cast:null,safe:0,dash:0,veil:0,gone:null,clock:0,spin:0,foot:0,ember:0});
 // The sheet: [box, anchor x,y]
 const SX={ ring:[[55,50,485,483],271,268], blade:[[665,24,875,502],770,487], sword:[[1130,0,1430,524],1281,513], crown:[[1546,58,2034,452],1792,440],
   moon:[[18,522,510,1021],266,777], crescent:[[571,577,980,987],775,780], veil:[[1075,523,1483,820],1280,819], splash:[[1541,577,2043,985],1792,968],
@@ -36,22 +36,20 @@ function beam(x,y0,y1,w,c){
 // Called just before the hero changes
 function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,s:{...p,hero:m.id,weapon:lookOf(g.w),dash:false,cast:castNow(),plant:v.plant,flat:1,mood:m.dead?'ko':0,mv:v.mv&&m.dead?{...v.mv,puffs:[]}:0}}; v.in={t:0,id:g.team[i].id,x:p.x,y:p.y,f:p.face}; v.cast=null; v.safe=.35; }
 function castFx(kind){ const v=vis(); castBegin(kind,me().id); v.safe=kind==='ult'?1:0; }
-function verdictFx(x,y){ vis().break={t:0,x,y}; burst(x,y,'#ffc12e',16,520); }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
 function updateSkillFx(dt){ punchStep(dt); winStep(dt); const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
-  for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['break',.5],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
-  v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); const armed=g.verdict>0&&since('verdict')<1.1, marks=g.mk.wound||g.mk.haunt||g.mk.crystal;
-  v.armed=armed;
-  to('seal',armed,3.6,4); to('near',armed&&marks,5,3); to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.verdict>0||g.moon>0||g.full>0,4,4);
+  for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
+  v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); 
+  to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.pride>0||g.moon>0||g.full>0,4,4);
   v.spin+=dt*(g.dream>0?.55+13*(1-v.clock)**2:-9);
   if((v.ember-=dt)<=0&&!still&&!g.outro&&!g.win){ v.ember=.07; const q=g.sword;
     if(q&&q.t>.95)bit(q.x+rnd(60,-60),bossMid().y+60-rnd(330)*ramp(q.t,.95,1.25),rnd(60,-60),-rnd(160),'#ffc12e',rnd(7,4),.6);
-    if(g.p.ko<=0&&me().id==='ilvara'&&g.verdict>0)bit(p.x+rnd(26,-26),p.y-4,rnd(20,-20),-rnd(150,60),Math.random()<.5?'#ffc12e':'#e8333c',rnd(6,4),.5); } }
+    if(g.p.ko<=0&&me().id==='ilvara'&&g.pride>0)bit(p.x+rnd(26,-26),p.y-4,rnd(20,-20),-rnd(150,60),Math.random()<.5?'#ffc12e':'#e8333c',rnd(6,4),.5); } }
 /* ---------- the hero, coming and going ---------- */
 // A flat one-colour copy of the hero, for afterimages
 function silhouette(s,t,c,cv){ const z=px?1/px:scale,o=G; cv=cv||document.createElement('canvas'); const w=Math.ceil(260*z),h=Math.ceil(230*z); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} s={...s,flat:1}; G=cv.getContext('2d'); G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,w,h); G.setTransform(1.12*z,0,0,1.12*z,130*z,190*z); drawHero(s,t); G.setTransform(1,0,0,1,0,0); G.globalCompositeOperation='source-atop'; G.fillStyle=c; G.fillRect(0,0,w,h); G.globalCompositeOperation='source-over'; G=o; return cv; }
 const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#dff4ff',tali:'#d2ffe6'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#8a4f96',tali:'#2f9e78'}; let glowCv=null;
-// She leaves in strips: Ilvara is cut apart, Nyra rises like mist, Lumi drifts off in waves
+// She leaves in strips: Sia is cut apart, Nyra rises like mist, Lumi drifts off in waves
 function drawLeaving(t){ const q=vis().out; if(!q||!ART.ready)return; const k=q.t/OUT; if(!q.im)q.im=silhouette(q.s,t,DEEP[q.id]); const n=10,h=q.im.height/n,z=q.im.width/260;
   alpha((1-k)*1.3,()=>{ if(still){ G.drawImage(q.im,q.x-130,q.y-190,260,230); return; } for(let i=0;i<n;i++){ const e=k*k, dx=q.id==='ilvara'?(i%2?1:-1)*e*90:q.id==='lumi'?Math.sin(i*1.1+k*7)*e*60:Math.sin(i*2.3)*e*16, dy=q.id==='nyra'?-e*(30+(n-i)*13):0, s=1-k*.85; G.drawImage(q.im,0,i*h,q.im.width,h,q.x-130+dx,q.y-190+i*h/z+dy+h/z*(1-s)/2,260,h/z*s); } }); }
 function drawArrivalBack(t){ const q=vis().in; if(!q||still)return; starterInBack(q,q.t/IN); const k=q.t/IN, o=Math.min(1,k/.22,(1-k)/.5), x=q.x, y=q.y;
@@ -76,38 +74,14 @@ function drawCastBack(t){ const c=vis().cast,p=g.p; if(!c)return; const T=c.max+
   if(c.id==='nyra'&&c.kind==='ult')at(p.x,p.y-66-castLift(),()=>sx('crescent',.44*e*big),turn(-.9+e*.9),o,o);
   if(c.id==='lumi'){ at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),turn(k*3.4),o,o); at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),Math.PI+turn(k*3.4),o,o); if(c.kind==='skill')at(p.x-p.face*4,p.y-164-10*e,()=>sx('glass',.14),turn(Math.PI*eo(ramp(k,.15,.7))),o,o); } }
 // While a boost lasts, its sign lies under whoever fights
-function drawFootSign(t){ const v=vis(),p=g.p,f=v.foot; if(f<=0||p.ko>0||g.fxlist)return; const mine=me().id==='ilvara'&&g.verdict>0;
+function drawFootSign(t){ const v=vis(),p=g.p,f=v.foot; if(f<=0||p.ko>0||g.fxlist)return; const mine=me().id==='ilvara'&&g.pride>0;
   const r=(mine?61:49)*f,c=mine?'#ffbf35':g.full>0?'#fff0b8':'#cfe0ff';
   fxPool(p.x,p.y+4,r,c,f);
   fxWave(p.x,p.y+4,r,r*.23,c,turn(t*1.5),4*f);
 }
 
 const since=k=>(g.mx[k]||LAST[k])-g[k]; // seconds since this effect began
-/* ---------- Ilvara: Crown's Verdict and Final Decree ---------- */
-const SPOKES=[[-.16,1],[Math.PI+.16,1],[-Math.PI/2,1.32]]; // where the three blades wait, and how far out
-// The seal: three gilded arcs, inside them three crimson ones that turn the other way, a ruby in every gap
-function sealArcs(R,a,only=-1,z=1){
-  if(only<0)fxRim(0,0,R,R,'#ff9944',.47);
-  for(let i=0;i<3;i++){
-    if(only>=0&&i!==only)continue;
-    const b=a+i*TAU/3,c=-a*1.4+i*TAU/3,r=R-15;
-    fxArc(0,2,R,R,b+.1,1.88,10*z,'#762439');
-    fxArc(0,0,R,R,b+.1,1.88,7*z,'#ffc12e');
-    fxArc(0,0,R,R,b+.15,1.35,3.8*z,'#fff6c1');
-    fxArc(0,0,r,r,c+.13,1.48,6*z,'#ac1635');
-    fxArc(0,0,r,r,c+.24,.96,2.7*z,'#ff7552');
-    const x=Math.cos(b)*R,y=Math.sin(b)*R;
-    fxGlow('#ffb133',x,y,28,28,.76);
-    shape('#ffc12e',gem(x,y,13*z,b),2); paint1('#d8323c',gem(x,y,7*z,b));
-    paint1('#fff6de',star4(x-3,y-3,5*z,b,.42));
-  }
-}
-const RSEAL=168;
-function drawSealFar(t){ if(g.b.id==='none')return; const v=vis(),m=bossMid(); if(v.seal>0){ const e=pop(v.seal); alpha(v.seal*2,()=>at(m.x,m.y-14,()=>sealArcs(RSEAL*(1.6-.6*e)-8*eo(v.near),turn(t*.5)-(1-e)*3))); }
-  if(v.break&&!still){ const k=v.break.t/.5; for(let i=0;i<3;i++){ const a=(i+.5)*TAU/3+1; at(v.break.x+Math.cos(a)*170*eo(k),v.break.y-14+Math.sin(a)*130*eo(k)+k*k*90,()=>sealArcs(RSEAL-8,1,i,1.2),(i%2?1:-1)*k*.8,1-k*.8); } } }
-function drawSealFront(t){ if(g.b.id==='none')return; const v=vis(),m=bossMid(),b=v.break, k=b?b.t/.5:0, crown=(x,y,z=1)=>at(x,y,()=>sx('crown',.16*z),0,1,z);
-  if(v.seal>0||(b&&k<.3)){ const e=b?1:pop(v.seal), hit=b?eo(k/.3):0, n=eo(v.near), d=b?100*(1-hit)+10:(196-62*n+(n>0?Math.sin(turn(t*9))*6*n:0))*(1.7-.7*e), c=b||m; alpha(b?1:v.seal*2,()=>{ for(const[a,l]of SPOKES)at(c.x+Math.cos(a)*d*l,c.y-14+Math.sin(a)*d*l,()=>sx('blade',.28),a+Math.PI/2); if(!b)crown(m.x,c.y-14-d*SPOKES[2][1]-137); }); } // the crown rides on the upper blade
-  if(b){ const z=1-k; at(b.x,b.y,()=>{ paint1('#ffc12e',star4(0,0,230*z,.4,.1)); paint1('#fff0b8',star4(0,0,150*z,.4+TAU/8,.12)); }); if(k>.3){ const q=(k-.3)/.7; for(const d of[-1,1])at(b.x+d*46*eo(q),b.y-190-50*eo(q)+q*q*70,()=>{ G.save(); G.beginPath(); G.rect(d<0?-60:0,-80,60,100); G.clip(); sx('crown',.2); G.restore(); },d*q*.8,1-q*.9); } } } // it breaks in two
+/* ---------- Sia: Final Decree (her points: crown.js) ---------- */
 const GATE=48; // height of the gate in the sky
 function drawDecree(t){ const q=g.sword; if(!q)return; const m=bossMid(),x=q.x,T=q.t,fall=ramp(T,.32,.5),tip=T<.32?GATE+100*eo(ramp(T,.1,.32)):GATE+100+((FLOOR-m.y>200?m.y+72:FLOOR-6)-GATE-100)*fall*fall, open=eo(ramp(T,0,.16))*(1-ramp(T,.62,.85));
   if(T<.5){ alpha(.55,()=>beam(x,GATE,FLOOR,3+16*ramp(T,.05,.3)*(1-fall*.6),'#fff0b8')); fxWave(x,FLOOR+2,150*(1.25-ramp(T,0,.5)),20,'#ffc12e',T,5); }
@@ -186,7 +160,7 @@ function drawNightFront(t){ const k=nightK(); if(k<=0)return; const e=eo(k),n=Ma
 // The sky layer lies behind platforms and ground, so nothing you can stand on is ever covered
 function drawSkillSky(t){
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawRose(t); drawMoonNight(); drawNightFar(t); drawMoonFar(t); drawClockFar(t); drawSealFar(t); });
+  alpha(o,()=>{ drawRose(t); drawMoonNight(); drawNightFar(t); drawMoonFar(t); drawClockFar(t); });
 }
 function drawSkillFar(){
   const o=combatLight(); if(!o)return;
@@ -198,12 +172,12 @@ function drawSkillBack(t){
   // The queue is drawn immediately after this layer (also in rival views).
   for(const q of g.rings)if(!q.fn&&(q.kind==='ring'||q.kind==='blast'||q.kind==='rift'))q.fn=fxRipple;
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawMoonLight(t); drawSealFront(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); });
+  alpha(o,()=>{ drawMoonLight(t); drawCrown(t); drawPal(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); });
 }
 // Silver Conduit: a thin lance of moonlight from high above
 function lanceFx(x,y){ vis().lance={t:0,x,y}; sfx('chime',2); }
 function drawLance(){ const q=vis().lance; if(!q)return; const k=q.t/.4,X=q.x+150,Y=-sky-40,e=eo(Math.min(1,k*2.6)),w=1-k; const x1=X+(q.x-X)*e,y1=Y+(q.y-20-Y)*e; at(X,Y,()=>fxRay(Math.hypot(x1-X,y1-Y),10*w+.5,'#8994e4','#dff4ff',q.t),Math.atan2(y1-Y,x1-X)); if(e>=1)at(q.x,q.y-20,()=>shape('#ffffff',star4(0,0,64*w+2,k*2,.16),2.4)); }
 function drawSkillFront(t){
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawDecree(t); drawLance(); drawEchoes(t); });
+  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawDecree(t); drawPoints(t); drawLance(); drawEchoes(t); });
 }

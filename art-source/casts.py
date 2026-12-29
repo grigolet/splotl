@@ -5,7 +5,7 @@ from PIL import Image
 from scipy import ndimage as N
 from build import here, ink, save
 P=6 # sheet pixels per unit
-POSES=dict(ilvara=dict(u=.082,at=(560,947),hole=1),nyra=dict(u=.094,at=(590,520)),lumi=dict(u=.083,at=(560,650),hole=1),lumi2=dict(u=.086,at=(560,640),hole=1),oren=dict(u=.074,at=(760,963)),tali=dict(u=.084,at=(700,937)))
+POSES=dict(ilvara=dict(u=.108,at=(650,985)),nyra=dict(u=.094,at=(590,520)),lumi=dict(u=.083,at=(560,650),hole=1),lumi2=dict(u=.086,at=(560,640),hole=1),oren=dict(u=.074,at=(760,963)),tali=dict(u=.084,at=(700,937)))
 def cut(n,q):
     a=np.array(Image.open(f'{here}/anime/cast-{n}.webp').convert('RGBA')).astype(np.float32)
     alpha=a[...,3].copy() if a[...,3].min()<250 else None; w=(a[...,:3].min(-1)>243)&(a[...,3]>200); l,k=N.label(w); out=set() if alpha is not None else set(np.r_[l[0],l[-1],l[:,0],l[:,-1]])-{0}
