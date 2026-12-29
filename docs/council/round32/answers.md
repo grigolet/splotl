@@ -14,3 +14,7 @@ Pictures: `art-source/sia/` (1 to 5 looks, s1 to s5 outfits). Models: GPT Image 
 - Decided: the crown points as Sia's skill, a partner with a third skill button, order of work: Sia approved first, then skill, hero cards, one partner. Other heroes later.
 - Figure: fuller adult figure, big wavy ginger hair, flowing gown (from the player's own renderings, not in the repo). Drawing style: between looks 2 and 5: ink outline, flat colours, hard shadows, no 3D shading.
 - `art-source/sia/b1` to `b5`, sheet `round2.webp`, all GPT Image 2.6. Closed collar and dark stockings are my choice, to keep her elegant.
+
+## Third round of drawings
+- The player chose b1 (crimson) and b4 (emerald) as Sia: bare shoulders, necklace, no socks, no gloves, shorter skirt in the fight. Budget topped up to about $38.
+- `c1`, `c2`: the full figures. `d1`, `d2`: first sketches of the fighting figure (stand, run, throw). Waiting for approval. To correct when drawing the parts: the skirt ends at the knee, the gap in the crown of the emerald figure, five points in all.

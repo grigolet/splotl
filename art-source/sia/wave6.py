@@ -1,0 +1,9 @@
+import json
+base="""Design the small in-game fighting figure of the adult empress in image 1, for a 2D side scrolling action game. Image 2 shows separate body parts of the current game figure: match its proportions (compact, about three and a half heads tall, large head with adult sharp face, sturdy arms and legs), its thick black outline and its amount of detail.
+Show the SAME figure three times side by side, all facing right, evenly spaced, feet on one line, not touching each other:
+left: standing ready in side view, knees slightly bent, both fists closed in front of her as if holding a large gun, but no gun drawn;
+middle: running to the right with a long stride, hair and dress tails streaming behind;
+right: throwing a golden crown spike forward with one arm, fierce grin, four golden spikes floating in an arc above her crown.
+Outfit adapted for fighting: same {c} gown bodice with gold sweetheart edge, bare shoulders, golden necklace with red gem, golden upper arm bands with crimson sleeves that are shorter and end at the elbow so the hands are free, gold belt with red diamond gem, SHORT skirt ending just above the knee in broad simple folds with two long pointed dress tails behind, bare knees, no stockings, no gloves, tall black boots with gold trim and a low solid heel. Ginger red wavy hair as one large simple shape with few locks. Golden crown with uneven spikes and an obvious gap where one spike is broken off. Green eyes.
+Style: flat colours, one hard shadow tone, bold black ink outline, very few details, readable when only 60 pixels tall. No gradients, no text, plain flat grey background, tasteful and dignified."""
+for k,r,c in (('d1-crimson','c1-crimson.png','crimson'),('d2-emerald','c2-emerald.png','emerald green')): json.dump({'prompt':base.replace('{c}',c),'images':[r,'parts.png'],'image_size':{'width':1920,'height':1152},'quality':'high','output_format':'png'},open(k+'.json','w'))
