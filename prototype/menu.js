@@ -27,7 +27,7 @@ const bossPic=id=>{ if(id==='dummy')return pic(100,100,()=>at(0,-6,()=>drawDummy
 let peekGun=null; const shownGun=id=>peekGun&&peekGun.hero===id&&!mayGun(peekGun.gun)?peekGun.gun:gunOf(id); // a weapon in the shop that somebody looks at on the page of this hero
 // Who fights is chosen on the team page (room.js); this page shows one hero
 function teamBar(){ const b=$('putin'); b.replaceChildren(ico('heroes',24),'Team'); b.className='iconed'; b.setAttribute('aria-label','Change team'); b.onclick=()=>openTeam('plan');
-  requestAnimationFrame(()=>{ const q=POR.all['po'+save.view],P=document.querySelector('.poster'); if(q&&P.clientHeight)q.low=(P.lastElementChild.offsetHeight+8)/P.clientHeight; }); }
+  requestAnimationFrame(()=>{ const q=POR.all['po'+lookId(save.view)],P=document.querySelector('.poster'); if(q&&P.clientHeight)q.low=(P.lastElementChild.offsetHeight+8)/P.clientHeight; }); }
 // Texts: [name, simple words, exact text with | between the numbered points and [ATK] around attributes and marks]
 const TAGS={ATK:'#ff9b6a',DMG:'#ff6f6f','Crit Rate':'#ffd95a','Crit DMG':'#ffb52e','DEF Pen':'#7fd6ff',DEF:'#7fd6ff','Close DMG':'#ff9ad0','Long DMG':'#9fb4ff','Fire Rate':'#8ff0a4','Team ATK':'#ff9b6a',Ammo:'#ffe08a',Vulnerable:'#4fe0e8',Spot:'#e6c8ff',HP:'#8ff0a4','PEN RES':'#7fd6ff','CRIT RES':'#ffd95a','CRIT DMG RES':'#ffb52e'};
 for(const k in MARKS)TAGS[MARKS[k].name]=MARKS[k].col;

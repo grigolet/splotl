@@ -12,7 +12,7 @@ USE={
  'tide':('1 4 5 b0',-30,.17), 'big_tide':('0',-20,1.1), 'hit_tide':('b0 b2',-33,.16),
  'lantern':('1 2 3',-25,.6), 'haunt':('1 2 b0',-28,.45), 'big_lantern':('b0 0',-18.5,1.6),
  'beam_on':('0',-24,.6), 'beam_off':('b0',-27,.45), 'big_prism':('0 b0',-21,1.0),
- 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'sting_clear':('n1',-14.5,3.8),
+ 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('n2 n3',-13,1.5), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
  'hit':('b2 b1 0',-32,.2), 'weak':('1 2',-27,.28), 'clink':('b1 0',-29,.22), 'pop':('0',-19,.8),
  'burst':('b2 b1',-16,1.2), 'burst2':('0',-13.5,2.0), 'chime':('b1',-22,.9),
  'skill_ilvara':('0',-18,1.4), 'skill_nyra':('b0',-19,1.6), 'skill_lumi':('0',-19,1.9), 'skill_rhea':('0',-18,1.2), 'skill_oren':('0',-19,1.2), 'skill_tali':('b0',-19,1.5),
@@ -22,7 +22,7 @@ USE={
  'fist':('b1&0 b2&1 b0&0',-15,1.2), 'prismbeam':('0',-19,2.3), 'stone':('0 1',-20,1.0), 'gather':('b0',-20,1.5), 'shard':('0 1 2',-25,.4), 'crumble':('0',-17,1.8),
  'toll_low':('0',-15,2.7), 'toll_high':('0',-16,2.0), 'toll_hammer':('0',-14.5,2.2), 'crack_open':('0',-17,1.6),
  'mob_warn':('0 1',-24,.6), 'mob_shot':('b0 b1',-25,.3), 'mob_slide':('0',-24,.7), 'mob_shove':('b0',-22,.6), 'mob_strike':('0',-20,.8), 'mob_die':('0 1',-22,.8), 'gate':('b0',-20,1.6), 'bell':('b1',-19,2.4),
- 'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'lose':('n1',-15,4.2), 'beam':('0',-29,9),
+ 'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'rock_lose':('n0',-14.5,2.5), 'beam':('0',-29,9),
  # round 14: servants of stages 2 to 5, prologue
  'mob_lid':('n1 n0',-23,.4), 'mob_burn':('n1 n2',-20.5,1.0), 'mob_dive':('n2 n3',-20.5,.75), 'mob_banner':('n4 n3',-19.5,1.1), 'mob_mortar':('n3 n1',-21,.45), 'mob_shell':('n2 n1',-18.5,.9), 'mob_gallop':('n0',-24.5,9), 'mob_lance':('n5 n0',-19,.85), 'mob_song':('n2',-18.5,1.75), 'mob_orb':('n6 n7',-22,.5),
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
@@ -53,12 +53,13 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
     return y
 # ---------- voices ----------
 SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
-CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0','record':'2'} # the announcer
+CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0'} # the announcer
+BOLD2={'challenge':'Callum.challenge.n2','record':'Callum.record2.n1'} # round 34: a deeper caller for the Challenge, chosen by a listening model out of four voices
 PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
 NAMED={'ilvara':'0.n2 2.n2','nyra':'0.n1 2.n0','lumi':'2.n1 0.n3','rhea':'2.n0 0.n0','oren':'0.n0 0.n2','tali':'0.n0 2.n1'} # the name of the ultimate, shouted (round 17): understood word for word, and heard by a listener model as a command, not as fear or pain. The cries of round 16 sounded like fear and are gone
 DROP={'ult':(0,1,2,3)} # lines of a fight that are not used any more
 #    word: loudness, longest length, how much edge (0 to 1), fastest speeding up
-SAY={'pick':(-22,4.4,0,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.75,.45,1.2),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25)}
+SAY={'pick':(-22,4.4,0,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.75,.45,1.2),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25),'call.challenge':(-11,2.7,.85,1.12),'call.record':(-11,2.4,.85,1.12)}
 def squeeze(x,db=-32,keep=.05): # shorten the pauses inside a line to 50 ms
     lv=level(x); q=lv<lv.max()+db; on=np.where(~q)[0]; a,b=on[0],on[-1]; out=[]; i=a; k=int(keep*Q)
     e=np.flatnonzero(np.diff(np.concatenate([[0],q[a:b+1].astype(int),[0]]))).reshape(-1,2)+a
@@ -131,6 +132,7 @@ def voices(index):
         for k in t.split(): v.append((h+'.ult',voice(read(f'{RAW}/voice/{h}.name{k}.mp3'),'ult')))
     for w,T_ in CALLS.items():
         for t in T_.split(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call.{w}.n{t}.mp3'),'call.'+w)))
+    for w,f in BOLD2.items(): v.append(('call.'+w,voice(read(f'{RAW}/voice/call2.{f}.mp3'),'call.'+w)))
     index['voice']=sprite(v,'voice',80)
 def track(index,n):
     if 'loops' in sys.argv or not os.path.exists(f'{RAW}/loops/{n}.npy'): music.cut(n)

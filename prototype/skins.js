@@ -2,9 +2,9 @@
 // dye: gets red, green, blue and returns the new colour, or nothing for what stays
 const SKINS={ ilvara:[ {id:'',name:'Crimson',col:'#a3152c'},
   {id:'emerald',name:'Emerald',col:'#0f7a4a',price:800,dye:(r,g,b)=>r>28&&r<178&&b>=g*.95&&r>g*2.1?[r*.1,r*.74,r*.42]:null} ] };
-const skinsOf=id=>SKINS[id]||[], ownsSkin=(id,s)=>!s||P.skins.includes(id+'-'+s), wornSkin=id=>{ const s=P.worn[id]; return s&&ownsSkin(id,s)&&skinsOf(id).some(q=>q.id===s)?s:''; };
+const skinsOf=id=>SKINS[id]||[], ownsSkin=(id,s)=>!s||P.skins.includes(id+'-'+s), wornSkin=id=>{ const s=P.dress[id]; return s&&ownsSkin(id,s)&&skinsOf(id).some(q=>q.id===s)?s:''; };
 const lookId=id=>{ const s=wornSkin(id); return s?id+'-'+s:id; }, baseId=k=>k.split('-')[0];
-function wearSkin(id,s){ P.worn[id]=s; store(); dressUp(); }
+function wearSkin(id,s){ P.dress[id]=s; store(); dressUp(); }
 // The sheets as they were drawn are kept, and every outfit is dyed from them. boxes: only these places belong to the hero, nothing: the whole sheet
 const PLAIN={}; let dressed={};
 function dressUp(){ if(!ART.ready)return; for(const id in SKINS){ const s=wornSkin(id), POSE=typeof POSES==='undefined'?{}:POSES;

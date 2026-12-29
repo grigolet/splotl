@@ -75,19 +75,19 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
   const pull=whole?film?0:q.pull=Math.min(1,(q.pull??1)+(q.dt||0)/PULL):1; if(film)q.pull=0; const near=Math.max(W/600,H/1000)*1.004, u=1-(1-pull)**3, s=near+(s0-near)*u, x0=(W-600*near)*.5*(1-u)+X0*u, y0=(H-1000*near)*.3*(1-u)+Y0*u;
   G=k; k.setTransform(1,0,0,1,0,0); k.globalAlpha=1; k.imageSmoothingEnabled=true; k.imageSmoothingQuality='high';
   // behind: the old dark ground, and a slow light in the colour of the hero
-  k.fillStyle='#20202a'; k.fillRect(0,0,W,H); const pulse=.5+.5*Math.sin(q.t*TAU/V.breath[0]*.5), gl=k.createRadialGradient(x0+310*s,y0+330*s,0,x0+310*s,y0+330*s,470*s); gl.addColorStop(0,V.glow); gl.addColorStop(.45,V.glow+'88'); gl.addColorStop(1,V.glow+'00'); k.globalAlpha=.34+.12*pulse; k.fillStyle=gl; k.fillRect(0,0,W,H); k.globalAlpha=1;
-  const place=()=>k.setTransform(s,0,0,s,x0,y0); place(); motes(id,q.t,0); place();
+  k.fillStyle='#20202a'; k.fillRect(0,0,W,H); const glow=q.look==='ilvara-emerald'?'#106640':V.glow, pulse=.5+.5*Math.sin(q.t*TAU/V.breath[0]*.5), gl=k.createRadialGradient(x0+310*s,y0+330*s,0,x0+310*s,y0+330*s,470*s); gl.addColorStop(0,glow); gl.addColorStop(.45,glow+'88'); gl.addColorStop(1,glow+'00'); k.globalAlpha=.34+.12*pulse; k.fillStyle=gl; k.fillRect(0,0,W,H); k.globalAlpha=1;
+  const place=()=>k.setTransform(s,0,0,s,x0,y0); place(); motes(q.look||id,q.t,0); place();
   if(fade>0&&q.pic.ok&&map.ok){ // the painting, bent by breath and wind
     const b=V.breath, T=still?0:q.t, ph=T*TAU/b[0], up=.5-.5*Math.cos(ph-.35*Math.sin(ph)), late=.5-.5*Math.cos(ph-.75), g=q.gust, wind=V.sway*(.72+.28*Math.sin(T*.43))*(1+g*1.1), sh=still||q.blink>0||!LIVE[q.look].eye?0:q.blink>-.045||q.blink<-.125?1:2, M=still?0:1;
     const fig=B.fig(W,H,texOf(B,q.pic),texOf(B,map),{v:[-x0/s,-y0/s,W/s,H/s],d:[up*b[1]*M,(late*.45+.1*Math.sin(T*.6))*b[1]*M,(Math.sin(T*.52)*1.6+g*3*Math.sin(q.gustT*5))*M,T*1.75],who:[IDX[q.look],wind*M,(Math.sin(T*.8)*V.sway*.25+g*V.sway*1.5*Math.cos((q.gustT||0)*5.2))*M],chest:[b[2],b[3],b[4],up*.02*M],up:[V.float*.35*Math.sin(T*.7)*M,V.float*Math.sin(T*1.05)*M],eye:LIVE[q.look].eye?LIVE[q.look].eye.slice(0,4):EYE0.slice(0,4),lid:LIVE[q.look].eye?[LIVE[q.look].eye[4],LIVE[q.look].eye[5],0,sh]:[1,1,0,0],wipe:[9999,0,0],tint:[1,1,1]});
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
   else if(fade>0&&!film){ const b=bannerOf(id); if(b){ place(); k.drawImage(b,0,0,600,1000); } }
-  place(); motes(id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
+  place(); motes(q.look||id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
 const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali ilvara-emerald'.split(' ').map((h,i)=>[h,i]));
 
 /* ---------- what floats round a figure, always ---------- */
 // No memory: the place of every speck follows from the time alone
-function motes(id,t,front){ if(still)return; const n=9; for(let i=0;i<n;i++){ if((i%3===0)!==!!front)continue; const r=((i*.6180339+.13)%1), v=.05+.035*((i*.37)%1), u=(t*v+i*.279)%1, o=Math.min(1,u*5,(1-u)*4), up=id!=='tali'&&id!=='nyra', y=up?1000-u*1000:u*1000-40, x=20+r*560+Math.sin(t*.7+i*2)*26; alpha(o*(front?.95:.7),()=>{ const z=(front?1.25:.9)*(1+.25*Math.sin(t*3+i));
-   if(id==='ilvara')paint1(i%2?'#ffc12e':'#e8333c',gem(x,y,5*z,Math.PI/2+Math.sin(t+i)*.4)); if(id==='nyra')paint1(i%2?'#cfe0ff':'#ffffff',star4(x,y,11*z,0,.22)); if(id==='rhea')paint1(i%2?DAWN.mid:DAWN.pale,oval(x,y,4.2*z)); if(id==='oren')paint1(i%2?GLASS.pale:GLASS.mid,()=>lozengeAt(x,y,5*z*Math.abs(Math.cos(t*1.4+i)),9*z));
+function motes(look,t,front){ if(still)return; const id=baseId(look),green=look==='ilvara-emerald'; const n=9; for(let i=0;i<n;i++){ if((i%3===0)!==!!front)continue; const r=((i*.6180339+.13)%1), v=.05+.035*((i*.37)%1), u=(t*v+i*.279)%1, o=Math.min(1,u*5,(1-u)*4), up=id!=='tali'&&id!=='nyra', y=up?1000-u*1000:u*1000-40, x=20+r*560+Math.sin(t*.7+i*2)*26; alpha(o*(front?.95:.7),()=>{ const z=(front?1.25:.9)*(1+.25*Math.sin(t*3+i));
+   if(id==='ilvara')paint1(i%2?'#ffc12e':green?'#2fd08a':'#e8333c',gem(x,y,5*z,Math.PI/2+Math.sin(t+i)*.4)); if(id==='nyra')paint1(i%2?'#cfe0ff':'#ffffff',star4(x,y,11*z,0,.22)); if(id==='rhea')paint1(i%2?DAWN.mid:DAWN.pale,oval(x,y,4.2*z)); if(id==='oren')paint1(i%2?GLASS.pale:GLASS.mid,()=>lozengeAt(x,y,5*z*Math.abs(Math.cos(t*1.4+i)),9*z));
    if(id==='lumi'){ paint1('#8d4dbf',oval(x,y,7*z)); paint1('#ecc8ff',oval(x-1,y-1,3.6*z)); } if(id==='tali')at(x,y,()=>paint1(i%2?'#7fe0b0':'#eafff2',leaf(3.6*z,9*z)),t*1.3+i,Math.cos(t*1.7+i)); }); } }
 const lozengeAt=(x,y,w,h)=>{G.moveTo(x,y-h);G.lineTo(x+w,y);G.lineTo(x,y+h);G.lineTo(x-w,y);G.closePath();};

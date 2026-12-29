@@ -18,7 +18,7 @@ function piece(n,x,y,s,a=0,w=1,h=1){
 }
 function fall(b){
   const B=BOSS[b.id],big=isElite(b);
-  b.gib=B.pieces.map(([n,x,y,s,a=0])=>({n,x,y,s,a,vx:rnd(200,-200)+4*x*b.f,vy:-rnd(big?650:510,230),spin:rnd(10,-10)}));
+  if(!sim)wreck(b,i=>{ const [n,,,s]=B.pieces[i]; piece(n,0,0,s); });
   cue('mob_die'); shake(big?10:4);
   if(!sim){
     const x=b.x,y=b.y+B.mid,r=big?190:110;
@@ -27,14 +27,7 @@ function fall(b){
   }
   return big?1.35:1;
 }
-function scraps(b){
-  if(!b.gib||!ART.ready)return;
-  const t=b.t,z=clamp(b.left*3,0,1);
-  for(const q of b.gib){
-    const y=q.y+q.vy*t+980*t*t, floor=FLOOR-b.y-12;
-    piece(q.n,q.x*b.f+q.vx*t*(1-.35*t),y<floor?y:floor-18*Math.abs(Math.sin(.013*(y-floor)))*z,q.s*z,q.a*b.f+t*q.spin,b.f,1);
-  }
-}
+const scraps=drawGone;
 const common={...small2, x:900,y:FLOOR,die:fall};
 const walk=(b,dt,v,r=110)=>{
   mobWalk(b,dt,v+apart(b,r));

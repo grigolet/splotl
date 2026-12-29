@@ -117,8 +117,8 @@ rules="""()=>{
   results['hit stops healing']=hurt<before&&h.hp===hurt&&!hero.healing;
   step(1); results['quiet resumes after hit']=hero.healing&&h.hp>hurt;
   // Oren needs a visible target to cast.
-  foe.p.x=1300; step(1); k.buddy=true; step(1);
-  results['skill stops healing']=hero.casts===1&&!hero.healing;
+  foe.p.x=1000; step(1); k.buddy=true; step(1);
+  results['skill stops healing']=(hero.casts===1||hero.tosses===1)&&!hero.healing;
   step(370); h.en=ENERGY; k.ult=true; step(1);
   results['ultimate stops healing']=hero.ults===1&&!hero.healing;
   for(const [i,s] of SLUICES.entries()){

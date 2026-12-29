@@ -6,7 +6,7 @@ function triumph(v){ if(sim||!v||v.win)return; const p=v.p; inView(v,()=>{ if(p.
 const winPose=id=>WINS[id].n/WINFPS; // when the pose is reached
 function winStep(dt){ const q=g.win; if(!q)return; const p=g.p,id=me().id; if(!p.ground&&q.wait<.7){ q.wait+=dt; return; } if(!q.t){ burst(p.x,p.y-45,HEROES[id].col,12,320); sfx('swap'); } q.t+=dt; // the weapon goes in a shower of sparks
   const f=WINS[id].f,n=Math.min(WINS[id].n-1,q.t*WINFPS|0),air=f[n][5]+f[n][3]<-9*WINRES; if(q.air&&!air){ sfx('land'); shake(2); burst(p.x,p.y,'#fff6e2',10,230); } q.air=air;
-  if(!q.lit&&q.t>=winPose(id)-.08){ q.lit=1; say('yay'); sfx('gohit'); ring(p.x,p.y-60,120,'#fff0b8',.45); } }
+  if(!q.lit&&q.t>=winPose(id)-.08){ q.lit=1; q.rock=1; sfx(endRock()); shake(7); ring(p.x,p.y-60,120,'#fff0b8',.45); } }
 // Instead of the fighter. False while there is no picture (yet): then the hero just stands there
 function drawWin(p,t){ const q=g.win,id=q&&me().id,A=q&&ART['anime-win-'+id]; if(!A||!q.t)return false; const W=WINS[id],hold=W.f.length-W.n, i=Math.floor(q.t*WINFPS); let n=i; if(i>=W.n){ const k=Math.floor((q.t-winPose(id))*8)%(2*hold-2); n=W.n+(k<hold?k:2*hold-2-k); }
   const f=W.f[n],s=1/WINRES,late=q.t-winPose(id),z=late>0&&!still?.05*Math.exp(-late*9)*Math.cos(late*24):0; at(p.x,p.y+2,()=>part('win-'+id,[f[0],f[1],f[0]+f[2],f[1]+f[3]],f[0]-f[4],f[1]-f[5],s),0,p.face*(1+z),1-z);

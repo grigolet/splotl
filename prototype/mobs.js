@@ -24,14 +24,14 @@ function mobEnter(b,dt,v){ b.t=9; if(b.drop){ if(!b.vy)b.vy=60; b.vy+=2300*dt; b
 function mobWalk(b,dt,v){ b.vx+=(v-b.vx)*Math.min(1,dt*7); b.x+=b.vx*dt; b.walk+=b.vx*b.f*dt*.075; }
 // Two enemies on the ground do not stand inside each other
 const apart=(b,R)=>{ let q=0; for(const e of g.mobs)if(e!==b&&!e.gone&&e.y===b.y){ const d=b.x-e.x; if(Math.abs(d)<R)q+=(Math.sign(d)||(g.mobs.indexOf(b)>g.mobs.indexOf(e)?1:-1))*(1-Math.abs(d)/R); } return q*150; };
-function mobBase(b,dt){ b.turn=(b.turn??b.f)+(b.f-(b.turn??b.f))*Math.min(1,dt*13); b.sq=(b.sq||0)*(1-Math.min(1,dt*9)); b.age=(b.age||0)+dt; b.slow=(b.slow||0)+(b.vx-(b.slow||0))*Math.min(1,dt*8); }
+function mobBase(b,dt){ if(b.turn===undefined){ b.turn=b.f; b.tv=0; } if(!sim&&b.f!==b.was_f){ if(b.was_f!==undefined&&!b.drop){ b.tilt=1; if(b.y>=FLOOR-2)dust(b.x-b.f*18,4,150); } b.was_f=b.f; } b.tv+=((b.f-b.turn)*560-b.tv*30)*dt; b.turn+=b.tv*dt; b.tilt=Math.max(0,(b.tilt||0)-dt*4.2); // it swings round a little too far, leans into it and kicks up dust
+  b.sq=(b.sq||0)*(1-Math.min(1,dt*9)); b.age=(b.age||0)+dt; b.slow=(b.slow||0)+(b.vx-(b.slow||0))*Math.min(1,dt*8); }
 
 /* ---------- breaking up ---------- */
-// pieces: [part, x, y, size, turn]. They fly apart, bounce once and shrink away.
-function mobDie(e){ const B=BOSS[e.id],big=e.max>400; if(!sim){ const x=e.x,y=e.y+B.mid,R=big?190:80; eff(big?1:.6,(k,a)=>{ const q=eo(k); if(k<.5)fxGlow('#b04cff',x,y,R*(1+q),R*(1+q),1-k*2); fxWave(x,y,R*(.3+1.1*q),R*(.3+1.1*q),'#b04cff',a,(big?14:10)*(1-k)**1.5); for(let i=0;i<(big?20:10);i++){ const an=fxr(i*5+(x|0))*TAU,d=R*(.3+1.3*q*fxr(i*3)); paint1(i%3?'#ecc8ff':'#b04cff',gem(x+Math.cos(an)*d,y+Math.sin(an)*d+60*k*k,(big?9:6)*(1-k)+.4,an+a*7)); } }); if(big)fxImpact(x,130,FXP.violet,1.4); } e.y0=e.y; e.gib=B.pieces.map(([n,x,y,s,a=0],i)=>({n,s,a,x:x*e.f,y,vx:x*e.f*4+rnd(230,-230)+Math.sign(e.x-g.p.x)*110,vy:-rnd(big?760:600,260)-(i%2)*90,w:rnd(9,-9)})); cue('mob_die'); sfx('pop'); shake(big?16:4); if(!sim)hitstop=Math.max(hitstop,big?.12:.035); const y=e.y+B.mid; burst(e.x,y,'#c25ee2',big?16:6,big?700:460); g.foes=g.foes.filter(f=>f.src!==e||f.k==='mdart'); return big?1.5:.95; }
-function drawGone(e){ const T=BOSS[e.id].pieces&&e.max>400?1.5:.95,k=clamp(e.t/T,0,1),c=BOSS[e.id].mid; if(!e.gib)return;
-  if(e.t<.2){ const z=1-e.t/.2,R=e.max>400?190:84; at(0,c,()=>{ paint1(INK,star4(0,0,R*z+9,.5,.3)); paint1('#c25ee2',star4(0,0,R*z,.5,.28)); paint1('#ffffff',star4(0,0,R*.6*z,.5+TAU/8,.3)); }); }
-  for(const q of e.gib){ let y=q.y+q.vy*e.t+950*e.t*e.t,z=k>.62?1-(k-.62)/.38:1; const low=FLOOR-e.y0-10; let w=q.w; if(y>low){ y=low-Math.abs(Math.sin((y-low)*.02))*16*(1-k); w*=.6; } at(q.x+q.vx*e.t*(1-k*.3),y,()=>mpart(q.n,0,0,q.s),q.a+w*e.t,e.f*z,z); } }
+// pieces: [part, x, y, size, turn]. How they fly: wreck.js
+function mobDie(e){ const B=BOSS[e.id],big=isElite(e); if(!sim){ const x=e.x,y=e.y+B.mid,R=big?190:80; eff(big?1:.6,(k,a)=>{ const q=eo(k); if(k<.5)fxGlow('#b04cff',x,y,R*(1+q),R*(1+q),1-k*2); fxWave(x,y,R*(.3+1.1*q),R*(.3+1.1*q),'#b04cff',a,(big?14:10)*(1-k)**1.5); for(let i=0;i<(big?20:10);i++){ const an=fxr(i*5+(x|0))*TAU,d=R*(.3+1.3*q*fxr(i*3)); paint1(i%3?'#ecc8ff':'#b04cff',gem(x+Math.cos(an)*d,y+Math.sin(an)*d+60*k*k,(big?9:6)*(1-k)+.4,an+a*7)); } }); if(big)fxImpact(x,130,FXP.violet,1.4); } if(!sim)wreck(e,i=>mpart(B.pieces[i][0],0,0,B.pieces[i][3])); cue('mob_die'); sfx('pop'); shake(big?16:4); if(!sim)hitstop=Math.max(hitstop,big?.12:.025); const y=e.y+B.mid; burst(e.x,y,'#c25ee2',big?16:6,big?700:460); g.foes=g.foes.filter(f=>f.src!==e||f.k==='mdart'); return big?1.5:.95; }
+function drawGone(e){ const c=BOSS[e.id].mid;
+  if(e.t<.2){ const z=1-e.t/.2,R=isElite(e)?190:84; at(0,c,()=>{ paint1(INK,star4(0,0,R*z+9,.5,.3)); paint1('#c25ee2',star4(0,0,R*z,.5,.28)); paint1('#ffffff',star4(0,0,R*.6*z,.5+TAU/8,.3)); }); } }
 
 /* ---------- the sheet and small drawing helpers ---------- */
 // [box, joint x,y] on the drawn sheet (2560 x 1440)
@@ -41,7 +41,7 @@ function mpart(n,x,y,s,a=0,far=0,sx=1,sy=sx){ const own=MSHEET[n],[b,px,py]=own|
 // Two legs: the hip stays, the foot swings and lifts. k: folded away
 const mobLegs=(b,x,y,w,s,k=0,n='leg')=>{ for(const[o,d,far]of[[Math.PI,w,1],[0,-w,0]]){ const a=b.walk*2.2+o,go=clamp(Math.abs(b.slow||0)/60,0,1); mpart(n,x+d,y-Math.max(0,Math.sin(a))*7*go,s,-Math.cos(a)*.5*go+k*1.1,far,1,1-k*.55); } };
 // Everything between here and the pieces is drawn facing right; turning goes through a narrow view, not a jump
-const mobAt=(b,fn)=>{ if(!ART.ready)return paint1('#6f3392',oval(0,-40,34)); const z=b.turn??b.f,q=(b.sq||0)+b.squash*.22; at(0,0,()=>flashOver(b,fn),0,(Math.abs(z)<.18?.18*(z<0?-1:1):z)*(1+q*.4),1-q*.4); };
+const mobAt=(b,fn)=>{ if(!ART.ready)return paint1('#6f3392',oval(0,-40,34)); const z=b.turn??b.f,q=(b.sq||0)+b.squash*.22; at(0,0,()=>flashOver(b,fn),-.13*b.f*Math.sin((b.tilt||0)*Math.PI),(Math.abs(z)<.18?.18*(z<0?-1:1):z)*(1+q*.4),1-q*.4+.07*Math.sin((b.tilt||0)*Math.PI)); };
 const spark=(x,y,r,t,k=1)=>{ if(k<=0)return; paint1('#8d4dbf',star4(x,y,r*k*1.35,t*5,.3)); paint1('#ffffff',star4(x,y,r*k*.8,-t*7,.34)); };
 
 /* ---------- warnings, drawn over everything ---------- */

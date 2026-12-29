@@ -2,7 +2,9 @@
 // Decided in docs/council/round16/. how, extra and tough as in LEVELSRC (stage.js). hard: more elites. New waves come as soon as the last one is beaten.
 const limitOf=()=>g.limit??LIMIT; // a challenge has one clock for all its scenes
 const RUSHTRACK=['blitz','blitz2'], LIMIT=60, GOLDT=45, AMBER=15, REDT=10;
-const FLOORS=[ [[190,416,220,46],[990,416,220,46],[1420,330,200,40]], [[130,420,260,46],[750,350,260,46],[1370,420,260,46]], [[320,420,240,46],[760,290,240,46],[1200,420,240,46]], [[80,340,200,40],[520,430,240,46],[1010,430,240,46],[1490,340,200,40]] ];
+const FLOORS=[ [[190,416,220,46],[990,416,220,46],[1420,330,200,40]], [[130,420,260,46],[750,350,260,46],[1370,420,260,46]], [[320,420,240,46],[760,290,240,46],[1200,420,240,46]], [[80,340,200,40],[520,430,240,46],[1010,430,240,46],[1490,340,200,40]],
+  [[180,450,260,46],[620,370,240,46],[1060,290,240,40],[1430,400,220,46]], [[150,450,190,46],[420,330,900,40],[1420,450,200,46]], [[110,440,200,46],[150,300,210,40],[1440,440,210,46],[1400,300,210,40]], [[140,290,300,40],[500,420,200,46],[1120,440,330,46]],
+  [[360,440,220,46],[640,330,480,40],[1180,440,220,46]], [[150,330,220,40],[520,430,220,46],[900,320,200,40],[1300,430,300,46]], [[220,450,480,46],[760,300,200,40],[1000,450,520,46]], [[120,430,200,46],[420,310,200,40],[760,430,200,46],[1080,310,200,40],[1400,430,200,46]] ]; // the Challenges use the first four
 const DECO={ quay:[['post',120,1],['pipes',430,1],['arch',900,1],['post',1650,1]], causeway:[['lanternpole',150,1],['stall',520,1],['festarch',960,1],['lanternpole',1600,1]], foundry:[['anvil',240,1],['ladle',700,1],['mould',1150,1],['anvil',1560,1]], flood:[['stormlamp',160,1],['rowboat',560,1],['anchor',980,1],['stormlamp',1600,1]], citadel:[['candles',160,1],['throne',560,1],['orrery',1000,1.05],['candles',1600,1]], ramparts:[['brazier',180,1],['standard',560,1],['standard',930,1],['brazier',1580,1]] };
 const RUSH=[ { name:'Chapter 1', place:'quay', stages:[
   { name:'Quay Patrol', tough:4, floor:0, waves:[[['skid','R'],['skid','L'],['piper','R']],[['skid','R'],['skid','L'],['piper','R'],['chime',.5]]] },
@@ -38,5 +40,5 @@ function rushLeft(){ const S=g.stage; if(S.leftAt!==undefined)return S.leftAt;
   for(let i=S.i;i<S.L.scenes.length;i++){ const waves=S.L.scenes[i].waves; for(let j=i===S.i?S.wave+1:0;j<waves.length;j++)n+=waves[j].length; } return n; }
 function rushHud(t){ const S=g.stage,paused=S.crossing,left=Math.max(0,limitOf()-rushTime()),red=left<=REDT&&!S.at&&!paused,c=paused?'#ffda88':S.at?'#ffd23f':red?'#ff5c5c':left<=AMBER?'#ffc12e':'#ffffff',k=red&&!still?1+.24*Math.max(0,1-(Math.ceil(left)-left)*3.5):1; if(red&&!still)alpha(.16+.12*Math.sin(t*9),()=>{ for(const x of[0,hw-16])paint1('#ff2a3a',()=>G.rect(x,0,16,hh)); });
   const mid=hw/2,two=S.L.scenes.length>1,w=two?208:168; plate(mid-w/2,8,w,68); at(mid,30,()=>text(left<REDT?(Math.ceil(left*10)/10).toFixed(1):limitOf()>90?mmss(Math.ceil(left)):Math.ceil(left)+'',0,14,38,c),0,k,k);
-  if(two)stageDiamonds(mid+78,30); if(paused){ for(const x of[-w/2+12,-w/2+22])paint1(c,()=>G.rect(mid+x,20,6,20)); wayOn(t); }
+  if(g.run==='chal')drawSplit(mid,84); if(two)stageDiamonds(mid+78,30); if(paused){ for(const x of[-w/2+12,-w/2+22])paint1(c,()=>G.rect(mid+x,20,6,20)); wayOn(t); }
   const n=rushLeft(); text(S.next?S.next.sub:S.L.boss&&!g.timeup?S.L.sub.split(',')[0]:n?n+(n===1?' enemy left':' enemies left'):'All beaten',mid,66,17,'#e6dff4'); bossBar(t); }

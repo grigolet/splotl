@@ -37,7 +37,7 @@ function beam(x,y0,y1,w,c){
 function enterFx(i){ const v=vis(),p=g.p,m=me(); v.out={t:0,id:m.id,x:p.x,y:p.y,s:{...p,hero:m.id,weapon:lookOf(g.w),dash:false,cast:castNow(),plant:v.plant,flat:1,mood:m.dead?'ko':0,mv:v.mv&&m.dead?{...v.mv,puffs:[]}:0}}; v.in={t:0,id:g.team[i].id,x:p.x,y:p.y,f:p.face}; v.cast=null; v.safe=.35; }
 function castFx(kind){ const v=vis(); castBegin(kind,me().id); v.safe=kind==='ult'?1:0; }
 function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.y},veil:0}); }
-function updateSkillFx(dt){ punchStep(dt); winStep(dt); const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
+function updateSkillFx(dt){ punchStep(dt); wreckStep(dt); winStep(dt); for(const q of vis().tug||[])q.t+=dt; const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
   for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
   v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); 
   to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.pride>0||g.moon>0||g.full>0,4,4);

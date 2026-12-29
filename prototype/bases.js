@@ -52,7 +52,7 @@ function fillSix(L,H){ const out=[], ids=Object.keys(H).sort(()=>Math.random()-.
 // later players in the same step. A held button during reload does not count.
 function healBases(m,dt){
   for(const v of m.views){
-    const p=v.p,h=v.team[0],actions=p.n+v.hits+(v.casts||0)+v.ults;
+    const p=v.p,h=v.team[0],actions=p.n+v.hits+(v.casts||0)+v.ults+v.tosses;
     const quiet=!h.dead&&actions===v.actions;
     v.actions=actions;
     v.quiet=quiet?v.quiet+dt:0;
@@ -71,7 +71,7 @@ function stepBases(m,dt){
     // updatePlayer finishes the countdown and grants PVP.safe. A client waits
     // for the server to restore health and move the hero to the spawn point.
     if(m.remote||m.over)p.ko=Math.max(p.ko,dt*2);
-    else if(p.ko<=dt){ h.dead=false; h.hp=h.max; p.x=baseSpawn(v); p.y=FLOOR; p.drop=0; v.target=null; v.retreat=false; p.face=v.side?-1:1; }
+    else if(p.ko<=dt){ h.dead=false; h.hp=h.max; p.x=baseSpawn(v); p.y=FLOOR; p.drop=0; v.target=null; v.spikes=[]; v.retreat=false; p.face=v.side?-1:1; }
   }
   if(m.remote||m.ready>0||m.over)return;
   for(const b of m.bases){

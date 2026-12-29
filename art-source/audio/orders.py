@@ -283,3 +283,13 @@ NAMES={
  'oren':['[shouting a command, booming] ROSE WINDOW!','[fierce, powerful, deep yell] Rose... WINDOW!','[confident battle shout, deep] ROSE WINDOW!!'],
  'tali':['[shouting a command, triumphant] SANCTUARY!','[fierce, powerful, protective yell] Sanc-tu-ARY!','[confident battle shout] SANCTUARY!!'],
 }
+# Round 34: the end of a stage is rock, not an orchestra. The Challenge has a caller of its own
+NEW.update({
+ 'rock_clear':['Short heavy metal electric guitar power chord stab with one hard snare and crash cymbal hit, triumphant, tight, stops dead',1.6,4],
+ 'rock_win':['Triumphant heavy metal victory riff: distorted electric guitars, fast double kick drums, crash cymbals, rising lead guitar lick, ends on one huge ringing power chord',4.5,4],
+ 'rock_chal':['Epic thrash metal finale: furious double kick drum roll, wall of distorted electric guitars, screaming pinch harmonic lead, final massive power chord with crash cymbals ringing out',6.0,4],
+ 'rock_lose':['Heavy distorted electric guitar chord sliding down in pitch and dying in feedback, one slow heavy drum hit, defeat',2.6,3],
+})
+STYLE.update({'rock_clear':1,'rock_win':1,'rock_chal':1,'rock_lose':1})
+BOLD='[deep, roaring, epic movie trailer voice, shouting] '
+CALL2={v:{'challenge':BOLD+'CHALLENGE... COMPLETE!','record2':BOLD+'NEW... RECORD!!'} for v in('Brian','Callum','Bill','George')}

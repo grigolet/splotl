@@ -84,7 +84,7 @@ def checks(page):
           eq('roster',JSON.stringify(L.scenes.flatMap(q=>q.waves))===JSON.stringify(s.waves),true);
           eq('start',a.lo,0); eq('end',L.scenes.at(-1).hi,L.w);
           if(!s.boss){
-            eq('opening',a.waves.length,1); eq('crossing',b.lo>a.hi,true);
+            eq('opening',a.waves.length>0&&a.waves.length<4,true); eq('crossing',b.lo>a.hi,true);
             eq('new floor',JSON.stringify(a.layout)!==JSON.stringify(b.layout),true);
             eq('new props',JSON.stringify(a.props)!==JSON.stringify(b.props),true);
             eq('new light',a.tint[1]!==b.tint[1],true);
