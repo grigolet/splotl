@@ -1,0 +1,11 @@
+# Decisions of the player, 29 December 2026
+- Power: the third way (similar strength, each hero best somewhere). Yes.
+- Ilvara becomes **Sia**: ginger red hair, green eyes, skirt with socks and heeled boots instead of trousers and armour. Alternative outfits with the same identity.
+- Cards: more interesting ones, some made for talents of certain heroes; per team only 1 to 3 combinations that really work, the others about 20% worse or more.
+- A seasonal skill, unlocked by collecting cards of a partner, each with another kind of boost. Reference file from the player; structure only.
+- Chance is welcome as a mechanic: effects with a chance, and boosts that raise it (talents, cards).
+- Open: what stays in the arena (explained again), which drawing.
+
+Measured from the 480 fights (6-19, threat 0): per team, the second best card family is 8% slower than the best on average, the middle one 16%, the worst 27%. On average 4.35 of 6 families (the best included) lie within 20%.
+
+Pictures: `art-source/sia/` (1 to 5 looks, s1 to s5 outfits). Models: GPT Image 2.6 (1, 3, s1 to s3), Nano Banana Pro (2, s4, s5), Seedream 5 Lite (4), Flux 2 Max (5). Qwen was dropped: a sock was missing.
