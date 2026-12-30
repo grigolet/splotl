@@ -1,3 +1,4 @@
+@font-face{font-family:"Jersey 25";src:url(font/jersey25.woff2) format("woff2");font-display:swap}
 /* The workshop: the colours of the game, a plain font for the many numbers */
 :root{color-scheme:dark;--ink:#15131f;--bg:#1d1a2b;--card:#262338;--lift:#332e4a;--paper:#f4efe6;--dim:#b7afcc;--gold:#ffc12e;--up:#8ff0a4;--down:#ff8a7a;--line:#443e5c}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}

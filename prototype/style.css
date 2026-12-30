@@ -1,3 +1,4 @@
+@font-face{font-family:"Jersey 25";src:url(font/jersey25.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--ink:#15131f;--card:#262338;--paper:#f4efe6;--dim:#c3bcd6;--gold:#ffc12e;--c:#d8323c;--rim:#8d93b8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -392,3 +393,4 @@ button:focus-visible{outline:3px solid #6fc4ff;outline-offset:5px}
 @media(max-width:560px){.wearsets{grid-template-columns:1fr}}
 @media(max-width:560px){#heronav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;gap:5px}#heronav .face{width:100%;height:42px}}
 @media(min-width:901px) and (max-width:1500px) and (min-height:481px){#heronav{gap:4px}.page header .face{width:42px;height:42px}}
+#offline p{margin:6px 0 0;max-width:62ch}.offbar{height:10px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin:6px 0;max-width:420px}.offbar[hidden]{display:none}.offbar i{display:block;height:100%;width:0;background:#8ff0a4;transition:width .2s}
