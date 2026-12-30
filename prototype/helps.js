@@ -45,7 +45,7 @@ const HELPS={
   ['flag','Long stages','No time limit, with your own team. After a fall go on from the last checkpoint; your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
   ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
-  ['gun','Weapons','Any hero can use any weapon. Each one leaves its own mark and is made for one hero.'],
+  ['gun','Weapons',`Any hero can use any weapon. Each one leaves its own mark and belongs to a class. Every hero deals ${pc(TRAINED)} more DMG with two classes.`],
   ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: same shots, higher stats.`],
   ['core','Cores',`${COST.core} coins a set. Every hero wears two: the first gives both bonuses, the second only the small one.`],
   ['upgrade','Enhancements',`Three for every hero, ${andList(COST.enh)} coins, one after the other. They stay for ever.`],
@@ -64,5 +64,5 @@ function helpSheet(title,rows){ closeHelp(); helpBack=document.activeElement; co
 function closeHelp(){ const d=$('helper'); if(!d)return; d.remove(); if(helpBack&&helpBack.isConnected)helpBack.focus({preventScroll:true}); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('helper')){ closeHelp(); e.stopPropagation(); } },true);
 // One line for everything on the way of XP, shown in a bubble
-const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. Made for ${HEROES[weapon(v).best].name}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
+const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. ${weapon(v).best?`Made for ${HEROES[weapon(v).best].name}.`:`${weapon(v).cls}, ${weapon(v).kind==='DPS'?'for damage':'for the team'}.`}`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
 const aboutPurse=()=>helpSheet('Coins and XP',HELPS.harbour()[1].filter(q=>q[0]==='coin'||q[0]==='xp'));

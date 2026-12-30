@@ -5,7 +5,7 @@
 function wayPage(){ here('way',wayPage); const nx=nextRank(), stop=(r,i)=>{ const[,k,v]=r,on=isOpen(k,v),next=r===nx,q=RANKS[i+1],full=on?q?isOpen(q[1],q[2])?1:clamp((P.xp-r[0])/(q[0]-r[0]),0,1):1:0;
     const d=el('div','waystop'+(on?' on':next?' next':''),el('span','wayxp',num(r[0])+' XP'),el('span','wayline',q?el('i','',''):''),el('span','waydisc',k==='hero'?faceOf(v,74):k==='gun'?armPic(v,150,64):ico(RANKICON[k],66),on?ico('check',26):next?'':ico('lock',26)),el('div','waywhat',el('b','',rankWord(r)),next?el('span','missing',num(r[0]-P.xp)+' XP to go'):'')); const l=d.querySelector('.wayline i'); if(l)l.style.width=full*100+'%'; tipOn(d.querySelector('.waydisc'),()=>RANKTEXT[k](v),1); return d; };
   const row=el('div','way',...RANKS.map(stop)), go=(id,ic,n,fn,cls)=>btn('way-'+id,ic,n,fn,cls);
-  fill('way',headOf('xp','Experience progress',goBack,purse()),el('div','waylead',el('span','',nx?'Earn more XP:':'You have reached everything. More XP:'),go('expedition','expedition','Go on an expedition!',()=>expeditionPage(),'big'),go('challenge','challenge','Challenge',()=>challengePage()),go('story','story','Story',()=>storyPage())),row);
+  fill('way',headOf('xp','Experience progress',goBack,purse()),el('div','waylead',el('span','',nx?'Earn more XP:':'You have reached everything. More XP:'),go('expedition','expedition','Go on an expedition!',()=>expeditionPage(),'big'),go('challenge','challenge','Challenge',()=>challengePage()),go('story','story','Academy',()=>storyPage())),row);
   requestAnimationFrame(()=>{ const q=row.children[nx?RANKS.indexOf(nx):RANKS.length-1]; row.scrollLeft=q.offsetLeft-row.clientWidth/2+q.offsetWidth/2; paintPics(); }); }
 
 /* ---------- the collection ---------- */

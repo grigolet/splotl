@@ -57,7 +57,7 @@ const CHAPTERS=(()=>{
       return{name:difficult?(i<8?'The Vanguard':'The Rear Guard'):names[j],hard:+difficult,place,floor:(i*5+c*3)%FLOORS.length,grow:t,armour:Math.round(t*X[c]),waves:list};
     });
     stages.forEach((q,i)=>{
-      const id=chapterStage(c,i),B=q.boss&&BOSS[q.boss],day=DAYS[place][Math.min(4,Math.floor(i*5/n))];
+      const id=chapterStage(c,i),B=q.boss&&BOSS[q.boss],day=B&&!['quay','flood','citadel'].includes(place)?DAYS.quay[{bell:3,gulp:2,monolith:4}[q.boss]??4]:DAYS[place][Math.min(4,Math.floor(i*5/n))];
       const scenes=[{name:q.name,lo:0,hi:1760,tint:day,way:[],waves:q.waves.slice(0,1),layout:B?B.layout:FLOORS[q.floor],props:B?[]:DECO[place]}];
       if(!B)scenes.push({name:q.name,lo:2200,hi:3960,tint:day[1]?[day[0],day[1]+.07]:[light[place],.1],way:[],waves:q.waves.slice(1),layout:FLOORS[(q.floor+7)%FLOORS.length],props:beyond[place]});
       LEVELS[id]={...q,id,chapter:c,number:i+1,rush:1,exp:1,sub:`Chapter ${c+1}, stage ${i+1}${B?', boss':q.hard?', hard':''}`,w:scenes[scenes.length-1].hi,target:GOLDT,music:RUSHTRACK[c%RUSHTRACK.length],scenes,
