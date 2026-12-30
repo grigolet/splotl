@@ -7,8 +7,8 @@ const standAt=(x,y)=>{ if(g.pvp&&g.pvp.bases&&y>FLOOR)return BASES.depth; for(le
 // Did something fly through the pane between (x0,y0) and (x1,y1)?
 const paneCross=(x0,y0,x1,y1,r=0)=>{ const q=g.pane; if(!q||(x0-q.x)*(x1-q.x)>0||x0===x1&&x0!==q.x)return false; const k=x1===x0?0:(q.x-x0)/(x1-x0),y=y0+(y1-y0)*k; return y>q.y-q.h-r&&y<q.y+r; };
 // A shot of a weapon flies through: from now on it counts as amplified. In the Rose Window it becomes three
-function throughPane(s,x0,y0){ if(!paneCross(s.x,s.y,x0,y0,s.r))return; const q=g.pane; s.glass=1; q.lit=1; if(!sim){ q.at=s.y; burst(q.x,s.y,'#ffd0ff',3,220); } if(!q.big||s.shard)return; s.dmg*=N.rose.each; s.shard=1; const v=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx);
-  for(const d of[-1,1])g.shots.push({...s,vx:Math.cos(a+d*N.rose.fan)*v,vy:Math.sin(a+d*N.rose.fan)*v,met:s.met&&[...s.met],tr:[],after:1}); }
+function throughPane(s,x0,y0){ if(!paneCross(s.x,s.y,x0,y0,s.r))return; const q=g.pane; s.glass=1; q.lit=1; if(!sim){ q.at=s.y; burst(q.x,s.y,'#ffd0ff',3,220); } if(!q.big||s.shard)return; s.dmg*=N.rose.each; s.shard=1; const v=Math.hypot(s.vx,s.vy),a=Math.atan2(s.vy,s.vx),fan=someone()?Math.min(N.rose.fan,Math.atan2(42,Math.max(60,Math.abs(g.b.x-q.x)))):N.rose.fan; // the three stay together as wide as a body when they arrive
+  for(const d of[-1,1])g.shots.push({...s,vx:Math.cos(a+d*fan)*v,vy:Math.sin(a+d*fan)*v,met:s.met&&[...s.met],tr:[],after:1}); }
 // The hit of such a shot
 function glassHits(x,y,k=1){ const q=g.pane; if(!q||g.b.gone)return; q.n+=k; if(q.n>=N.pane.every){ q.n-=N.pane.every; addMark('crystal','oren',x,y); } }
 function breakPane(byFoes){ const q=g.pane; if(!q)return; g.pane=null; g.glass=0; if(!sim){ sfx('pane_break'); paneBreak(q); shake(byFoes?6:10); }

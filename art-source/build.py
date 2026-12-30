@@ -14,15 +14,18 @@ def save(f,k,p):
     im[...,:3]=np.clip(im[...,:3]*255/np.maximum(al,1),0,255); im[...,3:]=al; Image.fromarray(im.astype(np.uint8)).save(p,quality=90,method=5)
 # Hands and boots are cut from the forearm and the shin, so that they turn by themselves (round 20). The line runs from left to right in sheet pixels; what lies below it (boot) or behind its end (hand) becomes a part of its own in a third row.
 # over: the hand is drawn over the sleeve, so the sleeve goes on a little below it. Otherwise the hand goes on under the sleeve
-BOOT=dict(ilvara=[(540,1216),(980,1216)],nyra=[(540,1194),(622,1196),(682,1234),(735,1190),(770,1188),(805,1200),(980,1200)],lumi=[(540,1180),(980,1180)],casimir=[(540,1215),(980,1215)],aurel=[(540,1225),(980,1225)],
- rhea=[(540,1240),(980,1236)],oren=[(540,1195),(980,1195)],tali=[(540,1226),(980,1226)])
+BOOT=dict(ilvara=[(540,1216),(980,1216)],nyra=[(540,1225),(980,1225)],vesna=[(540,1215),(980,1215)],lumi=[(540,1180),(980,1180)],casimir=[(540,1215),(980,1215)],aurel=[(540,1225),(980,1225)],
+ rhea=[(540,1225),(980,1225)],oren=[(540,1195),(980,1195)],tali=[(540,1190),(980,1190)])
 # The bent arm of the sheet is a whole arm, from the shoulder to the fist (round 23). SMOOTH: the seam of a doll's joint under its round top is painted over, down to this line.
 # CAP: what lies over the shoulder (plates, a puffed sleeve) is cut from the piece next to it
-SMOOTH=dict(rhea=340,tali=340,casimir=288)
-CAP=dict(nyra=[(1143,116),(1314,116),(1425,253),(1391,316),(1271,364),(1194,419),(1146,408),(1146,373),(1198,313),(1191,193)],casimir=[(1095,100),(1445,100),(1445,304),(1095,304)])
-SKIN=dict(ilvara=[(120,870,400,985),(660,850,880,972)],casimir=[(112,796,388,922),(648,799,890,925)],aurel=[(121,820,395,966),(655,820,912,950)],oren=[(111,811,393,956),(632,811,910,948)])   # bare legs: the line of the doll's joint is painted over with skin (boxes in shifted sheet pixels)
+SMOOTH=dict(casimir=288)
+CAP=dict(vesna=[(1095,110),(1445,110),(1445,352),(1095,352)],rhea=[(1095,120),(1445,120),(1445,330),(1350,300),(1290,325),(1230,385),(1200,335),(1095,365)],tali=[(1080,95),(1415,95),(1415,292),(1330,322),(1110,370),(1080,370)],casimir=[(1095,100),(1445,100),(1445,304),(1095,304)])
+SKIN=dict(ilvara=[(120,870,400,985),(660,850,880,972)],casimir=[(112,796,388,922),(648,799,890,925)],aurel=[(121,820,395,966),(655,820,912,950)],oren=[(111,811,393,956),(632,811,910,948)],
+ vesna=[(116,814,402,958),(630,814,915,955)],rhea=[(113,816,403,950),(654,816,904,950)],tali=[(120,810,390,942),(644,813,903,945)],nyra=[(118,818,400,965),(660,818,901,955)])   # bare legs: the line of the doll's joint is painted over with skin (boxes in shifted sheet pixels)
 # The front of a skirt, cut from the piece that hangs behind the legs, is drawn over the thighs (third row as well)
-FRONT=dict(ilvara=[(1150,880),(1375,880),(1400,1010),(1436,1130),(1335,1182),(1255,1196),(1205,1190),(1195,1160),(1110,1170),(1056,1130),(1110,1010)])
+FRONT=dict(ilvara=[(1150,880),(1375,880),(1400,1010),(1436,1130),(1335,1182),(1255,1196),(1205,1190),(1195,1160),(1110,1170),(1056,1130),(1110,1010)],
+ vesna=[(1300,872),(1412,872),(1470,1110),(1440,1130),(1330,1150),(1245,1130)],rhea=[(1190,925),(1400,925),(1440,1190),(1400,1180),(1370,1300),(1330,1290),(1280,1190),(1235,1230),(1200,1180),(1130,1190),(1160,1040)],
+ tali=[(1190,935),(1395,925),(1445,1080),(1430,1120),(1455,1240),(1405,1250),(1300,1180),(1245,1230),(1200,1130),(1090,1180),(1100,1040)],nyra=[(1260,905),(1400,905),(1490,1095),(1440,1160),(1355,1255),(1230,1150),(1100,1125),(1160,970)])
 ROW3=dict(boot=360,cap=1320,front=580)
 def split(b,name):   # b: the sheet with its shifted columns
     from PIL import ImageDraw
@@ -37,7 +40,7 @@ def split(b,name):   # b: the sheet with its shifted columns
     if name in CAP:
         cell[:]=0; cell[:760,1140:1640]=1; m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in CAP[name]],fill=255); ys,xs=np.where((np.array(m)>0)&cell&(b[...,3]>0)); o[ys+ROW3['cap'],xs]=b[ys,xs]
     if name in FRONT:
-        m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in FRONT[name]],fill=255); ys,xs=np.where((np.array(m)>0)&(b[...,3]>0)); o[ys+ROW3['front'],xs]=b[ys,xs]
+        m=Image.new('L',(b.shape[1],1440)); ImageDraw.Draw(m).polygon([(x+120,y) for x,y in FRONT[name]],fill=255); ys,xs=np.where((np.array(m)>0)&(b[...,3]>0)); o[ys+ROW3['front'],xs+(520 if name in CAP else 0)]=b[ys,xs]
     return o
 # A shoulder stock pokes through the hero who holds the weapon at the hip (round 21). The starters lose theirs, the great weapons keep half of its length.
 # [left end, join, line along the back of the grip (stays), how much is left]
@@ -66,7 +69,7 @@ def run(style,name):
     if name.startswith('icons'): return save(ink(a,5),.375,p)
     if name=='backdrop': return Image.fromarray(a[...,:3]).resize((1760,640),Image.LANCZOS).save(p,quality=88,method=5)
     if name=='portrait-ilvara': return Image.fromarray(a[8:-8,12:-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/{name}.webp',quality=84,method=5)
-    if name in('full-rhea','full-tali'): c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); k=np.clip((m-40)/40,0,1); a[...,:3]=np.clip(m+(c-m)*(1+.3*k),0,255).astype(np.uint8)   # the dark background keeps its grey
+    if name in(): c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); k=np.clip((m-40)/40,0,1); a[...,:3]=np.clip(m+(c-m)*(1+.3*k),0,255).astype(np.uint8)   # the dark background keeps its grey
     if name.startswith('full-'): return Image.fromarray(a[...,:3]).resize((840,1400),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)   # whole-body banner
     if name=='boss-monolith': a=np.pad(a,((90,90),(90,90),(0,0)),mode='edge')   # it fills its picture; the menu crops the edges
     if name.startswith('boss-'): return Image.fromarray(a[...,:3]).resize((720,720),Image.LANCZOS).save(f'{out}/{name}.webp',quality=86,method=5)
@@ -76,7 +79,7 @@ def run(style,name):
             if not h: continue
             Image.fromarray(a[8:-8,i*w+12:(i+1)*w-12,:3]).resize((428,992),Image.LANCZOS).save(f'{out}/portrait-{h}.webp',quality=84,method=5)
         return
-    if name in('rhea','tali'):   # plain cloth needs a little more colour to stand out from the cool scenery
+    if name in():   # plain cloth needs a little more colour to stand out from the cool scenery
         c=a[...,:3].astype(np.float32); m=c.mean(-1,keepdims=True); a[...,:3]=np.clip(m+(c-m)*1.3,0,255).astype(np.uint8)
     hero=name not in('weapons','royal','arms','world','bold','bold2','crab','stage','gulp','monolith','bell','mobs','mobs2','fx','skillfx','arsenal','arsenal2'); l,items=parts(a,1500 if hero else 300); b=np.zeros((a.shape[0],2860 if hero else a.shape[1],4),np.uint8)
     if hero:
@@ -90,4 +93,4 @@ def run(style,name):
     if name in STOCK: b=stocks(b,name)
     save(ink(b,11 if hero else 9 if name in('weapons','royal','arms','world','bold','bold2','arsenal','arsenal2') else 3 if name in('fx','skillfx') else 2 if name=='mobs' else 3 if name=='mobs2' else 0),(.3 if hero or name=='weapons' else .4 if name in('royal','arms','world','bold','bold2','arsenal','arsenal2') else .45 if name=='mobs' else .6 if name=='mobs2' else .6 if name in('crab','gulp','monolith','bell') else .75 if name=='skillfx' else .5),p)
 if __name__=='__main__':
-    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali casimir aurel arsenal arsenal2 icons2 full-rhea full-oren full-tali full-casimir full-aurel full-lumi full-ilvara full-nyra crab gulp monolith bell mobs mobs2 skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi full-casimir full-aurel boss-crab boss-gulp boss-monolith boss-bell'.split()]: run(*q.split('/'))
+    for q in sys.argv[1:] or ['anime/'+n for n in 'ilvara nyra lumi rhea oren tali casimir aurel vesna arsenal arsenal2 icons2 full-rhea full-oren full-tali full-casimir full-aurel full-vesna full-lumi full-ilvara full-nyra crab gulp monolith bell mobs mobs2 skillfx stage icons bg-sky bg-far bg-mid bg-near full-ilvara full-nyra full-lumi full-casimir full-aurel full-vesna boss-crab boss-gulp boss-monolith boss-bell'.split()]: run(*q.split('/'))

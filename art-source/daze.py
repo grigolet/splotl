@@ -2,7 +2,7 @@
 import sys,os,json,numpy as np
 from PIL import Image
 from wins import film,key,box,here,ONLY
-RES=2.3; TAKE=dict(rhea=(0,72,4),oren=(0,72,4),tali=(0,72,4),ilvara=(0,72,4),nyra=(0,72,4),lumi=(0,72,4),casimir=(0,72,4),aurel=(0,72,4))
+RES=2.3; TAKE=dict(rhea=(0,72,4),oren=(0,72,4),tali=(0,72,4),ilvara=(0,72,4),nyra=(0,72,4),lumi=(0,72,4),casimir=(0,72,4),aurel=(0,72,4),vesna=(0,72,4))
 if 'look' in sys.argv:
     Z=150; o=Image.new('RGB',(Z*12,Z*6),(120,140,190))
     for r,h in enumerate(TAKE):

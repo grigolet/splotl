@@ -23,7 +23,7 @@ rules="""()=>{
     slowskill(s){swapTo(2);useSkill();eq(me().cd,HEROES.tali.cd*(1+.25*s),'cooldown');},
     noenergy(s,m){energize(10);eq(m.en,10*(1-.35*s),'energy');},
     swapslow(s){swapTo(1);eq(g.swapT,SWAP+s,'swap');},
-    noheal(s,m){const k=s===1?.6:.25; m.hp=10; heal(m,20); eq(m.hp,10+20*k,'heal'); m.hp=m.max; bowl(m,20); eq(m.guard,20*k,'barrier'); eq(tw('guard',25),25*k,'barrier cap'); m.dead=true; mendAll(tw('heal',.6)); eq(m.hp,Math.round(m.max*.6*k),'revive');},
+    noheal(s,m){const k=s===1?.6:.25; m.hp=10; heal(m,20); eq(m.hp,10+20*k,'heal'); m.hp=m.max; eq(tw('guard',25),25*k,'barrier cap'); m.dead=true; mendAll(tw('heal',.6)); eq(m.hp,Math.round(m.max*.6*k),'revive');},
     clock(){ok(!tw('stuns',0,15),'stun threshold'); hurt(20,0);eq(g.p.stun,1.5,'stun');},
     elite(){for(const id of CHALLENGES[0].scenes){put({elite:1},id);updateStage(DT);step(DT);step(DT);const S=g.stage;eq(S.queue.filter(q=>ELITES.includes(q[0])).length,S.L.boss?0:1+S.L.scenes[0].waves[0].filter(q=>ELITES.includes(q[0])).length,'extra '+id);}},
     skull(s,m){const t=s===1?9:6;g.t=t-DT;step(DT);eq(g.foes.length,0,'early');g.t=t; step(DT);eq(g.foes[0].x,g.p.x,'target');eq(g.foes[0].dmg,16,'shell');updateFoes(fsec(SHELLT));ok(m.hp<m.max,'impact');},

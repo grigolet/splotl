@@ -495,6 +495,15 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Demo films** of every skill and ultimate against the training figure: `art-source/demos/record.py`, shown on the hero page.
 - The sound at the end of a stage had been cut to 0.7 s; it now plays for 3 s and the music waits.
 
+## Round 36: all nine heroes drawn anew, cores for the team, a map of all ways, play without internet
+
+- **Rhea, Tali, Nyra** have new paintings, films, small figures and new rules; **Vesna** is new (9,800 XP). Pins that shoot when the ray fires (heroes-chart.js), a moon that hangs over the team and grows with its marks (heroes-moon.js), a bowl that keeps healing nobody needs and pours it out as a flood (heroes-river.js), two falcons that hold and dive (heroes-falcon.js). Rules in `checks/heroes36.py`.
+- **Six core sets for the team** (heroes-cores.js): Carousel, Duet, Hourglass, Heirloom, Loaded Dice, Yoke. The two pieces are a plain number, the four pieces a mechanic that needs the others. All 18 sets have new painted signs.
+- **Aim from far**: `levelY` in weapons.js. The automatic aim looked at the middle of the enemy, which stands higher than the hand, so from 16 m the shot rose and hit the side platforms. It now stays level when the enemy can be hit on the level, also through a pane of Oren.
+- **The ways through the game** are written down in `docs/navigation.md` and checked by `checks/ways.py`. New: one sheet that explains any hero, weapon, core set, card family, enemy, the deck or the penalties on top of any page (closer.js); a tab Talents on the hero page; Cards and Marks in the collection; coloured words can be tapped.
+- **Play without internet** (offline.js, sw.js): Options stores the whole game; with a line it always fetches the newest version, without one it plays from the device. Versus with others is closed then. `checks/offline.py`.
+- **Dead rules found while reading everything**: an enhancement of Casimir and one of Aurel still spoke of the dash that no longer exists; both are new. Rhea's third milestone no longer names weapon classes.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

@@ -47,7 +47,7 @@ function updateSkillFx(dt){ punchStep(dt); wreckStep(dt); winStep(dt); for(const
 /* ---------- the hero, coming and going ---------- */
 // A flat one-colour copy of the hero, for afterimages
 function silhouette(s,t,c,cv){ const z=px?1/px:scale,o=G; cv=cv||document.createElement('canvas'); const w=Math.ceil(260*z),h=Math.ceil(230*z); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} s={...s,flat:1}; G=cv.getContext('2d'); G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,w,h); G.setTransform(1.12*z,0,0,1.12*z,130*z,190*z); drawHero(s,t); G.setTransform(1,0,0,1,0,0); G.globalCompositeOperation='source-atop'; G.fillStyle=c; G.fillRect(0,0,w,h); G.globalCompositeOperation='source-over'; G=o; return cv; }
-const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#ffc8f4',tali:'#d2ffe6',casimir:'#ffd08a',aurel:'#c4e6ff'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#a03cb8',tali:'#2f9e78',casimir:'#c0402c',aurel:'#2f6fd0'}; let glowCv=null;
+const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#ffc8f4',tali:'#d2ffe6',casimir:'#ffd08a',aurel:'#c4e6ff',vesna:'#cfeeff'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#a03cb8',tali:'#2f9e78',vesna:'#5b9fbf',casimir:'#c0402c',aurel:'#2f6fd0'}; let glowCv=null;
 // She leaves in strips: Sia is cut apart, Nyra rises like mist, Lumi drifts off in waves
 function drawLeaving(t){ const q=vis().out; if(!q||!ART.ready)return; const k=q.t/OUT; if(!q.im)q.im=silhouette(q.s,t,DEEP[q.id]); const n=10,h=q.im.height/n,z=q.im.width/260;
   alpha((1-k)*1.3,()=>{ if(still){ G.drawImage(q.im,q.x-130,q.y-190,260,230); return; } for(let i=0;i<n;i++){ const e=k*k, dx=q.id==='ilvara'?(i%2?1:-1)*e*90:q.id==='lumi'?Math.sin(i*1.1+k*7)*e*60:Math.sin(i*2.3)*e*16, dy=q.id==='nyra'?-e*(30+(n-i)*13):0, s=1-k*.85; G.drawImage(q.im,0,i*h,q.im.width,h,q.x-130+dx,q.y-190+i*h/z+dy+h/z*(1-s)/2,260,h/z*s); } }); }
@@ -162,12 +162,12 @@ function drawSkillBack(t){
   // The queue is drawn immediately after this layer (also in rival views).
   for(const q of g.rings)if(!q.fn&&(q.kind==='ring'||q.kind==='blast'||q.kind==='rift'))q.fn=fxRipple;
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawClouds(t); drawMoonLight(t); drawCrown(t); drawPal(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawHaven(t); drawLeaving(t); crescents(t,false); drawBeat(t); });
+  alpha(o,()=>{ drawClouds(t); drawMoonLight(t); drawCrown(t); drawPal(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawHaven(t); drawLeaving(t); crescents(t,false); drawBeat(t); drawPins(t); drawHeroMoon(t); drawWave(t); });
 }
 // Silver Conduit: a thin lance of moonlight from high above
 function lanceFx(x,y){ vis().lance={t:0,x,y}; sfx('chime',2); }
 function drawLance(){ const q=vis().lance; if(!q)return; const k=q.t/.4,X=q.x+150,Y=-sky-40,e=eo(Math.min(1,k*2.6)),w=1-k; const x1=X+(q.x-X)*e,y1=Y+(q.y-20-Y)*e; at(X,Y,()=>fxRay(Math.hypot(x1-X,y1-Y),10*w+.5,'#8994e4','#dff4ff',q.t),Math.atan2(y1-Y,x1-X)); if(e>=1)at(q.x,q.y-20,()=>shape('#ffffff',star4(0,0,64*w+2,k*2,.16),2.4)); }
 function drawSkillFront(t){
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawPane(t); drawSeams(t); drawDebt(t); drawCoin(t); drawDecree(t); drawPoints(t); drawLance(); });
+  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawPane(t); drawSeams(t); drawDebt(t); drawCoin(t); drawDecree(t); drawPoints(t); drawHawks(t); drawBowl(t); drawLance(); });
 }

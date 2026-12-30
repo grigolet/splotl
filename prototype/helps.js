@@ -5,7 +5,9 @@ const HELPS={
  harbour:()=>['Splotl',[
   ['expedition','Expedition','6 chapters of 60-second stages. Pick a card before each stage and build a deck.'],
   ['challenge','Challenge','Four fights share one clock, with a boss at the end. You choose how hard it gets.'],
-  ['story','Academy','Rooms of one minute with one rule each, and five longer stages.'],
+  ['story','Academy','Short rooms with one rule each, and five longer stages.'],
+   ['heroes','Heroes','Every hero has a page here: skills, talents, weapon, cores and attributes. On every page of the game a tap on a picture or on a round i explains it.'],
+   ['bag','Collection','Everything you own, all cards, the enemies you have met, your titles, and what the marks do.'],
   ['coin','Coins','Every win in Expedition, Challenge and Academy pays coins. Spend them in the shop. They are never for sale.'],
   ['xp','XP','XP brings new heroes and new things to the shop. You never spend it.'],
   ['versus','Versus and Practice','Every hero and weapon is open here. Nothing you do costs or pays anything.']]],
@@ -15,7 +17,7 @@ const HELPS={
   ['cards','Cards','Pick 1 of 3 cards before each stage, 1 of 4 after a hard one. They all work together until the chapter ends.'],
   ['elite','Threat',`A chapter you have finished can be played again with Threat 1 to ${THREAT.max}. Each level: 1 more enemy, +${THREAT.def} DEF, ${pc(THREAT.hurt)} harder hits and ${pc(THREAT.coins)} more coins. Bosses get ${pc(THREAT.boss)} more HP instead of more enemies. It stays the same for the whole chapter.`],
   ['again','Redraw','The round arrow deals new cards, 3 times per chapter.'],
-  ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone.'],
+  ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone, and redraws you have used stay used.'],
   ['heroes','Team','You can change heroes, weapons and cores between two stages. Every win is saved.'],
   ['tug','Partner',`A partner stays with you for a whole chapter and brings cards of their own. With 4 of them you get a third skill button${touch.on?'':' (R)'}.`],
   ['gift','Pay',`A stage pays 16 XP and ${PART[0]} to ${PART[5]} coins. Hard stages pay 3 times as much, bosses 6 times.`]]],
@@ -26,7 +28,7 @@ const HELPS={
   ['crown','Cards for one hero','Crown cards only come while Sia is in your team.'],
   ['tug','Partner','One card of every offer belongs to your partner.'],
   ['coin','Chances','A chance that is thrown hit after hit has a limit to bad luck: 10% comes at the latest with the 10th hit.'],
-  ['deck','Your deck','The pile shows your cards, and all families.'],
+  ['deck','Your deck','The pile shows your cards, and all families. A tap on the name of a family explains it.'],
   ['again','Redraw','The round arrow deals new cards. The number shows how often you still can.'],
   ['heroes','Your team','Tap the faces to change weapons and cores before the fight.']]],
  challenge:()=>['Challenge',[
@@ -47,18 +49,19 @@ const HELPS={
   ['flag','Long stages','No time limit, with your own team. After a fall go on from the last checkpoint; your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
   ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
-  ['gun','Weapons',`Any hero can use any weapon. Most leave a mark of their own. Some heroes can do more with certain weapons: win with the two together, and it is written on the page of the hero.`],
+  ['gun','Weapons',`Any hero can use any weapon. Most leave a mark of their own. One weapon belongs to one hero at a time. Some heroes can do more with certain weapons: win with the two together, and it is written on the page of the hero.`],
   ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: same shots, higher stats.`],
   ['core','Cores',`${COST.core} coins a set. Every hero wears two: the first gives both bonuses, the second only the small one.`],
   ['upgrade','Enhancements',`Three for every hero, ${andList(COST.enh)} coins, one after the other. They stay for ever.`],
-  ['bag','Yours','What you own is in the armory.']]],
+  ['dress','Outfits','They change how a hero looks, nothing else.'],
+   ['bag','Yours','What you own is in the armoury of your collection.']]],
  versus:()=>['Versus',[
   ['heroes','Your name','Other players see it above your hero, with your title in the room and on the end page.'],
   ['duel','Three games','Duel is 1v1. Brawl is everybody against everybody, 2 to 6 players. Bases is 3v3.'],
   ['room','With friends','Send them the link or the four letters. The round starts when everybody is ready.'],
   ['training','Bots','They fill every free place.'],
   ['eye','Watching','Follow any player, and switch whenever you like.'],
-  ['gift','Fair fights','Every hero and weapon is open. Cores, enhancements and cards do not count.']]],
+  ['gift','Fair fights','Every hero, weapon and talent is open. Cores, focus, stat boosts and cards do not count.']]],
 };
 const helpBtn=k=>{ const b=el('button','round helpbtn','?'); b.id='help-'+k; b.setAttribute('aria-label','How this works'); b.onclick=()=>helpSheet(...HELPS[k]()); return b; };
 let helpBack=null;
@@ -66,5 +69,5 @@ function helpSheet(title,rows){ closeHelp(); helpBack=document.activeElement; co
 function closeHelp(){ const d=$('helper'); if(!d)return; d.remove(); if(helpBack&&helpBack.isConnected)helpBack.focus({preventScroll:true}); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('helper')){ closeHelp(); e.stopPropagation(); } },true);
 // One line for everything on the way of XP, shown in a bubble
-const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. ${weapon(v).cls}, ${weapon(v).kind==='DPS'?'for damage':'for the team'}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
+const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with ${gunOf(v)==='pistol'?'a pistol':weapon(gunOf(v)).name}.`,gun:v=>`In the shop for ${gunCost(v)} coins. ${weapon(v).cls}, ${weapon(v).kind==='DPS'?'for damage':'for the team'}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
 const aboutPurse=()=>helpSheet('Coins and XP',HELPS.harbour()[1].filter(q=>q[0]==='coin'||q[0]==='xp'));

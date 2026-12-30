@@ -340,3 +340,29 @@ NEW.update({
  'skill_lumi2':['Mischievous shadow leaping out of the ground, dark magical swoosh with a sly glittering music box twinkle',1.3,3],
  'skill_oren2':['Glass blower strikes his pipe on stone, solid metallic knock then a glowing pane of glass rings up brightly',1.2,2],
 })
+
+# Round 36: Vesna and her falcons, the pins of Rhea, the moon of Nyra, the bowl of Tali, two sets of cores
+VOICE['vesna']=['Aria',.35,{'enter':['[cool, firm, fast] Falcons up!','[cool, firm, fast] I see it.','[cool, firm, fast] My hunt!','[cool, firm, fast] Hold still.'],
+   'skill':['[shouting a command, sharp] HOLD IT!','[shouting a command, sharp] TALONS!','[shouting a command, sharp] HAH! DIVE!'],
+   'ult':['[shouting a battle cry] HAAAAAH!','[shouting at full force] HAAAH! THE GREAT HUNT!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Ugh!','[grunts in pain] Agh!','[angry grunt] Tch!'],
+   'dodge':['[cool, amused] Too slow.'],'win':['[cool, satisfied] The hunt is over.']}]
+CALM['vesna']=['[calm, cool, quiet] They always come back. People do not.','[calm, dry, low] Stand still. She does not like strangers.']
+NAMES['vesna']=['[shouting a command, triumphant] THE GREAT HUNT!','[fierce, powerful, commanding yell] The great HUNT!','[confident battle shout] THE GREAT HUNT!!']
+NEW.update({
+ 'pin':['Brass compass needle thrown into wood, tight bright metallic ting with a very short ring, single hit',.5,3],
+ 'sunray':['Blazing beam of concentrated sunlight firing, hot bright sizzling blast with a rising edge, one shot',1.1,3],
+ 'moongrow':['Soft silver bell swell, a small magical moon growing brighter, one gentle rising shimmer',.9,3],
+ 'moonbeam':['Cold beam of moonlight striking down, airy crystalline zap with a soft low hit, one single short shot',.8,3],
+ 'bowlfull':['Bronze singing bowl struck once while water drops into it, warm clear tone',1.0,3],
+ 'flood':['Golden bowl tipped over and a powerful river wave rushing out, strong surging water roar, one wave',1.8,3],
+ 'riverbreak':['Big wave crashing on stones and collapsing in spray, heavy splash, one single event',1.5,3],
+ 'hawkgrip':['Metal talons snapping shut on armour, hard mechanical clamp with a wing beat, one single hit',.7,3],
+ 'hawkdive':['Falcon diving at high speed, sharp whistling rush of air ending in a hard metallic strike',.9,4],
+ 'peck':['Small mechanical beak pecking metal, one short dry sharp tick',.5,3],
+ 'hawkcall':['One proud falcon cry high in cold mountain air, short and piercing',1.1,3],
+ 'duet':['Two bright tones answering each other a third apart, plucked, short and magical',.7,3],
+ 'sand':['Hourglass turned over, quick swish of fine sand with a small glass tick',.8,3],
+ 'skill_vesna':['Falconer whistles sharply with two fingers, then a rush of metal wings taking off',1.3,3],
+ 'ult_vesna':['Hunting horn call and a whole flock of giant metal falcons sweeping past at high speed, epic wind, rising power',3.0,3],
+})

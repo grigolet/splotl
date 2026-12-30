@@ -4,6 +4,8 @@ const debtDmg=m=>N.debt.base+focusN(m)*FOCUS.casimir.each, interestMax=m=>N.debt
 const debtKit=m=>[g.credit>0?['dmg',Math.min(N.debt.max,debtDmg(m)+N.debt.each*g.wrote),'']:0,m.interest?['dmg',N.debt.int*m.interest,'']:0].filter(Boolean);
 function onCredit(m){ g.owe=g.wrote=0; give('credit',N.debt.dur+(focusN(m)>=3?FOCUS.casimir.dur:0)); if(!sim)noteFx(6); }
 function writeDebt(d,paid){ g.wrote+=d; if(!paid)g.owe+=d; const p=g.p; if(!sim){ sfx(paid?'coin':'debt'); g.words.push({x:p.x,y:p.y-150,s:(paid?'PAID ':'+')+Math.round(d),c:paid?'#ffe9a0':'#ff8a4a',z:30,age:0}); burst(p.x,p.y-60,'#ff9a2c',7,260); } }
+// Fine Print: other people's misfortune counts for him
+function finePrint(n){ if(g.credit>0&&knows('casimir',1)){ const m=mate('casimir'); if(m&&!m.dead)writeDebt(n,1); } }
 // part: the damage as a share of his ATK
 function payDebt(part,m){ if(!(g.owe>0))return; g.owe=Math.max(0,g.owe-part*N.debt.pay*(m.w.id==='cinder'?N.iron.pay:1)); if(g.owe<=0&&!sim){ sfx('coin_win'); const p=g.p; ring(p.x,p.y-50,90,'#ffd23f',.35); } }
 // The bill. early: he pressed the button
@@ -11,7 +13,7 @@ function closeDebt(early){ const m=mate('casimir'),wrote=g.wrote,rest=Math.ceil(
   if(wrote>0){ m.interest=Math.min(interestMax(m),(m.interest||0)+1); if(knows('casimir',2))heal(m,N.debt.heal); hook('paid',m,wrote); } if(!early||m!==me())return;
   const pow=Math.min(N.debt.top,N.debt.settle+N.debt.per*wrote),S=kit(m); blastRound(p.x,p.y-50,N.debt.r,pow,'casimir',S); if(!sim){ sfx('settle'); shake(13); noteFx(26,1); hitstop=.06; } }
 // Hits every enemy within r of a point
-function blastRound(x,y,r,pow,by,S,ult){ for(const e of g.mobs.slice())if(!e.gone&&!shut(e)&&parts(e).some(q=>dist(q.x,q.y,x,y)<q.r+r))onto(e,()=>{ const c=bossMid(); damage(pow,c.x,c.y-40,'help',null,by,{S,ult}); burst(c.x,c.y,'#ff9a2c',14,520); }); }
+function blastRound(x,y,r,pow,by,S,ult,col='#ff9a2c'){ for(const e of g.mobs.slice())if(!e.gone&&!shut(e)&&parts(e).some(q=>dist(q.x,q.y,x,y)<q.r+r))onto(e,()=>{ const c=bossMid(); damage(pow,c.x,c.y-40,'help',null,by,{S,ult}); burst(c.x,c.y,col,14,520); }); }
 function bankruptcy(m){ const p=g.p,miss=g.team.reduce((s,q)=>s+(q.max-Math.max(0,q.hp)),0),pow=Math.min(N.ruin.top,N.ruin.pow+N.ruin.per*miss); give('ruin'); const S=kit(m); delayed(.45,()=>{ blastRound(g.p.x,g.p.y-50,N.ruin.r,pow,'casimir',S,1); if(!sim){ sfx('boom_big'); shake(18); noteFx(40,1); hitstop=.09; } }); if(knows('casimir',3)){ g.owe=g.wrote=0; onCredit(m); } }
 function stepDebt(){ const m=mate('casimir'); if(!m)return; if(m.dead)m.interest=0; if(g.owing&&g.credit<=0&&!g.p.ko)closeDebt(0); g.owing=g.credit>0; if(m.dead){ g.credit=g.owe=g.wrote=0; g.owing=false; } }
 

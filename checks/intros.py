@@ -2,7 +2,7 @@
 import sys,io,base64,os
 from PIL import Image,ImageDraw,ImageChops,ImageStat
 from playwright.sync_api import sync_playwright as P
-URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931'); O=sys.argv[1]; ONLY=sys.argv[2].split(',') if len(sys.argv)>2 else 'ilvara nyra lumi rhea oren tali'.split(); bad=0
+URL='http://127.0.0.1:%s/index.html?menu'%os.environ.get('PORT','8931'); O=sys.argv[1]; ONLY=sys.argv[2].split(',') if len(sys.argv)>2 else 'ilvara nyra lumi rhea oren tali casimir aurel vesna'.split(); bad=0
 def ok(n,v,x=''):
     global bad; print('ok  ' if v else 'FAIL',n,x,flush=True); bad+=not v
 with P() as p:

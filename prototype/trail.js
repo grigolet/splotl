@@ -5,9 +5,11 @@ const reopen=q=>{ if(!q)return goHome(); if(!PLANLESS)enterRealm(q.realm); q.re(
 function goBack(){ PAGES.pop(); reopen(PAGES.pop()); }
 // Out of a fight: to the page where it was started
 function leaveFight(){ if(match)leaveMatch(); while(PAGES.length&&['cards','done'].includes(PAGES[PAGES.length-1].key))PAGES.pop(); reopen(PAGES.pop()); }
+// Every page has exactly one of these buttons on it. checks/ways.py opens all pages and looks for them
+const WAYBACK='#backbtn,#heroback,#optback,#guideback,#duelback,#editdone,#opengo,#change,#dleave,#homebtn';
 // The Back key of the phone and of the browser does the same as the arrow on the page. In a fight it opens the pause
 let backHeld=false, hashNow=location.hash; function guardBack(){ if(backHeld||PLANLESS||PAGES.length<2||location.protocol==='file:')return; backHeld=true; history.pushState({game:1},''); }
-addEventListener('popstate',()=>{ if(location.hash!==hashNow){ hashNow=location.hash; return; } backHeld=false; if($('helper'))closeHelp(); else if(state==='play'){ if($('paused').hidden)pause(); } else if(state==='pause')resume(); else { const b=[...document.querySelectorAll('#backbtn,#heroback,#optback,#guideback,#duelback,#editdone,#change')].find(e=>!e.hidden&&e.offsetParent); if(b)b.click(); } if(state==='play'||state==='pause'||PAGES.length>1)guardBack(); });
+addEventListener('popstate',()=>{ if(location.hash!==hashNow){ hashNow=location.hash; return; } backHeld=false; if($('helper'))closeHelp(); else if($('closer'))lookBack(); else if($('tries'))$('tries').remove(); else if(state==='play'){ if($('paused').hidden)pause(); } else if(state==='pause')resume(); else { const b=[...document.querySelectorAll(WAYBACK)].find(e=>!e.hidden&&e.offsetParent); if(b)b.click(); } if(state==='play'||state==='pause'||PAGES.length>1)guardBack(); });
 
 /* ---------- a word more, only when somebody asks ---------- */
 // With a mouse the bubble comes when it rests on the thing, with a finger after a long press. tipDot: a small i that can be tapped

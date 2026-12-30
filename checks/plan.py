@@ -91,7 +91,7 @@ with P() as p:
             q=E("""()=>{
               const s=document.querySelector('.sheet:not([hidden])'),out=[];
               for(const e of s.querySelectorAll('button,.ware,.hurdle,.chip,h1,h2')){
-                const r=e.getBoundingClientRect(),m=e.closest('.mapview.slide'),left=m?m.getBoundingClientRect().left-m.scrollLeft:0;
+                const r=e.getBoundingClientRect(),m=e.closest('.mapview.slide,#heronav,.guns'),left=m?m.getBoundingClientRect().left-m.scrollLeft:0;
                 const right=m?left+m.scrollWidth:innerWidth;
                 if(r.width&&(r.right>right+2||r.left<left-2))out.push((e.id||e.className||e.textContent).slice(0,24));
               }

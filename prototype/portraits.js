@@ -5,10 +5,10 @@
 const LIVELY={
  ilvara:{breath:[3.9,6.5,335,270,120],sway:15,float:0,glow:'#8a1f2c'}, nyra:{breath:[4.8,5,345,290,110],sway:19,float:9,glow:'#4f6fa8'}, lumi:{breath:[4.2,5,300,430,110],sway:14,float:7,glow:'#6b35a0'},
  rhea:{breath:[3.0,7,320,390,110],sway:24,float:0,glow:'#a06a1c'}, oren:{breath:[3.9,7,310,330,130],sway:10,float:0,glow:'#8a4a1e'}, tali:{breath:[4.4,5,300,260,100],sway:14,float:0,glow:'#2a7a5c'},
- casimir:{breath:[4.1,6,330,290,120],sway:20,float:0,glow:'#a03a1c'}, aurel:{breath:[3.2,6,285,300,120],sway:17,float:5,glow:'#2a5fae'} };
+ vesna:{breath:[4,5,310,330,120],sway:14,float:0,glow:'#2f6f94'}, casimir:{breath:[4.1,6,330,290,120],sway:20,float:0,glow:'#a03a1c'}, aurel:{breath:[3.2,6,285,300,120],sway:17,float:5,glow:'#2a5fae'} };
 // The films of the entrances (art-source/films/): made for the hero page, their last picture is the painting, so the breathing figure takes over without a jump.
 // voice: when the hero speaks. sfx: [second, sound] of the fight that fits
-const FILM={ ilvara:{voice:.9},nyra:{voice:.9},lumi:{voice:.9},rhea:{voice:.9},oren:{voice:.9},tali:{voice:.9},casimir:{voice:.9},aurel:{voice:.9} }, FILMFADE=.22, FILMWAIT=2.5, PULL=.55; // seconds: the film melts into the painting, waiting for a slow line, the camera pulls back
+const FILM={ ilvara:{voice:.9},nyra:{voice:.9},lumi:{voice:.9},rhea:{voice:.9},oren:{voice:.9},tali:{voice:.9},vesna:{voice:.9},casimir:{voice:.9},aurel:{voice:.9} }, FILMFADE=.22, FILMWAIT=2.5, PULL=.55; // seconds: the film melts into the painting, waiting for a slow line, the camera pulls back
 const EYE0=[0,0,0,0,1,1];
 
 /* ---------- the shader ---------- */
@@ -19,7 +19,7 @@ function getBender(){ if(bender!==undefined)return bender; bender=null; try{ con
   // Where does the colour of this pixel come from? The weights say how far this place has moved. d: breath, extra lift and drift of the head, sway, phase of the sway
   const F=prog(`uniform sampler2D t,w;uniform vec4 v,d,chest,eye,lid;uniform vec3 who,wipe;uniform vec2 up;uniform vec3 tint;
    float s(float x){return clamp(x,0.,1.);}
-   void main(){vec2 p=v.xy+u*v.zw; vec3 m=texture2D(w,vec2((who.x+clamp(p.x/600.,.006,.994))/9.,clamp(p.y/1000.,.004,.996))).rgb;
+   void main(){vec2 p=v.xy+u*v.zw; vec3 m=texture2D(w,vec2((who.x+clamp(p.x/600.,.006,.994))/10.,clamp(p.y/1000.,.004,.996))).rgb;
     float sw=m.b*m.b*(.35+.65*m.b); vec2 o=vec2(d.z*m.g,-d.x*m.r-d.y*m.g);
     float a=d.w-p.y*.0085-p.x*.004; o+=sw*who.y*vec2(sin(a)+.35*sin(a*2.3+1.),.45*sin(a*1.7+.6)); o.x+=sw*who.z;
     vec2 q=p-chest.xy; float r=dot(q,q)/(chest.z*chest.z); o.x+=q.x*chest.w*exp(-r)*(1.-m.g); o+=up; p-=o;
@@ -84,12 +84,13 @@ function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||
     k.setTransform(1,0,0,1,0,0); k.drawImage(fig,0,0); place(); }
   else if(fade>0&&!film){ const b=bannerOf(id); if(b){ place(); k.drawImage(b,0,0,600,1000); } }
   place(); motes(q.look||id,q.t,1); if(film&&fade<1){ k.globalAlpha=1-fade; k.drawImage(v,0,0,600,1000); k.globalAlpha=1; } k.setTransform(1,0,0,1,0,0); G=o; k.globalAlpha=1; crisp(c,px?B.snap(k0):k0,menuPix()); }
-const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali casimir aurel ilvara-emerald'.split(' ').map((h,i)=>[h,i]));
+const IDX=Object.fromEntries('ilvara nyra lumi rhea oren tali casimir aurel vesna ilvara-emerald'.split(' ').map((h,i)=>[h,i]));
 
 /* ---------- what floats round a figure, always ---------- */
 // No memory: the place of every speck follows from the time alone
-function motes(look,t,front){ if(still)return; const id=baseId(look),green=look==='ilvara-emerald'; const n=9; for(let i=0;i<n;i++){ if((i%3===0)!==!!front)continue; const r=((i*.6180339+.13)%1), v=.05+.035*((i*.37)%1), u=(t*v+i*.279)%1, o=Math.min(1,u*5,(1-u)*4), up=id!=='tali'&&id!=='nyra', y=up?1000-u*1000:u*1000-40, x=20+r*560+Math.sin(t*.7+i*2)*26; alpha(o*(front?.95:.7),()=>{ const z=(front?1.25:.9)*(1+.25*Math.sin(t*3+i));
+function motes(look,t,front){ if(still)return; const id=baseId(look),green=look==='ilvara-emerald'; const n=9; for(let i=0;i<n;i++){ if((i%3===0)!==!!front)continue; const r=((i*.6180339+.13)%1), v=.05+.035*((i*.37)%1), u=(t*v+i*.279)%1, o=Math.min(1,u*5,(1-u)*4), up=id!=='tali'&&id!=='nyra'&&id!=='vesna', y=up?1000-u*1000:u*1000-40, x=20+r*560+Math.sin(t*.7+i*2)*26; alpha(o*(front?.95:.7),()=>{ const z=(front?1.25:.9)*(1+.25*Math.sin(t*3+i));
    if(id==='ilvara')paint1(i%2?'#ffc12e':green?'#2fd08a':'#e8333c',gem(x,y,5*z,Math.PI/2+Math.sin(t+i)*.4)); if(id==='nyra')paint1(i%2?'#cfe0ff':'#ffffff',star4(x,y,11*z,0,.22)); if(id==='rhea')paint1(i%2?DAWN.mid:DAWN.pale,oval(x,y,4.2*z)); if(id==='oren')paint1(i%2?GLASS.pale:GLASS.mid,()=>lozengeAt(x,y,5*z*Math.abs(Math.cos(t*1.4+i)),9*z));
    if(id==='casimir')at(x,y,()=>{ paint1(i%2?'#ff7a22':'#ffd23f',poly(-5*z,-3.4*z,4.6*z,-4*z,5*z,3.4*z,-4.4*z,4*z)); if(i%2)paint1('#fff0cf',poly(-3.4*z,-2*z,3*z,-2.4*z,2.6*z,1.4*z,-3*z,2*z)); },t*1.1+i,Math.cos(t*1.5+i)); if(id==='aurel'){ if(i%2)paint1('#8fd2ff',star4(x,y,9*z,t+i,.24)); else at(x,y,()=>{ G.scale(.62*z,.62*z); note1(i%4===0); },Math.sin(t+i)*.3); }
+   if(id==='vesna')at(x,y,()=>{ if(i%2)paint1('#eaf8ff',star4(0,0,8*z,0,.18)); else { paint1('#ffffff',leaf(3.4*z,10*z)); paint1('#8fc4dc',leaf(1.4*z,7*z)); } },t*.9+i,Math.cos(t*1.3+i));
    if(id==='lumi'){ paint1('#8d4dbf',oval(x,y,7*z)); paint1('#ecc8ff',oval(x-1,y-1,3.6*z)); } if(id==='tali')at(x,y,()=>paint1(i%2?'#7fe0b0':'#eafff2',leaf(3.6*z,9*z)),t*1.3+i,Math.cos(t*1.7+i)); }); } }
 const lozengeAt=(x,y,w,h)=>{G.moveTo(x,y-h);G.lineTo(x+w,y);G.lineTo(x,y+h);G.lineTo(x-w,y);G.closePath();};

@@ -13,10 +13,11 @@ function theft(m){ const e=g.b; if(!someone())return; const S=kit(m),c=bossMid()
 // The shadow does what somebody else has just done, k: how strong. It uses the attributes of the hero whose skill it is
 function shadowRepeat(id,k){ const m=mate(id); if(!m)return; const S=kit(m),c=bossMid(),o={S,as:'h:lumi'}, hitAll=(pow,r,fn)=>{ if(!someone())return; for(const e of g.mobs.slice())if(!e.gone&&!shut(e)&&parts(e).some(q=>dist(q.x,q.y,c.x,c.y)<q.r+r))onto(e,()=>{ const z=bossMid(); damage(pow*k,z.x,z.y-34,'help',null,id,o); if(!e.gone&&fn)fn(e,z); burst(z.x,z.y,'#c79bff',8,360); }); };
   hook('echo',id,k); if(!sim)shadeFx('blow',id,someone()?g.b:null);
-  if(id==='rhea'&&someone()){ damage(N.ray.pow*k,c.x,c.y-30,'help',null,id,o); if(!g.b.gone)forceBurst('rhea',Math.max(1,Math.round((N.ray.burst+(knows('rhea',1)?N.ray.more:0))*k)),S); }
+  if(id==='rhea'&&someone()){ damage(N.ray.pow*k,c.x,c.y-30,'help',null,id,o); if(!g.b.gone)forceBurst('rhea',N.ray.burst+(knows('rhea',1)?N.ray.more:0),S); }
   if(id==='ilvara')for(let i=0,n=Math.round(crownAll()*k);i<n;i++)delayed(i*.09,()=>{ if(someone()){ const z=bossMid(),p=g.p; throwPoint(m,{a:Math.atan2(z.y-p.y+gunH(p),z.x-p.x),extra:1,boom:1,age:N.points.ripe}); } });
   if(id==='oren')hitAll(N.pane.pow,150,(e,z)=>{ stunFoe(e,N.pane.stun*k); if(e===g.b)addMark('crystal','oren',z.x,z.y); });
-  if(id==='tali'){ bowl(weakest(),N.mend.heal*k); give('ward',N.mend.dur*k); } if(id==='nyra'){ hitAll(N.veil.hitPow,N.veil.r,e=>stunFoe(e,N.veil.stun*k)); give('moon',N.veil.dur*k); }
+  if(id==='tali'){ heal(weakest(),N.mend.heal*k); give('ward',N.mend.dur*k); } if(id==='nyra'){ if(g.moon>0)moonGrows(1); moonUp(N.veil.dur*k); if(someone())moonStrike(k); }
+  if(id==='vesna'&&someone()){ const e=g.b; if(!sim)diveFx(e,1); e.leash=g.t+N.hawk.dur*k; e.leashV=N.hawk.vul; delayed(.34,()=>{ if(!e.gone)onto(e,()=>{ const z=bossMid(); damage(N.hawk.dive*k,z.x,z.y-34,'help',null,id,o); }); }); }
   if(id==='casimir')hitAll(N.debt.settle,N.debt.r); if(id==='aurel'){ if(someone())bolt(k); give('groove'); } }
 
 /* ---------- drawing: her violet shadow, the coin, the stolen marks ---------- */

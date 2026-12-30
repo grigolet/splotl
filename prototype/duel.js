@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3,casimir:1,aurel:1},range:620,bases:1.2,gang:.3,gangT:1.5,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3,casimir:1,aurel:1,vesna:.9},range:620,bases:1.2,gang:.3,gangT:1.5,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 // Steps rise 136 units at a time. The outer overlooks span the side
 // rings, and the two high approaches meet on a deck above the bridge.
@@ -40,7 +40,7 @@ function newMatch(sels,opt={}){ const level=opt.brawl?'ring':opt.bases?'bases':'
 function pvpDamage(e,d,ult,kind,own){
   if(e.v.pvp.bases&&(baseSafe(e.v)||!baseVisible(g.p,e.v.p)||!baseVisible(e.v.p,g.p)))return 0;
   d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
-  return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
+  return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(veilBlocks()){ p.inv=Math.max(p.inv,.25); return 0; }
     if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); if(v.pvp.bases)d*=crowded(v,by.i,PVP.gang,PVP.gangT); d=throughGuard(q,softer(d)); if(q.id==='casimir'&&g.credit>0){ writeDebt(d); return d; } q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.bases){ p.ko=BASES.back; v.falls++; } else if(!alive().length)p.ko=999; } return d; }); }
 function crowded(v,by,k=BRAWL.crowd,T=BRAWL.crowdT){ const L=v.hitBy||(v.hitBy={}); L[by]=v.pvp.t; let n=0; for(const k in L)if(v.pvp.t-L[k]<T)n++; return 1/(1+k*(n-1)); }
@@ -79,7 +79,7 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
   const dx=r.x-p.x,d=Math.abs(dx),s=Math.sign(dx)||1;
   if(b.t<=0){ b.t=rnd(.55,.25); b.want=Math.min(m.id==='rhea'?rnd(590,510):rnd(470,230),m.w.range*.85); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
-    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(m.id==='ilvara'){ if(d<760&&m.cd<=0&&crownBot())q.buddy=true; else if(m.cd<=0&&pointsOut().length&&crownLeft()<=2&&Math.random()<.15)q.recall=true; } else if(d<640&&wiseSkill(m)&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks||m.id==='casimir'))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
+    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(m.id==='ilvara'){ if(d<760&&m.cd<=0&&crownBot())q.buddy=true; else if(m.cd<=0&&pointsOut().length&&crownLeft()<=2&&Math.random()<.15)q.recall=true; } else if(d<640&&wiseSkill(m)&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks||m.id==='casimir'||m.id==='vesna'))wiseHold(m)?q.recall=true:q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
   for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.ground)q.jump=true; } }
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<m.w.range+30&&!e.gone; q.aim=null; }

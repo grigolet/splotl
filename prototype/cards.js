@@ -5,7 +5,7 @@ const FAMILIES=(()=>{
   return{
     powder:family(1,'Burst','[Burst] +20% [DMG].','A [Burst] hits other enemies within 4 m for 60% of [ATK].','3 [Burst] marks trigger a full 4-mark hit.'),
     brass:family(1,'Ammo','Magazine size +30%.','A reload gives the team +55% [DMG] for 6 s.','Gain +15% [Crit Rate] and +90% [Crit DMG]. The last third of a magazine deals +60% [DMG].'),
-    salt:family(1,'Wound','Up to 8 [Wound] marks per enemy.','Each excess [Wound] hits for 85% of [ATK], up to 3 hits per second.','Each [Wound] adds 3% [Vulnerable]. On defeat, all pass to the nearest enemy within 8 m.'),
+    salt:family(1,'Wound','Up to 8 [Wound] marks per enemy.','Each excess [Wound] hits for 85% of [ATK], up to 3 hits per second.','Each [Wound] gives 3% more [Vulnerable], 5% in all. On defeat, all pass to the nearest enemy within 8 m.'),
     wick:family(1,'Haunt','[Haunt] burn +25%.','Defeated enemies pass up to 3 [Haunt] marks to each enemy within 6 m.','Up to 9 [Haunt] marks per enemy.'),
     shard:family(1,'Crystal','[Crystal] hits gain +0.08 [Spot] (base ×1.26).','Every 8th [Crystal] hit strikes other enemies within 6 m for 50% of [ATK].','Against enemies with a [Crystal], gain +75% [Crit DMG].'),
     hearth:family(1,'Healing','Excess healing becomes a barrier of up to 30 HP for 8 s.','With a barrier, gain +55% [DMG].','Each 25 HP healed, including excess, gives the team +8% [DMG], +2% [Crit Rate] and +10% [Crit DMG] this stage, up to 8 times.'),
@@ -218,7 +218,7 @@ function cardMods(ids){
       if(has.moth)m.cardMoth=now()+6;
       if(has.mirror){ for(const e of g.mobs)if(e.mk.crystal)e.mk.crystal.t=e.mk.crystal.max; m.cardMirror=now()+6; }
       if(has.weak&&g.mobs.some(e=>g.t-e.stunAt<=3))m.cardWeak=now()+6;
-      if(has.table){ m.guard=Math.max(m.guard||0,15); m.guardT=Math.max(m.guardT||0,6); }
+      if(has.table){ m.guard=Math.max(m.guard||0,tw('guard',15)); m.guardT=Math.max(m.guardT||0,6); }
       if(has.bowl&&m.hp===m.max)m.cardBowl=now()+6;
     });
     on('stride',()=>{

@@ -87,7 +87,7 @@ print('rage against fight: over 1500 Hz %+.1f dB, loudness %+.1f'%(edge['rage'][
 if edge['rage'][0]<edge['fight'][0]+2 or edge['rage'][1]<edge['fight'][1]+1: fail('rage is not fiercer than fight')
 size=sum(os.path.getsize(D+f) for f in os.listdir(D))/1e6; print(f'{count} effects of {len(names)} names, {vc} voice lines, {len(ix["music"])} tracks, {size:.2f} MB')
 first=sum(os.path.getsize(D+f) for f in('index.json','fx.mp3','voice.mp3','menu.mp3'))/1e6; print(f'loaded at the start {first:.2f} MB; every other track and the prologue lines only when needed')
-if first>5.6: fail('over 5.6 MB at the start')
-if size>16: fail('over 16 MB')
+if first>6: fail('over 6 MB at the start')
+if size>16.5: fail('over 16.5 MB') # nine heroes since round 36
 for b in bad: print('FAIL',b)
 if not bad: print('ok audio')
