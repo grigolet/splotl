@@ -1,5 +1,5 @@
 // Four arenas, three crossings and one clock. Each row gives the place, floor and waves.
-const CHALLENGES=[], CHALSTEP=2080, CHALEASE=[.6,.8,1,1.1];
+const CHALLENGES=[], CHALSTEP=2080, CHALEASE=[.66,.95,1.1,1.18];
 // ease: how tough all four scenes are. The four bosses rise, the first one can be beaten with three Daybreaks and no cores
 function addChallenge(boss,hp,ease,rows,arena=BOSS[boss].layout){
   const name=bossName({id:boss}),C={id:boss,name,boss,place:rows[0][0],scenes:[]}; CHALLENGES.push(C);

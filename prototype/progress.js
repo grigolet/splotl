@@ -1,8 +1,8 @@
 // What the player owns and earns: heroes, weapons, cores, enhancements, coins and XP. Also the two sets of equipment: "plan" is what you own and wear, "free" is for training and versus, where everything is open.
 // Decided in docs/proposal.md. XP is never spent, it only opens things; coins buy them.
 // Heroes come without a weapon of their own (round 29): each weapon stands in the shop from its own XP. Times and coins: docs/council/round29
-const RANKS=[[0,'hero','rhea'],[100,'hero','oren'],[200,'hero','tali'],[300,'gun','facet'],[650,'gun','reed'],[1350,'cores'],[2350,'hero','ilvara'],[2850,'gun','world'],[3350,'enh',1],[3850,'hero','nyra'],[4300,'gun','tide'],[4750,'mythic'],[5150,'hero','lumi'],[5600,'gun','lantern'],[6050,'gun','prism'],[6500,'enh',2],[7000,'enh',3]];
-const COST={gun:600,first:{facet:250,reed:200},myth:900,core:400,enh:[400,600,800]}, GIFTCORES=['tempo','volley','catalyst'], gunCost=id=>COST.first[id]||COST.gun;
+const RANKS=[[0,'hero','rhea'],[100,'hero','oren'],[200,'hero','tali'],[300,'gun','facet'],[650,'gun','reed'],[1000,'gun','cinder'],[1350,'cores'],[2350,'hero','ilvara'],[2850,'gun','world'],[3350,'enh',1],[3850,'hero','nyra'],[4300,'gun','tide'],[4550,'gun','gale'],[4750,'mythic'],[5150,'hero','lumi'],[5600,'gun','lantern'],[6050,'gun','prism'],[6500,'enh',2],[7000,'enh',3]];
+const COST={gun:600,first:{facet:250,reed:200,cinder:450},myth:900,core:400,enh:[400,600,800]}, GIFTCORES=['tempo','volley','catalyst'], gunCost=id=>COST.first[id]||COST.gun;
 const freshPlan=()=>({v:1,kept:[],r29:1,titles:{},worn:'',dress:{},skins:[],paid:{},step:0,xp:0,coins:0,heroes:['rhea'],guns:['day'],myth:[],cores:[],enh:{},cards:{},fams:{},story:{},best:{},chapter:0,done:{},run:null,news:[]});
 // Whoever played before the slower way of round 29 keeps everything, also what was already open in the shop
 function keepOld(q){ if(q.r29)return q; const x=q.xp, k=q.kept=[]; if(x>=200)for(const r of RANKS)if(r[1]==='gun')k.push('gun'+r[2]); if(x>=300)k.push('cores'); if(x>=800)k.push('enh1'); if(x>=1800)k.push('mythic','enh2'); if(x>=4000)k.push('enh3'); q.r29=1; q.titles={}; q.worn=''; q.paid={}; return q; }

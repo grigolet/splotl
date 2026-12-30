@@ -406,7 +406,7 @@ You asked to improve what exists before adding more.
 
 ## Round 26: the first proposal, on its own branch
 The council's plan (`docs/council/round20/report.md`) with the player's changes, playable on the branch `proposal` at its own address. `main` is untouched. The contract between the files is in [docs/proposal.md](docs/proposal.md).
-- **Harbour**: the start page. Expedition, Challenge, Heroes, Shop, Story, Versus, Training. Training and Versus use a second set of equipment in which everything is open, so nobody loses or wins a match by progress.
+- **Harbour**: the start page. Expedition, Challenge, Heroes, Shop, Academy (it was Story until round 34), Versus, Practice. Practice and Versus use a second set of equipment in which everything is open, so nobody loses or wins a match by progress.
 - **Heroes come from the game**, always damage, support, support. Oren and Tali join in the introduction, which now has three parts with a story stage between them. Ilvara, Nyra and Lumi come with XP. Each brings the own legendary weapon.
 - **Focus**: one attribute per hero, up to six steps, something new at steps 3 and 6. Rhea Crit Rate, Ilvara Crit DMG, Oren DEF Pen, Tali HP, Nyra DEF, Lumi Crit DMG. Own weapon, mythic weapon, enhancements and cores all lead there.
 - **Shop**: weapons 250, mythic 1,000, cores 150, enhancements 150, 300, 500 coins. Nothing costs money, nothing is drawn by chance.
@@ -459,12 +459,12 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 
 - **Every weapon has a reach** (`range` in data.js, `spent` and `inReach` in weapons.js; council: `docs/council/round30`). Short: Worldender 9 m, Prism Halo 9.5 m. Medium: Reed 14, Tidepiercer 15, Wraith Lantern 15.5, Cadet pistol 13. Long: Daybreak 24, Facet 26. One sees 34 m at once. Short and medium weapons hit harder or load faster in return. With automatic fire nobody shoots at what is out of reach. A target in reach is preferred.
 - **One weapon, one hero** in single player (`armUp`, `giveGun` in progress.js). Everybody else carries the Cadet pistol. Choosing the weapon of somebody else swaps the two. Versus and training are as before. Facet and Reed come sooner (300 and 650 XP, 250 and 200 coins).
-- **The expedition grows with the cards** (`CURVE` in chapters.js). Health rises fastest in the last third, DEF and enemy damage rise a little too. Measured with the bot: before, chapter 2 got easier towards its end (46 s down to 32 s for a stage); now 38 s, 38 s, 41 s, and without cards the late stages are lost.
+- (Replaced in round 34.) **The expedition grows with the cards** (`CURVE` in chapters.js). Health rises fastest in the last third, DEF and enemy damage rise a little too. Measured with the bot: before, chapter 2 got easier towards its end (46 s down to 32 s for a stage); now 38 s, 38 s, 41 s, and without cards the late stages are lost.
 - **Footwork instead of Dash**: there has been no dash button for many rounds, so 11 cards and one family did nothing. They now react to running (a stride: 4 m, once per 4 s), jumping, landing and crouching. The internal key is still `dash`.
 - **Bases**: 40% wider, overlooks above every base, longer tunnels, a grey field while fallen, 20% HP per second at the start, 5% after 3 s of calm. Heroes have 20% more HP, and several attackers at once count a little less each (`PVP.bases`, `PVP.gang`).
 - **Sir Pinchalot lands where the mark is.** 3, 2, 1 is counted in full. The buttons can be moved from the pause. The Challenge page no longer blinks and says where a team grows until the boss is beaten. An iron gargoyle guards the tower.
 - **After the first play test**: one team for everything (`save.team`), a chapter no longer keeps its own copy, so a change on any page reaches the next fight. The team page of Versus (`openTeam` in room.js) is used in all modes: tap a place, then a hero. After a loss the button says which stage is retried; any stage that was won can be tapped to go back to it (`backTo`). `checks/team.py`.
-- **Threat: the expedition answers to the time left** (`THREAT`, `moreFoes` in chapters.js, `P.threat`). The first play test won every stage of chapters 1 and 2 with 30 to 40 s left, a brother lost at stage 9, so one fixed curve cannot fit both. More than 15 s left: +1, more than 25: +2, every loss: -1, a new chapter: half. Each level: 1 more enemy (at most 5 at once), +20 DEF, 3% harder hits, 10% more coins; bosses +7% HP. The level is shown on the map and the card page. Two bots (strong and weak) both end up at 40 to 55 s a stage. `checks/threat.py`.
+- (Replaced in round 34.) **Threat: the expedition answers to the time left** (`THREAT`, `moreFoes` in chapters.js, `P.threat`). The first play test won every stage of chapters 1 and 2 with 30 to 40 s left, a brother lost at stage 9, so one fixed curve cannot fit both. More than 15 s left: +1, more than 25: +2, every loss: -1, a new chapter: half. Each level: 1 more enemy (at most 5 at once), +20 DEF, 3% harder hits, 10% more coins; bosses +7% HP. The level is shown on the map and the card page. Two bots (strong and weak) both end up at 40 to 55 s a stage. `checks/threat.py`.
 
 ## Round 33: Sia, crown points, a partner, outfits
 
@@ -475,6 +475,16 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Chances** (`CHANCE`, `lucky`): every chance is written on the card, the card Lucky Point raises them all, and after 1.5 times the usual wait it comes for sure.
 - **Outfits** (`skins.js`, `P.skins`, `P.worn`): bought with coins, only for the eye. Own painting and film, the small figure is dyed at run time (`dressUp`). `lookId(id)` names the pictures. Online the others see the normal outfit.
 - Measured with the bot (6-19, Sia's ten teams, seconds): Ammo 33, Tugboat 33, Haunt and Wound 36, Burst 37, Crown 36 to 38. Before this round the same teams: Ammo 34.5, Burst 37, Healing 40.
+
+## Round 34: one difficulty, wrecks, weapon classes, the Academy, light
+
+- **One difficulty for everybody.** `LIFE` in chapters.js holds the health of all 110 stages. Nobody guessed them: `checks/tuneexp.py solve` lets a robot that plans its swaps (`proBot` in stagebot.js, tuned by `tunebot.py`) play each stage with the heroes, gear and cards a player has at that point, until it wins as often at the first try as `GOAL` says. Measured afterwards, first try: bosses 88, 80, 63, 52, 27 and 6%. Before, it won everything with 30 to 40 s left, like the player. Solve again after every change of heroes, weapons or cards.
+- **Threat** (`THREAT`) is a free choice of 1 to 10 for finished chapters and stays fixed for the run.
+- **Academy** (academy.js, `storyPage`): twelve rooms of one minute with lent gear. Each has one rule that makes one skill the whole fight; `deal` is the last factor of every hit, `g.lit` the star under the clock. The third star (40 s) needs the rule: `checks/academy.py` compares a robot that follows it with one that plays as always. A finished chapter opens shop things before their XP through `P.kept` (`openEarly`). The old story stages are the tab "Long stages".
+- **Weapon classes** (`CLASSES`, `trained` in data.js): every hero deals 8% more DMG with two classes. New: Cinderjaw (Scatter, close, strong against groups) and Gale (Rapid, spins up). Daybreak, Facet and Reed redrawn. Shots and hits of the five in arms2.js. `checks/guns.py` compares the damage weapons.
+- **Wrecks** (wreck.js): enemies break into pieces that stay for a while. **Splits** (splits.js): each Challenge scene is compared with the best try.
+- **Light** (`DAYS` in chapters.js): the day goes on from stage to stage, over the background only, so the fighters stay readable.
+- **Hero proposals**: docs/round34/heroes.md and art-source/heroes34. Not in the game; waiting for the player.
 
 ## Next, depending on your feedback
 

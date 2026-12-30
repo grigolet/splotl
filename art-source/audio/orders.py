@@ -176,6 +176,11 @@ AGAIN.update({
 # Round 13: files .n0 and up. The starters fire real weapons, the end of a fight is modern rock and electronics, and there is a count.
 _G=' Dry, close, very fast attack, no sci-fi, no laser, no music'
 NEW={
+ # round 34: the two new weapons
+ 'cinder':['Heavy double-barrel shotgun blast mixed with a burst of furnace fire, brutal short boom with crackling embers.'+_G,.8,4],
+ 'big_cinder':['Heavy iron cannon launching a lump of molten metal, huge punchy boom with a hot roaring tail.'+_G,1.3,3],
+ 'gale':['One tiny fast air dart fired from a steel pipe, very short sharp dry pfft with a hard metallic tick.'+_G,.5,5],
+ 'big_gale':['One fast slicing wind blade launched, sharp metallic whoosh cutting through the air.'+_G,.8,3],
  'day':['Single gunshot from an assault rifle, sharp loud supersonic crack with a punchy body and short tail.'+_G,.6,5],
  'reed':['Single shot from a small light carbine, dry snappy crack with the mechanical click of the bolt, very short.'+_G,.5,5],
  'facet':['Heavy crossbow fired, hard mechanical snap of the steel trigger and string, instantly followed by a short glass shard hit.'+_G,.6,5],

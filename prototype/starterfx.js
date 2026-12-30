@@ -1,7 +1,7 @@
 // Everything the eye sees of the three starters: their shots, entrances, skills and ultimates. Rules are in weapons.js and skills.js.
 // Rhea: a sun disc with rays. Oren: diamonds and a rose window of triangles. Tali: rings and a leaf.
 const DAWN={ink:'#5a3a10',deep:'#e79a2b',mid:'#ffc12e',pale:'#fff0b8'}, GLASS={ink:'#3a1f4d',deep:'#8a4f96',mid:'#c9a0e8',pale:'#dff4ff',blue:'#7cc8f2'}, JADE={ink:'#17463a',deep:'#2f9e78',mid:'#7fe0b0',pale:'#eafff2'};
-Object.assign(RAMP,{day:['#ffffff','#fff0b8','#ffc12e','#e79a2b','#8a5a10'],facet:['#ffffff','#dff4ff','#7cc8f2','#a878d8','#5a2f70'],reed:['#ffffff','#eafff2','#7fe0b0','#2f9e78','#17463a']});
+Object.assign(RAMP,{day:['#ffffff','#fff0b8','#ffc12e','#e79a2b','#8a5a10'],facet:['#ffffff','#dff4ff','#7cc8f2','#a878d8','#5a2f70'],reed:['#ffffff','#eafff2','#7fe0b0','#2f9e78','#17463a'],cinder:['#ffffff','#ffe9a0','#ff9a2c','#d8541c','#4a1408'],gale:['#ffffff','#d8fffa','#6ff0e0','#1fa8a0','#0c4a4a']});
 
 /* ---------- the shapes ---------- */
 // The corona turns around a stationary hot centre.

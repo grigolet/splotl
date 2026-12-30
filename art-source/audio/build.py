@@ -11,6 +11,7 @@ USE={
  'world':('b0 b1',-19,.8), 'big_world':('1 0',-16.5,1.5), 'boom':('b0 b1 b2',-17.5,1.3), 'boom_big':('b0 b1',-14,2.4),
  'tide':('1 4 5 b0',-30,.17), 'big_tide':('0',-20,1.1), 'hit_tide':('b0 b2',-33,.16),
  'lantern':('1 2 3',-25,.6), 'haunt':('1 2 b0',-28,.45), 'big_lantern':('b0 0',-18.5,1.6),
+ 'cinder':('n3 n1 n2',-17.5,.6), 'big_cinder':('n2 n1',-14.5,1.1), 'gale':('n2 n4 n1',-28.5,.11), 'big_gale':('n2 n0',-22,.45),
  'beam_on':('0',-24,.6), 'beam_off':('b0',-27,.45), 'big_prism':('0 b0',-21,1.0),
  'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('n2 n3',-13,1.5), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
  'hit':('b2 b1 0',-32,.2), 'weak':('1 2',-27,.28), 'clink':('b1 0',-29,.22), 'pop':('0',-19,.8),
@@ -28,7 +29,7 @@ USE={
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
  'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'whistle':('n2',-19,.9), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
-FAST='pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
+FAST='cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
     y=lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x); return lfilter([1,-2,1],[1,-1.98916967,.98919160],y)

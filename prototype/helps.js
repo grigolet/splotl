@@ -5,10 +5,10 @@ const HELPS={
  harbour:()=>['Splotl',[
   ['expedition','Expedition','6 chapters of 60-second stages. Pick a card before each stage and build a deck.'],
   ['challenge','Challenge','Four fights share one clock, with a boss at the end. You choose how hard it gets.'],
-  ['story','Story','Five longer stages, up to 3 stars each. No time limit.'],
-  ['coin','Coins','Every win in Expedition, Challenge and Story pays coins. Spend them in the shop. They are never for sale.'],
+  ['story','Academy','Rooms of one minute with one rule each, and five longer stages.'],
+  ['coin','Coins','Every win in Expedition, Challenge and Academy pays coins. Spend them in the shop. They are never for sale.'],
   ['xp','XP','XP brings new heroes and new things to the shop. You never spend it.'],
-  ['versus','Versus and Training','Every hero and weapon is open here. Nothing you do costs or pays anything.']]],
+  ['versus','Versus and Practice','Every hero and weapon is open here. Nothing you do costs or pays anything.']]],
  expedition:()=>['Expedition',[
   ['flag','A chapter','10 stages in chapter 1, 20 in the others. Skulls mark hard stages, and a boss waits at the end.'],
   ['clock','A stage','Beat everybody in 60 seconds. The clock stops while you run to the second fight.'],
@@ -37,12 +37,13 @@ const HELPS={
   ['coin','Pay',`A win pays 25 XP and ${coinsFor(0)} to ${coinsFor(30)} coins, more with more points. The first time you beat a boss with 10, 20 or 30 points you get ${SEALS.map(q=>q[1]).join(', ').replace(/, (\d+)$/,' or $1')} extra.`],
   ['lock','The limit',`You can use ${hurdleCap(0)} penalty points at first, ${hurdleCap(1)} after one boss, ${hurdleCap(2)} after two. After three there is no limit.`],
   ['again','Team down?','Start again at fight 1. Your penalties stay chosen.']]],
- story:()=>['Story',[
-  ['story','A stage','Beat the enemies and the way ahead opens. There is no time limit.'],
-  ['flag','Team down?','Go on from the last checkpoint. Your time runs on.'],
-  ['heal','The light','It lifts fallen heroes and brings everybody to at least 60% health.'],
-  ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.'],
-  ['coin','Pay','The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.']]],
+ story:()=>['Academy',[
+  ['story','A room',`Beat everybody in ${ACLIMIT} seconds. Heroes, weapons and enhancements are lent to you.`],
+  ['eye','The rule','Every room has one. The star under the clock lights up while your hits count fully.'],
+  ['gift','A chapter','Finish its 3 rooms to open something in the shop before you have the XP for it.'],
+  ['coin','Pay',`The first win of a room pays ${ACPAY[0]} coins and ${ACPAY[1]} XP.`],
+  ['flag','Long stages','No time limit, with your own team. After a fall go on from the last checkpoint; your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
+  ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
   ['gun','Weapons','Any hero can use any weapon. Each one leaves its own mark and is made for one hero.'],
   ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: same shots, higher stats.`],

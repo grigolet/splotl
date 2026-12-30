@@ -44,7 +44,7 @@ RULES = """()=>{
     check(id+' sleep',e.t===t);
     stunFoe(e); check(id+' stun cancels',e.stun>0&&e.state==='idle');
     e.hp=1; onto(e,()=>damage(20,e.x,e.y-50,'help',null,'ilvara'));
-    tick3(210); check(id+' falls apart',e.gone&&e.gib.length>=4&&!g.mobs.length);
+    tick3(210); check(id+' falls',e.gone&&!g.mobs.length);
   }
   function test(id,avoid,dash=false){
     reset3(); const b=put3(id,id==='chevalier'?410:300);

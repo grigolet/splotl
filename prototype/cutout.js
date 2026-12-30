@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,moves:1,arsenal:.4,arsenal2:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,moves:1,arsenal:.4,arsenal3:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 // A picture that is drawn once and kept. Phones and computers reset their graphics chip now and then (memory, sleep, another app); a canvas on the chip is empty afterwards.
 // 'willReadFrequently' keeps it in ordinary memory, where it survives. What is drawn anew from these pictures (tiles, layers) watches CHIP.n, see graphicsLost in view.js.
 function keep(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d',{willReadFrequently:true}); return c; }
@@ -59,11 +59,12 @@ function ankle(h,[fx,fy,r]){ const B=h.boot,k=clamp(1+fy/9,0,1),c=(r>0?B.toe:B.h
 // art: [box, grip x,y, front handle x,y, muzzle x,y]. core: middle x,y and radius of the glowing chamber.
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
 const ARMS={ tide:{s:.053,art:[pad(122,136,1258,650),285,545,692,545,1256,403]}, lantern:{s:.053,art:[pad(1384,138,2540,650),1557,545,1968,545,2539,397]}, prism:{s:.053,art:[pad(1386,786,2548,1274),1568,1176,1968,1168,2547,989]},
-  day:{sheet:'arsenal2',art:[pad(250,230,1242,656),366,524,734,524,1200,379],ember:[1112,379]}, facet:{sheet:'arsenal2',art:[pad(1531,163,2535,656),1646,524,2014,524,2530,379]}, reed:{sheet:'arsenal2',art:[pad(250,964,1257,1336),366,1202,734,1202,1250,1024]},
+  day:{sheet:'arsenal3',s:.05,art:[[12,933,1198,1408],148,1284,477,1323,1147,1154],ember:[1111,1154]}, facet:{sheet:'arsenal3',s:.05,art:[[1296,819,2475,1561],1458,1330,1896,1330,2445,1179]}, reed:{sheet:'arsenal3',s:.05,art:[[9,1694,1189,2271],211,2127,562,2158,1170,1885]},
   pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,262,470,640,328]},
+  cinder:{sheet:'arsenal3',s:.05,art:[[20,10,1180,790],179,570,597,600,1040,390],ember:[1010,395]}, gale:{sheet:'arsenal3',s:.05,art:[[1295,50,2470,740],1436,554,1817,593,2330,374]},
   world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]} };
 // How far in front of the body the grip is held. The back of the weapon lies under and behind the near arm (round 22). LIFT: how much higher than the line of the shots
-const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,pistol:12}, LIFT=-4, LOWER={tide:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
+const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,pistol:12}, LIFT=-4, LOWER={tide:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3+(HOLDX[id]||0))*HZ*1.12; };
 function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
 // The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
@@ -83,7 +84,7 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
 // How each one stands: always ready to fire, knees bent, weapon on the target (round 24). H: how deep, lean, f and b: where the front and the back foot stand, g: height of the grip under the shoulder in a cast, br: breath [size, seconds]
 const STANCE={ rhea:{H:5,lean:.22,f:12,b:-13.5,g:22,br:[1.7,2.4]}, oren:{H:4.8,lean:.14,f:13,b:-12.5,g:22,br:[1.5,3]}, tali:{H:6,lean:.25,f:11,b:-15.5,g:23,br:[1.8,2.2]},
   ilvara:{H:5.4,lean:.12,f:14,b:-13.5,g:23,br:[1.6,3.2]}, nyra:{H:5,lean:.17,f:14,b:-12.5,g:23,br:[1.7,2.8]}, lumi:{H:5.2,lean:.11,f:12,b:-11.5,g:22,br:[1.8,2.5]} };
-const RECOIL={reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
+const RECOIL={reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,cinder:1.9,gale:.5,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
 // Standing still she breathes: chest, head and weapon rise and sink. While she fires, hardly
 function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*(s.shoot||0));
   return{...P,br:b,hip:-L+S.H+b*.3+Math.max(0,s.squash)*24,lean:S.lean-b*.012,x:1.5,feet:[[S.f,0,0],[S.b,0,0]],head:S.lean*.35+b*.012,gx:0,gy:S.g-22,ga:0}; }

@@ -20,7 +20,7 @@ with P() as p:
     g.click('#go-heroes'); ok('Lumi is not here yet',g.is_disabled('#see-lumi')); g.click('#tab-gun'); ok('only the weapons one owns',E("document.querySelectorAll('.gunbtn:not(.shut)').length")==E("P.guns.length+1"),str(E("[document.querySelectorAll('.gunbtn:not(.shut)').length,P.guns.length]"))); pic('heroes'); g.click('#heroback'); ok('back in the harbour',see('#map'))
     # story
     def story(falls,seconds,pay,stars):
-        g.click('#go-story'); g.click('#story-quay'); g.click('#storygo'); g.wait_for_function("state==='play'"); a=own()
+        g.click('#go-story'); g.click('#school-long'); g.click('#story-quay'); g.click('#storygo'); g.wait_for_function("state==='play'"); a=own()
         E("([n,t])=>{ g.falls=n; g.t=t; g.done=1; finish(); }",[falls,seconds])
         ok(f'story pays {pay}',[y-x for x,y in zip(a,own())]==pay)
         ok('stars from this run',E("endAct.stars")==stars)
@@ -29,6 +29,8 @@ with P() as p:
     story(0,110,[20,25],[1,1,0])
     ok('stars earned on different runs',E("[P.story.quay.won,P.story.quay.stars,P.story.quay.t]")==[[1,1,1],3,70])
     g.click('#change')
+    # academy: a room pays once, a finished chapter opens its things before the XP
+    ok('a chapter of the academy opens the shop early',E('''()=>{ const x=P.xp,c=P.coins,shut=!isOpen('gun','cinder'); P.xp=300; for(const id of['near','far','shells']){ playRoom(roomOf(id)); g.falls=0; g.t=30; roomDone(true); } const open=isOpen('gun','cinder')&&isOpen('gun','world'),paid=P.coins-c; playRoom(roomOf('near')); g.t=50; roomDone(true); const r=[open,paid,P.coins-c,P.rooms.near.t,P.rooms.near.stars.join()]; P.xp=x; P.coins=c; P.kept=[]; P.rooms={}; store(); menu(); return r; }''')==[True,120,120,30,'1,1,1'])
     # expedition
     g.click('#go-expedition'); pic('expedition'); g.click('#expgo'); ok('three cards',E("document.querySelectorAll('.card').length")==3); o=E("P.run.offer.join()"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); g.click('#go-expedition'); g.click('#expgo'); ok('after a reload the same three',E("P.run.offer.join()")==o); g.click('#redraw'); ok('drawn again',E("P.run.offer.join()")!=o and E('P.run.draws')==2); pic('cards'); N=E("CHAPTERS[0].stages.length"); a=own()
     for i in range(N):

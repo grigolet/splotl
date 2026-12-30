@@ -9,7 +9,7 @@ r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
 (r rules.py; r controls.py "$O"; r fight.py "$O" animepix; r overflow.py; r stage.py "$O" bot) & (r pages.py "$O"; "$PY" checks/mobs2.py "$O" rules >"$O/mobs2.py.log" 2>&1 || echo "FAILED mobs2.py"; r draw.py "$O"; r bar.py; r touch.py "$O" animepix; "$PY" checks/stage.py "$O" mobs arenas >"$O/stage_pictures.py.log" 2>&1 || echo "CRASH stage pictures") & wait %2 %3
 r speed.py; r school.py "$O" & a=$!; r plan.py "$O"; wait $a; r cards.py & a=$!; r challenge.py; wait $a
 r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
-r mobs3.py "$O"; r rush.py; r back.py; r lost.py # alone: it stops the graphics process of its browser
+r mobs3.py "$O"; r rush.py; r crown.py; r threat.py; r academy.py 2 0; r back.py; r lost.py # alone: it stops the graphics process of its browser
 r sound.py "$O"; r audio.py
 (node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r bases.py "$O"; r brawl.py "$O"; r link.py "$O"; wait %4 2>/dev/null
 (node checks/duel.js 4 bases >"$O/bases-rules.log" 2>&1 || echo "CRASH bases rules") & node checks/duel.js 8 brawl >"$O/brawl-rules.log" 2>&1 || echo "CRASH brawl rules"; wait %5 2>/dev/null; sleep .2

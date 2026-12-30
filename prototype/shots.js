@@ -48,7 +48,7 @@ function haloRing(r,t){ glow('prism',0,0,r*2,r*2,.7); line1(oval(0,0,r*.95),r*.3
 function drawShot(id,ch,t,nb=0,r){ if(id==='world')plasmaOrb((r||(ch?54:34))*(1+nb*.08),t,nb+(ch?1:0),ch); else if(id==='tide')ch?riptide(t):tideNeedle(t); else if(id==='lantern')ch?soulVortex(r||28,t):soulFlame(t); else if(id!=='prism')gunShot(id,ch,t); else haloRing(r||28,t); }
 
 /* ---------- trails: a ribbon that narrows to nothing ---------- */
-const TRAIL={tide:12,lantern:20,world:9,prism:12,day:5,facet:5,reed:3}; // how many past positions each weapon remembers
+const TRAIL={tide:12,lantern:20,world:9,prism:12,day:5,facet:5,reed:3,cinder:5,gale:3}; // how many past positions each weapon remembers
 function ribbon(t,w,c,wave=0,ph=0){ const n=t.length/2; if(n<3)return; const L=[],Rr=[]; for(let i=0;i<n;i++){ const j=Math.min(n-2,i),dx=t[j*2+2]-t[j*2],dy=t[j*2+3]-t[j*2+1],l=Math.hypot(dx,dy)||1,k=i/(n-1),o=Math.sin(i*.8+ph)*wave*(1-k),z=w*k; L.push([t[i*2]-dy/l*(z+o),t[i*2+1]+dx/l*(z+o)]); Rr.push([t[i*2]+dy/l*(z-o),t[i*2+1]-dx/l*(z-o)]); } paint1(c,()=>{ L.forEach((q,i)=>i?G.lineTo(...q):G.moveTo(...q)); for(let i=Rr.length;i--;)G.lineTo(...Rr[i]); G.closePath(); }); }
 function drawTrail(s){ const id=s.w.id,t=s.tr; if(!t||t.length<6)return; const a=s.age;
   if(id==='world'){ G.globalAlpha=.4; ribbon(t,s.r*.9,PLASMA[0],9,a*20); G.globalAlpha=.6; ribbon(t,s.r*.5,PLASMA[2],7,a*26+2); if(!sim&&Math.random()<.35)bit(s.x+rnd(s.r,-s.r),s.y+rnd(s.r,-s.r),-s.vx*.12,-s.vy*.12+40,PLASMA[1+(Math.random()*3|0)]||'#19e0ff',rnd(7,3),.4); }
