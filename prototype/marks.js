@@ -3,9 +3,9 @@ const CR=52, PREP=['wound','haunt','crystal'], ELEMENT={wound:'tide',haunt:'lant
 const markPos=(q,c=bossMid())=>[c.x+q[0]*g.b.f,c.y+q[1]], crystal=()=>{ const m=g.mk.crystal; return m?markPos(m.pts[0]):null; };
 const maxOf=k=>tw('max_'+k,MARKS[k].max); // how many of a mark an enemy can carry
 // k: how many. S: the kit of whoever leaves it (for the burn of Haunt, and for the Burst it may set off)
-function addMark(kind,by,x,y,k=1,S){ if(tw('nomark',0,kind))return; const M=MARKS[kind],c=bossMid(),b=g.b,owner=mate(by),top=maxOf(kind); if((kind==='wound'||kind==='haunt')&&g.hour>0)k*=N.hour.twice; let m=g.mk[kind]; if(!m)m=g.mk[kind]={n:0,pts:[],tick:0};
+function addMark(kind,by,x,y,k=1,S){ if(tw('nomark',0,kind))return; const M=MARKS[kind],c=bossMid(),b=g.b,owner=mate(by),top=maxOf(kind); let m=g.mk[kind]; if(!m)m=g.mk[kind]={n:0,pts:[],tick:0};
   m.by=by; m.t=Math.max(m.t||0,(HEROES[by].role==='Support'?M.sup:M.last)+(kind==='crystal'&&by==='oren'&&knows('oren',1)?N.good.t:0)); if(g.pvp)m.t=Math.min(m.t,PVP.marks); else m.t=tw('marktime',m.t,kind); m.max=Math.max(m.t,m.max||0); const dx=clamp((x-c.x)*b.f,-78,78),dy=clamp(y-c.y,-55,55);
-  if(kind==='wound'&&by==='nyra'&&owner&&owner.w.id==='tide')m.deep=1; if(kind==='haunt'){ m.long=0; if(by==='lumi'&&owner&&owner.w.id==='lantern')m.deep=1; S=S||owner&&kit(owner); if(S&&(!m.S||S.atk*(1+total(S.L,'atk'))>m.S.atk*(1+total(m.S.L,'atk'))))m.S=S; }
+  if(kind==='haunt'){ m.long=0; S=S||owner&&kit(owner); if(S&&(!m.S||S.atk*(1+total(S.L,'atk'))>m.S.atk*(1+total(m.S.L,'atk'))))m.S=S; }
   if(kind==='crystal'){ m.n=1; m.born=g.t; m.pts=[[dx,dy]]; sfx('chime',4); ring(x,y,70,M.col,.3); hook('mark',kind,by,1,0); return; }
   if(kind==='burst'){ m.n+=k; const need=tw('burstneed',M.max); if(m.n>=need){ const rest=Math.min(need-1,m.n-need); setOff(by,M.max,S); const q=g.mk.burst; if(q){ q.n=rest; if(!rest)g.mk.burst=null; } } return; }
   if(g.on.mark)hook('mark',kind,by,Math.min(k,Math.max(0,top-m.n)),Math.max(0,k-(top-m.n))); for(;k>0&&m.n<top;k--){ m.n++; m.pts.push([clamp(dx+rnd(34,-34),-85,85),clamp(dy+rnd(34,-34),-60,60),rnd(TAU)]); } }
@@ -28,6 +28,8 @@ function tickMarks(dt){ for(const k in g.mk){ const m=g.mk[k]; if(!m)continue; i
 const flame=(r,t)=>{ for(const[z,c]of[[1.35,'#2a1150'],[1,'#9a3df0'],[.55,'#f7e8ff']])paint1(c,()=>{ const e=r*z,w=Math.sin(t)*r*.5; G.moveTo(w,-e*2.3); G.quadraticCurveTo(e*1.5,-e*.2,0,e); G.quadraticCurveTo(-e*1.5,-e*.2,w,-e*2.3); G.closePath(); }); };
 const gash=(r,c='#19c4d8')=>{ shape('#0f3a55',()=>{G.moveTo(-r*1.7,r*.5);G.quadraticCurveTo(-r*.2,-r*.75,r*1.7,-r*.5);G.quadraticCurveTo(r*.3,r*.9,-r*1.7,r*.5);G.closePath()},2.5); paint1(c,()=>{G.moveTo(-r*1.1,r*.3);G.quadraticCurveTo(-r*.1,-r*.3,r*1.1,-r*.3);G.quadraticCurveTo(r*.2,r*.5,-r*1.1,r*.3);G.closePath()}); paint1('#ffffff',oval(0,0,r*.4,r*.14,-.3)); };
 const shard=(r,t)=>{ for(const[a,c]of[[0,'#ff8fe8'],[TAU/4,'#7fe9ff'],[TAU/2,'#ff8fe8'],[TAU*.75,'#7fe9ff']])at(0,0,()=>shape(c,()=>{G.moveTo(0,-r*1.5);G.lineTo(r*.38,-r*.2);G.lineTo(0,0);G.lineTo(-r*.38,-r*.2);G.closePath()},2.2),a+t); paint1('#ffffff',star4(0,0,r*.7,t,.3)); };
+// The sign of a weapon: its mark, or what it does instead
+const signArt=w=>w.mark?MARKART[w.mark]:()=>icon(w.id==='loom'?'seam':'smoke',32);
 const MARKART={burst:()=>icon('burst',32),wound:()=>icon('wound',32),haunt:()=>icon('haunt',32),crystal:()=>icon('crystal',32)};
 function drawMarks(t){
   const o=combatLight(); if(!o)return;

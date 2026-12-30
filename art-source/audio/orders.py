@@ -102,7 +102,7 @@ VOICE={
    'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Agh!','[grunts in pain] Ngh!','[gasps in pain] Hah!'],
    'dodge':['[calm] I saw that.'],'win':['[calm] As the stars foretold.']}],
  'lumi':['Lily',.4,{'enter':['[mischievous, fast] Boo!',"[mischievous, fast] Nap's over!",'[mischievous, fast] My turn!','[mischievous, fast] Wake up!'],
-   'skill':['[shouting wildly] DREAM HOUR!','[shouting wildly] SLOW DOWN!','[shouting wildly] HAH! SLEEP!'],
+   'skill':['[shouting, gleeful and wicked] MINE NOW!','[shouting, gleeful and wicked] SHADOW, GO!','[shouting, gleeful and wicked] HAH! STOLEN!'],
    'ult':['[screaming a wild battle cry] YAAAAAAAH!','[shouting at full force] HAAAH! ENDLESS NIGHT!','[screaming madly] ENDLESS NIGHT!!','[screaming madly] LIGHTS OUT, ALL OF YOU!'],
    'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] KYAAAH!'],'hurt':['[yelps in pain] Ow!','[grunts in pain] Ugh!','[gasps in pain] Eek!'],
    'dodge':['[amused] Only a dream.'],'win':['[amused] Sleep well, monster.']}],
@@ -112,7 +112,7 @@ VOICE={
    'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Ugh!','[grunts in pain] Agh!','[gasps in pain] Hah!'],
    'dodge':['[excited] Missed me!'],'win':['[excited] Victory at dawn!']}],
  'oren':['George',.4,{'enter':['[gruff, fast] To work!','[gruff, fast] Step aside!','[gruff, fast] My turn!','[gruff, fast] Right, then!'],
-   'skill':['[shouting aggressively] CUT GLASS!','[shouting aggressively] SHATTER!','[shouting aggressively] HAH! BREAK!'],
+   'skill':['[shouting forcefully] SHOOT THROUGH IT!','[shouting forcefully] GLASS UP!','[shouting forcefully] HAH! HOLD!'],
    'ult':['[roaring a battle cry] RAAAAAAAGH!','[shouting at full force] HAAAH! ROSE WINDOW!','[roaring with power] ROSE WINDOW!!','[roaring with power] GIVE THEM EVERYTHING!'],
    'fall':['[screams in pain] AAAARGH!','[cries out in pain] NO! AAAGH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Oof!','[grunts in pain] Argh!','[grunts in pain] Ngh!'],
    'dodge':['[dry] Not a scratch.'],'win':['[warm] Fine work, everyone.']}],
@@ -121,6 +121,16 @@ VOICE={
    'ult':['[screaming a battle cry] HAAAAAAAH!','[shouting at full force] HAAAH! SANCTUARY!','[screaming with power] SANCTUARY!!','[screaming with power] NO ONE FALLS!'],
    'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Agh!','[grunts in pain] Ugh!','[gasps in pain] Hah!'],
    'dodge':['[calm] Like the wind.'],'win':['[warm] Rest well, friends.']}],
+ 'casimir':['Daniel',.4,{'enter':['[suave, amused, fast] Gentlemen!','[suave, amused, fast] Allow me!','[suave, amused, fast] My table!','[suave, amused, fast] Good evening!'],
+   'skill':['[shouting, confident] PUT IT ON MY ACCOUNT!','[shouting, confident] ON CREDIT!','[shouting, confident] HAH! PAID IN FULL!'],
+   'ult':['[roaring a battle cry] RAAAAAAAGH!','[shouting at full force] HAAAH! BANKRUPTCY!'],
+   'fall':['[screams in pain] AAAARGH!','[cries out in pain] NO! AAAGH!','[cries out in agony] UAAAGH!'],'hurt':['[grunts in pain] Agh!','[grunts in pain] Ngh!','[angry grunt] Tch!'],
+   'dodge':['[amused] Put it on the bill.'],'win':['[satisfied, amused] A pleasure doing business.']}],
+ 'aurel':['Liam',.35,{'enter':['[cheerful, fast] And one, two!','[cheerful, fast] Catch the beat!','[cheerful, fast] My solo!',"[cheerful, fast] Let's play!"],
+   'skill':['[shouting, joyful] ON THE BEAT!','[shouting, joyful] KEEP TIME!','[shouting, joyful] HAH! LOUDER!'],
+   'ult':['[screaming a joyful battle cry] YEAAAAAAH!','[shouting at full force] HAAAH! FINALE!'],
+   'fall':['[screams in pain] AAAAAH!','[cries out in pain] NO! AAAH!','[cries out in agony] UAAAH!'],'hurt':['[grunts in pain] Ow!','[grunts in pain] Ugh!','[gasps in pain] Hah!'],
+   'dodge':['[laughing] Off beat!'],'win':['[laughing, happy] Encore, anyone?']}],
 }
 NAMED=['skill0','ult1','ult2'] # the same for every hero
 ROUND13=('enter','skill','ult','fall','hurt'); STAB={'ult':0.,'fall':0.,'skill':.2,'hurt':.2} # low: more feeling, less control
@@ -298,3 +308,35 @@ NEW.update({
 STYLE.update({'rock_clear':1,'rock_win':1,'rock_chal':1,'rock_lose':1})
 BOLD='[deep, roaring, epic movie trailer voice, shouting] '
 CALL2={v:{'challenge':BOLD+'CHALLENGE... COMPLETE!','record2':BOLD+'NEW... RECORD!!'} for v in('Brian','Callum','Bill','George')}
+
+# Round 35: Casimir and Aurel, the new skills of Lumi and Oren, two weapons, and the end of a stage, which had been cut to 0.7 s
+CALM.update({'casimir':['[calm, low, amused] Everybody pays in the end. I simply keep the list.','[suave, low, quiet] I owe nobody anything. Not any more.'],'aurel':['[relaxed, warm, smiling] Listen. The rain is already playing our song.','[quiet, smiling] One, two... and the sky comes in on three.']})
+NAMES.update({'casimir':['[shouting a command, triumphant] BANKRUPTCY!','[fierce, powerful, commanding yell] Bankrupt-CY!','[confident battle shout] BANKRUPTCY!!'],'aurel':['[shouting, joyful and triumphant] FINALE!','[fierce, powerful, joyful yell] Fi-NA-LE!','[confident battle shout, laughing] FINALE!!']})
+CRY.pop('casimir',None)
+NEW.update({
+ 'rock_clear':['Triumphant heavy metal ending: short fast snare and tom fill, then two huge distorted electric guitar power chords with crash cymbals, the last chord rings out long and fades naturally',3.6,5],
+ 'pane':['Large pane of stained glass rising out of the ground and locking into a metal frame, bright resonant glass ring, one single event',1.3,3],
+ 'pane_break':['Big stained glass window shattering outwards, powerful bright crash with many falling shards, one single event',1.5,3],
+ 'ult_oren_up':['Gigantic cathedral rose window rising with deep stone rumble and radiant glass harmonics, then a loud resonant lock',2.4,2],
+ 'coin':['Small gold coin flipped with a thumb, one short bright metallic ping spinning in the air',.7,3],
+ 'coin_win':['Lucky gold coin lands, bright sparkling jackpot chime, two quick rising notes, short',.9,3],
+ 'shade':['Dark shadow spirit darting out, fast hollow whoosh with a ghostly inverted whisper and a soft punch, one shot',1.0,3],
+ 'debt':['Rubber stamp slammed on paper with a small burst of flame, dry punchy thud, very short',.6,3],
+ 'settle':['Violent fire explosion of a hundred burning papers, sharp blast with a hot roaring rush of flames, one single explosion',1.7,3],
+ 'beat':['One deep soft hand drum hit on a cajon box, warm low thump, dry, single hit',.5,3],
+ 'beat_hit':['Punchy tom drum hit fused with a crisp electric spark, single bright powerful hit',.7,3],
+ 'bolt':['One sharp lightning bolt strike close by, dry electric crack with a short bass punch',.9,4],
+ 'thunder':['Huge thunder strike directly overhead, explosive crack and deep rolling boom',2.4,2],
+ 'sew':['Steel thread pulled fast through cloth with a tight zip and a small metallic ting, very short',.5,3],
+ 'rip':['Heavy sail cloth ripped apart violently with a burst of released energy, one short strong tear',1.0,3],
+ 'incense':['Clay pot opening and thick smoke billowing out, soft deep airy whoosh with small embers',1.4,2],
+ 'loom':['Tight harp string plucked and shot like a needle, short bright metallic pluck, single shot',.5,4],
+ 'smoke':['Mortar tube launching a clay pot, hollow deep thoomp, single shot',.7,4],
+ 'big_smoke':['Clay pot smashing on metal with a fiery puff and scattering shards, short',1.0,3],
+ 'skill_casimir':['Fast flourish of papers catching fire in the air, whoosh of flames with a rich low bell-like accent, confident',1.3,2],
+ 'ult_casimir':['Enormous bank vault bursting open in a roaring fire explosion with a shower of falling gold coins',2.8,2],
+ 'skill_aurel':['Wooden drumstick counts in with two quick clicks then a drum hit that releases an electric shock wave',1.3,2],
+ 'ult_aurel':['Epic drum roll on huge drums rising fast into a gigantic lightning strike with thunder, triumphant',3.0,2],
+ 'skill_lumi2':['Mischievous shadow leaping out of the ground, dark magical swoosh with a sly glittering music box twinkle',1.3,3],
+ 'skill_oren2':['Glass blower strikes his pipe on stone, solid metallic knock then a glowing pane of glass rings up brightly',1.2,2],
+})

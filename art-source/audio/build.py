@@ -13,10 +13,10 @@ USE={
  'lantern':('1 2 3',-25,.6), 'haunt':('1 2 b0',-28,.45), 'big_lantern':('b0 0',-18.5,1.6),
  'cinder':('n3 n1 n2',-17.5,.6), 'big_cinder':('n2 n1',-14.5,1.1), 'gale':('n2 n4 n1',-28.5,.11), 'big_gale':('n2 n0',-22,.45),
  'beam_on':('0',-24,.6), 'beam_off':('b0',-27,.45), 'big_prism':('0 b0',-21,1.0),
- 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('n2 n3',-13,1.5), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
+ 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('n1 n3',-13,3.1), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
  'hit':('b2 b1 0',-32,.2), 'weak':('1 2',-27,.28), 'clink':('b1 0',-29,.22), 'pop':('0',-19,.8),
  'burst':('b2 b1',-16,1.2), 'burst2':('0',-13.5,2.0), 'chime':('b1',-22,.9),
- 'skill_ilvara':('0',-18,1.4), 'skill_nyra':('b0',-19,1.6), 'skill_lumi':('0',-19,1.9), 'skill_rhea':('0',-18,1.2), 'skill_oren':('0',-19,1.2), 'skill_tali':('b0',-19,1.5),
+ 'skill_ilvara':('0',-18,1.4), 'skill_nyra':('b0',-19,1.6), 'skill_lumi':('F:skill_lumi2.n0 F:skill_lumi2.n1',-19,.9), 'skill_rhea':('0',-18,1.2), 'skill_oren':('F:skill_oren2.n1 F:skill_oren2.n0',-19,1.0), 'skill_tali':('b0',-19,1.5),
  'ult_ilvara':('0',-15,2.2), 'decree':('0',-13,2.2), 'ult_nyra':('0',-15.5,3.0), 'ult_lumi':('0',-15.5,3.0), 'ult_rhea':('b0',-14,2.6), 'ult_oren':('0',-15.5,2.8), 'ult_tali':('b0',-15.5,2.8), 'veil':('b1 b0',-18,1.0),
  'swap':('1 0',-22,.5), 'dash':('0 1',-24,.35), 'dodge':('b0',-20,1.0), 'jump':('1 2',-30,.25), 'land':('1 b1 b0',-31,.22), 'hurt':('0 1',-18.5,.45), 'fall':('0',-16.5,1.7),
  'tele':('0 1',-23,.7), 'slam':('0 1',-16,1.1), 'rush':('b0',-19,1.3), 'spit':('0',-20,.6), 'lamp':('b0 b1',-25,.3), 'inhale':('0',-20,2.3), 'choke':('0',-18,1.2), 'rage':('0',-15,2.2),
@@ -26,10 +26,14 @@ USE={
  'click':('0',-29,.12), 'start':('n1',-18,1.3), 'win':('n2',-14,4.6), 'rock_lose':('n0',-14.5,2.5), 'beam':('0',-29,9),
  # round 14: servants of stages 2 to 5, prologue
  'mob_lid':('n1 n0',-23,.4), 'mob_burn':('n1 n2',-20.5,1.0), 'mob_dive':('n2 n3',-20.5,.75), 'mob_banner':('n4 n3',-19.5,1.1), 'mob_mortar':('n3 n1',-21,.45), 'mob_shell':('n2 n1',-18.5,.9), 'mob_gallop':('n0',-24.5,9), 'mob_lance':('n5 n0',-19,.85), 'mob_song':('n2',-18.5,1.75), 'mob_orb':('n6 n7',-22,.5),
+ # round 35
+ 'pane':('n1 n2',-20,1.2), 'pane_break':('n1 n2',-17,1.1), 'ult_oren_up':('n0',-16,2.1), 'coin':('n1 n2',-24,.45), 'coin_win':('n0 n1',-20,.65), 'shade':('n1 n2',-23,.55), 'debt':('n0 n1',-25,.2), 'settle':('n1 n0',-15.5,1.4),
+ 'beat':('n1',-23,.4), 'beat_hit':('n1 n2',-19,.4), 'bolt':('n3 n1 n0',-19,.6), 'thunder':('n0 n1',-14,1.9), 'sew':('n0 n1',-25,.4), 'rip':('n0 n2',-21,.55), 'incense':('n0 n1',-24,.8),
+ 'loom':('n0 n1 n3',-24,.25), 'smoke':('n1 n3 n0',-23,.28), 'big_smoke':('n1 n2',-19,.5), 'skill_casimir':('n1',-19,.8), 'ult_casimir':('n0',-15,2.0), 'skill_aurel':('n0',-20,.9), 'ult_aurel':('n0',-15,2.3),
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
  'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'whistle':('n2',-19,.9), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
-FAST='cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
+FAST='loom smoke big_smoke beat beat_hit coin coin_win debt pane_break skill_oren cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
     y=lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x); return lfilter([1,-2,1],[1,-1.98916967,.98919160],y)
@@ -53,11 +57,11 @@ def shape(x,target,long,cut=-34,end=-46,pre=.002):
     for _ in range(3): y=limit(y*10**((target-loud(y))/20))
     return y
 # ---------- voices ----------
-SECOND=set("""ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
+SECOND=set("""aurel.enter0 aurel.skill1 aurel.skill2 casimir.enter1 casimir.hurt0 casimir.hurt2 ilvara.enter1 ilvara.enter2 ilvara.enter3 ilvara.fall0 ilvara.fall1 ilvara.fall2 ilvara.hurt1 ilvara.hurt2 ilvara.ult1 ilvara.ult3 lumi.enter0 lumi.enter2 lumi.fall0 lumi.fall2 lumi.hurt2 lumi.skill0 lumi.ult1 lumi.ult2 nyra.enter0 nyra.enter1 nyra.enter2 nyra.enter3 nyra.fall0 nyra.fall1 nyra.hurt0 nyra.skill1 nyra.skill2 nyra.ult0 nyra.ult2 nyra.ult3 oren.enter2 oren.hurt0 oren.hurt1 oren.skill2 oren.ult0 oren.ult2 oren.ult3 rhea.enter1 rhea.enter3 rhea.fall0 rhea.fall1 rhea.fall2 rhea.hurt0 rhea.hurt2 rhea.skill0 rhea.skill1 rhea.skill2 rhea.ult1 rhea.ult2 rhea.ult3 tali.enter0 tali.enter2 tali.enter3 tali.fall0 tali.fall1 tali.fall2 tali.hurt2 tali.skill1 tali.skill2 tali.ult1""".split()) # lines whose second take has more force (pitch, brightness, loudness, not too long); the others use the first
 CALLS={'three':'1','two':'1','one':'0','go':'2','victory':'2 0','time':'2','defeated':'0','clear':'0'} # the announcer
 BOLD2={'challenge':'Callum.challenge.n2','record':'Callum.record2.n1'} # round 34: a deeper caller for the Challenge, chosen by a listening model out of four voices
-PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
-NAMED={'ilvara':'0.n2 2.n2','nyra':'0.n1 2.n0','lumi':'2.n1 0.n3','rhea':'2.n0 0.n0','oren':'0.n0 0.n2','tali':'0.n0 2.n1'} # the name of the ultimate, shouted (round 17): understood word for word, and heard by a listener model as a command, not as fear or pain. The cries of round 16 sounded like fear and are gone
+PICKED={'ilvara':'0 1','nyra':'2 1','lumi':'1 2','rhea':'1 2','oren':'0 1','tali':'0 1','casimir':'0 2','aurel':'0 0'} # hero page: the take of each calm line. All were understood word for word; the ones with the shortest pause
+NAMED={'ilvara':'0.n2 2.n2','nyra':'0.n1 2.n0','lumi':'2.n1 0.n3','rhea':'2.n0 0.n0','oren':'0.n0 0.n2','tali':'0.n0 2.n1','casimir':'0.n3 2.n2','aurel':'0.n1 2.n0'} # the name of the ultimate, shouted (round 17): understood word for word, and heard by a listener model as a command, not as fear or pain. The cries of round 16 sounded like fear and are gone
 DROP={'ult':(0,1,2,3)} # lines of a fight that are not used any more
 #    word: loudness, longest length, how much edge (0 to 1), fastest speeding up
 SAY={'pick':(-22,4.4,0,1),'enter':(-14,.78,.45,1.3),'skill':(-13.5,1.3,.5,1.15),'ult':(-12,1.75,.45,1.2),'fall':(-13,1.22,.4,1.15),'hurt':(-16.5,.48,.3,1),'dodge':(-18,3.2,0,1),'win':(-17,3.2,.1,1),'call.three':(-12,.8,.6,1.25),'call.two':(-12,.8,.6,1.25),'call.one':(-12,.8,.6,1.25),'call.challenge':(-11,2.7,.85,1.12),'call.record':(-11,2.4,.85,1.12)}
@@ -109,7 +113,7 @@ def effects(index):
     clips=[]
     for n,(takes,target,long) in USE.items():
         for t in takes.split():
-            t,*under=t.split('&'); x=carbine(int(t[1])) if t[0]=='R' else start_hit() if t=='G' else read(f'{RAW}/fx/{n}.{t}.mp3') # 'b1&0': take 0 lies softly under take b1
+            t,*under=t.split('&'); x=carbine(int(t[1])) if t[0]=='R' else start_hit() if t=='G' else read(f'{RAW}/fx/{t[2:]}.mp3') if t[:2]=='F:' else read(f'{RAW}/fx/{n}.{t}.mp3') # 'F:name.n0': a take of another order. 'b1&0': take 0 lies softly under take b1
             for u in under: y=read(f'{RAW}/fx/{u if "." in u else n+"."+u}.mp3'); i=int(np.argmax(level(x)>level(x).max()-6)) if '.' in u else 0; y=y[int(np.argmax(level(y)>level(y).max()-20)):] if i else y; k=min(len(x)-i,len(y)); x=x/abs(x).max(); x[i:i+k]+=.5*y[:k]/abs(y).max()
             if n=='toll': x=fast(x,.68) # bigger, deeper and longer
             x=small(x)

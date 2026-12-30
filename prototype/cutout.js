@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali'], KS={casts:1,moves:1,arsenal:.4,arsenal3:.4,icons2:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali','casimir','aurel'], KS={casts:1,moves:1,arsenal:.4,arsenal3:.4,icons2:.375,icons3:.375,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 // A picture that is drawn once and kept. Phones and computers reset their graphics chip now and then (memory, sleep, another app); a canvas on the chip is empty afterwards.
 // 'willReadFrequently' keeps it in ordinary memory, where it survives. What is drawn anew from these pictures (tiles, layers) watches CHIP.n, see graphicsLost in view.js.
 function keep(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d',{willReadFrequently:true}); return c; }
@@ -9,6 +9,7 @@ function loadArt(done){ const mip=c=>[c,half(c),half(half(c))]; Promise.all(FILE
 // Icons: one drawn sheet, 4 columns x 5 rows. size: how large it is drawn, in the units of the caller.
 const ICONS={}; [['ilvara','nyra','lumi','fire'],['s_ilvara','s_nyra','s_lumi','jump'],['u_ilvara','u_nyra','u_lumi','dash'],['wound','haunt','crystal','burst'],['echo','over','heavy','close']].forEach((r,j)=>r.forEach((n,i)=>{ const[a,b]=[[2,282],[304,554],[557,814],[816,1042],[1058,1280]][j]; ICONS[n]=[i*512,a*2,i*512+512,b*2]; }));
 [['rhea','oren','tali'],['s_rhea','s_oren','s_tali'],['u_rhea','u_oren','u_tali']].forEach((r,j)=>r.forEach((n,i)=>ICONS[n]=[i*512,j*512,i*512+512,j*512+512,'icons2'])); // the starters' own sheet, 3 x 3
+[['casimir','lumi','oren','aurel'],['s_casimir','s_lumi','s_oren','s_aurel'],['u_casimir','u_lumi','u_oren','u_aurel'],['groove','seam','smoke','coin']].forEach((r,j)=>r.forEach((n,i)=>ICONS[n]=[i*512,j*512,i*512+512,j*512+512,'icons3'])); // round 35, 4 x 4
 if(typeof UIICONS!=='undefined')UIICONS.forEach((n,i)=>{ const x=i%10*512,y=(i/10|0)*512; ICONS['m_'+n]=[x,y,x+512,y+512,'ui']; }); // the signs of the menus (art-source/ui), 10 in a row
 function icon(n,size){ if(CORE_ART[n]){ at(0,0,()=>CORE_ART[n](),0,size/46); return; } const b=ICONS[n]; if(ART.ready&&b)part(b[4]||'icons',b,(b[0]+b[2])/2,(b[1]+b[3])/2,size/540); }
 const sheetOf=n=>ART['anime-'+n];
@@ -28,25 +29,34 @@ const DRAWN=[
   ua:[[1147,137,1419,639],1290,265,1276,565,10.5,1.25], fa:[[1623,125,1964,642],1770,200,1880,550,12.5,1.15], th:[[138,837,410,1310],276,960,262,1240,10,1.25], sh:[[617,826,912,1336],738,905,705,1225,11.5,1.25],
   hair:[[2177,51,2389,705],2320,120,.047,-9,-9], tail:[[1015,793,1485,1374],1285,840,.047,-1,-4] },
 { id:'lumi',sheet:'lumi',T:20,sole:4.3,
-  head:[[27,143,559,620],300,585,.067], yell:[1487,836,2018,1314], out:[2035,835,2559,1314], torso:[[594,101,1003,690],784,165,510,.058], near:[730,245], far:[910,250],
-  ua:[[1119,189,1428,608],1274,280,1276,550,10.5], fa:[[1612,166,1881,673],1776,235,1788,565,12.5,1.15], th:[[136,821,396,1336],266,950,256,1260,10,1.35], sh:[[598,793,902,1375],732,880,728,1240,11.5,1.3],
-  hair:[[2032,124,2539,684],2310,170,.055,-3,-14], tail:[[1008,821,1451,1382],1325,840,.05,-1,-4] },
+  head:[[14,150,567,640],305,605,.063], yell:[1479,830,2013,1304], out:[2017,831,2551,1307], torso:[[588,108,1035,716],778,165,505,.057], near:[695,240], far:[915,240],
+  ua:[[1139,257,1408,591],1274,300,1276,550,10.5], fa:[[1625,153,1857,693],1762,218,1755,620,12.5,1.15], th:[[132,825,385,1340],262,930,240,1262,10,1.35], sh:[[603,806,883,1375],728,880,694,1235,11.5,1.3],
+  hair:[[1947,183,2543,702],2330,225,.05,-3,-14], tail:[[968,832,1440,1343],1312,850,.05,-1,-4] },
 // The starters. hair: whatever hangs behind the back (Rhea's half-cape, the ends of Oren's apron and of Tali's sash)
 { id:'rhea',sheet:'rhea',T:20,sole:4.1,
   head:[[35,164,502,663],262,618,.062], yell:[1531,886,2004,1384], out:[2062,886,2536,1384], torso:[[598,112,976,698],790,205,610,.053], near:[668,300], far:[940,275],
   ua:[[1146,157,1375,664],1278,250,1256,580,10.5,1.25], fa:[[1617,157,1950,692],1758,232,1842,588,12.5,1.15], th:[[135,863,368,1376],262,965,248,1282,10,1.45], sh:[[589,844,888,1389],704,915,684,1262,11.5,1.35],
   hair:[[2094,127,2472,692],2366,165,.062,-7,2,.34], tail:[[959,858,1471,1359],1272,885,.04,-1,-3] },
 { id:'oren',sheet:'oren',T:20.5,sole:4.1,
-  head:[[92,145,469,667],246,612,.062], yell:[1580,832,1961,1348], out:[2100,833,2481,1355], torso:[[591,106,1017,710],822,200,612,.055], near:[664,285], far:[968,265],
-  ua:[[1131,147,1397,646],1278,240,1256,565,10.5,1.2], fa:[[1582,152,1935,697],1738,228,1826,590,12.5,1.15], th:[[125,818,386,1366],262,915,246,1262,10,1.45], sh:[[599,814,901,1390],738,890,704,1262,11.5,1.35],
-  hair:[[2087,126,2452,698],2296,170,.03,-9,19], tail:[[1011,825,1474,1370],1276,855,.047,-1,-4] },
+  head:[[69,140,487,671],238,612,.062], yell:[1554,816,1972,1348], out:[2077,820,2500,1356], torso:[[581,112,1023,697],822,200,612,.055], near:[662,285], far:[972,265],
+  ua:[[1120,148,1400,660],1262,240,1244,565,10.5,1.2], fa:[[1558,154,1926,697],1722,226,1826,592,12.5,1.15], th:[[108,807,396,1376],260,905,244,1270,10,1.45], sh:[[569,807,913,1397],724,890,696,1262,11.5,1.35],
+  hair:[[2087,126,2459,697],2296,170,.03,-9,19], tail:[[1010,812,1477,1370],1276,848,.047,-1,-4] },
 { id:'tali',sheet:'tali',T:20,sole:4.1,
   head:[[42,140,522,680],292,632,.06], yell:[1528,849,2008,1387], out:[2054,850,2537,1387], torso:[[618,124,979,698],800,200,610,.053], near:[684,290], far:[936,272],
   ua:[[1153,156,1384,666],1280,245,1272,580,10.5,1.25], fa:[[1609,156,1945,692],1756,232,1856,585,12.5,1.15], th:[[132,856,375,1374],260,955,244,1282,10,1.4], sh:[[594,837,879,1382],714,905,690,1262,11.5,1.35],
   hair:[[2128,140,2417,695],2264,180,.036,-8,18], tail:[[983,849,1470,1378],1250,880,.046,-1,-4] },
+// Round 35. hair: Casimir's coat, Aurel's pony tail
+{ id:'casimir',sheet:'casimir',T:20.5,sole:4.1,
+  head:[[75,136,494,699],284,592,.061], yell:[1534,805,1954,1381], out:[2061,808,2482,1381], torso:[[574,49,1024,710],815,165,640,.054], near:[652,265], far:[985,250],
+  ua:[[1111,112,1429,646],1268,250,1256,580,10.5,1.2], fa:[[1565,129,1926,686],1735,215,1838,588,12.5,1.15], th:[[109,792,391,1372],262,895,236,1268,10,1.4], sh:[[584,795,894,1387],722,890,702,1262,11.5,1.3],
+  hair:[[2087,94,2465,708],2290,135,.064,-6,0,.34], tail:[[1060,819,1426,1063],1256,850,.05,-1,-4] },
+{ id:'aurel',sheet:'aurel',T:20.5,sole:4.1,
+  head:[[55,130,502,678],285,612,.061], yell:[1547,823,1986,1360], out:[2067,823,2504,1360], torso:[[590,105,1037,748],800,180,632,.054], near:[660,275], far:[975,265],
+  ua:[[1121,149,1399,656],1268,240,1244,565,10.5,1.2], fa:[[1564,150,1937,704],1735,226,1845,608,12.5,1.15], th:[[118,816,398,1374],268,915,240,1290,10,1.4], sh:[[592,816,915,1390],736,900,692,1272,11.5,1.3],
+  hair:[[2060,133,2438,707],2385,212,.044,-8,-10,.5], tail:[[1028,820,1473,1342],1270,850,.047,-1,-4] },
 ];
 // Boots are parts of their own (art-source/build.py: third row of the sheet), ft: where the boot begins. arm: elbow x,y and palm x,y in the drawn arm. cap: what lies over the shoulder [x,y of the joint, size, how much it turns with the arm]
-const ENDS={ ilvara:{arm:[1688,452,1852,600],bend:48,ft:1176,as:.048,front:[1050,870,1442,1204]}, nyra:{arm:[1759,381,1870,552],ft:1145,cap:[1268,270,.045,.35]}, lumi:{arm:[1733,372,1785,587],ft:1160,cap:[1274,300,.036,.8]}, rhea:{arm:[1716,424,1842,588],ft:1196}, oren:{arm:[1687,398,1826,590],ft:1166}, tali:{arm:[1725,424,1856,585],ft:1182} };
+const ENDS={ ilvara:{arm:[1688,452,1852,600],bend:48,ft:1176,as:.048,front:[1050,870,1442,1204]}, nyra:{arm:[1759,381,1870,552],ft:1145,cap:[1268,270,.045,.35]}, lumi:{arm:[1700,452,1756,618],ft:1142}, casimir:{arm:[1684,418,1838,588],ft:1177,cap:[1268,238,.045,.35]}, aurel:{arm:[1668,430,1845,608],ft:1187}, rhea:{arm:[1716,424,1842,588],ft:1196}, oren:{arm:[1676,415,1826,592],ft:1157}, tali:{arm:[1725,424,1856,585],ft:1182} };
 { const P=22, SHIFT=60, mv=(b,c)=>[b[0]-P+SHIFT*c,b[1]-P,b[2]+P+SHIFT*c,b[3]+P]; for(const h of DRAWN){ const[hb,hx,hy,hs]=h.head,face=(b,c)=>[mv(b,c),b[0]+hx-hb[0]+SHIFT*c,b[1]+hy-hb[1],hs]; h.faces=[face(hb,0),face(h.yell,3),face(h.out,4)]; const t=h.torso; h.torso=[mv(t[0],1),t[1]+SHIFT,...t.slice(2)]; h.near[0]+=SHIFT; h.far[0]+=SHIFT;
   const limb=(k,c)=>{ const l=h[k]; h[k]=[mv(l[0],c),l[1]+SHIFT*c,l[2],l[3]+SHIFT*c,...l.slice(4)]; }, loose=(k,c)=>{ const l=h[k]; if(l)h[k]=[mv(l[0],c),l[1]+SHIFT*c,...l.slice(2)]; }; limb('ua',2); limb('fa',3); limb('th',0); limb('sh',1); loose('hair',4); loose('tail',2); 
   { const q0=ENDS[h.id],q=q0.arm,k=SHIFT*3,ts=q0.as||h.torso[4],[Sx,Sy]=[h.fa[1],h.fa[2]],[x,y,px,py]=[q[0]+k,q[1],q[2]+k,q[3]]; // the arm: shoulder, elbow, palm
@@ -62,9 +72,10 @@ const ARMS={ tide:{s:.053,art:[pad(122,136,1258,650),285,545,692,545,1256,403]},
   day:{sheet:'arsenal3',s:.05,art:[[12,933,1198,1408],148,1284,477,1323,1147,1154],ember:[1111,1154]}, facet:{sheet:'arsenal3',s:.05,art:[[1296,819,2475,1561],1458,1330,1896,1330,2445,1179]}, reed:{sheet:'arsenal3',s:.05,art:[[9,1694,1189,2271],211,2127,562,2158,1170,1885]},
   pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,372,492,640,328]},
   cinder:{sheet:'arsenal3',s:.05,art:[[20,10,1180,790],179,570,597,600,1040,390],ember:[1010,395]}, gale:{sheet:'arsenal3',s:.05,art:[[1295,50,2470,740],1436,554,1817,593,2330,374]},
+  loom:{sheet:'arsenal3',s:.05,art:[[12,2407,1228,2913],125,2812,612,2795,1217,2687]}, smoke:{sheet:'arsenal3',s:.05,art:[[1292,2407,2412,3125],1412,2912,1730,2950,2385,2712],ember:[2350,2700]},
   world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]} };
 // How far in front of the body the grip is held. The back of the weapon lies under and behind the near arm (round 22). LIFT: how much higher than the line of the shots
-const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,pistol:3}, LIFT=-4, LOWER={tide:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
+const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,loom:0,smoke:-2,pistol:3}, LIFT=-4, LOWER={tide:1.5,smoke:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3+(HOLDX[id]||0))*HZ*1.12; };
 function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
 // The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
@@ -83,8 +94,9 @@ function pose(h,s,t){ const L=h.leg, dir=Math.sign(s.vx*s.face)||1, ph=s.phase*d
 
 // How each one stands: always ready to fire, knees bent, weapon on the target (round 24). H: how deep, lean, f and b: where the front and the back foot stand, g: height of the grip under the shoulder in a cast, br: breath [size, seconds]
 const STANCE={ rhea:{H:5,lean:.22,f:12,b:-13.5,g:22,br:[1.7,2.4]}, oren:{H:4.8,lean:.14,f:13,b:-12.5,g:22,br:[1.5,3]}, tali:{H:6,lean:.25,f:11,b:-15.5,g:23,br:[1.8,2.2]},
+  casimir:{H:4.4,lean:.08,f:14,b:-13,g:22,br:[1.5,3.1]}, aurel:{H:5.6,lean:.13,f:13,b:-12,g:22,br:[2.1,2]},
   ilvara:{H:5.4,lean:.12,f:14,b:-13.5,g:23,br:[1.6,3.2]}, nyra:{H:5,lean:.17,f:14,b:-12.5,g:23,br:[1.7,2.8]}, lumi:{H:5.2,lean:.11,f:12,b:-11.5,g:22,br:[1.8,2.5]} };
-const RECOIL={reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,cinder:1.9,gale:.5,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
+const RECOIL={loom:.4,smoke:1.4,reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,cinder:1.9,gale:.5,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
 // Standing still she breathes: chest, head and weapon rise and sink. While she fires, hardly
 function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*(s.shoot||0));
   return{...P,br:b,hip:-L+S.H+b*.3+Math.max(0,s.squash)*24,lean:S.lean-b*.012,x:1.5,feet:[[S.f,0,0],[S.b,0,0]],head:S.lean*.35+b*.012,gx:0,gy:S.g-22,ga:0}; }
@@ -111,10 +123,10 @@ function bendArm(sheet,M,z,d,far){ const{b,S:[sx,sy],E:[ex,ey],P:[px,py]}=M,s=M.
   const n=12,H=M.H,mid=y=>y<ey?sx+(ex-sx)*(y-sy)/(ey-sy):ex+(px-ex)*(y-ey)/(py-ey), Y=i=>ey-H+2*H*i/(n-1), o=5; let x0=sx,y0=sy; G.save(); part(sheet,[b[0],b[1],b[2],Y(0)+o],sx,sy,s,far);
   for(let i=0;i<n;i++){ const y=Y(i),x=mid(y); G.translate((x-x0)*s,(y-y0)*s); G.rotate(d/n); x0=x; y0=y; part(sheet,[b[0],y-o,b[2],i<n-1?Y(i+1)+o:b[3]],x,y,s,far); } G.restore(); }
 // Key poses drawn in one piece, for the moment an ultimate holds: [box, a point in it, where that point goes, seen from the feet]. Made by art-source/casts.py, six sheet pixels per unit
-const POSES={ ilvara:[[[4,4,790,620],333,616,-6,0]], nyra:[[[798,4,1211,537],1034,281,-2,-28]], lumi:[[[1219,4,1584,457],1425,298,-2,-26],[[1592,4,1991,449],1838,287,-2,-26]], oren:[[[4,628,516,1026],253,1022,2,0]], tali:[[[524,628,918,962],692,959,0,0]] }; // Rhea has none: in the drawing she came out slimmer than the puppet
+const POSES={ ilvara:[[[4,4,790,620],333,616,-6,0]], nyra:[[[798,4,1211,537],1034,281,-2,-28]], lumi:[[[1219,4,1637,516],1427,354,0,-32]], oren:[[[4,628,467,1088],235,1084,2,0]], tali:[[[475,628,869,962],643,959,0,0]], casimir:[[[877,628,1429,1094],1152,1090,0,0]], aurel:[[[1437,628,1850,1114],1642,936,0,-34]] }; // Rhea has none: in the drawing she came out slimmer than the puppet
 function drawPose(h,c,since){ const q=POSES[h.id][c.art-1], b=.11*Math.exp(-since*13)*Math.cos(since*26), w=Math.sin(since*5); at(q[3],q[4],()=>{ G.transform(1,0,.02*w,1,0,0); part('casts',q[0],q[1],q[2],1/6); },0,1+b,1-b); } // it lands like rubber and then breathes
 // The far hand closes round the front handle: palm and wrist lie behind the weapon, these four fingers in front of it. They turn with the handle, so they always hold it. Colours: the glove in the shade
-const GLOVE={ilvara:['#fdbb94','#ffd3b4'],nyra:['#2f2c3f','#474459'],lumi:['#a79db4','#c6bed0'],rhea:['#552c33','#73403f'],oren:['#5a4b53','#786770'],tali:['#aa9c93','#cabda8']};
+const GLOVE={ilvara:['#fdbb94','#ffd3b4'],nyra:['#2f2c3f','#474459'],lumi:['#4b1c40','#6b2b58'],casimir:['#e2a67c','#f3bf95'],aurel:['#d99a63','#efb680'],rhea:['#552c33','#73403f'],oren:['#a8683c','#c98450'],tali:['#aa9c93','#cabda8']};
 function fingers(id){ const[c,l]=GLOVE[id]; paint1(INK,()=>G.roundRect(-1.9,-4.3,6.3,8.6,2)); for(let i=0;i<4;i++){ const y=-3.5+i*1.78,x=i===0||i===3?.45:0; paint1(c,()=>G.roundRect(-1.2+x,y,4.8-x,1.68,.8)); paint1(l,()=>G.roundRect(-.6+x,y+.15,2.6-x,.55,.27)); } }
 function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=drawnPose(h,s,t), T=h.T, ko=s.mood==='ko', C=ko?null:s.cast, c=C&&C.p, pl=s.plant??1, sw=C&&s.sway||lag(s), trail=clamp((s.mv&&s.mv.puffs?s.mv.h:s.vx)*s.face*.0012,-.3,.62)+.25*(s.dk??(s.dash?1:0)), lift=clamp((s.mv&&s.mv.puffs?s.mv.u:s.ground?0:s.vy)*.0006,-.35,.5), sway=Math.sin(t*2.2)*.035+Math.sin(t*12)*.03*Math.min(1,Math.abs(trail)*3), br=P.br, X=P.x||0;
   const la=Math.atan2(Math.sin(s.aim),Math.abs(Math.cos(s.aim))), kw=(s.kick||0)*(RECOIL[s.weapon]||.8), wa=la-P.lean+(P.ga||0)-kw*.13, k=2+4*kw-2*(1-Math.min(1,kw*4)), ry=ARMS[s.weapon], gs=ry.s||RS, sh=ry.sheet||'arsenal', w=ry.art;

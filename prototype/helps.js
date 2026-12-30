@@ -25,6 +25,7 @@ const HELPS={
   ['gift','3, 5 and 7','With 3, 5 and 7 cards a family gives a bonus. The bonuses add up. Smaller families need 2, 4 or 6.'],
   ['crown','Cards for one hero','Crown cards only come while Sia is in your team.'],
   ['tug','Partner','One card of every offer belongs to your partner.'],
+  ['coin','Chances','A chance that is thrown hit after hit has a limit to bad luck: 10% comes at the latest with the 10th hit.'],
   ['deck','Your deck','The pile shows your cards, and all families.'],
   ['again','Redraw','The round arrow deals new cards. The number shows how often you still can.'],
   ['heroes','Your team','Tap the faces to change weapons and cores before the fight.']]],
@@ -38,14 +39,15 @@ const HELPS={
   ['lock','The limit',`You can use ${hurdleCap(0)} penalty points at first, ${hurdleCap(1)} after one boss, ${hurdleCap(2)} after two. After three there is no limit.`],
   ['again','Team down?','Start again at fight 1. Your penalties stay chosen.']]],
  story:()=>['Academy',[
-  ['story','A room',`Beat everybody in ${ACLIMIT} seconds. Heroes, weapons and enhancements are lent to you.`],
-  ['eye','The rule','Every room has one. The star under the clock lights up while your hits count fully.'],
-  ['gift','A chapter','Finish its 3 rooms to open something in the shop before you have the XP for it.'],
+  ['story','Lessons','A row of signs shows what to do, one after the other. The first time everything is explained, later you do it from memory.'],
+  ['gun','Choices','Some rooms let you choose a weapon, cores or cards first. Not every choice can win.'],
+  ['eye','Rules','Other rooms have a rule of their own. The star under the clock lights up while your hits count fully.'],
+  ['gift','A chapter','Finish all its rooms to open something in the shop before you have the XP for it.'],
   ['coin','Pay',`The first win of a room pays ${ACPAY[0]} coins and ${ACPAY[1]} XP.`],
   ['flag','Long stages','No time limit, with your own team. After a fall go on from the last checkpoint; your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
   ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
-  ['gun','Weapons',`Any hero can use any weapon. Each one leaves its own mark and belongs to a class. Every hero deals ${pc(TRAINED)} more DMG with two classes.`],
+  ['gun','Weapons',`Any hero can use any weapon. Most leave a mark of their own. Some heroes can do more with certain weapons: win with the two together, and it is written on the page of the hero.`],
   ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: same shots, higher stats.`],
   ['core','Cores',`${COST.core} coins a set. Every hero wears two: the first gives both bonuses, the second only the small one.`],
   ['upgrade','Enhancements',`Three for every hero, ${andList(COST.enh)} coins, one after the other. They stay for ever.`],
@@ -64,5 +66,5 @@ function helpSheet(title,rows){ closeHelp(); helpBack=document.activeElement; co
 function closeHelp(){ const d=$('helper'); if(!d)return; d.remove(); if(helpBack&&helpBack.isConnected)helpBack.focus({preventScroll:true}); }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('helper')){ closeHelp(); e.stopPropagation(); } },true);
 // One line for everything on the way of XP, shown in a bubble
-const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. ${weapon(v).best?`Made for ${HEROES[weapon(v).best].name}.`:`${weapon(v).cls}, ${weapon(v).kind==='DPS'?'for damage':'for the team'}.`}`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
+const RANKTEXT={hero:v=>`${HEROES[v].job}. Joins you with a pistol.`,gun:v=>`In the shop for ${gunCost(v)} coins. ${weapon(v).cls}, ${weapon(v).kind==='DPS'?'for damage':'for the team'}.`,cores:()=>'3 free sets. More of them in the shop.',enh:v=>`In the shop, ${COST.enh[v-1]} coins for each hero.`,mythic:()=>`Upgrade a weapon you own for ${num(COST.myth)} coins.`};
 const aboutPurse=()=>helpSheet('Coins and XP',HELPS.harbour()[1].filter(q=>q[0]==='coin'||q[0]==='xp'));

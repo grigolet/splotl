@@ -27,22 +27,24 @@ function kit(m,bare){ const w=m.w,L=[], add=(o,who='',n=1)=>{ for(const k in o)L
   if(m.cs)for(const k in STATS)if(!['atk','hp','def','mag','tatk'].includes(k)&&k[0]!=='r'&&plus(m,k))L.push([k,plus(m,k),'core']);
   { const v=teamGift(bare?[m]:g.team,'tatk'); if(v)L.push(['atk',v,'core']); }
   { const C=CORE[four(m)]; if(C)for(const k of{tempo:['rof'],deadeye:['cr'],hunter:['dmg'],rush:['rof'],siege:['atk'],arsenal:['rof']}[four(m)]||[])L.push([k,C[k],'core']); }
-  if((HEROES[m.id].trained||[]).includes(w.cls)&&!w.key)L.push(['dmg',TRAINED,'']); if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(w.id==='day'&&!w.key&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
+  if((HEROES[m.id].trained||[]).includes(w.cls)&&!w.key)L.push(['dmg',TRAINED,'']); if(m.id==='ilvara'&&w.id==='world')L.push(['rof',N.toll.rof,'']); if(m.id==='casimir'&&w.id==='cinder')L.push(['rof',N.iron.rof,'']); if(w.id==='day'&&!w.key&&(bare||lasts('focus')&&m===me())){ const f=m.id==='rhea'?N.first:w.pas[1]; L.push(['cr',f.cr,''],['cd',f.cd,'']); }
   if(w.spool&&(bare||(m.spin||0)>=1))L.push(['cd',w.pas[1].cd,'']);
   if(bare)return{id:m.id,atk:gear(m,'atk'),L};
   for(const k in EFF){ const n=stacks(k),E=EFF[k]; if(!n||E.gun||E.own&&!(m===me()&&wears(E.core,m))||E.now&&m!==me()||E.self&&E.by!==m.id||E.if&&!E.if(m))continue; add(E.add,E.core?'core':giver(m,E.by),n); if(E.talent&&knows(E.by,E.talent[0]))add(E.talent[1],giver(m,E.by)); if(E.high&&focusN(mate(E.by))>=6)add(E.high,giver(m,E.by)); }
-  if(m.id==='rhea'){ const n=focusN(m); if(n)L.push(['cd',n*FOCUS.rhea.each,'']); } for(const f of g.kits)for(const[k,v]of f(m)||[])if(v)L.push([k,v,'run']);
-  return{id:m.id,atk:gear(m,'atk'),L,x:g.p.x}; }
+  if(m.id==='casimir')L.push(...debtKit(m)); if(m.id==='rhea'){ const n=focusN(m); if(n)L.push(['cd',n*FOCUS.rhea.each,'']); } for(const f of g.kits)for(const[k,v]of f(m)||[])if(v)L.push([k,v,'run']);
+  moreCore(L); return{id:m.id,atk:gear(m,'atk'),L,x:g.p.x}; }
+const moreCore=L=>{ const k=tw('corepow',1); if(k!==1)for(const q of L)if(q[2]==='core')q[1]*=k; return L; }; // a room of the Academy in which cores are stronger
 const total=(L,k)=>L.reduce((s,q)=>q[0]===k?s+q[1]:s,0), fireRate=(m,bare)=>1+Math.min(CAPS.rof,total(kit(m,bare).L,'rof'));
 // What the enemy in focus adds: its marks, and everything that depends on them. o: {spot, burst, cry (the crystal was hit), weak}
 function against(m,w,o){ const L=[],M=g.mk,b=g.b, W=M.wound,F=M.haunt,C=M.crystal;
-  if(W)L.push(['vul',W.n*(W.deep?N.tide.each:MARKS.wound.vul),'m:'+W.by]); if(F)L.push(['shred',F.n*(F.deep?N.shift.def:MARKS.haunt.def)/1000,'m:'+F.by]);
+  if(W)L.push(['vul',W.n*MARKS.wound.vul,'m:'+W.by]); if(F)L.push(['shred',F.n*MARKS.haunt.def/1000,'m:'+F.by]);
   if(C&&(o.cry||o.burst))L.push(['cr',MARKS.crystal.cr,'m:'+C.by]); 
   // passives of the weapons: they work for the whole team while enough of their mark is on the enemy
-  for(const q of g.team){ const v=q.w,k=v.mark,n=k&&k!=='burst'&&M[k]?M[k].n:0; if(!n||n<v.need||q.dead)continue; let a=v.pas[1]; if(q.id==='oren'&&v.id==='facet')a={pen:N.edge.pen}; if(q.id==='tali'&&v.id==='reed')a={dmg:N.reed.dmg}; for(const z in a)if(!L.some(p=>p[3]===v.id&&p[0]===z))L.push([z,a[z],q===m?'':'h:'+q.id,v.id]); }
+  for(const q of g.team){ const v=q.w,k=v.mark,n=k&&k!=='burst'&&M[k]?M[k].n:0; if(!n||n<v.need||q.dead)continue; const a=v.pas[1]; for(const z in a)if(!L.some(p=>p[3]===v.id&&p[0]===z))L.push([z,a[z],q===m?'':'h:'+q.id,v.id]); }
+  { const q=inCloud(); if(q){ const C=anyGun('smoke').cloud,who=q.by===m.id?'':'h:'+q.by; L.push(['cr',C.cr,who],['cd',C.cd,who]); } }
   if(wears('hunter',m)){ const n=Object.keys(M).filter(k=>M[k]).length; if(n)L.push(['dmg',CORE.hunter.each*n,'core']); }
   if(wears('siege',m)&&(isElite(b)||b.id==='dummy'))L.push(['dmg',CORE.siege.dmg,'core']);
-  if(C&&o.cry&&C.by==='oren'&&knows('oren',1))L.push(['dmg',N.good.dmg,giver(m,'oren')]); for(const f of g.foes2)for(const[k,v]of f(m,o)||[])if(v)L.push([k,v,'run']); return L; }
+  if(C&&o.cry&&C.by==='oren'&&knows('oren',1))L.push(['dmg',N.good.dmg,giver(m,'oren')]); for(const f of g.foes2)for(const[k,v]of f(m,o)||[])if(v)L.push([k,v,'run']); return moreCore(L); }
 const farNow=(m,x)=>{ const d=Math.abs(g.b.x-x); return m.far=d>NEAR+20?1:d<NEAR-20?0:m.far??(d>NEAR?1:0); };
 // Returns the damage, and writes down who caused how much of it. pow: part of ATK. S: a kit taken when the shot was fired. o: {part, cry, spot, burst, shot, nocrit, dmg: extra [DMG]}
 // The brackets of one hit, before the dice: A all parts, F the multipliers, cr and cd the critical chance and damage. The workshop (lab.js) reads the same.
@@ -60,4 +62,4 @@ function reckon(pow,S,o){ const{A,F,R,cr,cd,own,base,spot}=brackets(pow,S,o), cr
 // For the menu: an average hit of this hero against that enemy (a line of FOES)
 function statSheet(id,gun,foe=FOES.dummy,far=1,cs){ const m={id,w:gunFor(gun,mythOf(gun)),cs,enh:enhOf(id)},K=kit(m,1),s=k=>total(K.L,k),w=m.w, cr=clamp(s('cr')-foe.rcr,0,1),cd=Math.max(0,s('cd')-foe.rcd),left=Math.max(0,Math.min(FOECAP,foe.def/1000)-clamp(s('pen')-foe.rpen,0,CAPS.pen)), rate=1+Math.min(CAPS.rof,s('rof')); let hit=K.atk*(1+s('dmg'))*(1+s(far?'long':'close'))*(1-left);
   hit*=1+s('atk'); return{plain:hit*w.dmg,crit:hit*w.dmg*(1+cd),burst:hit*MARKS.burst.pow*MARKS.burst.max*(1+cr*cd),dps:hit*(1+cr*cd)*powerPerSecond(w)*rate*duty(w,rate,magOf(m))}; }
-function powerPerSecond(w){ const c=w.ch; if(w.id==='lantern')return w.dmg*1.7*w.n*w.rate+w.vortex.pow/w.vortex.wait; if(w.hits)return(w.dmg*(w.hits-1)+w.big)/w.hits*w.rate; if(w.beam)return w.dmg*w.rate+w.dmg*c.dmg*2/w.wait; if(!c)return w.dmg*w.rate; if(w.fan)return((w.every-1)*w.dmg*w.n+w.dmg*c.dmg)/w.every*w.rate; if(w.spool)return((w.every-1)*w.dmg+w.dmg*c.dmg)/w.every*w.rate*.85; return((w.every-1)*w.dmg+w.dmg*c.dmg*(1+(c.thru||0)))/w.every*w.rate; }
+function powerPerSecond(w){ const c=w.ch; if(w.id==='lantern')return w.dmg*1.7*w.n*w.rate+w.vortex.pow/w.vortex.wait; if(w.id==='loom')return w.dmg*w.rate*(1+w.seam.part*2); if(w.lob)return w.dmg*w.rate; if(w.hits)return(w.dmg*(w.hits-1)+w.big)/w.hits*w.rate; if(w.beam)return w.dmg*w.rate+w.dmg*c.dmg*2/w.wait; if(!c)return w.dmg*w.rate; if(w.fan)return((w.every-1)*w.dmg*w.n+w.dmg*c.dmg)/w.every*w.rate; if(w.spool)return((w.every-1)*w.dmg+w.dmg*c.dmg)/w.every*w.rate*.85; return((w.every-1)*w.dmg+w.dmg*c.dmg*(1+(c.thru||0)))/w.every*w.rate; }

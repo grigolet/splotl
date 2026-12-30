@@ -4,9 +4,10 @@
 const TURN=.125, HITT=.34, MOVEP=1/3, ONGROUND={1:1,2:1,3:1,5:1,7:1,8:1};
 // Rhea's ray and every throw at a steep angle belong to the puppet, whose arms can point anywhere (castAimed in casts.js).
 // Casting while running or in the air: from this second on this drawing, -1 = the puppet
-const LEAPS={ ilvara:{toss:[[0,9],[.08,10],[.3,-1]],skill:[[0,10],[.24,9],[.6,-1]],ult:[[0,-1],[.09,11],[.43,12],[1.02,-1]]}, nyra:{skill:[[0,9],[.12,10],[.56,-1]],ult:[[0,11],[.28,12],[1.16,-1]]}, lumi:{skill:[[0,9],[.12,10],[.33,9],[.45,10],[.62,-1]],ult:[[0,-1],[.08,11],[.8,12],[1.2,-1]]},
- rhea:{skill:[[0,-1]],ult:[[0,-1],[.08,11],[.46,12],[1.02,-1]]}, oren:{skill:[[0,9],[.17,10],[.5,-1]],ult:[[0,-1],[.55,11],[.69,12],[1.08,-1]]}, tali:{skill:[[0,9],[.22,10],[.6,-1]],ult:[[0,9],[.26,-1],[.54,11],[.77,12],[1.22,-1]]} };
-const COMING={ilvara:9,nyra:12,lumi:11,rhea:9,oren:9,tali:10}; // how each one flies in when swapped in
+const LEAPS={ ilvara:{toss:[[0,9],[.08,10],[.3,-1]],skill:[[0,10],[.24,9],[.6,-1]],ult:[[0,-1],[.09,11],[.43,12],[1.02,-1]]}, nyra:{skill:[[0,9],[.12,10],[.56,-1]],ult:[[0,11],[.28,12],[1.16,-1]]}, lumi:{skill:[[0,9],[.18,10],[.44,9],[.62,-1]],ult:[[0,-1],[.08,11],[.8,12],[1.2,-1]]},
+ rhea:{skill:[[0,-1]],ult:[[0,-1],[.08,11],[.46,12],[1.02,-1]]}, oren:{skill:[[0,9],[.17,10],[.5,-1]],ult:[[0,-1],[.55,11],[.69,12],[1.08,-1]]}, tali:{skill:[[0,9],[.22,10],[.6,-1]],ult:[[0,9],[.26,-1],[.54,11],[.77,12],[1.22,-1]]},
+ casimir:{skill:[[0,9],[.17,10],[.52,-1]],ult:[[0,11],[.43,12],[1.1,-1]]}, aurel:{skill:[[0,9],[.18,10],[.5,-1]],ult:[[0,11],[.26,12],[1,-1]]} };
+const COMING={casimir:12,aurel:12,ilvara:9,nyra:12,lumi:11,rhea:9,oren:9,tali:10}; // how each one flies in when swapped in
 
 function moveStep(dt){ const v=vis(),p=g.p,q=me(); let m=v.mv; if(!m)m=v.mv={face:p.face,turn:null,hit:null,fall:null,h:p.vx,hv:0,u:0,uv:0,l:0,lv:0,a:0,pvx:p.vx,pvy:0,land:0,jump:9,air:0,lead:0,skid:0,sd:1,ground:p.ground,who:q,hp:q.hp,step:0,dust:0,puffs:[]};
   // hair and cloth follow the speed like a weight on a rubber band: late, and a little too far
@@ -28,7 +29,7 @@ function drawPuffs(){ const m=vis().mv; if(!m)return; for(const o of m.puffs){ c
 
 /* ---------- in the air ---------- */
 // The first jump is a wide leap, the second one pulls both knees up and turns over. On the way down the legs open for the landing. f, b: front and back foot [x, y, turn]. Lumi and Oren begin with the knees (tuck)
-const AIR={ rhea:{f:[16,-14,-.1],b:[-20,-9,.85],lean:.22}, oren:{f:[14,-15,.05],b:[-18,-8,.7],lean:.16}, tali:{f:[14,-17,.1],b:[-20,-8,.85],lean:.26}, ilvara:{f:[17,-11,-.15],b:[-18,-11,.9],lean:.1}, nyra:{f:[18,-13,-.2],b:[-20,-11,1],lean:.1}, lumi:{f:[15,-15,0],b:[-18,-10,.85],lean:.04,tuck:1} }; // within reach of the legs, so nothing is stretched
+const AIR={ casimir:{f:[17,-13,-.1],b:[-19,-9,.8],lean:.12}, aurel:{f:[15,-17,.05],b:[-21,-9,.95],lean:.24}, rhea:{f:[16,-14,-.1],b:[-20,-9,.85],lean:.22}, oren:{f:[14,-15,.05],b:[-18,-8,.7],lean:.16}, tali:{f:[14,-17,.1],b:[-20,-8,.85],lean:.26}, ilvara:{f:[17,-11,-.15],b:[-18,-11,.9],lean:.1}, nyra:{f:[18,-13,-.2],b:[-20,-11,1],lean:.1}, lumi:{f:[15,-15,0],b:[-18,-10,.85],lean:.04,tuck:1} }; // within reach of the legs, so nothing is stretched
 const FLIP=.36, flipNow=s=>{ const m=s.mv; if(!m||!m.puffs||s.ground||s.mood||s.cast||s.duck||still||m.air<2||m.jump>=FLIP||(s.shoot||0)>.3)return 0; const k=m.jump/FLIP; return TAU*(k<.5?2*k*k:1-2*(1-k)*(1-k)); };
 function airPose(h,s){ const m=s.mv,L=h.leg,A=AIR[h.id],back=s.vx*s.face<-60?-1:1, u=ease3(clamp((s.vy+180)/760,0,1)), tuck=(m.air>1)!==!!A.tuck, k=ease3(clamp(m.jump/.1,0,1));
   const wide={hip:-L-2,lean:A.lean*back,feet:[A.b,A.f],br:0}, knees={hip:-L-5,lean:.34*back,feet:[[-7,-16,.5],[12,-19,.1]],br:0}, down={hip:-L-2,lean:.06*back,feet:[[-13,-8,.55],[11,-5,-.15]],br:0};

@@ -2,7 +2,7 @@
 // Every player has a complete fight of their own (a "view": the same object as g). In it the other players are the enemies: BOSS.rival.
 // So every weapon, mark, skill and ultimate works exactly as against a boss, only the damage is scaled and lands on the other player's hero.
 // A match: {views, ins, t, over, server}. views[i].side says who belongs together.
-const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3},range:620,bases:1.2,gang:.3,gangT:1.5,ko:1,safe:1.2};
+const PVP={time:120,close:80,closing:14,dmg:.072,help:.6,haven:.4,hit:28,ult:45,heal:.5,swap:1.2,sleep:2.5,marks:5,hp:.2,def:30,slow:.25,mul:{ilvara:1.25,rhea:.95,nyra:.8,lumi:.55,oren:1.3,tali:1.3,casimir:1,aurel:1},range:620,bases:1.2,gang:.3,gangT:1.5,ko:1,safe:1.2};
 LEVELS.breakwater={ w:3000, wall:3, layout:[[1120,404,760,40,3],[700,514,64,46,3],[2236,514,64,46,3],[330,420,250,40],[2420,420,250,40],[760,300,210,40],[2030,300,210,40]], start:[850,2150] };
 // Steps rise 136 units at a time. The outer overlooks span the side
 // rings, and the two high approaches meet on a deck above the bridge.
@@ -41,7 +41,7 @@ function pvpDamage(e,d,ult,kind,own){
   if(e.v.pvp.bases&&(baseSafe(e.v)||!baseVisible(g.p,e.v.p)||!baseVisible(e.v.p,g.p)))return 0;
   d*=PVP.dmg*(PVP.mul[own]||1)*(kind==='help'&&!ult?PVP.help:1); const cap=ult?PVP.ult:PVP.hit, room=Math.max(0,cap-(e.took||0)); d=Math.min(d,room); e.took=(e.took||0)+d; const v=e.v, by=g; if(d<=0||v.pvp.remote||v.pvp.over)return d;
   return inView(v,()=>{ const p=g.p,q=me(); if(p.ko>0||q.dead)return 0; if(g.shield>0){ g.saved=1; g.shield=0; bubPop(); p.inv=Math.max(p.inv,.25); return 0; }
-    if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); if(v.pvp.bases)d*=crowded(v,by.i,PVP.gang,PVP.gangT); d=throughGuard(q,softer(d)); q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
+    if(v.pvp.brawl)d*=(1+BRAWL.dmg*(v.pvp.views.length-1))*crowded(v,by.i); if(v.pvp.bases)d*=crowded(v,by.i,PVP.gang,PVP.gangT); d=throughGuard(q,softer(d)); if(q.id==='casimir'&&g.credit>0){ writeDebt(d); return d; } q.hp-=d; if(q.hp<=0)by.kos++; g.hits++; p.squash=Math.max(p.squash,.12); if(!sim&&g===match?.views[match.me]){ shake(3); if(d>8){ sfx('hurt'); say('ouch'); } }
     if(q.hp<=0){ q.hp=0; q.dead=true; q.fell=g.t; p.ko=PVP.ko; p.vx=p.vy=0; sfx('fall'); if(g.pvp.bases){ p.ko=BASES.back; v.falls++; } else if(!alive().length)p.ko=999; } return d; }); }
 function crowded(v,by,k=BRAWL.crowd,T=BRAWL.crowdT){ const L=v.hitBy||(v.hitBy={}); L[by]=v.pvp.t; let n=0; for(const k in L)if(v.pvp.t-L[k]<T)n++; return 1/(1+k*(n-1)); }
 const softer=d=>d*(g.haven>0?1-PVP.haven:1)*(me().id==='ilvara'?1-N.points.guard*crownLeft():1); // Tali's Sanctuary, weaker between people
@@ -70,7 +70,7 @@ const sizeUp=v=>({out:v.out??1e9,live:v.team.filter(q=>!q.dead).length,hp:v.team
 function betterThan(b,a){ const x=sizeUp(a),y=sizeUp(b); return y.out-x.out||y.live-x.live||y.hp-x.hp; }
 const standing=m=>[...m.views].sort((a,b)=>betterThan(b,a));
 // How much slower a hero walks because of what the other side did
-const pvpSlow=()=>{ const s=g.mobs.some(e=>e.v.sleep>0||e.v.dream>0); return s?1-PVP.slow:1; };
+const pvpSlow=()=>{ const s=g.mobs.some(e=>e.v.sleep>0); return s?1-PVP.slow:1; };
 // Auto aim against people: only near enough and with a free line
 function pvpAim(ask){ const p=g.p,y0=p.y-gunH(p); let best=null,bd=g.w.range+20; for(const e of g.mobs){ if(e.gone)continue; const q=e.v.p,ty=q.y-(q.low?20:44),d=Math.hypot(q.x-p.x,ty-y0); if(d>bd)continue; let free=true; for(let s=20;s<d;s+=10)if(at1(solid,p.x+(q.x-p.x)*s/d,y0+(ty-y0)*s/d)===3){ free=false; break; } if(free){ best=Math.atan2(ty-y0,q.x-p.x); bd=d; } } return best??(ask?null:p.face<0?Math.PI:0); }
 
@@ -79,13 +79,13 @@ function think(v,q,dt){ const b=v.brain||(v.brain={t:0,go:0,want:360,duck:0,fire
   const dx=r.x-p.x,d=Math.abs(dx),s=Math.sign(dx)||1;
   if(b.t<=0){ b.t=rnd(.55,.25); b.want=Math.min(m.id==='rhea'?rnd(590,510):rnd(470,230),m.w.range*.85); b.fire=Math.random()<.86; b.go=d>b.want+70?s:d<b.want-90?-s:Math.random()<.5?0:(Math.random()<.5?1:-1); if(p.x<v.lo+90)b.go=1; if(p.x>v.hi-90)b.go=-1;
     if(Math.random()<.22&&p.ground)q.jump=true; const low=m.hp/m.max; if(v.swapT<=0&&(low<.35&&Math.random()<.5||Math.random()<.12)){ let to=-1,h=low+.1; v.team.forEach((o,i)=>{ if(i!==v.a&&!o.dead&&o.hp/o.max>h){ h=o.hp/o.max; to=i; } }); if(to>=0)q.swap=to; }
-    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(m.id==='ilvara'){ if(d<760&&m.cd<=0&&crownBot())q.buddy=true; else if(m.cd<=0&&pointsOut().length&&crownLeft()<=2&&Math.random()<.15)q.recall=true; } else if(d<640&&m.cd<=0&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
+    const marks=e.mk.wound||e.mk.haunt||e.mk.crystal; if(m.id==='ilvara'){ if(d<760&&m.cd<=0&&crownBot())q.buddy=true; else if(m.cd<=0&&pointsOut().length&&crownLeft()<=2&&Math.random()<.15)q.recall=true; } else if(d<640&&wiseSkill(m)&&Math.random()<.4&&(HEROES[m.id].role!=='DPS'||marks||m.id==='casimir'))q.buddy=true; if(d<620&&m.en>=ENERGY&&Math.random()<.5)q.ult=true; }
   // sees a shot coming, late and not always
   for(const o of e.v.shots)if(!o.seen&&Math.abs(o.x-p.x)<190&&(o.x-p.x)*o.vx<0){ o.seen=1; if(Math.random()<.4){ if(o.y<p.y-44&&Math.random()<.6)b.duck=.45; else if(p.ground)q.jump=true; } }
   if(e.gone){ b.go=0; } q.down=b.duck>0; q.x=b.go; q.fire=b.fire&&d<m.w.range+30&&!e.gone; q.aim=null; }
 
 /* ---------- what travels over the network ---------- */
-const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'dream','sleep','shield','hits','casts','ults','kos'], r2=v=>Math.round(v*100)/100;
+const PKEYS=['x','y','vx','vy','face','aim','dash','ghost','dcd','inv','ko','air','low','cd'], GKEYS=['a','swapT',...Object.keys(EFF),'sleep','owe','wrote','beatT','shield','hits','casts','ults','kos'], r2=v=>Math.round(v*100)/100;
 function snapMatch(m){ return{t:r2(m.t),r:r2(m.ready),o:m.over,w:m.walls.map(Math.round),...(m.bases?basesSnap(m):{}),v:m.views.map(v=>({p:PKEYS.map(k=>r2(v.p[k]||0)),gr:v.p.ground?1:0,g:GKEYS.map(k=>r2(v[k]||0)),m:v.team.map(q=>[r2(q.hp),r2(q.en),r2(q.cd),q.dead?1:0,q.n,q.ammo,r2(q.load),r2(q.spin||0)]),k:v.mobs.map(e=>Object.keys(e.mk).map(k=>e.mk[k]?[e.mk[k].n,r2(e.mk[k].t),e.mk[k].by]:0)),i:{x:r2(m.ins[v.i].x),f:m.ins[v.i].fire?1:0,a:m.ins[v.i].aim===null?null:r2(m.ins[v.i].aim),d:m.ins[v.i].down?1:0},n:v.name,b:v.bot?1:0,st:Object.fromEntries(Object.entries(v.st).filter(q=>q[1]>1)),...(v.spikes.length?{s:v.spikes.map(q=>[Math.round(q.x),Math.round(q.y),r2(q.a),q.st,r2(q.age),q.extra?1:0,q.boom?1:0])}:{})}))}; }
 // Sia's points (crown.js). Those of others are taken over as they are. One's own fly at once on the button; only when the server has seen something else for half a second, its points count
 function takePoints(L=[],all){ const my=g.spikes, same=my.length===L.length&&my.every((q,i)=>(q.st===2)===(L[i][3]===2)); if(!all){ if(same){ g.pointsOff=0; my.forEach((q,i)=>{ const s=L[i]; if(q.st!==1||s[3]!==1)return; q.age=s[4]; const dx=(s[0]-q.x)*.2,dy=(s[1]-q.y)*.2; if(q.e){ q.dx+=dx; q.dy+=dy; } else if(!q.fall){ q.x+=dx; q.y+=dy; } }); return; } if(!g.pointsOff)g.pointsOff=g.t; if(g.t-g.pointsOff<.5)return; g.pointsOff=0; }

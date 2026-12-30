@@ -2,7 +2,7 @@
 import sys,os,json,numpy as np
 from PIL import Image
 from wins import film,key,box,here,ONLY
-RES=2.3; TAKE=dict(rhea=(0,72,4),oren=(0,72,4),tali=(0,72,4),ilvara=(0,72,4),nyra=(0,72,4),lumi=(8,64,4))
+RES=2.3; TAKE=dict(rhea=(0,72,4),oren=(0,72,4),tali=(0,72,4),ilvara=(0,72,4),nyra=(0,72,4),lumi=(0,72,4),casimir=(0,72,4),aurel=(0,72,4))
 if 'look' in sys.argv:
     Z=150; o=Image.new('RGB',(Z*12,Z*6),(120,140,190))
     for r,h in enumerate(TAKE):
@@ -12,7 +12,7 @@ if 'look' in sys.argv:
 W0=f'{here}/../prototype/dazedata.js'; out=json.loads(open(W0).read().split('DAZES=')[1].rstrip().rstrip(';')) if ONLY else {}
 for h,(a,e,d) in TAKE.items():
     if ONLY and h not in ONLY: continue
-    v=film(f'{sys.argv[1]}/{h}.mp4'); one=key(v[0]); x0,y0,x1,y1=box(one); p=np.array(Image.open(f'{here}/anim/puppet-{h}.webp').convert('RGBA')); b=box(p,200); tall=(b[3]-b[1])*1.12/6.6*float(dict(ilvara=.93,nyra=.95,oren=.94).get(h,.97))
+    v=film(f'{sys.argv[1]}/{h}.mp4'); one=key(v[0]); x0,y0,x1,y1=box(one); p=np.array(Image.open(f'{here}/anim/puppet-{h}.webp').convert('RGBA')); b=box(p,200); tall=(b[3]-b[1])*1.12/6.6*float(dict(ilvara=.93,nyra=.95,oren=.94,casimir=.94,aurel=.94).get(h,.97))
     feet=one[y1-30:y1,:,3]>120; fx=np.where(feet.any(0))[0]; X=(fx[0]+fx[-1])/2; z=tall*RES/(y1-y0); n=round(720*z); I=[]
     for i in range(a,min(e,len(v)),d):
         q=key(v[i]).astype('f4'); q[...,:3]*=q[...,3:]/255; r=np.dstack([np.array(Image.fromarray(q[...,c]).resize((n,n),Image.LANCZOS)) for c in range(4)]); r[...,:3]/=np.maximum(r[...,3:],1)/255; r=np.clip(r,0,255).astype('u1'); m=box(r,16); I.append((Image.fromarray(r[m[1]:m[3],m[0]:m[2]]),m[0]-X*z,m[1]-y1*z))

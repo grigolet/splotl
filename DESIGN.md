@@ -486,6 +486,15 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Light** (`DAYS` in chapters.js): the day goes on from stage to stage, over the background only, so the fighters stay readable.
 - **Hero proposals**: docs/round34/heroes.md and art-source/heroes34. Not in the game; waiting for the player.
 
+## Round 35: four heroes built, the Academy teaches, nothing says who suits what
+
+- **Lumi, Casimir, Aurel, Oren** are built (heroes-pane.js, heroes-dream.js, heroes-debt.js, heroes-beat.js; rules in `checks/heroes.py`). Named effects stand in square brackets and are explained on the hero page (`termLines`): [Theft], [Encore], [Coin], [Debt], [Beat], [Pane]. New weapons for supports: Loom (sews a seam that collects damage) and Smoulder (incense clouds). Texts for the other four: docs/round35/heroes.json.
+- **Discovery.** No page says which weapon suits whom. When a win used a hidden pair, the end page and the hero page show it (`heroes-found.js`, `findPairs`). Damage heroes still have a small bonus with a weapon class, supports have none.
+- **Luck.** Chances thrown hit after hit come at the latest with the try 1/p (`LUCKY`), single events such as Lumi's coin are true chance.
+- **Academy** (academy.js, goals.js): six chapters, 19 rooms. "goal": a chain of actions, first with words and a pulsing button, then with signs, then alone. "pick": one of three weapons, or a core set for each hero, and only the right one is enough. `checks/academy.py goals` lets a pupil press what pulses; `checks/academy.py <fights>` plays every choice, also all 24 ways to give out four sets.
+- **Demo films** of every skill and ultimate against the training figure: `art-source/demos/record.py`, shown on the hero page.
+- The sound at the end of a stage had been cut to 0.7 s; it now plays for 3 s and the music waits.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

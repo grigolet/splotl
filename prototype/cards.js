@@ -22,7 +22,7 @@ const FAMILIES=(()=>{
   };
 })();
 const BONDS=Object.keys(FAMILIES).filter(k=>FAMILIES[k].hero||FAMILIES[k].pal), stepsOf=k=>Object.keys(FAMILIES[k].steps).map(Number), topOf=k=>Math.max(...stepsOf(k)), upTo=k=>Array.from({length:topOf(k)},(_,i)=>i+1);
-const CHANCE={again:.5,gems:.5,cargo:.3,anchor:.05,flare:.1,more:.2}, oddsOf=p=>`${pc(p)} chance`; // every chance is written on the card. After 1.5 times the usual wait it comes for sure (lucky in crown.js)
+const CHANCE={again:.5,gems:.5,cargo:.3,anchor:.05,flare:.1,more:.2}, oddsOf=p=>`${pc(p)} chance`; // every chance is written on the card. A chance of 10% comes at the latest with the 10th try in a row (lucky in crown.js)
 const CARDS=[
   ['fuse','Short Fuse','After a skill, the next [Burst] gains +60% [DMG].'],
   ['horn','Powder Horn','Skills apply 2 [Burst] marks to the target.'],

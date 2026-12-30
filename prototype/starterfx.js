@@ -1,7 +1,7 @@
 // Everything the eye sees of the three starters: their shots, entrances, skills and ultimates. Rules are in weapons.js and skills.js.
 // Rhea: a sun disc with rays. Oren: diamonds and a rose window of triangles. Tali: rings and a leaf.
 const DAWN={ink:'#5a3a10',deep:'#e79a2b',mid:'#ffc12e',pale:'#fff0b8'}, GLASS={ink:'#3a1f4d',deep:'#8a4f96',mid:'#c9a0e8',pale:'#dff4ff',blue:'#7cc8f2'}, JADE={ink:'#17463a',deep:'#2f9e78',mid:'#7fe0b0',pale:'#eafff2'};
-Object.assign(RAMP,{day:['#ffffff','#fff0b8','#ffc12e','#e79a2b','#8a5a10'],facet:['#ffffff','#dff4ff','#7cc8f2','#a878d8','#5a2f70'],reed:['#ffffff','#eafff2','#7fe0b0','#2f9e78','#17463a'],cinder:['#ffffff','#ffe9a0','#ff9a2c','#d8541c','#4a1408'],gale:['#ffffff','#d8fffa','#6ff0e0','#1fa8a0','#0c4a4a']});
+Object.assign(RAMP,{day:['#ffffff','#fff0b8','#ffc12e','#e79a2b','#8a5a10'],facet:['#ffffff','#dff4ff','#7cc8f2','#a878d8','#5a2f70'],reed:['#ffffff','#eafff2','#7fe0b0','#2f9e78','#17463a'],cinder:['#ffffff','#ffe9a0','#ff9a2c','#d8541c','#4a1408'],loom:['#ffffff','#e4ecff','#9fc0ff','#4a6fd8','#1c2548'],smoke:['#ffffff','#ffe2b8','#ff9a3c','#b8542c','#3a1a24'],gale:['#ffffff','#d8fffa','#6ff0e0','#1fa8a0','#0c4a4a']});
 
 /* ---------- the shapes ---------- */
 // The corona turns around a stationary hot centre.
@@ -74,15 +74,21 @@ function starterFlash(id,kick,big){ const z=(big?1.7:1)*kick; if(id==='day'){ fo
 /* ---------- coming in ---------- */
 function starterInBack(q,k){ const o=Math.min(1,k/.2,(1-k)/.45), e=eo(Math.min(1,k*2.6)), x=q.x, y=q.y;
   if(q.id==='rhea')at(x,y-28-46*e,()=>sunDisc(46*e,k*1.2,e),0,o,o);
-  if(q.id==='oren'){ at(x,y-62,()=>alpha(.75,()=>pane(48,68)),0,o*e,1); }
+  if(q.id==='oren')at(x,y+4,()=>alpha(.8,()=>stained(44,132)),0,Math.max(.02,o*e),1);
+  if(q.id==='casimir'){ fxGlow('#ff7a22',x,y-60,90*e,90*e,.6*o); for(let i=0;i<9;i++){ const a=i*TAU/9+k*5,r=(1-e)*150+48; at(x+Math.cos(a)*r,y-58+Math.sin(a)*r*.8,()=>paper(11,k,i*3),a+k*6,o,o); } }
+  if(q.id==='aurel'){ fxGlow('#4aa8ff',x,y-60,96*e,96*e,.6*o); for(const d of[-1,0,1]){ const n=6,z=fxr(d+7+(k*22|0)); line1(()=>{ G.moveTo(x+d*70,y-230); for(let i=1;i<=n;i++)G.lineTo(x+d*70*(1-i/n)+(fxr(i+z*50)-.5)*(i<n?34:0),y-230+230*i/n); },(9-3*Math.abs(d))*o+.5,d?'#2f8fff':'#dff0ff'); } }
   if(q.id==='tali'){ at(x,y-60,()=>alpha(.8,()=>{ shape(JADE.mid,leaf(30,68),3.4); paint1(JADE.pale,leaf(17,50)); }),0,o*e,1); } }
 function starterInFront(q,k){ const x=q.x,y=q.y; if(q.id==='rhea'&&k<.6){ const e=eo(k/.6); for(const d of[-1,1])paint1(DAWN.mid,poly(x+d*20,y+3,x+d*(30+90*e),y,x+d*20,y-8*(1-e))); }
-  if(q.id==='oren'&&k<.7){ const j=k/.7,e=eo(j); for(let i=0;i<4;i++){ const a=i*TAU/4+TAU/8; at(x+Math.cos(a)*(104-52*e),y-62+Math.sin(a)*(104-52*e),()=>pane(9,15,GLASS.pale,GLASS.blue,2.4),0,Math.min(1,(1-j)*3)); } } // four small panes snap into place
+  if(q.id==='casimir'&&k<.6){ const e=eo(k/.6); fxWave(x,y+2,30+90*e,8+16*e,'#ff9a2c',k,7*(1-e)+.5); }
+  if(q.id==='aurel'&&k<.75){ const e=eo(k/.75); fxWave(x,y+2,24+110*e,7+19*e,'#8fd2ff',k*3,7*(1-e)+.5); for(let i=0;i<3;i++)at(x+(i-1)*50,y-90-60*e,()=>alpha(1-e,()=>note1(i===1)),(i-1)*.2); }
+  if(q.id==='oren'&&k<.7){ const j=k/.7,e=eo(j); for(let i=0;i<4;i++){ const a=i*TAU/4+TAU/8; at(x+Math.cos(a)*(104-52*e),y-62+Math.sin(a)*(104-52*e),()=>pane(9,15,'#ffc8f4',i%2?'#ffb02e':'#b04cff',2.4),0,Math.min(1,(1-j)*3)); } } // four small panes snap into place
   if(q.id==='tali')for(const d of[0,.18]){ const j=ramp(k,d,d+.7); if(j>0&&j<1)at(x,y+2,()=>hoop(20+74*eo(j),5*(1-j)+.5,JADE.mid,.27)); } }
 
 /* ---------- casting: the sign behind the hero ---------- */
 function starterCast(c,o,e,big,t){ const p=g.p; if(c.id==='rhea')at(p.x,p.y-56,()=>sunDisc(36*e*big,turn(t*.8),e),0,o,o);
-  if(c.id==='oren')for(let i=0;i<(c.kind==='ult'?6:4);i++){ const n=c.kind==='ult'?6:4,a=i*TAU/n+turn(t*1.2)+TAU/8; at(p.x+Math.cos(a)*62*e*big,p.y-52+Math.sin(a)*62*e*big,()=>pane(9,16,GLASS.pale,GLASS.blue,2.6),a+TAU/4,o,o); }
+  if(c.id==='oren')for(let i=0;i<(c.kind==='ult'?6:4);i++){ const n=c.kind==='ult'?6:4,a=i*TAU/n+turn(t*1.2)+TAU/8; at(p.x+Math.cos(a)*62*e*big,p.y-52+Math.sin(a)*62*e*big,()=>pane(9,16,'#ffc8f4',i%2?'#ffb02e':'#b04cff',2.6),a+TAU/4,o,o); }
+  if(c.id==='casimir'){ fxPool(p.x,p.y+3,70*e*big,'#ff7a22',o); if(c.kind==='ult')for(let i=0;i<6;i++){ const a=i*TAU/6+turn(c.t*4),r=64*e*big; at(p.x+Math.cos(a)*r,p.y-54+Math.sin(a)*r*.8,()=>paper(9*big,c.t,i*3),a,o,o); } }
+  if(c.id==='aurel'){ fxPool(p.x,p.y+3,74*e*big,'#4aa8ff',o); for(let i=0;i<5;i++){ const y=p.y-34-i*9*big; line1(()=>{ for(let j=0;j<=12;j++){ const u=j/12*TAU+turn(c.t*3),X=p.x+Math.cos(u)*72*e*big,Y=y+Math.sin(u)*18*big; j?G.lineTo(X,Y):G.moveTo(X,Y); } },2*o+.2,i%2?'#8fd2ff':'#2f8fff'); } for(let i=0;i<3;i++){ const u=i*TAU/3+turn(c.t*3); at(p.x+Math.cos(u)*72*e*big,p.y-52+Math.sin(u)*18*big,()=>note1(i===1),Math.sin(u)*.3,o*.8,o*.8); } }
   if(c.id==='tali')at(p.x,p.y-50,()=>hoop(66*e*big,3,JADE.mid),0,o,o); }
 
 /* ---------- skills: called by the rules when something happens ---------- */
@@ -152,20 +158,6 @@ function drawNoon(t){
     }
   });
 }
-// Rose Window: it hangs in the sky while the team fires faster
-function drawRose(t){ const f=g.rose; if(f<=0)return; const T=since('rose'), k=still?1:T<.7?.4*T/.7:Math.min(1,.4+.6*(T-.7)/.36), x=cam+vw*.56, y=190; alpha(Math.min(1,f*2)*(T<1.6?1:Math.max(.5,1-(T-1.6))),()=>at(x,y,()=>roseWindow(128,turn(t*.25),k))); }
-function drawRoseFoot(t){
-  const p=g.p,f=g.rose; if(f<=0||p.ko>0)return;
-  const o=Math.min(1,f*2,since('rose')*4);
-  alpha(o,()=>{
-    fxPool(p.x,p.y+3,52,GLASS.mid,.66);
-    for(let i=0;i<3;i++){
-      const a=turn(t*2)+i*TAU/3,x=p.x+Math.cos(a)*51,y=p.y+3+Math.sin(a)*11;
-      fxArc(p.x,p.y+4,52,11,a-1.42,1.36,3.8,GLASS.blue);
-      paint1(GLASS.deep,lozenge(4,7,x,y+1)); paint1(GLASS.pale,lozenge(3,5,x,y-1));
-    }
-  });
-}
 // Sanctuary rises like water around a leaf. A smaller pair of curling
 // leaves near the feet shows a remaining Mend barrier without a second shell.
 function drawHaven(t,front){
@@ -201,9 +193,4 @@ function drawHaven(t,front){
   }
 }
 const RAYT=.42, GLASST=.4, MENDT=.8;
-// Glass on its way: a long shard that turns round its own axis, or a small rose window. A straight trail shows the line it was thrown along
-function drawGlassy(t){ for(const q of g.glassy){ const R=q.rose===1, z=R?1:q.rose?.8:1, L=Math.min(q.go,R?210:170); at(q.x,q.y,()=>{ fxGlow(GLASS.blue,-L*.38,0,L*.86,(R?54:24)*z,.5);
-      fxDash(0,0,-L,-3,(R?34:15)*z,GLASS.mid); fxDash(0,-2,-L,2,(R?19:9)*z,GLASS.pale);
-      fxDash(0,4,-L*.77,4,4,GLASS.blue); if(!still)for(let i=0;i<4;i++){ const k=(q.go/170+i/4)%1; alpha(1-k,()=>paint1(i%2?GLASS.mid:'#ffffff',lozenge(9*(1-k)+2,4*(1-k)+1,-L*k-10,(i%2?1:-1)*(8+16*k)*z))); }
-      if(R)at(0,0,()=>roseWindow(46,q.go*.012,1)); else { const h=(.55+.45*Math.abs(Math.cos(q.go*.03)))*17*z; shape(GLASS.pale,poly(46*z,0,4*z,-h,-30*z,0,4*z,h),3.4); paint1(GLASS.mid,poly(46*z,0,4*z,h,-30*z,0)); paint1(GLASS.blue,poly(46*z,0,4*z,-h*.45,-30*z,0,4*z,0)); paint1('#ffffff',star4(30*z,-3,9*z,0,.2)); } },q.a); } }
-function starterFront(t){ drawGlassy(t); drawRay(t); drawGlassIn(t); drawMend(t); drawHaven(t,1); drawNoon(t); }
+function starterFront(t){ drawRay(t); drawGlassIn(t); drawMend(t); drawHaven(t,1); drawNoon(t); }

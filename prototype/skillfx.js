@@ -40,15 +40,14 @@ function veilFx(hit){ const p=g.p; Object.assign(vis(),{gone:{t:0,hit,x:p.x,y:p.
 function updateSkillFx(dt){ punchStep(dt); wreckStep(dt); winStep(dt); for(const q of vis().tug||[])q.t+=dt; const v=vis(),p=g.p,to=(k,on,up,down)=>{ v[k]=clamp(v[k]+(on?up:-down)*dt,0,1); };
   for(const[k,end]of[['lance',.4],['in',IN],['out',OUT],['gone',.5],['ray',RAYT],['glass',GLASST],['mend',MENDT]])if(v[k]&&(v[k].t+=dt)>end)v[k]=null; if(v.cast&&((v.cast.t+=dt)>v.cast.max+.25||v.cast.id!==me().id))v.cast=null;
   v.safe=Math.max(0,v.safe-dt); castStep(dt); moveStep(dt); to('dash',p.dash>0,26,8); 
-  to('veil',g.shield>0,4.5,9); to('clock',g.dream>0,2.4,3.2); to('foot',g.pride>0||g.moon>0||g.full>0,4,4);
-  v.spin+=dt*(g.dream>0?.55+13*(1-v.clock)**2:-9);
+  to('veil',g.shield>0,4.5,9); to('foot',g.pride>0||g.moon>0||g.full>0,4,4);
   if((v.ember-=dt)<=0&&!still&&!g.outro&&!g.win){ v.ember=.07; const q=g.sword;
     if(q&&q.t>.95)bit(q.x+rnd(60,-60),bossMid().y+60-rnd(330)*ramp(q.t,.95,1.25),rnd(60,-60),-rnd(160),'#ffc12e',rnd(7,4),.6);
     if(g.p.ko<=0&&me().id==='ilvara'&&g.pride>0)bit(p.x+rnd(26,-26),p.y-4,rnd(20,-20),-rnd(150,60),Math.random()<.5?'#ffc12e':'#e8333c',rnd(6,4),.5); } }
 /* ---------- the hero, coming and going ---------- */
 // A flat one-colour copy of the hero, for afterimages
 function silhouette(s,t,c,cv){ const z=px?1/px:scale,o=G; cv=cv||document.createElement('canvas'); const w=Math.ceil(260*z),h=Math.ceil(230*z); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} s={...s,flat:1}; G=cv.getContext('2d'); G.setTransform(1,0,0,1,0,0); G.clearRect(0,0,w,h); G.setTransform(1.12*z,0,0,1.12*z,130*z,190*z); drawHero(s,t); G.setTransform(1,0,0,1,0,0); G.globalCompositeOperation='source-atop'; G.fillStyle=c; G.fillRect(0,0,w,h); G.globalCompositeOperation='source-over'; G=o; return cv; }
-const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#dff4ff',tali:'#d2ffe6'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#8a4f96',tali:'#2f9e78'}; let glowCv=null;
+const PALE={ilvara:'#ffd08a',nyra:'#cfe0ff',lumi:'#c9a8ff',rhea:'#fff0b8',oren:'#ffc8f4',tali:'#d2ffe6',casimir:'#ffd08a',aurel:'#c4e6ff'}, DEEP={ilvara:'#d8323c',nyra:'#6b8aa8',lumi:'#8d4dbf',rhea:'#e79a2b',oren:'#a03cb8',tali:'#2f9e78',casimir:'#c0402c',aurel:'#2f6fd0'}; let glowCv=null;
 // She leaves in strips: Sia is cut apart, Nyra rises like mist, Lumi drifts off in waves
 function drawLeaving(t){ const q=vis().out; if(!q||!ART.ready)return; const k=q.t/OUT; if(!q.im)q.im=silhouette(q.s,t,DEEP[q.id]); const n=10,h=q.im.height/n,z=q.im.width/260;
   alpha((1-k)*1.3,()=>{ if(still){ G.drawImage(q.im,q.x-130,q.y-190,260,230); return; } for(let i=0;i<n;i++){ const e=k*k, dx=q.id==='ilvara'?(i%2?1:-1)*e*90:q.id==='lumi'?Math.sin(i*1.1+k*7)*e*60:Math.sin(i*2.3)*e*16, dy=q.id==='nyra'?-e*(30+(n-i)*13):0, s=1-k*.85; G.drawImage(q.im,0,i*h,q.im.width,h,q.x-130+dx,q.y-190+i*h/z+dy+h/z*(1-s)/2,260,h/z*s); } }); }
@@ -72,7 +71,7 @@ function drawFighter(p,t){ if(g.stage&&g.stage.intro&&g.stage.intro.t<8.3)return
 function drawCastBack(t){ const c=vis().cast,p=g.p; if(!c)return; const T=c.max+.25,k=c.t/T,o=Math.min(1,k*6,(1-k)*3),e=eo(Math.min(1,k*2.2)),big=c.kind==='ult'&&c.id!=='lumi'?1.35:1,up=castLift(); starterCast(c,o,e,big,t);
   if(c.id==='ilvara'){ fxPool(p.x,p.y+3,84*e*big,'#ffc12e',o); fxWave(p.x,p.y+3,85*e*big,21*e*big,'#ffc12e',turn(c.t*3),5*o); for(let i=0;i<5;i++){ const a=(i-2)*.42; alpha(o,()=>at(p.x,p.y-46,()=>{ fxDash(0,-46-26*e*big,0,-96-54*e*big,13*o,'#c25524'); fxDash(-2,-49-26*e*big,0,-96-54*e*big,7*o,'#ffe19a'); },a)); } }
   if(c.id==='nyra'&&c.kind==='ult')at(p.x,p.y-66-castLift(),()=>sx('crescent',.44*e*big),turn(-.9+e*.9),o,o);
-  if(c.id==='lumi'){ at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),turn(k*3.4),o,o); at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),Math.PI+turn(k*3.4),o,o); if(c.kind==='skill')at(p.x-p.face*4,p.y-164-10*e,()=>sx('glass',.14),turn(Math.PI*eo(ramp(k,.15,.7))),o,o); } }
+  if(c.id==='lumi'){ at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),turn(k*3.4),o,o); at(p.x,p.y-60-up,()=>sx('smoke',.36*e*big),Math.PI+turn(k*3.4),o,o); } }
 // While a boost lasts, its sign lies under whoever fights
 function drawFootSign(t){ const v=vis(),p=g.p,f=v.foot; if(f<=0||p.ko>0||g.fxlist)return; const mine=me().id==='ilvara'&&g.pride>0;
   const r=(mine?61:49)*f,c=mine?'#ffbf35':g.full>0?'#fff0b8':'#cfe0ff';
@@ -125,16 +124,7 @@ function drawMoonLight(t){ const f=g.full,p=g.p; if(f<=0||p.ko>0)return; const T
 function drawMoonFront(t){ const T=since('full'),p=g.p; if(g.full<=0||p.ko>0)return; if(T>1.18&&T<1.8){ const e=ramp(T,1.18,1.8); at(p.x,p.y+8,()=>sx('splash',.26+.26*eo(e)),0,1,e<.5?1:Math.max(.02,(1-e)*2)); }
   if(T<2.4&&!still)for(let i=0;i<6;i++){ const q=(t*.9+i/6)%1; if(T>.6)alpha((1-q)*2,()=>shape(i%2?'#fff0b8':'#ffffff',star4(p.x+Math.sin(i*2.4)*44,p.y-q*140,11*(1-q*.5),0,.3),2)); } }
 
-/* ---------- Lumi: Dream Hour and Endless Night ---------- */
-function drawClockFar(t){ if(g.b.id==='none')return; const v=vis(),k=v.clock; if(k<=0)return; const m=bossMid(),up=g.dream>0,e=pop(k),z=up?.35+.65*e:1.25-.25*k; alpha(Math.min(1,k*1.6),()=>at(m.x,m.y-16,()=>{ fxGlow('#321954',0,0,246,246,.84); fxRim(0,0,188,188,'#b773ff',.7);
-    alpha(.82,()=>sx('clock',.84));
-    for(let i=0;i<3;i++){
-      const a=turn(-v.spin*.52)+i*TAU/3;
-      fxArc(0,0,205,205,a,1.62,5.6,'#ffe7ac');
-      paint1('#fff6d8',star4(205*Math.cos(a),205*Math.sin(a),10,a,.28));
-    } at(0,0,()=>sx('hand',.56),v.spin); at(0,0,()=>sx('hand',.44),v.spin/12+2.1); },turn(-t*.06),z)); }
-// What is slowed leaves pale copies of itself where it just was
-function drawEchoes(t){ const o=Math.max(vis().clock*(g.dream>0?1:0),0); if(o<=0||g.sleep>0)return; for(const f of g.foes)for(const i of[3,2,1]){ const s=i*.1; if(f.age>s*.4)alpha(o*(.62-i*.14),()=>at(f.x-f.vx*s,f.y-f.vy*s+.5*(f.g||0)*s*s,()=>drawFoe(f,t-i*.1),0,(f.k==='wave'?Math.sign(f.vx):1)*(1-i*.1),1-i*.1)); } }
+/* ---------- Lumi: Endless Night ---------- */
 const lens=(x,y,w,h,d=h)=>{G.moveTo(x-w,y);G.quadraticCurveTo(x,y-h*2,x+w,y);G.quadraticCurveTo(x,y+d*2,x-w,y);G.closePath();};
 // 0 = day, 1 = the great eyelid over the scene is shut
 const nightK=()=>g.sleep>0?Math.min(1,(LAST.sleep-g.sleep)/.86,g.sleep/.5):0;
@@ -160,24 +150,24 @@ function drawNightFront(t){ const k=nightK(); if(k<=0)return; const e=eo(k),n=Ma
 // The sky layer lies behind platforms and ground, so nothing you can stand on is ever covered
 function drawSkillSky(t){
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawRose(t); drawMoonNight(); drawNightFar(t); drawMoonFar(t); drawClockFar(t); });
+  alpha(o,()=>{ drawMoonNight(); drawNightFar(t); drawMoonFar(t); });
 }
 function drawSkillFar(){
   const o=combatLight(); if(!o)return;
   alpha(o,()=>{ const k=Math.max(nightK()*.3,g.full>0&&g.sleep<=0?Math.min(1,(since('full'))*2,g.full*2)*.14:0); if(k>0)alpha(k,()=>paint1('#2f2358',()=>G.rect(cam-60,FLOOR-1,vw+120,H))); });
 } // the quay darkens a little too
 // The scene behind the fighters cools down a little. Boss, heroes and shots keep their colours.
-function drawMoonNight(){ const f=g.full>0?Math.min(1,(since('full'))*2,g.full*2)*.3:0, d=vis().clock*.17, a=Math.max(f,d); if(a>0&&g.sleep<=0)alpha(a,()=>paint1(f>d?'#1f2c66':'#5a3a9a',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); }
+function drawMoonNight(){ const f=g.full>0?Math.min(1,(since('full'))*2,g.full*2)*.3:0; if(f>0&&g.sleep<=0)alpha(f,()=>paint1('#1f2c66',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); }
 function drawSkillBack(t){
   // The queue is drawn immediately after this layer (also in rival views).
   for(const q of g.rings)if(!q.fn&&(q.kind==='ring'||q.kind==='blast'||q.kind==='rift'))q.fn=fxRipple;
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawMoonLight(t); drawCrown(t); drawPal(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawRoseFoot(t); drawHaven(t); drawLeaving(t); crescents(t,false); });
+  alpha(o,()=>{ drawClouds(t); drawMoonLight(t); drawCrown(t); drawPal(t); drawArrivalBack(t); drawCastBack(t); drawFootSign(t); drawHaven(t); drawLeaving(t); crescents(t,false); drawBeat(t); });
 }
 // Silver Conduit: a thin lance of moonlight from high above
 function lanceFx(x,y){ vis().lance={t:0,x,y}; sfx('chime',2); }
 function drawLance(){ const q=vis().lance; if(!q)return; const k=q.t/.4,X=q.x+150,Y=-sky-40,e=eo(Math.min(1,k*2.6)),w=1-k; const x1=X+(q.x-X)*e,y1=Y+(q.y-20-Y)*e; at(X,Y,()=>fxRay(Math.hypot(x1-X,y1-Y),10*w+.5,'#8994e4','#dff4ff',q.t),Math.atan2(y1-Y,x1-X)); if(e>=1)at(q.x,q.y-20,()=>shape('#ffffff',star4(0,0,64*w+2,k*2,.16),2.4)); }
 function drawSkillFront(t){
   const o=combatLight(); if(!o)return;
-  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawDecree(t); drawPoints(t); drawLance(); drawEchoes(t); });
+  alpha(o,()=>{ drawArrivalFront(t); drawVeil(t); crescents(t,true); drawMoonFront(t); drawNightFront(t); starterFront(t); drawPane(t); drawSeams(t); drawDebt(t); drawCoin(t); drawDecree(t); drawPoints(t); drawLance(); });
 }

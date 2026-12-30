@@ -1,6 +1,6 @@
 // Weapons in the menus: the small ones hover and catch the light in turn, the chosen one floats over a stand, with its own shots circling round it. For the eye only.
 // armPic(id,w,h,big) gives a canvas that keeps moving while it is on the page; liveArms(now) runs with every frame of the menus. Drawn in the pixels of the game and snapped to the palette of the menus.
-const ARMC={all:[],turn:0,a:null,b:null}, ARMGLOW={world:'#5a4dff',tide:'#1c9fb8',lantern:'#8a35d8',prism:'#cf63b4',day:'#d98a1c',facet:'#7f6bff',reed:'#2f9e78',cinder:'#e0601c',gale:'#1fa8a0',pistol:'#b98a3a'};
+const ARMC={all:[],turn:0,a:null,b:null}, ARMGLOW={world:'#5a4dff',tide:'#1c9fb8',lantern:'#8a35d8',prism:'#cf63b4',day:'#d98a1c',facet:'#7f6bff',reed:'#2f9e78',cinder:'#e0601c',gale:'#1fa8a0',loom:'#4a7fe0',smoke:'#c8602c',pistol:'#b98a3a'};
 const armSheet=(k,w,h)=>{ let c=ARMC[k]; if(!c)c=ARMC[k]=document.createElement('canvas'); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } const x=c.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,w,h); return x; };
 function armPic(id,w,h,big){ const c=el('canvas','armpic'); c.style.aspectRatio=w+'/'+h; c.arm={id,w,h,big,t0:performance.now(),at:0,seed:ARMC.all.length*.73}; ARMC.all=ARMC.all.filter(q=>q.isConnected||performance.now()-q.arm.t0<500); ARMC.all.push(c); return c; }
 // The weapon by itself, with a band of light that runs over it now and then

@@ -57,11 +57,11 @@ const CASTS={
     [.52,{n:[128,1.45],f:[-6,1.45],lean:-8,head:10,fly:24,rot:6},'io'],[.64,{n:[190,1.3],f:[66,1.55],lean:-24,head:-12,fly:31,rot:-7},'io'],
     [.76,{n:[142,1.5],f:[40,1.6],F:[[24,-21],[18,-7]],lean:-30,head:-14,fly:34,rot:-12,glow:1.1},'io'],
     [.84,{n:[212,.9],f:[4,.8],F:[[15,-9],[14,-16]],g:[7,4,-3,1],lean:22,head:12,fly:26,rot:12,sq:-.12,glow:.4},'in'],[.9,{lean:28,head:16,rot:14},'out'],
-    [1.08,{f:[0,.75],n:[205,1],lean:16,head:4,rot:4,fly:26,sq:0,glow:.8},'io'],[1.3,{F:[[8,0],[-7,0]],fly:0,hip:6,lean:12,head:0,rot:0,sq:-.08},'in'],[.64,{art:2}],[.79,{art:0}],[.84,{art:1}],[1.18,{art:0}],[1.33,{gb:0}],[1.45,HOME,'io'] ]},
-  // Winding a clock over her head, on one leg, hips swinging
-  skill:{d:.74,hand:'f',smear:[[.12,.5,'f']],keys:[
-    [.12,{f:[30,1.35],F:[[4,0],[-18,-12]],g:[-15,4,-145,.8],hip:-1,lean:-18,head:-10,sq:.06,glow:1},'out'],[.03,{gb:1}],[.21,{f:[58,1.6],lean:-26,rot:-7}],[.3,{f:[84,1.45],F:[[4,0],[-26,-20]],lean:-10,head:8}],[.38,{f:[52,1.15],lean:8,rot:6}],
-    [.46,{f:[26,1.5],lean:14,head:10,F:[[4,0],[-28,-24]]}],[.55,{f:[60,1.6],lean:-10,head:-8,rot:-2}],[.64,{gb:0}],[.74,HOME,'io'] ]} },
+    [1.08,{f:[0,.75],n:[205,1],lean:16,head:4,rot:4,fly:26,sq:0,glow:.8},'io'],[1.3,{F:[[8,0],[-7,0]],fly:0,hip:6,lean:12,head:0,rot:0,sq:-.08},'in'],[.62,{art:1}],[.82,{art:0}],[1.33,{gb:0}],[1.45,HOME,'io'] ]},
+  // She throws her shadow out like a net: one arm back and low, then all of her behind the reaching hand, and she pulls it in
+  skill:{d:.72,hand:'f',smear:[[.14,.3,'f']],keys:[
+    [.12,{f:[208,1.2],n:[150,1],F:[[4,0],[-14,-6]],g:[-15,4,-145,.8],hip:4,lean:-16,head:-6,x:-5,sq:-.06,glow:.7},'out'],[.03,{gb:1}],[.24,{f:[4,1.62],n:[188,1.3],F:[[24,0],[-26,-12]],hip:7,lean:28,head:-16,x:9,sq:.06,glow:1.1},'in'],
+    [.36,{f:[10,1.6],lean:24,hip:6},'io'],[.5,{f:[64,.8],F:[[10,0],[-10,0]],hip:2,lean:-6,head:4,x:0,glow:.8},'in'],[.6,{f:[70,.8]},'io'],[.64,{gb:0}],[.72,HOME,'io'] ]} },
  // By the book: feet planted, rifle up, salute, catch, present. The sun opens at .55
  rhea:{ ult:{d:1.3,hand:'f',smear:[[.09,.19,0],[.45,.6,'n']],keys:[
     [.09,{F:[[15,0],[-12,0]],g:[13,8,-28,1],hip:8,lean:18,head:8,sq:-.13},'out'],[.15,{n:[64,1.5],f:[50,1.5],g:[16,-34,40,1],hip:-4,lean:-12,head:-18,sq:.12},'in'],
@@ -79,10 +79,10 @@ const CASTS={
     [.63,{n:[202,1],f:[372,1.4],F:[[13,-13],[-13,0]],hip:4,lean:-27,head:0,x:-10,sq:.04,glow:.7},'io'],
     [.72,{n:[361,1.6],f:[196,1.2],F:[[31,0],[-23,0]],hip:11,lean:26,head:-8,x:13,sq:-.1,glow:1.2},'in'],[.78,{n:[359,1.65],lean:32,x:15},'out'],
     [1.02,{n:[364,1.55],f:[192,1.2],F:[[30,0],[-22,0]],hip:10.5,lean:22,head:-14,x:12,sq:0,glow:.7},'io'],[.72,{art:1}],[1.08,{art:0}],[1.26,{gb:0}],[1.4,HOME,'io'] ]},
-  // Underarm and low, like skimming a stone: a splinter of glass
-  skill:{d:.66,hand:'f',smear:[[.12,.26,'f']],keys:[
-    [.11,{f:[-162,1.35],n:[150,1],fb:1,F:[[10,0],[-10,0]],g:[-15,-6,72,.72],hip:4,lean:0,head:0,x:-8,glow:.5},'out'],[.03,{gb:1}],[.18,{fb:0}],[.23,{f:[4,1.6],n:[172,1.3],g:[-7,4,48,.72],F:[[29,0],[-28,0]],hip:14,lean:26,head:-16,x:8,sq:-.1,glow:1.1},'in'],
-    [.3,{f:[30,1.6],hip:14.5,lean:20},'out'],[.46,{f:[24,1.5],F:[[28,0],[-27,0]],hip:13,lean:16,head:-14,x:7,sq:0,glow:.4},'io'],[.58,{gb:0}],[.66,HOME,'io'] ]} },
+  // Both hands lift the pane out of the ground and set it in front of him
+  skill:{d:.66,hand:'f',smear:[[.1,.24,'f'],[.1,.24,'n']],keys:[
+    [.11,{f:[-70,1.15],n:[-80,1.1],F:[[14,0],[-12,0]],g:[-15,-6,72,.72],hip:12,lean:30,head:8,x:4,glow:.5},'out'],[.03,{gb:1}],[.23,{f:[34,1.55],n:[14,1.5],F:[[20,0],[-24,0]],hip:4,lean:4,head:-12,x:5,sq:.08,glow:1.2},'in'],
+    [.3,{f:[14,1.6],n:[0,1.55],hip:8,lean:16,x:9},'out'],[.46,{f:[14,1.5],n:[2,1.45],lean:12,glow:.4},'io'],[.58,{gb:0}],[.66,HOME,'io'] ]} },
  // Palms together and a bow; one full turn with open arms; hands to the sky; down on one knee, both palms on the ground at .82: the light rises from there
  tali:{ ult:{d:1.5,hand:'f',smear:[[.2,.5,0],[.74,.86,'f']],keys:[
     [.12,{n:[4,1.15],f:[10,.7],F:[[6,0],[-4,0]],g:[-10,21,4,.8],hip:4,lean:28,head:20,glow:.5},'out'],[.03,{gb:1}],[.2,{turn:-14},'io'],
@@ -93,15 +93,32 @@ const CASTS={
   // She gathers something to her heart, goes down on one knee and gives it away with open hands
   skill:{d:.72,hand:'f',smear:[],keys:[
     [.12,{n:[0,.8],f:[4,.6],F:[[6,0],[-4,0]],g:[-15,-6,74,.7],hip:4,lean:22,head:28,sq:-.05,glow:.5},'out'],[.03,{gb:1}],[.3,{n:[20,1.5],f:[42,1.58],F:[[19,0],[-22,-3]],hip:13,lean:-10,head:-20,x:0,sq:.03,glow:1.1},'io'],
-    [.52,{n:[28,1.5],f:[50,1.58],hip:12,lean:-14,head:-24},'io'],[.64,{gb:0}],[.72,HOME,'io'] ]} } };
+    [.52,{n:[28,1.5],f:[50,1.58],hip:12,lean:-14,head:-24},'io'],[.64,{gb:0}],[.72,HOME,'io'] ]} },
+ // The bill is due: he folds his arms like a banker who has heard enough, and throws them open at .45. Everything goes up in flames
+ casimir:{ ult:{d:1.4,hand:'n',smear:[[.4,.54,'n'],[.4,.54,'f']],keys:[
+    [.12,{n:[30,.75],f:[150,.55],F:[[8,0],[-8,0]],g:[-10,16,4,.8],hip:5,lean:16,head:18,sq:-.08,glow:.5},'out'],[.03,{gb:1}],[.36,{n:[40,.7],f:[140,.5],lean:20,head:24,hip:7,sq:-.12,glow:1},'io'],
+    [.46,{n:[196,1.5],f:[8,1.55],F:[[26,0],[-26,0]],hip:9,lean:-14,head:-20,x:-2,sq:.04,glow:1.3},'in'],[.45,{face:1}],[.95,{n:[192,1.45],f:[12,1.5],lean:-12,head:-18,glow:.5},'io'],[.45,{art:1}],[1.06,{art:0}],[1.08,{face:0}],[1.26,{gb:0}],[1.4,HOME,'io'] ]},
+  // He signs with one flick of the wrist and throws the note away
+  skill:{d:.62,hand:'f',smear:[[.13,.24,'f']],keys:[
+    [.12,{f:[118,.9],n:[196,.9],F:[[8,0],[-10,0]],g:[-15,-4,70,.75],hip:1,lean:-12,head:-8,x:-4,glow:.8},'out'],[.03,{gb:1}],[.22,{f:[14,1.55],n:[204,1.1],F:[[19,0],[-16,0]],hip:5,lean:14,head:-6,x:6,sq:.03,glow:1.1},'in'],
+    [.42,{f:[20,1.5],lean:9,head:-12},'io'],[.54,{gb:0}],[.62,HOME,'io'] ]} },
+ // Two stamps, both arms wind the lightning up, and he leaps with it into the sky: the first bolt falls at .3
+ aurel:{ ult:{d:1.4,hand:'n',smear:[[.18,.32,'n'],[.6,.7,'n']],keys:[
+    [.08,{n:[-60,1],f:[-40,1],F:[[10,0],[-8,-10]],g:[-12,10,20,.8],hip:4,lean:16,head:10,sq:-.08,glow:.5},'out'],[.03,{gb:1}],[.16,{F:[[10,0],[-8,0]],hip:10,lean:24,n:[160,.9],f:[150,.8],sq:-.14},'in'],
+    [.3,{n:[82,1.6],f:[196,1.3],F:[[22,-10],[-22,-6]],fly:26,hip:-3,lean:-8,head:-20,sq:.14,glow:1.3},'in'],[.3,{face:1}],[.7,{n:[78,1.55],fly:22,lean:-6,head:-18,glow:.9},'io'],
+    [.86,{F:[[14,0],[-14,0]],fly:0,hip:9,n:[-20,1.4],f:[200,1.2],lean:24,head:4,sq:-.12},'in'],[1.05,{n:[30,1.5],f:[150,1.4],hip:2,lean:-6,head:-14,sq:.04,glow:.4},'io'],[1.04,{face:0}],[.3,{art:1}],[.74,{art:0}],[1.24,{gb:0}],[1.4,HOME,'io'] ]},
+  // He counts in: the stick goes up, and down on the beat with the foot
+  skill:{d:.6,hand:'f',smear:[[.14,.26,'f']],keys:[
+    [.12,{f:[96,1.45],n:[190,1],F:[[8,-12],[-7,0]],g:[-15,-4,70,.75],hip:-1,lean:-14,head:-10,sq:.08,glow:.8},'out'],[.03,{gb:1}],[.24,{f:[-26,1.5],n:[214,1.2],F:[[17,0],[-13,0]],hip:9,lean:22,head:4,x:5,sq:-.1,glow:1.3},'in'],
+    [.34,{f:[8,1.4],hip:3,lean:4,head:-6,sq:.03},'out'],[.46,{f:[2,1.4],hip:4},'io'],[.52,{gb:0}],[.6,HOME,'io'] ]} } };
 // What goes round the whole figure and does not turn with her: Tali's sash as a whirling ribbon, the circle that Oren draws and opens with his palm
 function castAround(h,C,X,Y,front){ const c=C.p,k=c.prop;
   if(h.id==='tali'&&k>.05){ const n=20,a0=-c.turn*1.15-1.2,P=i=>{ const q=i/n,a=a0+q*4.6,r=(15+27*q)*Math.min(1,k*1.2); return[X+Math.cos(a)*r,Y-4+q*9*Math.sin(C.t*16+q*5)-q*7+Math.sin(a)*r*.3,Math.sin(a)>0,3.4*(1-q*.45)*k]; };
     for(const[w,col]of[[1.15,INK],[0,'#fff0d8']])for(let i=0;i<n;i++){ const a=P(i),b=P(i+1); if(a[2]!==!!front)continue; line1(()=>{G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1])},a[3]*1.7+w*2,col); } }
-  if(h.id==='oren'&&C.ult&&!front&&C.t>.12&&C.t<.98){ const hit=eo(ramp(C.t,.72,.98)), a0=95*Math.PI/180, a1=Math.min(a0,-c.fa), done=C.t>=.52, r=35+16*hit; at(8+30*hit,Y-13-6*hit,()=>alpha(1-hit*hit,()=>{ if(done)fxWave(0,0,r,r,GLASS.blue,hit,4);
-    else { const l=(a0-a1)/3; for(let i=0;i<3;i++)fxArc(0,0,r,r,a1+i*l,l,4,i===1?GLASS.blue:GLASS.pale); } if(hit>0)for(let i=0;i<6;i++)at(0,0,()=>shape(i%2?GLASS.mid:GLASS.blue,poly(r*.3,-r*.13,r*.92*hit,0,r*.3,r*.13),1.6),i*TAU/6+hit); })); } }
+  if(h.id==='oren'&&C.ult&&!front&&C.t>.12&&C.t<.98){ const hit=eo(ramp(C.t,.72,.98)), a0=95*Math.PI/180, a1=Math.min(a0,-c.fa), done=C.t>=.52, r=35+16*hit; at(8+30*hit,Y-13-6*hit,()=>alpha(1-hit*hit,()=>{ if(done)fxWave(0,0,r,r,'#ff9df0',hit,4);
+    else { const l=(a0-a1)/3; for(let i=0;i<3;i++)fxArc(0,0,r,r,a1+i*l,l,4,i===1?'#ffb02e':'#ff9df0'); } if(hit>0)for(let i=0;i<6;i++)at(0,0,()=>shape(i%2?'#b04cff':'#ff7de0',poly(r*.3,-r*.13,r*.92*hit,0,r*.3,r*.13),1.6),i*TAU/6+hit); })); } }
 for(const h in CASTS)for(const k in CASTS[h]){ const A=CASTS[h][k]; A.keys.sort((a,b)=>a[0]-b[0]); A.T=castTracks(A.keys); }
-const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff',rhea:'#ffc12e',oren:'#dff4ff',tali:'#7fe0b0'};
+const CASTC={ilvara:'#ffe08a',nyra:'#ffffff',lumi:'#c9a8ff',rhea:'#ffc12e',oren:'#ff9df0',tali:'#7fe0b0',casimir:'#ff8a3c',aurel:'#8fd2ff'};
 const castMix=(a,b,k)=>{ const o={}; for(const n in b)o[n]=CSTEP[n]?(k<.5?a[n]:b[n]):a[n]+(b[n]-a[n])*k; return o; };
 
 /* ---------- running it ---------- */

@@ -7,9 +7,10 @@ from scipy import ndimage as N
 ONLY=os.environ.get('ONLY','').split() # only these heroes, the others keep their pictures
 here=os.path.dirname(os.path.abspath(__file__)); F=imageio_ffmpeg.get_ffmpeg_exe(); S=720; RES=2.3 # pixels per unit of the arena
 # Which pictures of the film are used, blurred ones are left out. After '|' comes the pose that is held, played forwards and backwards
-TAKE=dict(rhea=('13 15 16 17 18 20 23 27 32 35 36 37 38 39 47 48 50 52 54 56 58 60 62',(64,94,3)), oren=('11 13 14 16 18 20 21 22 23 24 27 28 29 30 31 35 36 37 39 40 42 43 45 47 49 51 52 53 54',(57,94,4)),
+TAKE=dict(rhea=('13 15 16 17 18 20 23 27 32 35 36 37 38 39 47 48 50 52 54 56 58 60 62',(64,94,3)), oren=('14 18 20 23 26 28 31 32 35 37 38 40 43 44 47 49 51 53 55 59 63 67 69 70 71',(73,95,3)),
  tali=('14 16 18 20 23 27 29 30 31 32 35 36 37 45 46 47 48 51 52 53 54 57 61 63 64 66 67 68 70',(72,94,3)), ilvara=('23 24 25 27 30 31 33 35 36 37 39 40 55 56 59 61 62 63 64 65 67 68 70 71 73 75',(77,95,3)),
- nyra=('20 22 23 25 27 30 32 35 37 38 39 40 41 43 44 45 47 48 50 51 52 54 55 57 59 61',(64,94,4)), lumi=('10 12 14 16 18 20 22 23 27 28 31 32 37 39 40 42 43 45 47 48 50 51 52 54 55 56 58 59 60 61',(63,94,4)))
+ nyra=('20 22 23 25 27 30 32 35 37 38 39 40 41 43 44 45 47 48 50 51 52 54 55 57 59 61',(64,94,4)), lumi=('14 20 21 23 25 27 28 30 32 35 37 39 43 44 59 61 62 63 64 66 67 68',(70,95,4)),
+ casimir=('13 16 19 20 23 24 28 30 32 36 38 39 41 43 46 50 55 57 59 61 64 67 70 73 75 76 77',(78,95,3)), aurel=('13 22 25 29 31 33 36 39 44 46 49 52 55 56 59 61 63 64 67 69 71 72 74 76 77',(79,95,3)))
 def film(p): return np.frombuffer(subprocess.run([F,'-v','error','-i',p,'-vf',f'scale={S}:{S}:flags=lanczos','-pix_fmt','rgb24','-f','rawvideo','-'],capture_output=True,check=True).stdout,'u1').reshape(-1,S,S,3)
 def key(f):
     f=f.astype('f4'); bg=np.median(f[:24].reshape(-1,3),0); green=bg[1]>bg[0]

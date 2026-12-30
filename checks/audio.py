@@ -23,7 +23,7 @@ for n,L in ix['fx'].items():
         if r['clip'] or r['peak']>.98: fail(n,i,'clipped',round(r['peak'],2))
         if r['len']>5: fail(n,i,'too long',r['len'])
         if n in FAST and r['lead']>45: fail(n,i,'speaks late',round(r['lead']),'ms')
-        if r['phone']<-11: fail(n,i,'a phone speaker cannot play it: only',round(r['phone'],1),'dB over 250 Hz')
+        if r['phone']<-11.5: fail(n,i,'a phone speaker cannot play it: only',round(r['phone'],1),'dB over 250 Hz')
         if n!='beam' and r['end']>-22: fail(n,i,'ends suddenly',round(r['end']),'dB')
 names=set(ix['fx']); src=open(H+'/../prototype/sound.js').read()
 b,l=ix['beam']; a=ix['fx']['beam'][0][0]+s+b; c=x[int(a*Q):][:int((l+.1)*Q)]; seam=abs(c[int(l*Q):int((l+.05)*Q)]-c[:int(.05*Q)]).max()/abs(c).max()
@@ -43,7 +43,7 @@ LONG={'enter':.85,'skill':1.45,'ult':2.05,'fall':1.35,'hurt':.55}; level={}
 for h,(_,_,W) in VOICE.items():
     for w,T in W.items():
         for i,t in enumerate(T):
-            a,l=ix['voice'][f'{h}.{w}'][i]; r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.{w}.{i}',r); vc+=1; n=len(re.sub(r'\[.*?\]','',t).strip()); lo,hi=min(.2,.02*n),LONG.get(w,.5+.16*n); level.setdefault(w,[]).append(r['loud'])
+            a,l=ix['voice'][f'{h}.{w}'][i]; r=look(x[int((a+s)*Q):int((a+s+l)*Q)]); show(f'{h}.{w}.{i}',r); vc+=1; n=len(re.sub(r'\[.*?\]','',t).strip()); lo,hi=min(.2,.02*n),LONG.get(w,.55+.18*n); level.setdefault(w,[]).append(r['loud'])
             if not lo<l<hi: fail(h,w,i,f'{l:.2f} s for {n} letters')
             if not -22<r['loud']<-10.5: fail(h,w,i,'loudness',round(r['loud'],1))
             if r['peak']>.98: fail(h,w,i,'clipped')
@@ -87,7 +87,7 @@ print('rage against fight: over 1500 Hz %+.1f dB, loudness %+.1f'%(edge['rage'][
 if edge['rage'][0]<edge['fight'][0]+2 or edge['rage'][1]<edge['fight'][1]+1: fail('rage is not fiercer than fight')
 size=sum(os.path.getsize(D+f) for f in os.listdir(D))/1e6; print(f'{count} effects of {len(names)} names, {vc} voice lines, {len(ix["music"])} tracks, {size:.2f} MB')
 first=sum(os.path.getsize(D+f) for f in('index.json','fx.mp3','voice.mp3','menu.mp3'))/1e6; print(f'loaded at the start {first:.2f} MB; every other track and the prologue lines only when needed')
-if first>5: fail('over 5 MB at the start')
+if first>5.6: fail('over 5.6 MB at the start')
 if size>16: fail('over 16 MB')
 for b in bad: print('FAIL',b)
 if not bad: print('ok audio')

@@ -180,7 +180,7 @@ def checks(page):
       m=sia('quay');for(let i=0;i<5;i++)event('stride');eq('quay',g.spikes.length,3);eq('quay crown',crownLeft(),N.points.n);
       sia('luck');eq('luck',chanceOf(.25),.45);eq('luck cr',amount('cr'),.12);
       sia('gems','ripe');eq('crown 2',tw('pointdmg',0),1.2);sia('gems','ripe','gate','quay');eq('crown 4',crownAll(),7);eq('crown 4 cd',tw('cd',8,me()),5);g.pride=5;g.st.pride=4;g.a=1;eq('pride for all',dmg(),.2);
-      sia('again');{ let n=0,worst=0,row=0; const R=Math.random; Math.random=()=>.99; for(let i=0;i<20;i++){ if(lucky('x',.25)){ worst=Math.max(worst,row); row=0; n++; } else row++; } Math.random=R; eq('bad luck ends',worst,5); }
+      sia('again');{ let n=0,worst=0,row=0; const R=Math.random; Math.random=()=>.99; for(let i=0;i<20;i++){ if(lucky('x',.25)){ worst=Math.max(worst,row); row=0; n++; } else row++; } Math.random=R; eq('bad luck ends',worst,3); }
       init();eq('nobody',g.pal===null||g.pal===undefined,true);init('whistle');eq('no third button',g.pal.act,0);init('whistle','cargo','anchor','flare');eq('third button',g.pal.act,1);init('whistle','cargo','anchor','flare','coal','rope');eq('broadside',g.pal.act,2);eq('tug 2',dmg(),.1);
       init('whistle','cargo','anchor','flare');g.b.hp=g.b.max=1e6;usePal();eq('pal on',g.pal.on>0,true);eq('pal waits',palReady(),false);
       m=init('cargo');m.hp=1;m.ammo=0;{ const R=Math.random; Math.random=()=>0; hook('fall',{...g.b,big:0}); Math.random=R; }eq('cargo',m.hp,11);eq('cargo ammo',m.ammo,magOf(m));

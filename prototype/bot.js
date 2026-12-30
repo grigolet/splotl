@@ -1,9 +1,9 @@
 // The computer as a player: balance checks and the workshop use it. It never draws.
 /* ---------- balance check: a simple bot plays without drawing ---------- */
 // It brings in the supports whenever a skill or a mark is due, and otherwise fires with the damage hero. Returns the seconds since its last swap.
-function botThinks(since){ const m=me(),T=g.team,goal={wound:6,haunt:6,crystal:1}, go=i=>{ if(i>=0&&i!==g.a&&g.swapT<=0&&!T[i].dead){ input.swap=i; return 0; } return since; };
+function botThinks(since){ const m=me(),T=g.team,goal={wound:6,haunt:6,crystal:1}, go=i=>{ if(i>=0&&i!==g.a&&g.swapT<=0&&!T[i].dead&&onTime(.2)){ input.swap=i; return 0; } return since; };
   let lead=T.findIndex(q=>!q.dead&&HEROES[q.id].role==='DPS'); const only=lead<0; if(only)lead=Math.max(0,T.findIndex(q=>!q.dead)); const helped=T.length<2||Object.keys(EFF).some(k=>EFF[k].by&&!EFF[k].self&&g[k]>1.5), done=q=>{ const k=q.w.mark,M=g.mk[k]; return!goal[k]||M&&M.n>=goal[k]&&M.t>2.5; };
-  if(m.en>=ENERGY&&(HEROES[m.id].role!=='DPS'||helped)){ input.ult=true; return since; } if(m.id==='ilvara'){ if(crownBot())input.buddy=true; } else if(m.cd<=0&&canSkill(m.id)){ input.buddy=true; return since; }
+  if(m.en>=ENERGY&&(HEROES[m.id].role!=='DPS'||helped)){ input.ult=true; return since; } if(m.id==='ilvara'){ if(crownBot())input.buddy=true; } else if(wiseSkill(m)&&(m.id==='casimir'||onTime(.2))){ input.buddy=true; return since; }
   const due=T.findIndex((q,i)=>i!==g.a&&i!==lead&&!q.dead&&(q.cd<=0&&q.id!=='ilvara'||q.en>=ENERGY||goal[q.w.mark]&&(!g.mk[q.w.mark]||g.mk[q.w.mark].t<1)));
   if(g.a===lead)return reloading(m)&&m.load>.6?go(due>=0?due:T.findIndex((q,i)=>i!==lead&&!q.dead)):since>2.2?go(due):since; if(since>(done(m)?.5:2.6))return due>=0&&T[due].cd<=0?go(due):go(lead); return since; }
 // sel.team: [[hero, weapon], ...]. plain: no swapping, no skills.

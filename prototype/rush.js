@@ -26,7 +26,7 @@ if(!LEVELS[save.rush]||!LEVELS[save.rush].rush)save.rush='r11';
 const levelNow=()=>save.mode==='rush'?save.rush:save.level, rushNext=id=>{ const[c,i]=rushAt(id); return i<5?rushId(c,i+1):c<RUSH.length-1?rushId(c+1,0):null; };
 // Start with the camera on the arena. The boss already stands there.
 const rushStart=L=>L.boss?460:760;
-function rushReady(){ const S=g.stage,L=S.L,p=g.p; S.phase='fight'; S.locked=S.cam.frame=1; S.t=0; S.wait=0; S.way=99; g.lo=0; g.hi=L.scenes[0].hi; if(L.scenes.length>1)S.used=0; p.x=rushStart(L); S.cam.x=clamp(p.x-vw/2,...arenaBox(0,g.hi)); if(L.boss){ const b=callBoss(); b.walkin=0; b.x=b.home; b.f=-1; b.state='idle'; b.t=.9; S.wave=0; S.wait=.4; if(L.with)S.queue.push(L.with); } seat(); }
+function rushReady(){ const S=g.stage,L=S.L,p=g.p; S.phase='fight'; S.locked=S.cam.frame=1; S.t=0; S.wait=0; S.way=99; g.lo=0; g.hi=L.scenes[0].hi; if(L.scenes.length>1)S.used=0; p.x=rushStart(L); S.cam.x=clamp(p.x-vw/2,...arenaBox(0,g.hi)); for(const x of L.figures||[])dummyAt(x); if(L.boss){ const b=callBoss(); b.walkin=0; b.x=b.home; b.f=-1; b.state='idle'; b.t=.9; S.wave=0; S.wait=.4; if(L.with)S.queue.push(L.with); } seat(); }
 // Keep world time for movement and effects. Only fighting spends the stage's allowance.
 const rushTime=()=>g.timeup?limitOf():g.stage.at??g.stage.used??g.t;
 function rushClock(){ const S=g.stage,L=S.L; if(S.crossing||S.at!==undefined)return;
@@ -40,5 +40,5 @@ function rushLeft(){ const S=g.stage; if(S.leftAt!==undefined)return S.leftAt;
   for(let i=S.i;i<S.L.scenes.length;i++){ const waves=S.L.scenes[i].waves; for(let j=i===S.i?S.wave+1:0;j<waves.length;j++)n+=waves[j].length; } return n; }
 function rushHud(t){ const S=g.stage,paused=S.crossing,left=Math.max(0,limitOf()-rushTime()),red=left<=REDT&&!S.at&&!paused,c=paused?'#ffda88':S.at?'#ffd23f':red?'#ff5c5c':left<=AMBER?'#ffc12e':'#ffffff',k=red&&!still?1+.24*Math.max(0,1-(Math.ceil(left)-left)*3.5):1; if(red&&!still)alpha(.16+.12*Math.sin(t*9),()=>{ for(const x of[0,hw-16])paint1('#ff2a3a',()=>G.rect(x,0,16,hh)); });
   const mid=hw/2,two=S.L.scenes.length>1,w=two?208:168; plate(mid-w/2,8,w,68); at(mid,30,()=>text(left<REDT?(Math.ceil(left*10)/10).toFixed(1):limitOf()>90?mmss(Math.ceil(left)):Math.ceil(left)+'',0,14,38,c),0,k,k);
-  if(g.run==='chal')drawSplit(mid,84); if(g.run==='room')roomLight(mid); if(two)stageDiamonds(mid+78,30); if(paused){ for(const x of[-w/2+12,-w/2+22])paint1(c,()=>G.rect(mid+x,20,6,20)); wayOn(t); }
-  const n=rushLeft(); text(S.next?S.next.sub:S.L.boss&&!g.timeup?S.L.sub.split(',')[0]:n?n+(n===1?' enemy left':' enemies left'):'All beaten',mid,66,17,'#e6dff4'); bossBar(t); }
+  if(g.run==='chal')drawSplit(mid,84); if(g.run==='room'&&!g.goal)roomLight(mid); if(two)stageDiamonds(mid+78,30); if(paused){ for(const x of[-w/2+12,-w/2+22])paint1(c,()=>G.rect(mid+x,20,6,20)); wayOn(t); }
+  if(g.goal){ text(g.goal.over?'Done':'Lesson',mid,66,17,'#e6dff4'); return goalHud(t); } const n=rushLeft(); text(S.next?S.next.sub:S.L.boss&&!g.timeup?S.L.sub.split(',')[0]:n?n+(n===1?' enemy left':' enemies left'):'All beaten',mid,66,17,'#e6dff4'); bossBar(t); }

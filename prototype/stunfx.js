@@ -25,7 +25,7 @@ const noteAt=(x,y,r,c,a)=>at(x,y,()=>{ const p=()=>{ G.ellipse(-r*.3,r*.75,r*.72
 const bubAt=(x,y,r,c)=>{ shape(c,oval(x,y,r*.8),2.4); paint1('#ffffff',oval(x-r*.25,y-r*.28,r*.22)); }, crownAt=(x,y,r,c,a)=>at(x,y,()=>shape(c,()=>{ G.moveTo(-r,r*.6); G.lineTo(-r,-r*.5); G.lineTo(-r*.45,0); G.lineTo(0,-r*.9); G.lineTo(r*.45,0); G.lineTo(r,-r*.5); G.lineTo(r,r*.6); G.closePath(); },2.2),Math.sin(a)*.4);
 const starAt=(x,y,r,c,a)=>shape(c,star4(x,y,r*1.25,a,.38),2.4), glassAt=(x,y,r,c,a)=>shape(c,gem(x,y,r,a),2.2), stoneAt=(x,y,r,c,a)=>at(x,y,()=>shape(c,()=>G.rect(-r*.7,-r*.7,r*1.4,r*1.4),2.4),a);
 const DIZZY={ piper:noteAt, precentor:noteAt, cantrix:noteAt, chime:noteAt, bell:noteAt, crab:bubAt, gulp:bubAt, monolith:stoneAt, rhea:starAt, oren:glassAt, tali:leafAt, ilvara:crownAt, nyra:moonAt, lumi:moonAt };
-const DIZZYC={ rhea:'#ffc12e', oren:'#9ff0ff', tali:'#8dedb6', ilvara:'#ff6a5a', nyra:'#dfe8ff', lumi:'#c98bff', crab:'#8fe0ff', gulp:'#8fe0ff', monolith:'#c98bff' };
+const DIZZYC={ casimir:'#ff8a3c', aurel:'#8fd2ff', rhea:'#ffc12e', oren:'#9ff0ff', tali:'#8dedb6', ilvara:'#ff6a5a', nyra:'#dfe8ff', lumi:'#c98bff', crab:'#8fe0ff', gulp:'#8fe0ff', monolith:'#c98bff' };
 // Signs on a tilted ring, those behind the head are drawn first (front: which half)
 function dizzyRing(x,y,w,r,id,t,k,front){
   const f=DIZZY[id]||cogAt,c=DIZZYC[id]||'#ffd23f',n=w>70?5:3;
@@ -58,6 +58,6 @@ function stunSigns(t){ for(const e of g.mobs)if(!e.gone&&e.state==='tele'&&STUNN
 // Drawn animations of their own (art-source/daze.py, dazedata.js): the dizzy hero sways on the spot. First comes the picture of the blow (moves.js)
 const DAZEFPS=16, dazeArt=id=>{ const n='anime-daze-'+id; if(ART[n]!==undefined||typeof DAZES==='undefined'||!DAZES[id])return; ART[n]=null; const i=new Image(); i.onload=()=>{ const c=keep(i.width,i.height); c.getContext('2d').drawImage(i,0,0); ART[n]={k:1,near:[c,half(c),half(half(c))],far:null}; dressUp(); }; i.onerror=()=>{ delete ART[n]; }; i.src='img/daze-'+id+'.webp'; };
 // How each one totters: [speed, how far]
-const TOTTER={ rhea:[9,.13], oren:[6.5,.17], tali:[8,.15], ilvara:[7,.14], nyra:[4.6,.2], lumi:[10,.13] };
+const TOTTER={ casimir:[7,.15], aurel:[8.5,.16], rhea:[9,.13], oren:[6.5,.17], tali:[8,.15], ilvara:[7,.14], nyra:[4.6,.2], lumi:[10,.13] };
 function drawDaze(p,t){ const id=me().id,A=ART['anime-daze-'+id]; if(!(p.stun>0)||!A||vis().mv&&vis().mv.hit)return false; const F=DAZES[id],since=Math.max(0,(p.stunFull||STUN.hero)-p.stun),i=still?0:Math.floor(since*DAZEFPS)%F.length,f=F[i],s=1/DAZERES,k=p.stun; drawPuffs();
   const top=p.y+f[5]*s+4; dizzyRing(p.x,top,34,9,id,still?0:t,k,false); const W=TOTTER[id],a=still?0:Math.sin(since*W[0])*W[1]*Math.min(1,k*2.5); at(p.x,p.y+2,()=>{ part('daze-'+id,[f[0],f[1],f[0]+f[2],f[1]+f[3]],f[0]-f[4],f[1]-f[5],s); const v=vis(),m=G.getTransform(); v.top=m.d*(f[5]*s-10)+m.f; },a,p.face,1); dizzyRing(p.x,top,34,9,id,still?0:t,k,true); return true; }

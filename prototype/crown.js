@@ -2,8 +2,8 @@
 // One point: x, y, st 0 flies out, 1 lies, 2 comes back. age: how long it has been lying. e with dx, dy: the enemy it sticks in. extra: does not belong to the crown. boom: comes back by itself
 const crownAll=()=>tw('points',N.points.n), crownLeft=()=>Math.max(0,crownAll()-g.spikes.filter(q=>!q.extra).length), pointsOut=()=>g.spikes.filter(q=>q.st<2);
 const ripeness=q=>Math.min(1,q.age/N.points.ripe), backPow=q=>N.points.back*(1+N.points.grow*ripeness(q));
-// A chance with a limit to bad luck: after LUCKY.late times the usual wait it comes for sure
-const LUCKY={late:1.5}, chanceOf=p=>Math.min(1,tw('luck',p)), lateAt=p=>Math.ceil(LUCKY.late/p);
+// Chances that are thrown hit after hit have a limit to bad luck: 10% comes at the latest with the 10th hit, 35% with the 3rd (round 35). Chances of a single event, such as Lumi's coin, stay a true throw of the dice
+const LUCKY={late:1}, chanceOf=p=>Math.min(1,tw('luck',p)), lateAt=p=>Math.ceil(LUCKY.late/p);
 function lucky(k,p){ p=chanceOf(p); const n=g.luck[k]=(g.luck[k]||0)+1; if(Math.random()<p||n>=lateAt(p)){ g.luck[k]=0; return true; } return false; }
 function throwPoint(m,o={}){ const p=g.p,a=o.a??p.aim; g.tosses++; g.spikes.push({x:p.x+Math.cos(a)*24,y:p.y-gunH(p)+Math.sin(a)*24,a,st:0,age:0,go:0,met:[],S:kit(m),...o}); if(!sim)sfx('shard'); }
 // The button of her skill: a point flies, or, with none left, all come back. Held down (input.recall) they come back at once
