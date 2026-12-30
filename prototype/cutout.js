@@ -60,11 +60,11 @@ function ankle(h,[fx,fy,r]){ const B=h.boot,k=clamp(1+fy/9,0,1),c=(r>0?B.toe:B.h
 const pad=(a,b,c,d)=>[a-20,b-20,c+20,d+20], HZ=1.5, RS=.058;
 const ARMS={ tide:{s:.053,art:[pad(122,136,1258,650),285,545,692,545,1256,403]}, lantern:{s:.053,art:[pad(1384,138,2540,650),1557,545,1968,545,2539,397]}, prism:{s:.053,art:[pad(1386,786,2548,1274),1568,1176,1968,1168,2547,989]},
   day:{sheet:'arsenal3',s:.05,art:[[12,933,1198,1408],148,1284,477,1323,1147,1154],ember:[1111,1154]}, facet:{sheet:'arsenal3',s:.05,art:[[1296,819,2475,1561],1458,1330,1896,1330,2445,1179]}, reed:{sheet:'arsenal3',s:.05,art:[[9,1694,1189,2271],211,2127,562,2158,1170,1885]},
-  pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,262,470,640,328]},
+  pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,372,492,640,328]},
   cinder:{sheet:'arsenal3',s:.05,art:[[20,10,1180,790],179,570,597,600,1040,390],ember:[1010,395]}, gale:{sheet:'arsenal3',s:.05,art:[[1295,50,2470,740],1436,554,1817,593,2330,374]},
   world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]} };
 // How far in front of the body the grip is held. The back of the weapon lies under and behind the near arm (round 22). LIFT: how much higher than the line of the shots
-const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,pistol:12}, LIFT=-4, LOWER={tide:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
+const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,pistol:3}, LIFT=-4, LOWER={tide:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3+(HOLDX[id]||0))*HZ*1.12; };
 function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
 // The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
@@ -136,7 +136,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); if(ry.ember&&!s.flat)emberFx((ry.ember[0]-w[1])*gs,(ry.ember[1]-w[2])*gs,150*gs,t,s.kick||0); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
   // a hand is on the weapon, or where the cast puts it
   const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; r=Math.min(r,1.08); const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
-  let reach=1; const held=()=>R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs-(s.weapon==='pistol'?0:.8)); while(!c&&reach>.4&&Math.hypot(held()[0]-fs[0],held()[1]-fs[1])>A*1.04)reach-=.04; // too far away: the hand slides back along the weapon
+  let reach=1; const held=()=>R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs-.8); while(!c&&reach>.4&&Math.hypot(held()[0]-fs[0],held()[1]-fs[1])>A*1.04)reach-=.04; // too far away: the hand slides back along the weapon
   const free=hand(held(),fs,c&&c.fa,c&&c.fr,c?c.fw:0), near=hand([gx,gy],ns,c&&c.na,c&&c.nr,c?c.nw:0), front=c&&c.fw>.4&&!c.fb;
   if(c&&c.art&&pl>.55){ const armed=(s.shoot||0)>.3; if(!armed)weapon(); G.restore(); G.save(); drawPose(h,c,C.t-castSince(C)); if(armed)weapon(); G.restore(); if(!s.flat)castTrails(h,C,pl); castAround(h,C,X,P.hip,1); G.restore(); return; }
   if(behind===1)weapon();
@@ -147,7 +147,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   if(h.front)upper(()=>loose(h.front,trail*.3+sway*.6-P.lean*.45+sw.s*.3,0,sw.s*.25,c?1:clamp((-P.hip-1)/((h.front[0][3]-h.front[2])*h.front[3]),.35,1)));
   upper(()=>{ at(0,0,()=>part(h.sheet,tb,nx,hy,ts),0,1+br*.006,torsoY*(1+br*.012)); const f=h.faces[ko?2:s.dash||(c&&c.face)||s.talk>0||s.power>0||(!c&&s.kick>.02&&t%4<1.3)?1:0]; at(1,-T+1.5-br*.45,()=>{ part(h.sheet,f[0],f[1],f[2],f[3]); headTop(s,(f[0][0]-f[1])*f[3],(f[0][1]-f[2])*f[3],(f[0][2]-f[1])*f[3]); },clamp(la*(.4+.12*steepK),-.32-.3*steepK,.32+.42*steepK)*(c?Math.max(1-C.k,steepK):1)-P.lean*(.75+.25*steepK)+(P.head||0)*(c?1-C.k:1)+(c?c.head:0)+(ko?.4:0)+(s.talk>0?Math.sin(s.talk*34)*.05:0)); });
   if(c&&!s.flat)castTrails(h,C,pl);
-  if(!ko&&!behind){ weapon(); if(!front&&farOn>.5&&s.weapon!=='pistol')upper(()=>at(free[0],free[1]-.6,()=>fingers(h.id),ga,.86,.84)); } // the fingers of the far hand close round the front handle
+  if(!ko&&!behind){ weapon(); if(!front&&farOn>.5)upper(()=>at(free[0],free[1]-.6,()=>fingers(h.id),ga,.86,.84)); } // the fingers of the far hand close round the front handle
   if(front)upper(()=>arm(fs,free,0,c.fl));
   upper(()=>arm(ns,ko?[-4,0]:near,0,1));
   if(c&&c.glow>.05&&!s.flat){ const H=castAnim(C.c).hand==='n'?near:free, a=C.t*2; upper(()=>at(H[0]+3,H[1]-3,()=>{ paint1(INK,star4(0,0,13*c.glow,a,.42)); paint1(CASTC[h.id],star4(0,0,10.6*c.glow,a,.4)); })); }
