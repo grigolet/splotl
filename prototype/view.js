@@ -49,7 +49,7 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   drawSkillSky(t); drawGround(c,cam,cam+vw); drawPropLife(t,cam,cam+vw); drawDeep(c,cam,cam+vw); if(bases){ drawSluices(t,dtc,reset); drawBases(t); } if(crossing)drawCrossing(c,t); if(px)c.imageSmoothingEnabled=false;
   const gd=(x,r,y)=>{c.fillStyle='rgba(43,27,61,.22)';c.beginPath();c.ellipse(x,y+5,r,7,0,0,TAU);c.fill()}; gd(p.x,26,under(p.x,p.y)); for(const e of g.mobs)gd(e.x,BOSS[e.id].shadow(e),FLOOR); for(const f of g.foes)if(f.k==='tooth')gd(f.x,clamp(26-(FLOOR-f.y)*.02,8,24),under(f.x,Math.max(0,f.y)));
   drawScars(); drawSkillFar(t); drawLastFar(); for(const e of g.mobs)if(e.state==='tele'&&BOSS[e.id].warn)onto(e,()=>{ c.globalAlpha=.3+.25*Math.sin(t*30); c.fillStyle='#ff3030'; BOSS[e.id].warn(e,t); c.globalAlpha=1; });
-  for(const e of g.mobs)if(!bases||baseVisible(p,e.v.p))onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); }); drawWreck();
+  for(const e of g.mobs)if(!bases||baseVisible(p,e.v.p))onto(e,()=>{ const[jx,jy]=jarred(e); at(e.x+jx,e.y+jy,()=>holding(e)?holding(e)(()=>drawBoss(e,t)):drawBoss(e,t)); if(e.gone)return; drawMarks(t); if(e!==bossNow())drawMarkRow(e.x,e.y+BOSS[e.id].top,t); if(!BOSS[e.id].big&&e!==bossNow())drawHp(e,t); }); drawWreck(); if(g.prac)drawTurret(t);
   if(g.stage){ drawStage(t); frameArena(c); } else if(!g.pvp)drawEnds(t);
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(!g.pvp)stunSigns(t);
   drawSkillBack(t); for(const q of g.rings)drawRing(q);

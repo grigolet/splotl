@@ -515,3 +515,6 @@ body .rankbar>div{background:none;border:0 solid transparent;border-image:url(im
 @media(max-width:760px) and (orientation:landscape){.coresets{grid-template-columns:1fr 1fr}}
 @media(min-width:1100px) and (min-height:600px){.recrow i{font-size:17px}.recday{font-size:19px}.recrow,.recline{min-height:58px}.recman .fc{width:44px}.recman .armpic{width:84px}.recman .ic{width:30px;height:30px}}
 .disc.disc.disc>canvas.px,.recfoe.recfoe canvas.px{width:100%!important;height:100%;max-width:none}
+/* Round 47: the turret in Practice, pictures of a Challenge and a chapter */
+.pracways{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pracways .pracway{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 6px;min-width:0}.pracway canvas.turret{width:min(120px,80%);height:auto}.pracway b{font-size:19px;line-height:1.05;text-align:center}
+@media(max-height:480px){.pracway canvas.turret{width:84px}.pracway b{font-size:16px}.pracways .pracway{padding:4px 5px}}

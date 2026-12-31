@@ -61,7 +61,7 @@ with P() as p:
             g.click('#again'); g.wait_for_function("state==='play'")
             ok('retry starts in the first arena',E("g.stage.i===0&&g.stage.locked&&g.hi===1760&&P.run.i===2&&P.run.cards.length===3"))
         E(WIN); g.wait_for_timeout(120); opens()
-    pay=[y-x for x,y in zip(a,own())]; ok('chapter 1 complete, chapter 2 open',E("P.run===null&&P.chapter")==1); print('     chapter 1 gave',pay); pic('chapter'); g.click('#again'); ok('on to chapter 2',see('#expgo') and E("$('chap-1').getAttribute('aria-pressed')")=='true')
+    pay=[y-x for x,y in zip(a,own())]; ok('chapter 1 complete, chapter 2 open',E("P.run===null&&P.chapter")==1); print('     chapter 1 gave',pay); ok('the picture of the chapter',see('#featgo') and E("P.done[0].feat.cards.length")==10); pic('chapter'); g.click('#featgo'); opens(); g.click('#again'); ok('on to chapter 2',see('#expgo') and E("$('chap-1').getAttribute('aria-pressed')")=='true')
     r=E("""()=>{ startExpedition(0); const R=P.run; for(let i=0;i<7;i++){ takeCard(R.offer[0]); R.i++; if(i<6)offerNow(); } return R.back; }"""); print('     ways back',r); E("()=>{P.run=null;menu()}")
     # challenge
     g.click('#go-challenge'); g.click('#more-hp'); g.click('#more-hp'); g.click('#sign-atk'); g.click('#more-atk'); ok('three points',E("hurdlePoints(P.picks)")==3); pic('challenge'); g.click('#chalgo'); g.wait_for_function("state==='play'"); a=own()
@@ -73,7 +73,7 @@ with P() as p:
           input.x=0; for(let j=0;j<180;j++)update(DT); if(g.done||g.t!==30||g.foes.length)throw Error('crossing');
           input.x=1; for(let j=0;j<2200&&!g.done;j++)update(DT); if(!nextScene())throw Error('arrival'); input.x=0; }""")
         g.wait_for_timeout(120)
-    ok('best kept: 3 points in 2:00',E("[P.best.crab.pts,Math.round(P.best.crab.t)]")==[3,120],str(E("P.best.crab"))); pic('won'); opens(); x=own(); ok('paid once',x[1]-a[1]==25,str(x)); g.click('#again'); g.wait_for_function("state==='play'"); E("()=>{g.ready=0;g.t=500;for(let i=0;i<900;i++)if(update(DT)){finish();break}}"); g.wait_for_timeout(150); ok('the clock ends it',see('#done') and E("g.timeup")and own()==x,E("$('score').textContent")); g.click('#change'); ok('back to the choice',see('#challenge')); g.click('#challenge #backbtn')
+    ok('best kept: 3 points in 2:00',E("[P.best.crab.pts,Math.round(P.best.crab.t)]")==[3,120],str(E("P.best.crab"))); ok('the picture of the Challenge',see('#featgo')); pic('won'); g.click('#featgo'); opens(); x=own(); ok('paid once',x[1]-a[1]==25,str(x)); g.click('#again'); g.wait_for_function("state==='play'"); E("()=>{g.ready=0;g.t=500;for(let i=0;i<900;i++)if(update(DT)){finish();break}}"); g.wait_for_timeout(150); ok('the clock ends it',see('#done') and E("g.timeup")and own()==x,E("$('score').textContent")); g.click('#change'); ok('back to the choice',see('#challenge')); g.click('#challenge #backbtn')
     # training is apart
     g.click('#go-training'); ok('practice: own things only, own team',see('#practice') and E("save.realm")=='plan'); pic('training'); g.click('#practice #backbtn'); ok('and back',E("save.realm")=='plan' and see('#map')); g.click('#go-versus'); ok('versus',see('#duel')); g.click('#duelback'); ok('back from versus',see('#map'))
     # copying

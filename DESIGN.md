@@ -583,3 +583,9 @@ See `ROADMAP.md`.
 - The old practice page with everything open remains for the checks only (`?menu`) and as the way back from Versus in the free realm.
 - `checks/practice.py`.
 - Academy, "Two Skills in a Row": the arrow points at the nearest place that is far enough from every Pin (`pinFree`). Before, from the second time on, it could point too close to an old Pin.
+
+## Round 47: the turret, pictures of a chapter and a Challenge
+
+- **Practice**: only the training target, no bosses (they belong to Expedition and Challenge). "Take a hit" is gone. A fixed turret (`TURRET`, `img/turret.webp`, `art-source/turret47`) stands on the left, can be switched on and off (H), and fires along the floor every 1.2 s for 14 damage. Six platforms in three distances on both sides: on them its shots pass below. During the 60 seconds it stays as chosen. Runs with the turret (`tu`) are compared only with each other; the best with and without always stays. Boss runs of round 46 stay readable.
+- **Pictures** (`runcard.js`): a finished chapter and a won Challenge end on a picture like the one of Practice, then come the rewards. Chapter: all cards in the order they were taken, number per family. Challenge: the difficulties, with their effect if there are at most 6, and the time of every scene. Both: team, gear, share of the damage, counts over all stages or scenes (`tallyOf`, `featOf`; a stage that is lost does not count). The picture of the best result is kept (`P.done[c].feat`, `P.best[boss].feat`) and opens with "Picture".
+- `checks/feats.py`, `checks/practice.py`.

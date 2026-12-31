@@ -13,10 +13,10 @@ const HELPS={
   ['versus','Versus','Play against friends or bots. Every hero and weapon is open here.'],
   ['training','Practice','Your own heroes, weapons and cores against a target that never falls. Runs of 60 seconds are recorded.']]],
  training:()=>['Practice',[
-  ['training','Target','The training target never falls and never attacks. The bosses you can meet in Challenge can be chosen too.'],
+  ['training','Target','The training target never falls and never attacks.'],
   ['play','Free practice','No clock, nothing is recorded. The line at the top shows all damage and the damage per second.'],
-  ['clock','60 seconds',`Every run is recorded with heroes, weapons and cores. The newest ${RUNMAX} runs stay, and your best one always.`],
-  ['heal','Take a hit',`The target shoots once: ${PRACHIT} damage before DEF. You can dodge or block it. At the target nobody falls.`],
+  ['clock','60 seconds',`Every run is recorded with heroes, weapons and cores. The newest ${RUNMAX} runs stay, and always your best one with the turret and without.`],
+  ['focus','Turret',`On or off. It fires along the floor every ${TURRET.every} s: ${TURRET.dmg} damage before DEF. On the platforms you are above its shots. Nobody falls here.`],
   ['trophy','Records','All runs, and the average of every hero, weapon and core set.']]],
  expedition:()=>['Expedition',[
   ['flag','A chapter','10 stages in chapter 1, 20 in the others. Skulls mark hard stages, and a boss waits at the end.'],
