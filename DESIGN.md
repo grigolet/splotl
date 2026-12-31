@@ -524,6 +524,11 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Limbs**: the four limb parts of the other eight heroes are redrawn a little leaner, each with their own build (`art-source/toned38`).
 - **Signs of the harbour**: every name sits in the middle of its painted field (`--y`).
 
+## Round 39: Mara without her picture, always the newest version, one fight against the Monolith
+
+- **Tour**: Mara is a cut-out figure (`art-source/mara39`, `mara-stand.webp`) in front of the paper; `maraFits` gives her the height at which her hand is above the edge, and starts the words beside her. The sign that is explained stays clear of the paper.
+- **Newest version** (end of offline.js): a phone keeps an app open for days, so an old version could stay on the screen. The game now compares the version when it is looked at again and loads itself anew on the first page or in the harbour, never in a fight. `checks/fresh.py`.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

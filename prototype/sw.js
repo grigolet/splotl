@@ -5,7 +5,7 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 let full=null; // the finished copy
 async function copy(){ if(full&&await caches.has(full))return caches.open(full); full=null; for(const n of(await caches.keys()).reverse())if(n.startsWith(BOX)){ const c=await caches.open(n); if(await c.match('/_done')){ full=n; return c; } } return null; }
-self.addEventListener('message',e=>{ if(e.data==='new')full=null; });
+self.addEventListener('message',e=>{ if(e.data==='new')full=null; if(e.data==='boxed?'&&e.ports[0])e.ports[0].postMessage(boxed.has(e.source&&e.source.id)); });
 const late=(q,ms)=>new Promise((ok,no)=>{ const c=new AbortController(),t=setTimeout(()=>{ c.abort(); no(Error('late')); },ms); fetch(q,{signal:c.signal}).then(r=>{ clearTimeout(t); ok(r); },no); });
 // Films are asked for in pieces: a stored file must be cut the same way
 async function piece(r,range){ const m=/bytes=(\d*)-(\d*)/.exec(range||''); if(!m||!m[1]&&!m[2])return r; const b=await r.blob(),n=b.size,a=m[1]?+m[1]:n-m[2],z=m[1]&&m[2]?Math.min(+m[2],n-1):n-1; if(a>=n)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${n}`}});

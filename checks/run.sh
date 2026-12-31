@@ -10,7 +10,7 @@ r(){ "$PY" checks/"$@" >"$O/$1.log" 2>&1 || echo "CRASH $1"; }
 r speed.py; r school.py "$O" & a=$!; r plan.py "$O"; wait $a; r cards.py & a=$!; r challenge.py; wait $a
 r lab.py "$O"; r intros.py "$O"; r moves.py "$O"
 (r heroes36.py; r ways.py) & a=$!; r offline.py; wait $a; r mobs3.py "$O"; r rush.py; r crown.py; r threat.py; r back.py; r lost.py # alone: it stops the graphics process of its browser
-r sound.py "$O"; r audio.py
+r fresh.py; r sound.py "$O"; r audio.py
 (r tour.py "$O" tour) & a=$!; "$PY" checks/tour.py "$O" move >"$O/move.py.log" 2>&1 || echo "FAILED move"; wait $a; r accounts.py "$O"; (r still.py 890) & a=$!; r still.py 1366; wait $a
 r academy.py 1 relay,water,street,wall,small,coats & a=$!; r heroes.py; "$PY" checks/academy.py goals >"$O/academy_goals.py.log" 2>&1 || echo "FAILED academy goals"; wait $a; "$PY" checks/academy.py 1 choir,deck,crowd,deal,mile,hit >"$O/academy2.py.log" 2>&1 || echo "FAILED academy 2"
 (node checks/duel.js 8 >"$O/duel.log" 2>&1 || echo 'CRASH duel') & r online.py "$O"; r bases.py "$O"; r brawl.py "$O"; r link.py "$O"; wait %4 2>/dev/null
