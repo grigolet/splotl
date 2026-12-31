@@ -568,3 +568,8 @@ See `ROADMAP.md`.
 - **New things come out of a chest** (`chest.js`): it lands, trembles three times, chains and lock break, the lid opens, the thing rises in its own light, after 4 s the words and buttons come. A tap or a key goes to the end; with reduced motion everything is there at once. For weapons, cores, Mythic and enhancements; heroes keep their portrait. Everything is drawn as a function of time. Pictures: `art-source/chest44` (`make.py`, `cut.py`), sounds are the game's own.
 - **Challenge page**: the parts exchanged at a press ran the opening animation of the page again; the class `enter` is now taken off first. The golden rings of signs and bosses have their own room.
 - Check: `checks/retry.py`.
+
+## Round 45: a new hero comes to town, Oren's glass in the right line
+
+- **New hero** (`paintHero` in `chest.js`): the harbour at dusk, a star falls, a figure of light stands up in its beam, the light bursts, the hero is there (the cut-out of the living portrait) and says the line of the hero page. "A new hero is available in town!". Same rules as the chest: tap to skip, reduced motion shows the end.
+- **Film**: in the two side views Oren's glass faced the viewer instead of the beam. `fix44.py` draws the moment again (core, beam, glass and palms on one line), with a picture just before and just after; `film45.py` lets Seedance film between them; `cut.py` uses `rise` and `throw` in the same lengths, so the sound stays as it is.

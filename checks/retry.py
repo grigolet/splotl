@@ -25,6 +25,10 @@ with P() as p:
     if O: g.screenshot(path=f'{O}/retry-chest.png')
     ok('weapon, price and three buttons',J("document.querySelector('.chestwords').textContent.includes('Congratulations!')&&document.querySelectorAll('.chestwords button').length===3"))
     g.click('#opengo'); g.wait_for_function("chestNow.kind==='cores'&&chestNow.t0"); g.wait_for_timeout(300); g.mouse.click(300,200); g.wait_for_timeout(250); ok('a tap goes to the end',J("!!chestNow.shown")); g.wait_for_timeout(700); g.click('#opengo'); ok('then it goes on',J("window.DONE===1"))
+    # A new hero: a star, a figure of light, the hero
+    J("window.SAID=0;heroSpeaks=id=>{SAID=id};opened_({open:[[0,'hero','lumi']]},()=>{window.DONE=2;menu()})"); g.wait_for_function("chestNow.kind==='hero'&&chestNow.t0"); g.wait_for_function("chestNow.shown",timeout=9000); g.wait_for_timeout(900)
+    if O: g.screenshot(path=f'{O}/retry-hero.png')
+    ok('a new hero comes and speaks',J("SAID==='lumi'&&document.querySelector('.chestwords').textContent.includes('A new hero is available in town!')")); g.click('#opengo'); ok('and on',J("DONE===2"))
     # The Challenge page
     J("challengePage('crab')"); g.wait_for_timeout(700); r=J("""()=>{ hurdleAt='hp'; challengePage(); $('more-hp').click(); return [...$('challenge').children].map(e=>getComputedStyle(e).animationName).join(); }"""); ok('no fade at a press',set(r.split(','))=={'none'},r)
     L=J("""()=>{const R=e=>e.getBoundingClientRect(),S=[...document.querySelectorAll('.sigil:not(.pact)')]; return [Math.min(...S.slice(1).map((q,i)=>Math.abs(R(q).y-R(S[i]).y)<3?R(q).x-R(S[i]).right:99)),Math.min(...[...document.querySelectorAll('.crest')].map(c=>{const r=document.createRange(); r.selectNodeContents(c.querySelector('b')); return r.getBoundingClientRect().x-R(c.querySelector('.disc')).right}))]}"""); ok('signs and names have room',L[0]>=12 and L[1]>=6,L)
