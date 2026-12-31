@@ -9,7 +9,7 @@ R=Path(__file__).resolve().parent; bad=0
 PUPIL="""([id,mad])=>{ playRoom(roomOf(id)); state='x'; g.ready=0; let end=false,n=0,last='',wait=0; const G=g.goal;
   while(!end&&n++<95*120){ const s=G.R.steps[G.i],p=g.p,k=G.n+':'+G.i; if(k!==last){ last=k; wait=.35; } wait-=DT; input.jumpHeld=true;
     let key=s&&G.rest<=0&&!G.over?(s.who?'h'+seat3(s.who):s.key||''):''; if(mad&&n%60===0)key=['fire','buddy','ult','h0','h1','h2'][Math.random()*6|0]; else if(mad)key='';
-    input.fire=key==='fire'||mad; input.x=mad?0:s&&s.go&&p.x<1450?1:0; if(!mad&&s&&s.go&&p.ground&&Math.random()<.03)input.jump=true;
+    input.fire=key==='fire'||mad; const to=!mad&&s&&s.go?s.go()-p.x:0; input.x=Math.abs(to)<12?0:Math.sign(to); if(!mad&&s&&s.go&&p.ground&&Math.random()<.03)input.jump=true;
     if(wait<=0||mad){ if(key==='buddy'){ input.buddy=true; wait=.3; } if(key==='ult')input.ult=true; if(key[0]==='h'&&g.swapT<=0&&g.team[+key[1]])input.swap=+key[1]; if(!mad&&id==='beat'&&s&&s.on==='beat'&&offBeat()<.1){ const m=me(); if(m.cd<=0&&!g.acted.skill)input.buddy=true; else if(g.swapT<=0&&!g.acted.swap)input.swap=(g.a+1)%3; } }
     end=update(DT); } return[!!G.over,+g.t.toFixed(1),G.n]; }"""
 RUN="""([id,pick,stay,f])=>{ const q=roomOf(id),L=LEVELS['room-'+id],keep=L.tough,main=q.wears||q.main; L.tough*=f; const pro=proBot(), brain=(since,none)=>{ const r=pro(since,none); if(stay&&me().id===main&&since<14&&input.swap>=0){ input.swap=-1; return since; } return r; }; try{ return simStage({level:'room-'+id,care:.85,fire:.85,max:62,near:0,brain,sel:roomSel(q,pick)}).time; }finally{ L.tough=keep; } }"""

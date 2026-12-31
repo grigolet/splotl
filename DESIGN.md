@@ -573,3 +573,13 @@ See `ROADMAP.md`.
 
 - **New hero** (`paintHero` in `chest.js`): the harbour at dusk, a star falls, a figure of light stands up in its beam, the light bursts, the hero is there (the cut-out of the living portrait) and says the line of the hero page. "A new hero is available in town!". Same rules as the chest: tap to skip, reduced motion shows the end.
 - **Film**: in the two side views Oren's glass faced the viewer instead of the beam. `fix44.py` draws the moment again (core, beam, glass and palms on one line), with a picture just before and just after; `film45.py` lets Seedance film between them; `cut.py` uses `rise` and `throw` in the same lengths, so the sound stays as it is.
+
+## Round 46: core frames, cores on the team page, a real Practice
+
+- **Core frames** (`img/coreframe.webp`, made by `art-source/cores46`): one ornate frame per kind of set, ruby and flames for damage, turquoise and leaves for support, plain iron for an empty place. `coreSet(id,size)` draws icon and frame, `coreIc` only the icon. The squeezed icons of the 2 cores came from a class name (`two`) that a page grid also used.
+- **Team page**: three tabs, Hero, Weapon, Cores. The Cores tab has the two places (4 cores, 2 cores), what the chosen one does, and the owned sets.
+- **Practice** (`practice.js`): the own team with own weapons and cores, never anything locked. The target has no health and does not attack; "Take a hit" (H) lets it shoot once for 26 damage; heroes stay at 1 health. A boss opens as a target together with its Challenge. "Start 60 s" (T) starts a recorded run.
+- **Runs**: `P.runs`, at most 100; when full the oldest goes, except the best one against each target. Each keeps date, target, team with weapons, cores and shop levels, damage per 3 s, damage per hero and source, counts. The result is one 1360×640 picture to share. Records: list of runs, and averages by team, hero, weapon and core set. The copy text of the progress leaves the runs out.
+- The old practice page with everything open remains for the checks only (`?menu`) and as the way back from Versus in the free realm.
+- `checks/practice.py`.
+- Academy, "Two Skills in a Row": the arrow points at the nearest place that is far enough from every Pin (`pinFree`). Before, from the second time on, it could point too close to an old Pin.

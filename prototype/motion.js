@@ -1,5 +1,5 @@
 // Movement between and inside the pages: pages that come and go, the curtain before a fight, numbers that count up, and the painted maps with small figures on them. For the eye only; with "reduced motion" everything is there at once.
-const DYN=['map','shop','story','expedition','cards','challenge','training','way','collection']; // pages that are built anew every time: their old content may fly away
+const DYN=['map','shop','story','expedition','cards','challenge','training','practice','records','way','collection']; // pages that are built anew every time: their old content may fly away
 let ghost_=null; const dropGhost=()=>{ if(ghost_){ ghost_.remove(); ghost_=null; } };
 // The old page fades (or the map comes closer to the place that was tapped: [x,y] in pixels) while the new one is already there
 function ghost(id,to){ dropGhost(); if(still||!DYN.includes(id))return; const s=$(id); if(!s.firstChild)return; const d=el('div','ghost '+(to?'zoom':'')); d.inert=true; d.append(...s.childNodes); d.dataset.from=id; d.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); if(to)d.style.transformOrigin=to[0]+'px '+to[1]+'px'; document.body.append(d); ghost_=d; d.addEventListener('animationend',e=>{ if(e.target===d&&ghost_===d)dropGhost(); }); setTimeout(()=>{ if(ghost_===d)dropGhost(); },600); }

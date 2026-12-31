@@ -10,7 +10,14 @@ const HELPS={
    ['bag','Collection','Everything you own, all cards, the enemies you have met, your titles, and what the marks do.'],
   ['coin','Coins','Every win in Expedition, Challenge and Academy pays coins. Spend them in the shop. They are never for sale.'],
   ['xp','XP','XP brings new heroes and new things to the shop. You never spend it.'],
-  ['versus','Versus and Practice','Every hero and weapon is open here. Nothing you do costs or pays anything.']]],
+  ['versus','Versus','Play against friends or bots. Every hero and weapon is open here.'],
+  ['training','Practice','Your own heroes, weapons and cores against a target that never falls. Runs of 60 seconds are recorded.']]],
+ training:()=>['Practice',[
+  ['training','Target','The training target never falls and never attacks. The bosses you can meet in Challenge can be chosen too.'],
+  ['play','Free practice','No clock, nothing is recorded. The line at the top shows all damage and the damage per second.'],
+  ['clock','60 seconds',`Every run is recorded with heroes, weapons and cores. The newest ${RUNMAX} runs stay, and your best one always.`],
+  ['heal','Take a hit',`The target shoots once: ${PRACHIT} damage before DEF. You can dodge or block it. At the target nobody falls.`],
+  ['trophy','Records','All runs, and the average of every hero, weapon and core set.']]],
  expedition:()=>['Expedition',[
   ['flag','A chapter','10 stages in chapter 1, 20 in the others. Skulls mark hard stages, and a boss waits at the end.'],
   ['clock','A stage','Beat everybody in 60 seconds. The clock stops while you run to the second fight.'],

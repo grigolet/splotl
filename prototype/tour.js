@@ -9,7 +9,7 @@ const TOUR=[
  {at:'shop',name:'Shop',text:()=>`Weapons cost from ${minGun()} coins, cores ${COST.core}, enhancements from ${COST.enh[0]}. You pay with coins from your wins, never with real money.`},
  {at:'challenge',name:'Challenge',text:()=>'4 fights with one clock of 3 min 30 s, and a boss at the end. You choose how hard it gets: harder means more points and more coins.'},
  {at:'versus',name:'Versus',text:()=>'Fight against friends or bots, 2 to 6 players. Every hero and weapon is open here.'},
- {at:'training',name:'Practice',text:()=>'Try every hero and weapon on a boss or a stage of your choice. It costs nothing and pays nothing.'},
+ {at:'training',name:'Practice',text:()=>'Try your heroes, weapons and cores on a target that never falls. Runs of 60 seconds are recorded, so you can compare them.'},
  {at:'top',name:'XP and coins',text:()=>{ const q=nextRank(); return`XP opens new heroes and new things for the shop. Coins buy them. ${q?`You have ${num(P.xp)} XP. ${rankWord(q)} comes at ${num(q[0])} XP.`:''}`; }},
  {at:'',name:'The harbour is yours',text:()=>'New here? The first lessons of the Academy show how switching heroes works. Or start chapter 1 right away.'}];
 let tourAt=-1;

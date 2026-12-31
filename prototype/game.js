@@ -21,7 +21,7 @@ function updateFight(dt){
   if(g.stage&&g.stage.next)return walkScene(dt);
   if(g.ready>0){ const c=Math.ceil(g.ready/COUNT); g.ready-=dt; if(!sim&&!g.pvp){ if(c!==g.count&&c<=3){ g.count=c; cry(['','one','two','three'][c]); sfx('count'); } if(g.ready<=0){ g.goAt=g.t; g.cheer=.8; cry('go'); sfx('gohit'); } } }
   else { if(g.over===null)g.t+=dt; const r=!g.timed||g.t<20?0:g.t<40?1:2; if(r>g.rage){ g.rage=r; if(g.b.id!=='dummy')g.msg={t:1.2,s:r===1?'It is getting angry':'It is furious'}; sfx('tele'); } if(g.sleep<=0)updateEnemies(dt*.92); }
-  if(g.stage)updateStage(dt); focus();
+  if(g.stage)updateStage(dt); if(g.prac)pracStep(dt); focus();
   if(g.on.step&&g.ready<=0)hook('step',dt); updatePlayer(dt); updateShots(dt); if(g.sleep<=0)updateFoes(dt*.88); updateSkills(dt); updateMarks(dt);
   // A last hit, even a burn, counts on the step that runs out of time.
   if(g.stage&&g.stage.L.rush&&g.ready<=0&&g.over===null)rushClock(); }

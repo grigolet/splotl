@@ -25,7 +25,7 @@ const gunLines=(w,id)=>[...w.key==='pistol'?[]:[], el('div','line',el('small',''
 const gunStats=w=>{ const t=el('div','stats'); for(const[k,v]of statsOf(w))t.append(el('span','',el('i','',k),el('b','',v))); return t; };
 const heroLines=id=>{ const K=HEROES[id]; return[shown('skill',id,act('Skill',K.skill,K.cd)),shown('ult',id,act('Ultimate',K.ult)),...termLines(K)]; };
 const talentLines=(id,w)=>{ const K=HEROES[id]; return[...foundBox(id),...K.talents.map((a,i)=>enhLine(id,a,i)),focusBox(id,w)]; };
-const gearChips=id=>{ const w=gunOf(id),cs=coresOf(id); return el('div','lookgear',seen(el('span','gearchip',armPic(w,96,38),el('b','',w==='pistol'?'Pistol':weapon(w).name)),'gun',w),...cs.map((c,i)=>seen(el('span','gearchip',pic(40,40,CORE_ART[c],'ic'),el('b','',`${i?2:4} ${setOf(c).name}`)),'core',c))); };
+const gearChips=id=>{ const w=gunOf(id),cs=coresOf(id); return el('div','lookgear',seen(el('span','gearchip',armPic(w,96,38),el('b','',w==='pistol'?'Pistol':weapon(w).name)),'gun',w),...cs.map((c,i)=>seen(el('span','gearchip',coreSet(c,40,'ic'),el('b','',`${i?2:4} ${setOf(c).name}`)),'core',c))); };
 const heroHome=(id,tab)=>()=>{ save.view=id; save.tab=tab; store(); hero(); }, calm=()=>state!=='pause'&&state!=='play'&&!inRoom()&&!match;
 const CLOSER={
   hero:id=>{ const K=HEROES[id],mine=mayHero(id),w=gunFor(gunOf(id),mythOf(gunOf(id))); return{ic:faceOf(id,52),name:K.name,sub:[el('span','role '+K.role,ROLE[K.role]),` ${K.title}`],
@@ -34,7 +34,7 @@ const CLOSER={
     return{ic:w.key?ico('gun',44):pic(44,44,signArt(w),'mi'),name:w.name,sub:[w.key?'Standard issue':w.myth?'Mythic':'Legendary',` · ${w.cls}, ${w.kind==='DPS'?'for damage':'for the team'}`],
       body:[el('div','lookarm',armPic(id,300,120),el('div','',el('p','lead',w.sum),el('p','',`${reachWord(w)} range, ${mt(w.range)}. `,by?`Carried by ${HEROES[by].name}.`:it?`${num(it[2])} coins${it[3]>P.xp?`, from ${num(it[3])} XP on`:''}.`:''))),gunStats(w),...Object.keys(w.add||{}).length?[el('div','line',el('small','','Gives'),el('div','',el('p','',...rich(Object.entries(w.add).map(([a,v])=>`+${valueOf(a,v)} [${STATS[a][0]}]`).join(', ')))))]:[],...gunLines(w,by||null)],
       acts:!own&&calm()&&$('shop').hidden?[['shop','Shop',()=>shopPage('gun')]]:[]}; },
-  core:id=>{ const c=setOf(id),by=inPlan()?P.heroes.filter(h=>coresOf(h).includes(id)).map(h=>HEROES[h].name):[]; return{ic:pic(48,48,CORE_ART[id],'ic'),name:c.name,sub:c.kind==='DPS'?'Works for the hero who wears it':'Works for the whole team',
+  core:id=>{ const c=setOf(id),by=inPlan()?P.heroes.filter(h=>coresOf(h).includes(id)).map(h=>HEROES[h].name):[]; return{ic:coreSet(id,48,'ic'),name:c.name,sub:c.kind==='DPS'?'Works for the hero who wears it':'Works for the whole team',
     body:[el('div','line',el('small','','2 cores'),el('div','',el('p','',...rich(twoText(c)+'.')))),el('div','line',el('small','','4 cores'),el('div','',...points(c.text))),by.length?el('p','lead',`Worn by ${andList(by)}.`):'',c.kind==='Support'?el('p','lead','Also works while the wearer waits. The same set on two heroes counts once.'):''],
     acts:calm()&&inPlan()&&!mayCore(id)&&$('shop').hidden?[['shop','Shop',()=>shopPage('core')]]:[]}; },
   fam:k=>{ const F=FAMILIES[k],r=P.run,have=r?cardCount(r.cards)[k]||0:0,L=CARDS.filter(c=>c.craft===k||c.move===k); return{ic:ico(k,48),name:F.name,sub:bondWord(k)+(r?`You have ${have} in this chapter`:'Cards add up during a chapter'),

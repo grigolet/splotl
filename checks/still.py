@@ -16,7 +16,7 @@ with sync_playwright() as p:
                 if not wrong: break
             if wrong: bad+=1; print('FAIL',W,name,wrong[:3])
         for k,v in g.evaluate("RANKS.map(r=>[r[1],r[2]??null])"): watch(f'news {k} {v}',f"opened_({{open:[[0,{k!r},{'undefined' if v is None else repr(v)}]]}},()=>0)")
-        for name,js in {'harbour':'goHome()','shop':"shopPage('gun')",'cores':"shopPage('core')",'outfits':"shopPage('skin')",'way':'wayPage()','armoury':"collectionPage('armory')",'enemies':"collectionPage('foes')",'expedition':'expeditionPage(0)','challenge':'challengePage()'}.items(): watch(name,js)
+        for name,js in {'harbour':'goHome()','shop':"shopPage('gun')",'cores':"shopPage('core')",'outfits':"shopPage('skin')",'way':'wayPage()','armoury':"collectionPage('armory')",'enemies':"collectionPage('foes')",'expedition':'expeditionPage(0)','challenge':'challengePage()','practice':'practicePage()'}.items(): watch(name,js)
         for r in g.evaluate("ROOMLIST.map(q=>q.id)"): watch('room '+r,f"storyPage('room:{r}')")
         for t in ('hero','tal','gun','core','attr'): watch('hero page '+t,f"save.view='rhea'; save.tab='{t}'; hero()")
         if E: bad+=1; print('FAIL errors',E[:3])
