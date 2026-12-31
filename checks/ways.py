@@ -3,7 +3,7 @@
 import sys,os
 from playwright.sync_api import sync_playwright as P
 O=sys.argv[1] if len(sys.argv)>1 else ''; w,h=(int(x) for x in (sys.argv[2] if len(sys.argv)>2 else '844x390').split('x')); U='http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931'); bad=[]; n=0
-PLAN="""()=>{ starter(); enterRealm('plan'); for(const h of CREW)joinPlan(h); P.xp=20000; P.coins=5000; P.r29=1; P.guns=WEAPONS.map(w=>w.id).slice(0,8); P.myth=['day']; P.cores=CORES.map(c=>c.id).slice(0,10); dressCores(); P.chapter=2; P.done[0]=P.done[1]={tries:1,cards:[],n:1,threat:0}; P.xp=9000;
+PLAN="""()=>{ P.tour=1;starter(); enterRealm('plan'); for(const h of CREW)joinPlan(h); P.xp=20000; P.coins=5000; P.r29=1; P.guns=WEAPONS.map(w=>w.id).slice(0,8); P.myth=['day']; P.cores=CORES.map(c=>c.id).slice(0,10); dressCores(); P.chapter=2; P.done[0]=P.done[1]={tries:1,cards:[],n:1,threat:0}; P.xp=9000;
   save.found=['rhea:day']; armUp(); store(); startExpedition(2,0); for(let i=0;i<5;i++){ takeCard(P.run.offer[0]); P.run.i++; offerNow(); } home(); }"""
 # name, how to open it, does it have to have something to tap
 PAGES=[('harbour','home()',0),('shop','shopPage("gun")',1),('shop cores','shopPage("core")',0),('shop enhancements','shopPage("enh")',1),('shop outfits','shopPage("skin")',0),('academy','storyPage("room:"+ROOMS[0].rooms[0].id)',0),('academy cores','storyPage("room:"+ROOMLIST.find(q=>q.pick==="wear").id)',0),('long stages','storyPage("long")',0),

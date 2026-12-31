@@ -1,4 +1,4 @@
-// Splotl. The rules (update and everything it calls) know nothing about drawing, touch or sound hardware,
+// Afterburst (its first name was Splotl). The rules (update and everything it calls) know nothing about drawing, touch or sound hardware,
 // so a script can run them at full speed to check balance, and later a server can.
 const H=640, FLOOR=560, CELL=4, CH=H/CELL, DUR=60, DT=1/120, GUNY=53, CEIL=-90, DASHCD=1.1;
 let W=1760, CW=W/CELL; // the width depends on the place: one screen for a boss, longer for a stage. setWorld changes it

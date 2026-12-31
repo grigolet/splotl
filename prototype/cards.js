@@ -11,7 +11,7 @@ const FAMILIES=(()=>{
     hearth:family(1,'Healing','Excess healing becomes a barrier of up to 30 HP for 8 s.','With a barrier, gain +55% [DMG].','Each 25 HP healed, including excess, gives the team +8% [DMG], +2% [Crit Rate] and +10% [Crit DMG] this stage, up to 8 times.'),
     skill:family(0,'Skill','Skills recharge 20% faster.','After a skill, the team gains +20% [DMG] for 6 s.','Every 3rd team skill recharges instantly, at most once per 5 s.'),
     ult:family(0,'Ultimate','Start with at least 40 energy per hero.','Ultimates gain +50% [DMG].','An ultimate gives each other hero 35 energy.'),
-    swap:family(0,'Swap','The incoming hero gains +15% [Fire Rate] and [DMG] for 5 s, once per 4 s.','The outgoing hero strikes the target for 120% of [ATK], once per 4 s.','Every 3rd voluntary swap triggers a full [Burst]. Count one swap per 4 s.'),
+    swap:family(0,'Switch','The incoming hero gains +15% [Fire Rate] and [DMG] for 5 s, once per 4 s.','The outgoing hero strikes the target for 120% of [ATK], once per 4 s.','Every 3rd voluntary switch triggers a full [Burst]. Count one switch per 4 s.'),
     // A stride: STRIDE.run of running, at most once per STRIDE.wait. The key is from the time of the dash button (round 30)
     dash:family(0,'Footwork','Each stride gives +12% [Fire Rate] for 3 s.','Each stride gives the team +20% [DMG] for 4 s.','Every 2nd stride charges the next weapon hit: 150% of [ATK] more, and 1 of each mark your team can apply.')
     ,
@@ -28,8 +28,8 @@ const CARDS=[
   ['horn','Powder Horn','Skills apply 2 [Burst] marks to the target.'],
   ['grand','Grand Charge','Ultimates trigger a full [Burst] on each enemy within 8 m.'],
   ['echo','Long Echo','A [Burst] gives each hero 3 energy, once per second.'],
-  ['match','Passed Match','After a swap, the next 3 weapon hits each apply 1 [Burst] mark.'],
-  ['hot','Hot Hands','After a swap, [Burst] gains +30% [DMG] for 6 s.'],
+  ['match','Passed Match','After a switch, the next 3 weapon hits each apply 1 [Burst] mark.'],
+  ['hot','Hot Hands','After a switch, [Burst] gains +30% [DMG] for 6 s.'],
   ['spark','Spark Trail','Land after a jump to apply 2 [Burst] marks to the target, once per 6 s.'],
   ['running','Running Fire','Each stride gives [Burst] +25% [DMG] for 4 s.'],
   ['belt','Fresh Belt','Use a skill to refill your magazine and gain +15% [Fire Rate] for 6 s.'],
@@ -45,14 +45,14 @@ const CARDS=[
   ['tide','Spring Tide','Ultimates fill the target with [Wound] marks for 10 s.'],
   ['red','Red Water','Every 5th new [Wound] gives each hero 1 energy, once per second.'],
   ['salt','Salt Hands','For 6 s, the incoming hero gains +4% [DMG] per [Wound] on the enemy.'],
-  ['water','Low Water','After a swap, the next 4 weapon hits each apply 1 [Wound].'],
+  ['water','Low Water','After a switch, the next 4 weapon hits each apply 1 [Wound].'],
   ['cut','Cutwater','A stride hits the nearest enemy within 4 m for 60% of [ATK] and applies 2 [Wound] marks.'],
   ['slip','Slippery Deck','Take 25% less damage while your target has at least 4 [Wound] marks.'],
   ['oil','Lamp Oil','After a skill, [Haunt] burn increases by 50% for 6 s.'],
   ['dreams','Long Dreams','While any [Haunt] burns, skills recharge 20% faster.'],
   ['vigil','Vigil Light','Ultimates gain +7% [DMG] per [Haunt] on the enemy.'],
   ['smoke','Smoke','Defeat an enemy with [Haunt] to give each hero 5 energy.'],
-  ['lamp','Passed Lamp','Swap to apply 2 [Haunt] marks to the target.'],
+  ['lamp','Passed Lamp','Switch to apply 2 [Haunt] marks to the target.'],
   ['moth','Moth','For 6 s, the incoming hero gains +20% [DMG] against enemies with at least 3 [Haunt] marks.'],
   ['wisp',"Will-o'-Wisp",'Land after a jump to apply 2 [Haunt] marks to each enemy within 6 m, once per 6 s.'],
   ['shadow','Shadow Step','Each stride increases [Haunt] burn by 75% for 2 s.'],
@@ -60,8 +60,8 @@ const CARDS=[
   ['edge','Fine Edge','After a skill, gain +10% [Crit Rate] and +20% [Crit DMG] for 6 s.'],
   ['cathedral','Cathedral','Ultimates apply 1 [Crystal] to each enemy within 8 m.'],
   ['tone','Clear Tone','A critical [Crystal] hit gives each hero 1 energy, once per second.'],
-  ['mirror','Mirror Door','Swap to refresh all [Crystal] marks and gain +20% [Crit DMG] for 6 s.'],
-  ['weak','Weak Moment','Swap within 3 s of stunning an enemy to gain +40% [DMG] for 6 s.'],
+  ['mirror','Mirror Door','Switch to refresh all [Crystal] marks and gain +20% [Crit DMG] for 6 s.'],
+  ['weak','Weak Moment','Switch within 3 s of stunning an enemy to gain +40% [DMG] for 6 s.'],
   ['splinter','Splinter Step','Jump again in the air to apply 1 [Crystal] and stun the target for 1 s, once per 7 s.'],
   ['view','Clear View','While you are in the air, gain +12% [Crit Rate].'],
   ['bread','Bread and Salt','Skills heal the active hero for 10 HP.'],
@@ -72,7 +72,7 @@ const CARDS=[
   ['bowl','Second Bowl','Enter at full HP for +20% [DMG] for 6 s. Waiting heroes heal 2 HP per second.'],
   ['feet','Sure Feet','Land after a jump to heal 8 HP, once per 6 s.'],
   ['open','Open Door','For 4 s after a stride, gain +14% [DMG] while above 80% HP.']
-].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Swap bonuses trigger once per 4 s.'; if(/stride/.test(text))text+=' '+STRIDETEXT; return{id,name,text,craft:keys[i>>3],move}; }), MAINCARDS=CARDS.length;
+].map(([id,name,text],i)=>{ const keys=Object.keys(FAMILIES),move=keys[6+(i>>1)%4]; if(move==='swap')text+=' Switch bonuses trigger once per 4 s.'; if(/stride/.test(text))text+=' '+STRIDETEXT; return{id,name,text,craft:keys[i>>3],move}; }), MAINCARDS=CARDS.length;
 for(const[id,craft,move,name,text]of[
   ['again','crown','skill','Once More',`A point that comes back has a ${oddsOf(CHANCE.again)} to fly out and back once more.`],
   ['gems','crown','ult','Red Gems',`A thrown point has a ${oddsOf(CHANCE.gems)} to apply 1 more [Burst].`],
@@ -85,7 +85,7 @@ for(const[id,craft,move,name,text]of[
   ['anchor','tug','swap','Loose Anchor',`A weapon hit has a ${oddsOf(CHANCE.anchor)} to drop an anchor: 150% of [ATK] and a 1 s stun. Once per 3 s.`],
   ['flare','tug','ult','Signal Flare',`A tugboat shot has a ${oddsOf(CHANCE.flare)} to apply 1 of each mark your team can apply.`],
   ['coal','tug','ult','Good Coal','Each tugboat shot that hits gives the team +2% [DMG] for 5 s, up to 8 times.'],
-  ['rope','tug','swap','Tow Rope',`Each swap calls 2 tugboat shots for ${pc(PAL().small)} of [ATK] each. Swap bonuses trigger once per 4 s.`],
+  ['rope','tug','swap','Tow Rope',`Each switch calls 2 tugboat shots for ${pc(PAL().small)} of [ATK] each. Switch bonuses trigger once per 4 s.`],
   ['wake','tug','dash','Low Pass',`Each stride calls 1 tugboat shot for ${pc(PAL().small)} of [ATK]. `+STRIDETEXT] ])CARDS.push({id,name,text,craft,move});
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }

@@ -2,10 +2,10 @@
 const star3=n=>'★'.repeat(n);
 const andList=L=>L.join(', ').replace(/, ([^,]+)$/,' and $1');
 const HELPS={
- harbour:()=>['Splotl',[
+ harbour:()=>['The harbour',[
   ['expedition','Expedition','6 chapters of 60-second stages. Pick a card before each stage and build a deck.'],
   ['challenge','Challenge','Four fights share one clock, with a boss at the end. You choose how hard it gets.'],
-  ['story','Academy','Short rooms with one rule each, and five longer stages.'],
+  ['story','Academy','Lessons of about 1 minute with clear steps, and 5 longer stages.'],
    ['heroes','Heroes','Every hero has a page here: skills, talents, weapon, cores and attributes. On every page of the game a tap on a picture or on a round i explains it.'],
    ['bag','Collection','Everything you own, all cards, the enemies you have met, your titles, and what the marks do.'],
   ['coin','Coins','Every win in Expedition, Challenge and Academy pays coins. Spend them in the shop. They are never for sale.'],
@@ -41,12 +41,12 @@ const HELPS={
   ['lock','The limit',`You can use ${hurdleCap(0)} penalty points at first, ${hurdleCap(1)} after one boss, ${hurdleCap(2)} after two. After three there is no limit.`],
   ['again','Team down?','Start again at fight 1. Your penalties stay chosen.']]],
  story:()=>['Academy',[
-  ['story','Lessons','A row of signs shows what to do, one after the other. The first time everything is explained, later you do it from memory.'],
-  ['gun','Choices','Some rooms let you choose a weapon, cores or cards first. Not every choice can win.'],
-  ['eye','Rules','Other rooms have a rule of their own. The star under the clock lights up while your hits count fully.'],
-  ['gift','A chapter','Finish all its rooms to open something in the shop before you have the XP for it.'],
-  ['coin','Pay',`The first win of a room pays ${ACPAY[0]} coins and ${ACPAY[1]} XP.`],
-  ['flag','Long stages','No time limit, with your own team. After a fall go on from the last checkpoint; your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
+  ['story','What it is','8 chapters of lessons, about 1 minute each. Every lesson has a goal and a list of steps.'],
+  ['flag','Follow the signs','In lessons with steps, signs at the top of the screen show what to press next, and the right button lights up. The first round shows everything, later rounds show less.'],
+  ['gun','Choose first','In other lessons you choose a weapon, cores or cards before the start. Some choices are too weak to finish in 60 s. You can try as often as you like.'],
+  ['gift','A chapter','Finish all its lessons to open something in the shop before you have the XP for it.'],
+  ['coin','Pay',`The first win of a lesson pays ${ACPAY[0]} coins and ${ACPAY[1]} XP.`],
+  ['flag','Long stages','No time limit, with your own team. After a fall you go on from the last checkpoint, and your time runs on. The first win pays 100 coins and 100 XP, every other one 20 coins and 25 XP.'],
   ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
   ['gun','Weapons',`Any hero can use any weapon. Most leave a mark of their own. One weapon belongs to one hero at a time. Some heroes can do more with certain weapons: win with the two together, and it is written on the page of the hero.`],
@@ -63,7 +63,7 @@ const HELPS={
   ['eye','Watching','Follow any player, and switch whenever you like.'],
   ['gift','Fair fights','Every hero, weapon and talent is open. Cores, focus, stat boosts and cards do not count.']]],
 };
-const helpBtn=k=>{ const b=el('button','round helpbtn','?'); b.id='help-'+k; b.setAttribute('aria-label','How this works'); b.onclick=()=>helpSheet(...HELPS[k]()); return b; };
+const helpBtn=k=>{ const b=el('button','round helpbtn','?'); b.id='help-'+k; b.setAttribute('aria-label','How this works'); b.onclick=()=>{ helpSheet(...HELPS[k]()); if(k==='harbour'&&inPlan()){ const t=btn('helptour','flag','Show me around',()=>tourStart()); $('helpclose').before(t); } }; return b; };
 let helpBack=null;
 function helpSheet(title,rows){ closeHelp(); helpBack=document.activeElement; const x=btn('helpclose','check','Got it',closeHelp,'big'), box=el('div','helpbox',el('header','',el('h1','',title),el('span','gap'),x),el('div','helprows',...rows.map(([i,h,t])=>el('div','helprow',ico(i,44),el('div','',el('h2','',h),el('p','',...[].concat(typeof t==='string'?rich(t):t))))))), d=el('div','helper',box); d.id='helper'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',title); d.onclick=e=>{ if(e.target===d)closeHelp(); }; document.body.append(d); requestAnimationFrame(paintPics); x.focus({preventScroll:true}); }
 function closeHelp(){ const d=$('helper'); if(!d)return; d.remove(); if(helpBack&&helpBack.isConnected)helpBack.focus({preventScroll:true}); }

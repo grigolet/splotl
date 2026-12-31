@@ -10,7 +10,7 @@ Harbour (home)
 │     ├── All cards / Your cards            ├── team page ── hero page
 │     └── Partner                           └── any family ─ sheet
 ├── Challenge ───── bosses, penalties, pacts ─ earlier tries ─ fight ─ result
-├── Academy ─────── chapters of rooms, long stages ─ fight ─ result
+├── Academy ─────── 8 chapters of lessons, long stages ─ fight ─ result
 ├── Heroes ──────── hero page: Hero │ Talents │ Weapon │ Cores │ Stats
 │                   (every hero has the same five; the faces on top change the hero)
 ├── Shop ────────── Weapons │ Cores │ Enhancements │ Outfits
@@ -51,3 +51,7 @@ Coloured words (`[ATK]`, `[Burst]`, `[Moon]` ...) are explained in a bubble when
 ## Adding a page
 
 Give it a `section` (`SCREENS`), call `here(...)`, use `headOf(...)` for the header (arrow, sign, title, help), and add a line to `PAGES` in `checks/ways.py`.
+
+## The tour
+
+The first visit to the harbour starts the tour (`prototype/tour.js`): one place after the other, Next, Back, Skip or Escape. `P.tour` remembers that it was seen. The question mark of the harbour starts it again.

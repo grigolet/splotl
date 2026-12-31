@@ -1,4 +1,4 @@
-# Accounts (branch `accounts`, not live)
+# Accounts (live at afterburst.cloud since 2026-12-31, without Google)
 
 What it is for: progress that follows a player to another phone, and records of the online fights and the Challenge. About 100 players, mostly friends. Nobody needs an account: without one the game works as before.
 
@@ -27,10 +27,11 @@ The browser keeps its own copy and always plays with that. After a change it sen
 - **Online fights**: written by the server, because the server plays the fight. Fights with only one account, or against oneself, do not count.
 - **Challenge**: sent by the browser, so it could be made up. Good enough among friends.
 
-## Before it goes live
-1. A fixed address with https (open ports 80 and 443). A cookie belongs to one address, and so does the Google login.
-2. A Google client for this address (`GOOGLE_CLIENT_ID`).
-3. A short page that says what is kept, and copies of the book on a second machine.
+## Still to do
+1. A Google client for https://afterburst.cloud (`GOOGLE_CLIENT_ID`). Until then: an account with one tap, and a code for other devices.
+2. Copies of the book on a second machine.
+
+What is kept is written in the box in Options: name, progress, records. "Delete account" removes all of it.
 
 ## Checks
 `node checks/accounts.js` (server: forged Google words, codes, clashes, records of a real room, deleting) and `python checks/accounts.py` (two phones).

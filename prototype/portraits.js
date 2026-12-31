@@ -57,7 +57,7 @@ function heroSpeaks(id){ if(!ac||ac.state!=='running'||!AU.ix||!AU.buf.voice)ret
 // At most two portraits are drawn per frame of the screen: introductions first and at full speed, breathing figures take turns, each about 30 times a second.
 function livePortraits(now,first){ const D=cv.width/innerWidth, n=menuPix(), L=[]; const map=bendMap();
   for(const k in POR.all){ const q=POR.all[k],c=q.c; if(!c.isConnected||!c.clientWidth){ q.away=true; continue; } const pic=liveOf(q.look), dt=clamp((now-q.shown)/1000,0,.15);
-    if(q.away){ q.away=false; if(!still)enterNow(q); } q.pic=pic; const w=Math.round(c.clientWidth*D/n),h=Math.round(c.clientHeight*D/n); q.w=w; q.h=h;
+    if(q.away){ q.away=false; if(!still)enterNow(q); } q.pic=pic; const w=Math.round(fitW(c.clientWidth)*D/n),h=Math.round(fitH(c.clientHeight)*D/n); q.w=w; q.h=h;
     if(still){ const key=w+'x'+h+LK.id+pic.ok+map.ok; if(q.done!==key){ q.done=key; q.t=0; paintPortrait(q,map); } continue; }
     L.push(q); q.dt=dt; }
   if(!L.length||first&&still)return; const busy=L.filter(q=>q.in), rest=clamp(POR.cost*5,28,120), calm=L.filter(q=>!q.in&&(first||now-q.shown>rest)).sort((a,b)=>a.shown-b.shown); // a slow phone draws the breathing less often: about a fifth of its time at most
@@ -71,7 +71,7 @@ function stepPortrait(q,dt){ q.t+=dt; q.gust*=Math.exp(-dt*1.9); q.gustT=(q.gust
   if(e.t<e.end){ q.t=0; q.blink=1.6; } else if(v.ended||e.t>=v.duration-.02){ e.out=(e.out||0)+dt; if(e.out>.1)filmEnd(q); } }
 const ease3=k=>k*k*(3-2*k);
 function paintPortrait(q,map){ const B=getBender(),{id,w:W,h:H,c}=q; if(!B||!W||!H)return; const k0=POR.comp||(POR.comp=document.createElement('canvas')); if(k0.width!==W||k0.height!==H){ k0.width=W; k0.height=H; } const k=k0.getContext('2d'), o=G, V=LIVELY[id], col=HEROES[id].col, e=q.in, v=filmTag(), film=e&&e.on&&v.readyState>=2, fade=!e?1:film&&e.end>0?clamp((e.t-e.end)/(FILMFADE-.05),0,1):0;
-  const[fx=.5,fy=.1,zoom=1]=q.frame, whole=q.where==='po', room=H*(1-(q.low||0)), s0=whole?Math.min(W/600,room/1000):Math.max(W/840,H/1400)*zoom*1.4, X0=(W-600*s0)*(whole?.5:fx), Y0=whole?Math.max(0,room-1010*s0):fy<0?-fy*H:(H-1000*s0)*fy; // the hero page shows the whole figure from head to feet above the name; the panels of the menu show a part of it, as photo() would
+  const[fx=.5,fy=.1,zoom=1]=q.frame, whole=q.where!=='', room=H*(1-(q.where==='pa'?.2:q.low||0)), s0=whole?Math.min(W/600,room/1000):Math.max(W/840,H/1400)*zoom*1.4, X0=(W-600*s0)*(whole?.5:fx), Y0=whole?Math.max(0,room-1010*s0):fy<0?-fy*H:(H-1000*s0)*fy; // the hero page shows the whole figure from head to feet above the name; the panels of the menu show a part of it, as photo() would
   // A film fills the panel, whatever its shape; what does not fit is cut off at the sides. Under the last picture the painting stands in the same place, then the camera pulls back until the whole figure is seen.
   const pull=whole?film?0:q.pull=Math.min(1,(q.pull??1)+(q.dt||0)/PULL):1; if(film)q.pull=0; const near=Math.max(W/600,H/1000)*1.004, u=1-(1-pull)**3, s=near+(s0-near)*u, x0=(W-600*near)*.5*(1-u)+X0*u, y0=(H-1000*near)*.3*(1-u)+Y0*u;
   G=k; k.setTransform(1,0,0,1,0,0); k.globalAlpha=1; k.imageSmoothingEnabled=true; k.imageSmoothingQuality='high';

@@ -504,6 +504,18 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Play without internet** (offline.js, sw.js): Options stores the whole game; with a line it always fetches the newest version, without one it plays from the device. Versus with others is closed then. `checks/offline.py`.
 - **Dead rules found while reading everything**: an enhancement of Casimir and one of Aurel still spoke of the dash that no longer exists; both are new. Rhea's third milestone no longer names weapon classes.
 
+## Round 37: Afterburst, painted frames, a tour of the harbour, lessons in plain words
+
+- **Name and address**: the game is called Afterburst and lives at https://afterburst.cloud. Inside the code the old name stays where a change would cost progress (`localStorage.splotl`, headers, cache names). An old address offers to move: the progress travels behind the # of the link (tour.js, `moveBox`, `arriveBox`), which browsers never send to a server.
+- **Frames**: every button, panel, card and sign has a painted brass frame (`art-source/ui37`, cut into `prototype/img/ui-*.png`, used by `border-image` in the block "Frames" of style.css). Red: the way on. Green: buying. Bright blue: chosen. Grey: not possible. The places of the harbour have a painted sign each (`sign-*.webp`). Plates and buttons over the fight are drawn to match (`plate`, `disc` in hud.js).
+- **Tour** (tour.js): the first time in the harbour the picture opens from the ship, and Mara shows every place with one or two sentences and its numbers. Again from the question mark. During the opening nothing new is announced any more. `checks/tour.py`.
+- **Academy**: every lesson has a name that says what it is about, a goal, numbered steps and its numbers (`LESSON` in academy.js). "Swap" is called "switch" everywhere. In the lessons about cores the sets show the numbers that count there. New chapter **Stats**: reach a milestone, build the strongest average hit, use a talent (`pick:'build'`, `buildBox`).
+- **Whole figures** on the unlock page, the title and the Practice page.
+- **End of a stage**: a new ending of 5 s that fades for 2 s; the words come 1.4 s later (`WINLONG`). A tap still brings them at once.
+- **Crash found**: the news page after a chapter drew a weapon into a picture that grew with every frame, until the graphics memory was gone and the browser gave up. Pictures now have a limit (`fitW`, `fitH`), and `checks/still.py` opens every page and looks for pictures that grow. The dark copies of the drawings are made only when a place needs them, which saves memory from the start.
+- **Rhea** in the fight has the toned arms and legs of her victory animation.
+- **Accounts** are on (docs/accounts.md): progress on the server and records of the Challenge, without a Google login so far.
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

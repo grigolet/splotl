@@ -3,7 +3,7 @@
 //   on: event of hook() that finishes it, if: a condition on what the event brings; or when(): true as soon as it is reached. times: so often. icon, text, key: button that pulses. go(): where to stand (an arrow points there)
 //   in: seconds that this step may take, counted from the one before. start(): already done when the step begins. late: what is said when the time is over. early: what is said when somebody presses another skill first
 // g.goal={R: the room's goal, i: step, n: finished rounds, t: seconds in this step, rest: pause between rounds, d0: score at the start of the round, last, best: damage of the rounds, idle, no: [words, seconds] after a mistake}
-const TO=(id,o={})=>({on:'swap',if:(a,b)=>b.id===id,start:()=>me().id===id,icon:id,who:id,text:`Swap to ${HEROES[id].name}`,...o}), SK=(id,text,o={})=>({on:'skill',if:m=>m.id===id,icon:'s_'+id,key:'buddy',text,...o}), UL=(id,text,o={})=>({on:'ult',if:m=>m.id===id,icon:'u_'+id,key:'ult',text,...o});
+const TO=(id,o={})=>({on:'swap',if:(a,b)=>b.id===id,start:()=>me().id===id,icon:id,who:id,text:`Switch to ${HEROES[id].name}`,...o}), SK=(id,text,o={})=>({on:'skill',if:m=>m.id===id,icon:'s_'+id,key:'buddy',text,...o}), UL=(id,text,o={})=>({on:'ult',if:m=>m.id===id,icon:'u_'+id,key:'ult',text,...o});
 const marksOn=(k,n,e=g.b)=>!!(e.mk&&e.mk[k]&&e.mk[k].n>=n);
 function beginGoal(R){ const G=g.goal={R,i:-1,n:0,t:0,rest:0,d0:0,last:0,best:0,idle:0,no:null,c:0}; g.lesson={no:{},pulse:''}; const events=new Set(R.steps.map(s=>s.on).filter(Boolean)); for(const e of['skill','ult'])events.add(e); if(R.fail)events.add(R.fail[0]);
   for(const e of events)when(e,(...a)=>goalEvent(G,e,a)); when('step',dt=>stepGoal(G,dt)); }

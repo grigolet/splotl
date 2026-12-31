@@ -12,7 +12,7 @@ try:
     b=p.chromium.launch(); E=[]; G=[]
     for _ in range(2):
         g=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True).new_page(); g.on('pageerror',lambda e:E.append(str(e)[:200])); G.append(g)
-    A,B=G; A.goto(U); A.wait_for_function('ART.ready',timeout=60000); A.evaluate("starter();menu();document.querySelector('#go-versus').click()"); ok('no name, no way on',A.is_disabled('#vnext')); A.fill('#dname','Ann'); A.click('#vnext'); A.click('#vmode-3v3'); A.click('#vmake'); A.wait_for_function("inRoom()"); c=A.inner_text('#droomcode'); A.screenshot(path=O+'room.png')
+    A,B=G; A.goto(U); A.wait_for_function('ART.ready',timeout=60000); A.evaluate("P.tour=1;starter();menu();document.querySelector('#go-versus').click()"); ok('no name, no way on',A.is_disabled('#vnext')); A.fill('#dname','Ann'); A.click('#vnext'); A.click('#vmode-3v3'); A.click('#vmake'); A.wait_for_function("inRoom()"); c=A.inner_text('#droomcode'); A.screenshot(path=O+'room.png')
     B.goto(U+'#'+c); B.wait_for_function('ART.ready',timeout=60000); B.wait_for_timeout(500); B.screenshot(path=O+'name.png'); B.fill('#dname','Bo'); B.click('#vnext'); ok('the code is there already',B.input_value('#dcode')==c); B.click('#djoin'); A.wait_for_function("inRoom().who.length===2",timeout=8000); A.click('#dgo'); B.click('#dgo')
     for g in G: g.wait_for_function("match&&match.net&&match.t>1",timeout=30000)
     B.screenshot(path=O+'play.png'); ok('both in the same fight',[g.evaluate("match.views.map(v=>v.name).join()") for g in G][0].count('Bo')==1); ok('page errors %s'%E,not E); b.close()

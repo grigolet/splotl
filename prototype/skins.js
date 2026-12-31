@@ -8,9 +8,9 @@ function wearSkin(id,s){ P.dress[id]=s; store(); dressUp(); }
 // The sheets as they were drawn are kept, and every outfit is dyed from them. boxes: only these places belong to the hero, nothing: the whole sheet
 const PLAIN={}; let dressed={};
 function dressUp(){ if(!ART.ready)return; for(const id in SKINS){ const s=wornSkin(id), POSE=typeof POSES==='undefined'?{}:POSES;
-    for(const[n,boxes]of[['anime-'+id],['anime-win-'+id],['anime-daze-'+id],['anime-moves',(MOVES[id]||[]).filter(Boolean)],['anime-casts',(POSE[id]||[]).map(q=>q[0])]]){ const A=ART[n],key=s; if(!A||(dressed[n]||'')===key)continue; dressed[n]=key; const old=PLAIN[n]||(PLAIN[n]={near:A.near,far:A.far}); if(!s){ A.near=old.near; A.far=old.far; continue; }
+    for(const[n,boxes]of[['anime-'+id],['anime-win-'+id],['anime-daze-'+id],['anime-moves',(MOVES[id]||[]).filter(Boolean)],['anime-casts',(POSE[id]||[]).map(q=>q[0])]]){ const A=ART[n],key=s; if(!A||(dressed[n]||'')===key)continue; dressed[n]=key; const old=PLAIN[n]||(PLAIN[n]={near:A.near}); if(!s){ A.near=old.near; continue; }
       const dye=skinsOf(id).find(q=>q.id===s).dye, dip=L=>{ if(!L)return null; const o=L[0],c=keep(o.width,o.height),k=c.getContext('2d'); k.drawImage(o,0,0); for(const[x0,y0,x1,y1]of boxes||[[0,0,o.width,o.height]]){ const d=k.getImageData(x0,y0,x1-x0,y1-y0),v=d.data; for(let i=0;i<v.length;i+=4)if(v[i+3]){ const q=dye(v[i],v[i+1],v[i+2]); if(q){ v[i]=q[0]; v[i+1]=q[1]; v[i+2]=q[2]; } } k.putImageData(d,x0,y0); } return[c,half(c),half(half(c))]; };
-      A.near=dip(old.near); A.far=dip(old.far); } } }
+      A.near=dip(old.near); } } }
 
 /* ---------- shop and hero page ---------- */
 const skinPic=(id,s)=>{ const i=new Image(); i.alt=''; i.draggable=false; i.className='skinpic'; i.src='img/full-'+id+(s?'-'+s:'')+'.webp'; return i; };

@@ -366,3 +366,6 @@ NEW.update({
  'skill_vesna':['Falconer whistles sharply with two fingers, then a rush of metal wings taking off',1.3,3],
  'ult_vesna':['Hunting horn call and a whole flock of giant metal falcons sweeping past at high speed, epic wind, rising power',3.0,3],
 })
+
+# Round 37: the end of a stage rings 1.7 s longer and fades, so that the win is felt before the word comes
+STYLE.update({'rock_clear2':1}); NEW.update({'rock_clear2':['Triumphant heavy metal ending: short fast snare and tom fill, two huge distorted electric guitar power chords with crash cymbals, then the last chord keeps ringing with a soaring sustained lead guitar note and slowly fades out to silence',5.5,5]})

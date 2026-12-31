@@ -2,7 +2,7 @@
 import os; from playwright.sync_api import sync_playwright as P
 with P() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390}); err=[]; g.set_default_timeout(15000); g.on('pageerror',lambda e:err.append(str(e)))
-    g.goto('http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')); g.wait_for_function("ART.ready"); g.evaluate("()=>{starter();earn(900,700);P.met={skid:1};menu()}")
+    g.goto('http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')); g.wait_for_function("ART.ready"); g.evaluate("()=>{P.tour=1;starter();earn(900,700);P.met={skid:1};menu()}")
     at=lambda:g.evaluate("SCREENS.find(s=>!$(s).hidden)||state"); bad=0
     def eq(w,a,z):
         global bad

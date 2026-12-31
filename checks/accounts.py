@@ -11,7 +11,7 @@ try:
     b=p.chromium.launch(); errs=[]; C=[]
     def phone():
         c=b.new_context(viewport={'width':780,'height':360},has_touch=True,is_mobile=True); g=c.new_page(); g.set_default_timeout(25000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto('http://127.0.0.1:%d/'%port); g.wait_for_function("ART.ready"); C.append(c); return g
-    def plan(g,xp): g.evaluate("xp=>{ starter(); enterRealm('plan'); for(const h of CREW.slice(0,5))joinPlan(h); P.xp=xp; P.coins=700; P.step=99; P.best.crab={pts:12,t:141.24,team:CREW.slice(0,3),picks:{}}; store(); delete P.met; store(); }",xp)
+    def plan(g,xp): g.evaluate("xp=>{ P.tour=1;starter(); enterRealm('plan'); for(const h of CREW.slice(0,5))joinPlan(h); P.xp=xp; P.coins=700; P.step=99; P.best.crab={pts:12,t:141.24,team:CREW.slice(0,3),picks:{}}; store(); delete P.met; store(); }",xp)
     A=phone(); plan(A,3000); A.evaluate("harbour?.()") if A.evaluate("typeof harbour==='function'") else 0; A.reload(); A.wait_for_function("ART.ready"); A.wait_for_timeout(600); A.evaluate("options()"); A.wait_for_function("ACCT.me===null&&$('acguest')"); ok('no Google button without a client',A.evaluate("!document.querySelector('.gbtn')")); A.evaluate("save.name='Ana'; $('acct').scrollIntoView()"); A.wait_for_timeout(300); A.screenshot(path=O+'/acct-none.png')
     A.click('#acguest'); A.wait_for_function("ACCT.code&&save.acct&&save.acct.n===1"); code=A.evaluate("ACCT.code"); A.evaluate("$('acct').scrollIntoView()"); A.wait_for_timeout(300); A.screenshot(path=O+'/acct-code.png'); A.evaluate("acctBests()")
     B=phone(); B.evaluate("options()"); B.wait_for_function("$('accode')"); B.on('dialog',lambda q:q.accept(code)); 

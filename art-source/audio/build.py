@@ -13,7 +13,7 @@ USE={
  'lantern':('1 2 3',-25,.6), 'haunt':('1 2 b0',-28,.45), 'big_lantern':('b0 0',-18.5,1.6),
  'cinder':('n3 n1 n2',-17.5,.6), 'big_cinder':('n2 n1',-14.5,1.1), 'gale':('n2 n4 n1',-28.5,.11), 'big_gale':('n2 n0',-22,.45),
  'beam_on':('0',-24,.6), 'beam_off':('b0',-27,.45), 'big_prism':('0 b0',-21,1.0),
- 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('n1 n3',-13,3.1), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
+ 'day':('n0 n2 n1',-21.5,.3), 'big_day':('n0 n1',-14,1.3), 'facet':('n0&glass.n0 n2&glass.n1 0&glass.n2',-20.5,.4), 'reed':('R0 R1 R2 R3',-25,.15), 'count':('n0',-19,.25), 'gohit':('G',-13,1.4), 'rock_clear':('F:rock_clear2.n4 F:rock_clear2.n2',-13,5.0), 'rock_win':('n1',-12.5,4.4), 'rock_chal':('n3',-12,5.4),
  'hit':('b2 b1 0',-32,.2), 'weak':('1 2',-27,.28), 'clink':('b1 0',-29,.22), 'pop':('0',-19,.8),
  'burst':('b2 b1',-16,1.2), 'burst2':('0',-13.5,2.0), 'chime':('b1',-22,.9),
  'skill_ilvara':('0',-18,1.4), 'skill_nyra':('b0',-19,1.6), 'skill_lumi':('F:skill_lumi2.n0 F:skill_lumi2.n1',-19,.9), 'skill_rhea':('0',-18,1.2), 'skill_oren':('F:skill_oren2.n1 F:skill_oren2.n0',-19,1.0), 'skill_tali':('b0',-19,1.5),
@@ -35,6 +35,7 @@ USE={
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
  'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'whistle':('n2',-19,.9), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
+LASTS={'rock_clear':2.0} # how long the end fades, where .35 s is not enough
 FAST='pin peck hawkgrip moonbeam duet loom smoke big_smoke beat beat_hit coin coin_win debt pane_break skill_oren cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
@@ -54,8 +55,8 @@ def small(x): # a phone speaker plays nothing under about 200 Hz: turn the lows 
     while up(y)<-8 and lo>.004: lo*=.75; bo*=1.12; y=rest+lows*lo+body*bo
     return y
 def read(f): d,q=sf.read(f); d=d.mean(1) if d.ndim>1 else d; assert q==Q; return d
-def shape(x,target,long,cut=-34,end=-46,pre=.002):
-    db=level(x); pk=db.max(); a=int(np.argmax(db>pk+cut)); a=max(0,a-int(pre*Q)); b=len(x)-int(np.argmax((db>pk+end)[::-1])); b=min(b,a+int(long*Q)); y=x[a:b].copy(); i=min(len(y)//4,int(.0015*Q)); o=min(len(y)//2,int(max(.03,min(.35,len(y)/Q*.35))*Q)); y[:i]*=np.linspace(0,1,i); y[-o:]*=np.cos(np.linspace(0,np.pi/2,o))**2
+def shape(x,target,long,cut=-34,end=-46,pre=.002,fade=.35):
+    db=level(x); pk=db.max(); a=int(np.argmax(db>pk+cut)); a=max(0,a-int(pre*Q)); b=len(x)-int(np.argmax((db>pk+end)[::-1])); b=min(b,a+int(long*Q)); y=x[a:b].copy(); i=min(len(y)//4,int(.0015*Q)); o=min(len(y)//2,int(max(.03,min(fade,len(y)/Q*.35))*Q)); y[:i]*=np.linspace(0,1,i); y[-o:]*=np.cos(np.linspace(0,np.pi/2,o))**2
     for _ in range(3): y=limit(y*10**((target-loud(y))/20))
     return y
 # ---------- voices ----------
@@ -124,7 +125,7 @@ def effects(index):
                 s,l,f=int(.75*Q),int(3.6*Q),int(.7*Q); y=x[s:s+l].copy(); u=np.linspace(0,1,f); y[-f:]=y[-f:]*np.cos(u*np.pi/2)+x[s-f+0 if s>=f else 0:][:f]*np.sin(u*np.pi/2) if s>=f else y[-f:]
                 if s<f: raise SystemExit('beam: start too early')
                 e=np.sqrt(avg(np.tile(y**2,3),Q//4))[l:2*l]; y*=np.clip(np.median(e)/e,.5,2); y*=10**((target-loud(y))/20); p=int(.15*Q); clips.append((n,np.concatenate([y[-p:],y,y[:p]]))); index['beam']=[.15,l/Q]; continue
-            clips.append((n,shape(x,target,long,-16 if n in FAST else -34)))
+            clips.append((n,shape(x,target,long,-16 if n in FAST else -34,fade=LASTS.get(n,.35))))
     index['fx']=sprite(clips,'fx',96)
 def voices(index):
     v=[]

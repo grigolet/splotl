@@ -6,7 +6,7 @@ def ok(n,v,w):
     global bad; bad+=v!=w; print('ok  ' if v==w else 'FAIL',n,v,'' if v==w else 'expected %s'%(w,),flush=True)
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':740,'height':340},has_touch=True); E=[]; g.on('pageerror',lambda e:E.append(str(e)[:200])); g.goto('http://127.0.0.1:%s/index.html'%os.environ.get('PORT','8931')); g.wait_for_function('ART.ready')
-    g.evaluate("()=>{ P.guns.push('facet','reed'); starter(); P.xp=2900; joinPlan('ilvara'); P.chapter=1; armUp(); menu(); startExpedition(1); P.run.i=8; P.run.cards=CARDS.slice(0,8).map(c=>c.id); offerNow(); cardPage(); }"); g.wait_for_timeout(400)
+    g.evaluate("()=>{ P.guns.push('facet','reed'); P.tour=1;starter(); P.xp=2900; joinPlan('ilvara'); P.chapter=1; armUp(); menu(); startExpedition(1); P.run.i=8; P.run.cards=CARDS.slice(0,8).map(c=>c.id); offerNow(); cardPage(); }"); g.wait_for_timeout(400)
     E_=g.evaluate; fight="g.team.map(m=>m.id+':'+(m.w.key||m.w.id)).join()"
     g.click('#cardteam'); g.click('#tslot-1'); g.click('#thero-ilvara'); g.click('#tgun-facet'); g.click('#editdone'); g.wait_for_timeout(400)
     ok('back at the cards',E_("!$('cards').hidden"),True); g.click('.offer .card'); g.wait_for_function("state==='play'&&g.run==='exp'")

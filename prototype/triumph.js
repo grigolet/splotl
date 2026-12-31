@@ -1,6 +1,6 @@
 // Victory: the hero on the field leaps, turns to us and strikes a pose, right there in the place of the fight; then comes the big word. For the eye only.
 // The pictures are a drawn animation of their own (art-source/wins.py, windata.js), not the puppet. triumph(g) starts it: startOutro in game.js, and the winner of a duel in duelview.js.
-const WINFPS=21, WINT=3.4, WINZOOM=.32; // pictures per second, seconds from the start of the leap to the word, how much closer the picture goes
+const WINFPS=21, WINT=3.4, WINLONG=1.4, WINZOOM=.32; // pictures per second, seconds from the start of the leap to the word, how much longer after a stage (the guitar rings out first), how much closer the picture goes
 const winArt=id=>{ const n='anime-win-'+id; if(ART[n]!==undefined||!WINS[id])return; ART[n]=null; const i=new Image(); i.onload=()=>{ const c=keep(i.width,i.height); c.getContext('2d').drawImage(i,0,0); ART[n]={k:1,near:[c,half(c),half(half(c))],far:null}; dressUp(); }; i.onerror=()=>{ delete ART[n]; }; i.src='img/win-'+id+'.webp'; };
 function triumph(v){ if(sim||!v||v.win)return; const p=v.p; inView(v,()=>{ if(p.ko>0||me().dead)return; winArt(me().id); g.win={t:0,wait:0,star:!winNow()}; if(vis().out)vis().out=null; vis().cast=null; p.vx=0; p.dash=0; p.inv=0; p.kick=0; vis().safe=9; }); }
 const winPose=id=>WINS[id].n/WINFPS; // when the pose is reached

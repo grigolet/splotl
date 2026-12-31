@@ -30,9 +30,9 @@ with P() as p:
             g.evaluate("()=>{ g.t=80; g.done=1; g.stage.finished=1; finish(); }"); g.wait_for_timeout(400); g.screenshot(path=f'{O}/school-won{no+1}.png')
             if g.is_visible('#opengo'): g.click('#opengo'); g.wait_for_timeout(200)
             ok('paid',g.evaluate("[P.coins,P.xp]")==[100*(no+1)]*2,str(g.evaluate("[P.coins,P.xp]"))); ok('the next hero is there',g.evaluate("P.heroes.length")==no+2)
-        else: g.screenshot(path=O+'/school-result.png'); g.click('#again'); g.wait_for_timeout(400); ok('the harbour is open',g.is_visible('#map')); g.screenshot(path=O+'/school-harbour.png')
+        else: g.screenshot(path=O+'/school-result.png'); g.wait_for_selector('#tour'); ok('the harbour is open, and Mara shows it',g.is_visible('#map')); g.click('#tourskip'); g.screenshot(path=O+'/school-harbour.png')
     # who skips begins with the same
-    g.evaluate("()=>{save.plan=freshPlan();save.realm='free';delete save.other;store()}"); g.reload(); g.wait_for_function('ART.ready'); g.click('#skipall'); g.wait_for_timeout(200); ok('skipping gives the same',g.is_visible('#map') and g.evaluate("[P.coins,P.xp,P.heroes.join(),save.team.join()]")==[200,200,'rhea,oren,tali','rhea,oren,tali'],str(g.evaluate("[P.coins,P.xp,P.heroes.join(),save.team.join()]")))
+    g.evaluate("()=>{save.plan=freshPlan();save.realm='free';delete save.other;store()}"); g.reload(); g.wait_for_function('ART.ready'); g.click('#skipall'); g.click('#tourskip'); g.wait_for_timeout(200); ok('skipping gives the same',g.is_visible('#map') and g.evaluate("[P.coins,P.xp,P.heroes.join(),save.team.join()]")==[200,200,'rhea,oren,tali','rhea,oren,tali'],str(g.evaluate("[P.coins,P.xp,P.heroes.join(),save.team.join()]")))
     print('ERR',errs); b.close()
     from PIL import Image
     I=[Image.open(f).convert('RGB').resize((700,321)) for f in shots]; W=Image.new('RGB',(2100,321*((len(I)+2)//3))); [W.paste(i,(k%3*700,k//3*321)) for k,i in enumerate(I)]; W.save(O+'/school.png')

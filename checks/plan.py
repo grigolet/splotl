@@ -7,7 +7,7 @@ def ok(n,v,x=''):
 with P() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True); g=c.new_page(); g.set_default_timeout(20000); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300]))
     E=g.evaluate; see=lambda s:g.is_visible(s); pic=lambda n:(g.wait_for_timeout(250),g.screenshot(path=f'{O}/plan-{n}.png')); own=lambda:E("[P.coins,P.xp]")
-    g.goto(U); g.wait_for_function('ART.ready',timeout=60000); g.click('#skipall'); ok('harbour',see('#go-expedition'))
+    g.goto(U); g.wait_for_function('ART.ready',timeout=60000); g.click('#skipall'); g.click('#tourskip'); ok('harbour',see('#go-expedition'))
     WIN="""()=>{ g.t=Math.min(g.t+30,50); g.over=null; g.done=1; g.stage.finished=1; g.stage.at=g.t; finish(); }"""
     def opens():
         n=0

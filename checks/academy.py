@@ -27,9 +27,10 @@ with sync_playwright() as p:
         for id,kind,picks,n in g.evaluate("ROOMLIST.filter(q=>!q.goal).map(q=>[q.id,q.pick||'',q.picks||[],q.team.length])"):
             if ONLY and id not in ONLY: continue
             if not kind: t=sorted(g.evaluate(RELAY) for _ in range(N)); u=sorted(g.evaluate(RUN,[id,0,1,F]) for _ in range(N)); ok(f'{id}: follows the rule {t[N//2]:.0f} s, stays with one hero {u[N//2]:.0f} s',t[N//2]<52 and u[N//2]>t[N//2]+6); continue
-            ways=[list(w) for w in itertools.permutations(picks,n)] if kind=='wear' else range(len(picks)); out=[]; main=g.evaluate("id=>roomOf(id).wears||roomOf(id).main||''",id)
-            for w in ways: out.append((min(sorted(g.evaluate(RUN,[id,w,s,F]) for _ in range(N))[N//2] for s in ([0,1] if main else [0])),' '.join(w) if kind=='wear' else str(picks[w])[:26]))
+            ways=g.evaluate("id=>{ const q=roomOf(id),L=[]; for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)if(buildOk(q,[a,b,c]))L.push([a,b,c]); return L; }",id) if kind=='build' else [list(w) for w in itertools.permutations(picks,n)] if kind=='wear' else range(len(picks)); out=[]; main=g.evaluate("id=>roomOf(id).wears||roomOf(id).main||''",id)
+            for w in ways: out.append((min(sorted(g.evaluate(RUN,[id,w,s,F]) for _ in range(N))[N//2] for s in ([0,1] if main else [0])),' '.join(map(str,w)) if kind in('wear','build') else str(picks[w])[:26]))
             out.sort(); good=sum(t<50 for t,_ in out); lost=sum(t>=59.5 for t,_ in out); print('    ',', '.join(f'{t:.0f} {w}' for t,w in out[:8]))
+            if kind=='build': ok(f'{id}: {len(ways)} of 27 builds reach the number, and every one of them wins in time',0<len(ways)<=6 and out[-1][0]<52); continue
             if kind in('gun','core','wear'): ok(f'{id}: {good} of {len(out)} choices are good, {lost} fail',0<good<=len(out)/3 and lost>=len(out)/2 if kind!='core' else good==1)
             else: ok(f'{id}: the best choice is enough',out[0][0]<52)
     ok('no errors',not E,E); b.close()
