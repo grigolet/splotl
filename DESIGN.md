@@ -557,3 +557,7 @@ See `ROADMAP.md`.
 
 - The first music (choir, orchestra) did not fit the game. The new one is drums, rolls and some electric guitar at 172 beats a minute, the speed of `fight`; the game's own `fight` was given to the music model as the style example (`music2.py`). `fit.py` moves it to the film: the beat drops in when the wings of the sword open (14.5 s), a drum roll leads there, the last hit falls on the whole team.
 - `gamecut.py` makes a second version out of the game's tracks `fight` and `rage`; `mix.py <folder> gamecut.wav` puts it under the film.
+
+## Round 43: preview for shared links
+
+- `index.html` has Open Graph tags (title, description, picture), so chats show a preview of https://afterburst.cloud. The picture is `img/share.jpg`, 1200 × 630, made by `art-source/title40/share.py`; it is not part of the offline copy.
