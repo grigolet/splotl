@@ -22,7 +22,12 @@ with P() as p:
     STAND="""([x,y])=>{ const h=g.hits; g.p.x=x; g.p.y=y; g.p.vx=g.p.vy=0; input.x=0; for(const m of g.team)m.hp=m.max; let low=1e9; for(let i=0;i<720;i++){ if(y<FLOOR||g.p.ground&&g.p.inv<=0)g.p.x=x; update(DT); low=Math.min(low,me().hp); } return[g.hits-h,Math.round(me().max-low),g.p.y]; }"""
     r=J(STAND,[600,560]); ok('6 s on the floor: hit again and again',3<=r[0]<=6 and r[1]>14,r); r=J(STAND,[1500,560]); ok('also behind the target',r[0]>=3,r)
     for x in(210,650,1100,1550,430,1320):
-        y=J("x=>BOSS.dummy.layout.find(q=>x>q[0]&&x<q[0]+q[2])[1]",x); r=J(STAND,[x,y-2]); ok(f'platform at {x}: safe',r[0]==0 and abs(r[2]-y)<4,r)
+        y=J("x=>LEVELS.hall.layout.find(q=>x>q[0]&&x<q[0]+q[2])[1]",x); r=J(STAND,[x,y-2]); ok(f'platform at {x}: safe',r[0]==0 and abs(r[2]-y)<4,r)
+    for w in('world','prism','facet','gale','loom','cinder'):
+        J("w=>{ const m=g.team[0]; m.w=g.w=gunFor(w); g.a=0; m.ammo=magOf(m); }",w)
+        for n,x,y in(('from the floor',520,560),('from below the platform',760,560),('from the platform',680,452)):
+            d=J("([x,y])=>{ const d=g.score; g.shots=[]; for(let i=0;i<300;i++){ g.p.x=x; if(i<3)g.p.y=y; g.p.inv=9; input.fire=true; me().ammo=9; update(DT); } input.fire=false; return g.score-d; }",[x,y]); ok(f'{w} {n} hits the target',d>50,d)
+    J("g.p.inv=0"); ok('only in Practice shots pass thin platforms',J("()=>{ const a=thin(1),q=g.prac; g.prac=null; const b=thin(1); g.prac=q; return a===0&&b===1&&thin(2)===2&&thin(3)===3; }"))
     J(STAND,[600,560]); g.wait_for_timeout(300); pic('turret'); n=J("g.hits"); g.click('#pracgun'); ok('off: no more hits',J(STAND,[600,560])[0]<=1 and J(STAND,[600,560])[0]==0 and J("P.turret")==0)
     g.keyboard.press('h'); ok('H turns it on',J("P.turret===1&&g.prac.on===1"))
     J("()=>{ for(let k=0;k<30;k++){ g.p.x=600; g.p.y=FLOOR; for(let i=0;i<150;i++)update(DT); } }"); ok('nobody falls, the target neither',J("state==='play'&&g.over===null&&g.team.every(m=>m.hp>=1)&&g.b.hp===null"),J("[state,g.over,g.b.hp]+g.team.map(m=>m.hp)"))

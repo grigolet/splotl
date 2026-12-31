@@ -13,7 +13,7 @@ const HELPS={
   ['versus','Versus','Play against friends or bots. Every hero and weapon is open here.'],
   ['training','Practice','Your own heroes, weapons and cores against a target that never falls. Runs of 60 seconds are recorded.']]],
  training:()=>['Practice',[
-  ['training','Target','The training target never falls and never attacks.'],
+  ['training','Target','The training target never falls and never attacks. It stands on a thin platform: shots pass through it, so you can fire from below or from the platform itself.'],
   ['play','Free practice','No clock, nothing is recorded. The line at the top shows all damage and the damage per second.'],
   ['clock','60 seconds',`Every run is recorded with heroes, weapons and cores. The newest ${RUNMAX} runs stay, and always your best one with the turret and without.`],
   ['focus','Turret',`On or off. It fires along the floor every ${TURRET.every} s: ${TURRET.dmg} damage before DEF. On the platforms you are above its shots. Nobody falls here.`],

@@ -11,7 +11,7 @@ const weakest=()=>alive().reduce((a,m)=>!a||m.hp/m.max<a.hp/a.max?m:a,null), men
 const someone=()=>!g.b.gone&&g.mobs.includes(g.b); // is there an enemy to aim at
 const reaches=r=>someone()&&parts(g.b).some(q=>dist(q.x,q.y,g.p.x,g.p.y-40)-q.r<r);
 // Three skills have a second press that needs no recharge: Oren shatters his pane, Casimir settles, Vesna lets her falcons go
-const second=m=>m.id==='oren'&&!!g.pane&&!g.pane.big||m.id==='casimir'&&g.credit>0||m.id==='vesna'&&!!g.hawks&&!freeHawk()&&gripped().length>0, skillReady=m=>m.cd<=0||second(m);
+const second=m=>m.id==='oren'&&!!g.pane||m.id==='casimir'&&g.credit>0||m.id==='vesna'&&!!g.hawks&&!freeHawk()&&gripped().length>0, skillReady=m=>m.cd<=0||second(m);
 // Would a sensible player press now? For the players of the computer
 const wiseSkill=m=>{ if(!skillReady(m)||!canSkill(m.id))return false; if(m.id==='oren')return g.pane?g.glass<1.4||g.pane.hp<g.pane.max*.25:someone(); if(m.id==='casimir')return g.credit>0?g.owe<=0&&(g.wrote>=25||g.credit<.4):someone(); if(m.id==='vesna')return!!hawkBot(); if(m.id==='tali')return floodWise()||!(g.ward>1)||!!weakest()&&weakest().hp<weakest().max*.75; if(m.id==='lumi')return!!encoreOf()||Object.values(g.mk).some(Boolean)||g.mobs.length<2; return true; };
 // Should the button be held for that? For the players of the computer
