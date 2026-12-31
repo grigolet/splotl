@@ -1,6 +1,6 @@
 // The pages of the plan: the harbour (start page), shop, story, expedition with its cards, challenge with its difficulties, and the page after a run. What is earned and owned is in progress.js, the runs in run.js.
-document.body.insertBefore(Object.assign(document.createElement('div'),{innerHTML:['map','shop','story','expedition','cards','challenge','training','practice','records','way','collection'].map(id=>`<section id="${id}" class="sheet" hidden></section>`).join('')}),$('corner'));
-SCREENS.push('map','shop','story','expedition','cards','challenge','training','practice','records','way','collection');
+document.body.insertBefore(Object.assign(document.createElement('div'),{innerHTML:['map','shop','story','expedition','cards','challenge','training','practice','records','changes','way','collection'].map(id=>`<section id="${id}" class="sheet" hidden></section>`).join('')}),$('corner'));
+SCREENS.push('map','shop','story','expedition','cards','challenge','training','practice','records','changes','way','collection');
 /* ---------- pieces ---------- */
 const ico=(n,z=26)=>{ n={mag:'ammo'}[n]||n; return pic(z,z,()=>icon(ICONS['m_'+n]?'m_'+n:n,z),'ic'+(z>40?' huge':z>28?' mid':'')); };
 const btn=(id,ic,label,fn,cls='')=>{ const b=el('button',cls+(ic?' iconed':''),...ic?[ico(ic)]:[],...label?[label]:[]); b.id=id; if(ic&&!label)b.setAttribute('aria-label',ic); b.onclick=fn; return b; };

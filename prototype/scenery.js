@@ -10,6 +10,20 @@ const DAY={ id:'anime',name:'Anime',font:'"Jersey 25"',ink:'#1c1420',sand:'#1d1a
     at(x-4,y-3,()=>{ let q=0; for(const[a,b]of L){ part(sheet,[a,145+o,b+2,470+o],a-q,145+o,s); q+=b-a; } },0,k,1); },
   // The quay is cut in the middle of two pillars and mirrored, so the joins never show.
   ground(g,w,y,h,from=0,to=w){ const sheet=stageSheet(); g.fillStyle=PLACES[shownPlace()].sand||this.sand; g.fillRect(from,y,Math.min(w,to)-from,h-y); if(!ART.ready)return; const b=[530,1130,2026,1366], s=.36, L=(b[2]-b[0])*s; for(let i=Math.floor(from/(L-1)),x=i*(L-1);x<Math.min(w,to);x+=L-1,i++)i%2?at(x+L,y-3,()=>part(sheet,b,b[0],b[1],s),0,-1,1):at(x,y-3,()=>part(sheet,b,b[0],b[1],s)); } };
+// Two kinds that nobody may mix up (round 49). Thin: a light grating, one looks through it, shots fly through it. Thick: a heavy block of stone or a crate, it stops everything.
+// [edge, light edge, body, light stone, joint]
+const STONE={quay:['#c9793f','#f3dcae','#5b6a92','#6f80aa','#3d4768'],causeway:['#c25a4a','#ffd9a0','#6a4a63','#835e78','#452f45'],foundry:['#a8443a','#ffb27a','#553038','#6d3f45','#351d25'],ramparts:['#5a76b4','#cfe0ff','#3c4a72','#4e5e8a','#272f4e'],flood:['#3f9a86','#d5f5d8','#2f5a5e','#3f7174','#1d3b40'],citadel:['#a06ac0','#f5d9ff','#5a4070','#715389','#3a2849']};
+const stoneNow=()=>STONE[shownPlace()]||STONE.quay;
+function drawThin(x,y,w){ const[edge,lite]=stoneNow(), n=Math.max(2,Math.round(w/22)), s=(w-8)/n;
+  line1(()=>{ for(let i=0;i<n;i++){ const a=x+4+i*s; G.moveTo(a,y+8); G.lineTo(a+s/2,y+17); G.lineTo(a+s,y+8); } },6,INK); line1(()=>{ for(let i=0;i<n;i++){ const a=x+4+i*s; G.moveTo(a,y+8); G.lineTo(a+s/2,y+17); G.lineTo(a+s,y+8); } },2.6,'#d9b27a');
+  paint1(INK,()=>{ G.rect(x-3,y-3,w+6,12); G.rect(x-3,y+15,w+6,7); G.rect(x-3,y,9,20); G.rect(x+w-6,y,9,20); }); paint1(edge,()=>{ G.rect(x,y,w,6); G.rect(x,y,3.4,19); G.rect(x+w-3.4,y,3.4,19); }); paint1(lite,()=>G.rect(x,y,w,2.6)); paint1('#a07a4a',()=>G.rect(x+3.4,y+17,w-6.8,2.6)); }
+function drawThick(x,y,w,h,ramp){ const[l,r]=ramp||[0,0]; if(!ramp&&w<100)return drawCrate(x,y,w,h); const[edge,lite,body,stone,joint]=stoneNow(), top=()=>{ G.moveTo(x,y+(l?h:0)); G.lineTo(x+l,y); G.lineTo(x+w-r,y); G.lineTo(x+w,y+(r?h:0)); }, all=()=>{ top(); G.lineTo(x+w,y+h); G.lineTo(x,y+h); G.closePath(); };
+  G.save(); G.lineJoin='round'; line1(all,8,INK); paint1(body,all); G.beginPath(); all(); G.clip();
+  for(let j=0,v=y+18;v<y+h;j++,v+=26)for(let i=Math.floor(x/62),u=i*62+(j%2?31:0)-62;u<x+w;i++,u+=62){ if((i*7+j*5)%4===0)paint1(stone,()=>G.rect(u+3,v+3,56,20)); line1(()=>{ G.moveTo(u,v); G.lineTo(u,v+26); G.moveTo(u,v); G.lineTo(u+62,v); },3,joint); }
+  paint1('rgba(20,14,40,.28)',()=>G.rect(x,y+h-9,w,9)); line1(top,40,INK); line1(top,32,edge); line1(top,9,lite);
+  const pegs=(a,b,c,d)=>{ const L=Math.hypot(c-a,d-b),n=Math.floor(L/44); for(let i=0;i<n;i++){ const k=(i+.5)/n; paint1(joint,oval(a+(c-a)*k,b+(d-b)*k+10,3.4)); } }; pegs(x+l,y,x+w-r,y); if(l)pegs(x,y+h,x+l,y); if(r)pegs(x+w-r,y,x+w,y+h);
+  G.restore(); line1(()=>{ G.moveTo(x,y+h); G.lineTo(x,y+(l?h:0)); },4,INK); }
+function drawCrate(x,y,w,h){ const n=Math.max(1,Math.round(h/w)),k=h/n; for(let i=0;i<n;i++){ const v=y+i*k; paint1(INK,()=>G.rect(x-4,v-4,w+8,k+8)); paint1('#7d4f35',()=>G.rect(x,v,w,k)); line1(()=>{G.moveTo(x+6,v+10);G.lineTo(x+w-6,v+k-8);G.moveTo(x+w-6,v+10);G.lineTo(x+6,v+k-8)},6,'#54321f'); line1(()=>G.rect(x+3,v+3,w-6,k-6),5,'#d19a5f'); paint1('#f0c48a',()=>G.rect(x,v,w,3.5)); } }
 /* ---------- scenery: four painted layers. The further away, the paler, and the less it moves ---------- */
 const LAYERS=[['bg-sky',.05,0],['bg-far',.14,.004],['bg-mid',.3,.012],['bg-near',.55,.03]]; // name, how much it follows, up and down
 let lookX=880, lookY=0;

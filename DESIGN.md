@@ -594,3 +594,16 @@ See `ROADMAP.md`.
 
 - **Oren**: his pane (`g.pane`) and the Rose Window (`g.wheel`) stand together, in either order, 52 units apart with the window on the side of the enemies. A shot through both has +50% DMG instead of +25% and splits into three. Each ends, breaks and shatters by itself.
 - **Practice** has its own hall (`LEVELS.hall`): the target stands on a thin platform in the middle. In Practice only, shots of heroes pass thin platforms (`thin` in weapons.js), so the target can be hit from below. It is a first try of the rule planned for all maps: thin platforms let shots of both sides pass, thick ones stop them.
+
+## Round 49: thin and thick, a hill in Versus, a flat Expedition, versions
+
+- **Two kinds of ground, everywhere the same** (`core.js`, `player.js`, `weapons.js`, `bosses.js`). Thin (1, `drawThin`, a light grating): heroes jump and drop through it, shots of both sides pass. Thick (3, `drawThick`, stone blocks and crates): nobody gets through from any side and it stops every shot and beam. A thick one may have slopes: `[x,y,w,h,3,[left,right]]`, the lengths of the slopes. Heroes walk up slopes and steps of up to 12 units; a foot that meets an edge up to 14 units above it steps up.
+- **Aim** (`hidden`): free line, at the target. Something thick between, straight ahead, for both players and against bosses. Not in the Academy, where the wall lesson needs the old aim.
+- **Monolith**: its middle platform is thick, so its beam still leaves shade there. Two or three thick ones made it far too hard: heroes hit their heads and shots stopped (the robot won 1 of 29 instead of 24 of 30).
+- **Versus map** (`LEVELS.breakwater`): hill in the middle with a stone bridge above, a crate on each side, terraces with a slope at both ends, gratings between. Mirrored cell by cell. **Bases**: the bridge B is a hill that can be walked up; a crate on each side of A and C. The small map stands beside the faces. Computer players jump when a block stops them and walk on when the rival is behind something thick.
+- **Expedition**: `CALM` in `rush.js`, at most two small thin platforms, all between 440 and 1320 of 1760; bosses use `CALMBOSS`. Challenge and Boss mode keep their platforms.
+  The health of all stages was solved again (`tuneexp.py solve`): 5 to 20% more in the middle, because shots no longer end at platforms. Chapter 1 got only half of what the robot asked for, for new players. Challenge measured the same as before.
+- **Stick**: its middle stays within 0.55 of its radius around its own place (`STICKROOM`, `stickAt`).
+- **Versions** (`version.js`): add a row to `CHANGES` with every release; `deploy.sh` writes the commit as build. Options shows it on top, with the way to the start screen; the start screen shows the number too.
+- **No pixels** in the banner of skills and ultimates (drawn after the pixel copy in `drawHud`) and in the living portraits and entrance films of the hero pages.
+- Check: `checks/ground.py`.

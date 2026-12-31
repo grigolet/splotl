@@ -66,6 +66,7 @@ const HELPS={
   ['heroes','Your name','Other players see it above your hero, with your title in the room and on the end page.'],
   ['duel','Three games','Duel is 1v1. Brawl is everybody against everybody, 2 to 6 players. Bases is 3v3.'],
   ['room','With friends','Send them the link or the four letters. The round starts when everybody is ready.'],
+  ['flag','Platforms','Thin ones: you jump through them and shots pass. Thick ones and crates stop you and every shot. When something thick is between you and a rival, you both shoot straight ahead.'],
   ['training','Bots','They fill every free place.'],
   ['eye','Watching','Follow any player, and switch whenever you like.'],
   ['gift','Fair fights','Every hero, weapon and talent is open. Cores, focus, stat boosts and cards do not count.']]],

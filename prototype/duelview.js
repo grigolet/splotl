@@ -2,9 +2,6 @@
 // Everything here can fail without breaking the fights against bosses.
 
 /* ---------- drawing ---------- */
-// Crates and the bridge: they stop every shot, so they look heavier than platforms
-function drawCover(x,y,w,h){ const crate=w<100; paint1(INK,()=>G.rect(x-4,y-4,w+8,h+8)); paint1(crate?'#7d4f35':'#59658c',()=>G.rect(x,y,w,h)); paint1(crate?'#b57a4a':'#8e9cc4',()=>G.rect(x,y,w,7)); paint1(crate?'#54321f':'#3c4568',()=>G.rect(x,y+h-6,w,6));
-  if(crate){ line1(()=>{G.moveTo(x+6,y+12);G.lineTo(x+w-6,y+h-10);G.moveTo(x+w-6,y+12);G.lineTo(x+6,y+h-10)},6,'#54321f'); line1(()=>G.rect(x+3,y+3,w-6,h-6),4,'#d19a5f'); } else for(let i=x+76;i<x+w;i+=76)line1(()=>{G.moveTo(i,y+6);G.lineTo(i,y+h)},4,'#3c4568'); }
 function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)fromGun(s,()=>drawTrail(s)); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
   for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; shotNo=s.no??=(SHOTS.n=(SHOTS.n+1)%512); fromGun(s,()=>at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1))); } }
 // A shot leaves the barrel where the barrel is drawn, and slides onto its real line within a sixth of a second
@@ -282,7 +279,7 @@ function drawVault(s,t){
 // Show a moving 42% of the field. Marks are drawn in order so the diamond
 // remains visible even when all six players contest the same point.
 function baseMap(m){
-  const w=286,h=128,x=hw-w-14,y=108,span=W*.42,k=(w-22)/span,lo=clamp(g.p.x-span/2,0,W-span);
+  const w=286,h=128,faces=btns.filter(q=>touch.on&&/^[hv]/.test(q.k)&&q.x>hw/2),x=Math.min(hw,...faces.map(q=>q.x-q.r-4))-w-14,y=108,span=W*.42,k=(w-22)/span,lo=clamp(g.p.x-span/2,0,W-span);
   const X=u=>x+11+(u-lo)*k,Y=v=>y+12+v*(h-46)/BASES.depth;
   paint1('#171628df',rr(x,y,w,h,13));
   line1(rr(x,y,w,h,13),3,'#998aa3');

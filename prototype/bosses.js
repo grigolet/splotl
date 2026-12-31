@@ -35,7 +35,7 @@ function updateBoss(dt){ const b=g.b,p=g.p,B=BOSS[b.id],sp=1+g.rage*.2+HARD[g.ha
   // walking or jumping through the boss is safe; only its body attacks hurt
   if(p.ko<=0&&B.body.includes(b.state)&&parts().some(q=>q.k!=='weak'&&touches(q.x,q.y,q.r+10)))hurt(40,b.x,STUNNERS[b.id]===b.state); }
 function updateFoes(dt){ const p=g.p; for(const f of g.foes){ f.age+=dt; f.vy+=(f.g||0)*dt; if(f.turn){ const a=Math.atan2(p.y-34-f.y,p.x-f.x),v=Math.atan2(f.vy,f.vx),s=Math.hypot(f.vx,f.vy),n=v+clamp(((a-v+Math.PI*3)%TAU)-Math.PI,-f.turn*dt,f.turn*dt); f.vx=Math.cos(n)*s; f.vy=Math.sin(n)*s; } f.x+=f.vx*dt; f.y+=f.vy*dt; const F=BOSS[f.by].foeStep; if(F)F(f,dt,p); const cy=f.ground?f.y-22:f.y; if(p.ko<=0&&touches(f.x,cy,f.r+14)){ if(hurt(f.dmg,f.x))f.dead=!f.ground; }
-    if(!f.ground&&(!f.fly&&at1(solid,f.x,f.y)||f.y>FLOOR)){ burst(f.x,f.y,'#c9b8f5',4,140); f.dead=1; } if(f.x<g.lo-60||f.x>g.hi+60||f.y<-1600||f.age>(f.life||7))f.dead=1; } g.foes=g.foes.filter(f=>!f.dead); }
+    if(!f.ground&&(!f.fly&&at1(solid,f.x,f.y)>1||f.y>FLOOR)){ burst(f.x,f.y,'#c9b8f5',4,140); f.dead=1; } if(f.x<g.lo-60||f.x>g.hi+60||f.y<-1600||f.age>(f.life||7))f.dead=1; } g.foes=g.foes.filter(f=>!f.dead); }
 function flashOver(b,all){ all(); if(b.flash>0){ G.globalCompositeOperation='lighter'; G.globalAlpha=.4; all(); G.globalAlpha=1; G.globalCompositeOperation='source-over'; } }
 const drawBoss=(b,t)=>b.stun>0&&!b.gone?drawStunned(b,t):BOSS[b.id].draw(b,t);
 // Health over small enemies; a boss with health gets a bar at the top of the screen (hud.js)

@@ -40,9 +40,9 @@ function fire(){ const p=g.p,w=g.w,m=me(),a=p.aim; p.n++; m.rest=0; if(!w.free&&
   for(let i=0;i<count;i++)shoot(m,w,C,a,S,i,count);
   p.kick=1; const k=w.kick*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
 // Moves a shot. Returns what it meets: ground, platform or cover. Shots that leave the arena are simply gone.
-// Round 48, only in Practice so far: shots of heroes pass thin platforms (1) and stop at the ground (2) and at thick ones (3)
-const thin=v=>v===1&&g.prac?0:v;
-function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; const y=s.y+s.r*.4; return y>=FLOOR&&g.pvp&&g.pvp.bases?(baseWall(s.x,y)?3:0):thin(at1(solid,s.x,y)); }
+// Shots pass thin platforms (1) and stop at the ground (2) and at thick ones (3). The same for the shots of enemies (bosses.js)
+const stopAt=(x,y)=>{ const v=at1(solid,x,y); return v>1?v:0; };
+function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; const y=s.y+s.r*.4; return y>=FLOOR&&g.pvp&&g.pvp.bases?(baseWall(s.x,y)?3:0):stopAt(s.x,y); }
 // What a hit looks like, and what it leaves on the enemy
 function impact(s,w){ const id=w.id,R=w.aoe?(s.ch&&w.ch.aoe||w.aoe):0; if(s.glass)glassHits(s.x,s.y); if(R)blast(s,w,R,g.b); fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.24:.36); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),id,s.ch||id==='world'); if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt'); else if(R)sfx(s.ch?'boom_big':'boom');
   if(g.b.gone)return; const m=mate(s.own); if(!m)return; const k=1, every=(f,n,mark)=>{ m[f]=(m[f]||0)+k; while(m[f]>=n){ m[f]-=n; addMark(mark,s.own,s.x,s.y,1,s.S); } };
@@ -77,4 +77,6 @@ function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim
 // When the last enemy falls, the weapon still points there for a moment instead of jumping to the horizon
 // Where a level shot from this hero meets the body: the height closest to the gun at which it hits something soft. Tall enemies are no longer shot at the middle, which tilted far shots up into the platforms (round 36)
 function levelY(b,gy){ if(BOSS[b.id].aim||b.id==='dummy'||b.id==='rival')return null; const P=parts(b); if(P.some(q=>q.k==='weak'))return null; const L=P.filter(q=>q.k!=='armor'); if(!L.length)return null; return L.map(q=>clamp(gy,q.y-q.r*.5,q.y+q.r*.5)).reduce((a,y)=>Math.abs(y-gy)<Math.abs(a-gy)?y:a); }
-function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none'&&g.aimed&&g.t-g.aimed.t<.8)return g.aimed.a; if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=levelY(b,p.y-gunH(p))??(BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y); const a=c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; g.aimed={a,t:g.t}; return a; }
+// Something thick between the gun and (x,y)?
+function hidden(x,y){ if(!thick)return false; const p=g.p,y0=p.y-gunH(p),d=dist(x,y,p.x,y0); for(let s=20;s<d;s+=10)if(at1(solid,p.x+(x-p.x)*s/d,y0+(y-y0)*s/d)===3)return true; return false; }
+function aimAt(){ const p=g.p,b=g.b,c=crystal(); if(input.aim!==null)return input.aim; if(g.pvp)return pvpAim(); if(b.id==='none'&&g.aimed&&g.t-g.aimed.t<.8)return g.aimed.a; if(b.id==='none')return(Math.abs(input.x)>.1?input.x:p.face)<0?Math.PI:0; const ty=levelY(b,p.y-gunH(p))??(BOSS[b.id].aim?BOSS[b.id].aim(b,p):bossMid().y); if(g.mobs.length&&!g.lesson&&hidden(c?c[0]:b.x,c?c[1]:ty))return b.x<p.x?Math.PI:0; const a=c?Math.atan2(c[1]-(p.y-gunH(p)),c[0]-p.x):g.mobs.length?Math.atan2(ty-(p.y-gunH(p)),b.x-p.x):p.face<0?Math.PI:0; g.aimed={a,t:g.t}; return a; }

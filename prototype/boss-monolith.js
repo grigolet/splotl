@@ -5,13 +5,13 @@ const fistsOf=b=>b.h||(b.h=[1,-1].map(k=>({k,x:b.x+k*b.f*110,y:b.y+70,s:'home',t
 // Prism beam. b.k is the time since it started. It sweeps the floor from below the boss to the far wall; an angry boss sweeps back.
 const SWEEP=1.75, REST=.5;
 function beamNow(b){ const T=SWEEP/(1+g.rage*.12), k=b.state==='beam'?b.k:0, back=k>T, u=back?1-Math.max(0,k-T-REST)/T:k/T, x=b.x,y=b.y-SLAB, tx=b.f>0?x+90+(W-20-x-90)*u:x-90-(x-90-20)*u, a=Math.atan2(FLOOR-y,tx-x), c=Math.cos(a),s=Math.sin(a);
-  let l=60; while(l<2200&&!at1(solid,x+c*l,y+s*l)&&x+c*l>0&&x+c*l<W)l+=6; return{x,y,a,l,on:b.state==='beam'&&(!back||k>T+REST),end:T*(g.rage?2:1)+(g.rage?REST:0)}; } // platforms stop it: they give shade
+  let l=60; while(l<2200&&at1(solid,x+c*l,y+s*l)<2&&x+c*l>0&&x+c*l<W)l+=6; return{x,y,a,l,on:b.state==='beam'&&(!back||k>T+REST),end:T*(g.rage?2:1)+(g.rage?REST:0)}; } // platforms stop it: they give shade
 // Block storm: walls of blocks from one side, each with a gap of two rows. b.k is the time since it started.
 const wallsOf=b=>{ if(!b.wall){ const n=3+g.rage,d=Math.random()<.5?1:-1; let last=-1; b.wall=Array.from({length:n},()=>{ let q; do q=GAPS[Math.random()*4|0]; while(q===last); return{d,gap:last=q}; }); } return b.wall; };
 const WAIT=1.3, wallAt=(i,sp)=>WAIT+i*1.55/sp;
 const shardN=()=>5+g.rage*2, shardAt=(b,i,n)=>{ const a=-Math.PI*(.1+.8*(i+.5)/n); return[b.x-Math.cos(a)*205*b.f,b.y-50+Math.sin(a)*185]; };
 BOSS.monolith={ x:1300,y:290,near:400,mid:0,top:-232,body:[],shadow:b=>b.state==='storm'?40:84,tip:'The fists guard the core. Shoot while they are away!',
-  layout:[[250,416,220,46],[770,416,220,46],[1290,416,220,46]],
+  layout:[[250,416,220,20],[770,416,220,46,3],[1290,416,220,20]],
   parts:b=>{ const c={x:b.x,y:b.y}; if(b.state==='storm')return[{...c,r:66,k:'armor'}]; if(b.state==='dizzy')return[{...c,r:58,k:'weak'}];
     return[{...c,r:38,k:'weak'},...fistsOf(b).filter(h=>h.s==='home').map(h=>({x:h.x,y:h.y,r:50,k:'armor'})),{x:b.x,y:b.y-SLAB,r:50},{x:b.x-102*b.f,y:b.y-62,r:36},{x:b.x+102*b.f,y:b.y-62,r:36},{x:b.x,y:b.y+118,r:38}]; },
   step(b,dt,{p,sp,side,fly}){ const st=b.state,H=fistsOf(b),hover=290+Math.sin(g.t*1.4)*14;

@@ -174,6 +174,7 @@ function thinkBases(v,q,dt){
   const dx=goal-p.x,d=Math.abs(dx),sign=Math.sign(dx);
   q.x=d>18?sign:0;
   q.fire=!rest&&range<h.w.range;
+  if(p.wall&&p.ground)q.jump=true;
   const room=inSluice(p);
   if(room){
     const exit=room.doors[goal>room.x?1:0];

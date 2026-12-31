@@ -41,12 +41,12 @@ const CHAPTERS=(()=>{
   // After a change of heroes, weapons or cards: tuneexp.py solve. X: DEF that the enemies have gained by the end. CROWD: enemies added to the waves, at the first and at the last stage
   const X=[0,75,50,65,55,50], CROWD=[[0,1],[1,3],[2,4],[3,5],[3,6],[4,7]];
   const LIFE=[
-    [9.7,13.3,10.9,9,9.3,19.6,14.7,9.9,17.3,15.4],
-    [33.8,28.1,45.2,55.3,46.9,46,65.7,34.4,69.1,71.4,40.6,83.4,83.3,104.5,119.8,126.4,99.6,118.1,103.7,198.5],
-    [71.9,65.5,95,80,105.1,76.2,123.9,102.9,76.3,130,113,147,193.3,167.4,207.4,231.9,230.8,216.1,187.7,192.5],
-    [65.9,78.1,74.5,105.5,83,133,144,101.7,116,180.1,150.1,184.9,181.5,236.9,240.8,240.1,254,290.7,286.1,341.5],
-    [127.6,113.8,98.4,75,105.6,164,180.4,164.7,142.5,168.1,186.2,189,247.1,303.6,239.9,289,271.4,336.4,378.9,412.2],
-    [132.3,162.4,178,136.9,165.2,147.1,247.9,234.4,237,229,241,234.6,277.9,371.2,355.9,461.2,489.7,339.3,530.9,801.9]];
+    [11.4,15,12.7,10.9,12.1,20.8,14.4,13.5,19.7,17.1],
+    [40.2,37.8,50.1,52.3,50,54.6,73.8,53,77.7,82,74.4,89.9,100,112.3,126.8,130.5,116.5,136.6,138.2,208.5],
+    [89.4,77.4,105.1,91.3,124.6,101.7,134.2,106.7,115.3,158.2,146.4,170.5,213,208,236.2,274.8,267,253.7,229.7,295.2],
+    [78.4,88.2,84.8,111.4,100.1,147.2,149.1,106.2,125.1,187.4,169.1,214.6,200.6,249,258.6,252.4,271.7,317.6,308.9,356.4],
+    [138,115.6,110.5,103.6,132.7,164.1,174.4,178.7,178.6,196.5,200.1,203.5,268.9,313.2,287.4,297.1,323.9,347.4,398.3,555.6],
+    [147.9,180.9,192.2,145.6,178.5,178.8,257.3,254.9,251.8,249.5,260.8,274.7,300.6,392.2,371.5,488.6,474.4,450.1,564.9,785]];
   return ['The Harbour','Lantern Road','The Foundry','The Ramparts','Flood Tide','The Citadel'].map((name,c)=>{
     const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10;
     const stages=Array.from({length:n},(_,i)=>{
@@ -54,12 +54,12 @@ const CHAPTERS=(()=>{
       const difficult=c?i===6||i===13:i===5,j=(i+c*5)%24,k=(i*5+c*3)%24;
       const own=late[c]&&late[c][i+1],usual=difficult?trials[trial++]:fronts[j]+' '+backs[k],list=waves(own||usual);
       const t=Math.min(1,i/(n-2));
-      return{name:difficult?(i<8?'The Vanguard':'The Rear Guard'):names[j],hard:+difficult,place,floor:(i*5+c*3)%FLOORS.length,grow:t,armour:Math.round(t*X[c]),waves:list};
+      return{name:difficult?(i<8?'The Vanguard':'The Rear Guard'):names[j],hard:+difficult,place,floor:(i*3+c*2)%CALM.length,grow:t,armour:Math.round(t*X[c]),waves:list};
     });
     stages.forEach((q,i)=>{
       const id=chapterStage(c,i),B=q.boss&&BOSS[q.boss],day=B&&!['quay','flood','citadel'].includes(place)?DAYS.quay[{bell:3,gulp:2,monolith:4}[q.boss]??4]:DAYS[place][Math.min(4,Math.floor(i*5/n))];
-      const scenes=[{name:q.name,lo:0,hi:1760,tint:day,way:[],waves:q.waves.slice(0,1),layout:B?B.layout:FLOORS[q.floor],props:B?[]:DECO[place]}];
-      if(!B)scenes.push({name:q.name,lo:2200,hi:3960,tint:day[1]?[day[0],day[1]+.07]:[light[place],.1],way:[],waves:q.waves.slice(1),layout:FLOORS[(q.floor+7)%FLOORS.length],props:beyond[place]});
+      const scenes=[{name:q.name,lo:0,hi:1760,tint:day,way:[],waves:q.waves.slice(0,1),layout:B?CALMBOSS[q.boss]:CALM[q.floor],props:B?[]:DECO[place]}];
+      if(!B)scenes.push({name:q.name,lo:2200,hi:3960,tint:day[1]?[day[0],day[1]+.07]:[light[place],.1],way:[],waves:q.waves.slice(1),layout:CALM[(q.floor+4)%CALM.length],props:beyond[place]});
       LEVELS[id]={...q,id,chapter:c,number:i+1,rush:1,exp:1,sub:`Chapter ${c+1}, stage ${i+1}${B?', boss':q.hard?', hard':''}`,w:scenes[scenes.length-1].hi,target:GOLDT,music:RUSHTRACK[c%RUSHTRACK.length],scenes,
         layout:scenes.flatMap(s=>s.layout.map(([x,...rest])=>[s.lo+x,...rest]))};
       if(B)return; const[lo,hi]=CROWD[c],L=LEVELS[id]=moreFoes(LEVELS[id],Math.round(lo+(hi-lo)*q.grow)-q.hard); q.waves=L.scenes.flatMap(s=>s.waves);
