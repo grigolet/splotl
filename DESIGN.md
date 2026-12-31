@@ -561,3 +561,10 @@ See `ROADMAP.md`.
 ## Round 43: preview for shared links
 
 - `index.html` has Open Graph tags (title, description, picture), so chats show a preview of https://afterburst.cloud. The picture is `img/share.jpg`, 1200 × 630, made by `art-source/title40/share.py`; it is not part of the offline copy.
+
+## Round 44: retry, the chest, calm Challenge page
+
+- **Retry** stands between Leave and Resume in the pause (`retryNow` in `menu.js`): the same stage from its beginning, same team, cards and choices. Expedition counts it as a retry. A Challenge goes back to scene 1; from scene 2 on the button asks once more. In matches it is hidden.
+- **New things come out of a chest** (`chest.js`): it lands, trembles three times, chains and lock break, the lid opens, the thing rises in its own light, after 4 s the words and buttons come. A tap or a key goes to the end; with reduced motion everything is there at once. For weapons, cores, Mythic and enhancements; heroes keep their portrait. Everything is drawn as a function of time. Pictures: `art-source/chest44` (`make.py`, `cut.py`), sounds are the game's own.
+- **Challenge page**: the parts exchanged at a press ran the opening animation of the page again; the class `enter` is now taken off first. The golden rings of signs and bosses have their own room.
+- Check: `checks/retry.py`.
