@@ -545,3 +545,10 @@ See `ROADMAP.md`.
 - Story: Tali runs over the sea and strikes with a wave, Vesna freezes a fist, Casimir cuts it, the Monolith fires its beam, Oren's glass takes the beam in the middle, cracks, holds and throws it back. Sia rises, forms the winged royal sword and drops it; the Monolith cracks, loses its fists and explodes. Sia comes down from the sky and the other four fly in round her.
 - How it is made (`art-source/title40`): `stills.py` draws the key moments first (sword, shield, fall, hit, team). `film.py` gives them to the film model as storyboard pictures together with the figures and a timed list of shots, in two halves. `end.py` makes the last shot between a first and a last picture. `cut.py` takes the best parts.
 - Models: Seedance 2.6 keeps faces and places best ($0.51 a second), its Flash version is cheaper but freezes on the storyboard pictures ($0.20). Kling 4.5 has the liveliest hits (draft $0.07 a second, full quality $0.25) but drew the whole team wrong. The film uses all three.
+
+## Round 41: sound for the film
+
+- **Sound** is a track inside `title/dawn.mp4`, so picture and sound cannot drift apart. Browsers allow no sound before the first tap: the film starts silent, the loudspeaker button beside the gear plays it from the beginning with sound. The choice is kept (`save.reelsound`); next time the first tap beside the buttons brings the sound back. The loudness follows the music slider.
+- The menu music is silent while the first page is open (`trackNow`), and the film fades out when the page is left.
+- **Made with** `art-source/title40/sound.py` (music with a plan of five parts in the lengths of the film, single effects) and `mix.py` (moment of every hit, loudness, the music steps back under big hits). Run `mix.py` again after `cut.py`, which writes the film without sound. Sounds bought are in `art-source/title40/sound`.
+- Check: `checks/film.py`.
