@@ -1,6 +1,6 @@
-// The first page: a film of the heroes in battle behind the name of the game (art-source/title38). It is shown at every start; Play leads on to the harbour, for a new player into the introduction.
-// Five films to choose from while the best one is looked for: ?film=<name>, or the row of numbers on the page
-const REELS=[['storm','Storm'],['colossus','Giant'],['harbour','Harbour'],['run','Run'],['ink','Ink']]; let hail=false;
+// The first page: a film of the heroes in battle behind the name of the game (art-source/title39). It is shown at every start; Play leads on to the harbour, for a new player into the introduction.
+// Four films to choose from while the best one is looked for: ?film=<name>, or the row of numbers on the page
+const REELS=[['sea','Sea'],['relay','Sunset'],['storm','Storm'],['ink','Ink']]; let hail=false;
 const reelNow=()=>{ const q=new URLSearchParams(location.search).get('film')||save.reel; return REELS.some(r=>r[0]===q)?q:REELS[0][0]; };
 const reelStill=()=>{ const c=navigator.connection; return !!(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches; };
 function reelStop(){ const v=$('reel'); if(!v)return; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }   // gives its memory back
