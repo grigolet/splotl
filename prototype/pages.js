@@ -18,7 +18,7 @@ function rankBar(from,plain){ const q=nextRank(); if(!q)return btn('waydone','xp
 const HARBOURTIP={expedition:'6 chapters of 60-second stages. Pick a card before each one.',challenge:'Four fights, one clock, and a boss at the end.',story:'Lessons of about 1 minute with a goal and clear steps, and 5 long stages. A finished chapter opens a part of the shop early.',heroes:'Every hero with skills, talents, weapon and cores.',shop:'Weapons, cores, enhancements and outfits for your coins.',versus:'Play against friends or bots.',training:'Try every hero and weapon.'};
 // A painted city. Each part of the game is a place in it, with somebody who stands there
 let boatOut=0;
-function home(){ state='menu'; RUN=null; here('map',goHome); if(P.step<OPENING.length)return road(); winTitles(); const r=P.run,H=MAPS.harbour, pts=CHALLENGES.map(c=>bestOf(c.id).pts).filter(p=>p>=0), shopnew=['gun','core','enh'].some(k=>shopList(k).some(i=>!mayBuy(i)));
+function home(){ state='menu'; RUN=null; here('map',goHome); if(P.step<OPENING.length||hail)return road(); winTitles(); const r=P.run,H=MAPS.harbour, pts=CHALLENGES.map(c=>bestOf(c.id).pts).filter(p=>p>=0), shopnew=['gun','core','enh'].some(k=>shopList(k).some(i=>!mayBuy(i)));
   const spot=(id,name,sub,fn,cls='')=>{ const[x,y,R=.07]=H[id],b=el('button','spot '+cls,el('i','halo'),el('span','plate sign-'+id,el('b','',name))); b.id='go-'+id; b.spot=[x,y,R]; b.keep=[50,4,12,4]; b.onclick=()=>{ const q=b.getBoundingClientRect(); zoomTo=[q.x+q.width/2,q.y+q.height/2]; fn(); zoomTo=null; }; return tipOn(b,()=>[el('span','',HARBOURTIP[id]),sub?el('p','tipmore',sub):'']); };
   const figs=harbourFigs();
   fill('map',mapView('harbour',figs,
@@ -27,9 +27,8 @@ function home(){ state='menu'; RUN=null; here('map',goHome); if(P.step<OPENING.l
       spot('story','Academy',`${ROOMLIST.filter(q=>P.rooms[q.id]).length} of ${ROOMLIST.length} rooms finished`,()=>storyPage()), spot('heroes','Heroes',`${P.heroes.length} of ${CREW.length} heroes`,()=>{ save.view=save.team[0]; hero(); }), spot('shop','Shop',shopnew?'You have coins for something new.':'',()=>shopPage(),shopnew?'fresh':''),
       spot('versus','Versus','',()=>{ enterRealm('free'); duelPage(true); }), spot('training','Practice','',()=>{ enterRealm('free'); menu(); })),
     el('header','',logo(),helpBtn('harbour'),rankBar(undefined,true),el('span','gap'),btn('go-collection','bag','Collection',()=>collectionPage(titleNews.length?'titles':undefined),titleNews.length?'fresh':''),purse(),btn('mapopt','options','',options))); requestAnimationFrame(paintPics); if(arrived)arriveBox(); else if(!movedAsk&&oldHome())moveBox(); else if(!P.tour&&inPlan())requestAnimationFrame(()=>{ if(state==='menu'&&tourMap())tourStart(); }); }
-const goHome=()=>{ if(!PLANLESS)enterRealm('plan'); menu(); };
+const goHome=()=>{ hail=false; if(!PLANLESS)enterRealm('plan'); menu(); };
 // Before the harbour opens there is only one way: on
-function road(){ const o=OPENING[P.step], s=fill('title',$('titlepic'),el('div','',logo(),el('p','roadname',o.name),el('div','row',btn('newgame','play',P.step?'Continue':'Start',openingGo,'big'),btn('roadopt','options','',options)),btn('skipall','','Skip intro',()=>{ starter(); menu(); }))); $('titlepic').done=0; return s; }
 
 /* ---------- shop ---------- */
 // Three groups: what one can pay, what is too dear today, what is not open yet. What is owned is not for sale any more: it stands in the armoury (collection.js)

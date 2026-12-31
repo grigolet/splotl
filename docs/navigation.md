@@ -2,6 +2,8 @@
 
 This is the map of all pages, how one gets from one to the other, and the rules that keep it tidy. The check `checks/ways.py` opens every page, taps everything that can be explained and goes back again, so a new page that breaks a rule is found.
 
+Every start begins with the first page (film, Play, Options); Play leads to the harbour.
+
 ## The map
 
 ```

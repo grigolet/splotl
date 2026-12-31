@@ -1,0 +1,11 @@
+// The first page: a film of the heroes in battle behind the name of the game (art-source/title38). It is shown at every start; Play leads on to the harbour, for a new player into the introduction.
+// Five films to choose from while the best one is looked for: ?film=<name>, or the row of numbers on the page
+const REELS=[['storm','Storm'],['colossus','Giant'],['harbour','Harbour'],['run','Run'],['ink','Ink']]; let hail=false;
+const reelNow=()=>{ const q=new URLSearchParams(location.search).get('film')||save.reel; return REELS.some(r=>r[0]===q)?q:REELS[0][0]; };
+const reelStill=()=>{ const c=navigator.connection; return !!(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches; };
+function reelStop(){ const v=$('reel'); if(!v)return; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }   // gives its memory back
+function reel(id){ const o=$('reel'); if(o&&o.reel===id)return o; reelStop(); const v=el('video'); v.id='reel'; v.reel=id; v.poster=`title/${id}.webp`; Object.assign(v,{muted:true,loop:true,playsInline:true,autoplay:!reelStill(),preload:reelStill()?'none':'auto',tabIndex:-1}); v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('aria-hidden','true'); v.disablePictureInPicture=true;
+  if(!reelStill()){ v.src=`title/${id}.mp4`; v.addEventListener('canplay',()=>v.play().catch(()=>0),{once:true}); } return v; }
+function road(){ const o=OPENING[P.step], pick=el('div','reels',el('small','','Film'),...REELS.map(([id,name],i)=>{ const b=press(el('button','',String(i+1)),id===reelNow()); b.id='reel-'+id; b.setAttribute('aria-label',`Film ${i+1}, ${name}`); b.onclick=()=>{ save.reel=id; store(); if(location.search.includes('film='))history.replaceState(history.state,'',location.pathname+location.hash); road(); }; return b; }));
+  return fill('title',reel(reelNow()),el('div','',logo(),o?el('p','roadname',o.name):'',el('div','row',btn('newgame','play',!o?'Play':P.step?'Continue':'Start',o?openingGo:goHome,'big'),btn('roadopt','options','',options)),el('div','row',o?btn('skipall','','Skip intro',()=>{ starter(); goHome(); }):'',pick))); }
+document.addEventListener('visibilitychange',()=>{ const v=$('reel'); if(v&&!reelStill()){ if(document.hidden)v.pause(); else v.play().catch(()=>0); } });

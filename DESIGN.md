@@ -516,6 +516,14 @@ The council's plan (`docs/council/round20/report.md`) with the player's changes,
 - **Rhea** in the fight has the toned arms and legs of her victory animation.
 - **Accounts** are on (docs/accounts.md): progress on the server and records of the Challenge, without a Google login so far.
 
+## Round 38: a film on the first page, toned limbs for all
+
+- **First page** (opener.js): behind the name of the game runs a film of about 30 s without sound, 1280×560, 4.5 MB, H.264 (it plays everywhere and the phone decodes it in hardware). It is shown at every start: Play leads to the harbour, for a new player into the introduction. A link into a room, or progress from the old address, skips it. With "save data" or "less motion" there is only the first picture. When the page is left the film is thrown away.
+- **Five films to choose from** (`art-source/title38`): Storm, Giant, Harbour, Run, Ink. Each has 8 shots: a still made from the paintings of the heroes and bosses (gpt-image), 4 s of motion from each still (Seedance 1.5 Pro), cut by `cut.py`. The row of numbers on the page is only there until one is chosen.
+- **Server**: sends parts of a file (`Range`). Safari asks for it before it plays a film.
+- **Limbs**: the four limb parts of the other eight heroes are redrawn a little leaner, each with their own build (`art-source/toned38`).
+- **Signs of the harbour**: every name sits in the middle of its painted field (`--y`).
+
 ## Next, depending on your feedback
 
 See `ROADMAP.md`.

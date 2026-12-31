@@ -32,7 +32,7 @@ with P() as p:
     # academy: a room pays once, a finished chapter opens its things before the XP
     ok('a chapter of the academy opens the shop early',E('''()=>{ const x=P.xp,c=P.coins,shut=!isOpen('gun','facet'); P.xp=300; for(const id of['setup','two','relay']){ playRoom(roomOf(id)); g.falls=0; g.t=30; roomDone(true); } const open=isOpen('gun','facet')&&isOpen('gun','reed'),paid=P.coins-c; playRoom(roomOf('setup')); g.t=50; roomDone(true); const r=[open,paid,P.coins-c,P.rooms.setup.t,P.rooms.setup.stars.join()]; P.xp=x; P.coins=c; P.kept=[]; P.rooms={}; store(); menu(); return r; }''')==[True,120,120,30,'1,1,1'])
     # expedition
-    g.click('#go-expedition'); pic('expedition'); g.click('#expgo'); ok('three cards',E("document.querySelectorAll('.card').length")==3); o=E("P.run.offer.join()"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); g.click('#go-expedition'); g.click('#expgo'); ok('after a reload the same three',E("P.run.offer.join()")==o); g.click('#redraw'); ok('drawn again',E("P.run.offer.join()")!=o and E('P.run.draws')==2); pic('cards'); N=E("CHAPTERS[0].stages.length"); a=own()
+    g.click('#go-expedition'); pic('expedition'); g.click('#expgo'); ok('three cards',E("document.querySelectorAll('.card').length")==3); o=E("P.run.offer.join()"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('every start begins with the film page',see('#title') and see('#newgame')); g.click('#newgame'); ok('Play leads to the harbour, the film is gone',see('#go-expedition') and E("!$('reel')")); g.click('#go-expedition'); g.click('#expgo'); ok('after a reload the same three',E("P.run.offer.join()")==o); g.click('#redraw'); ok('drawn again',E("P.run.offer.join()")!=o and E('P.run.draws')==2); pic('cards'); N=E("CHAPTERS[0].stages.length"); a=own()
     for i in range(N):
         g.click('#cards .offer .card')
         for _ in range(10):
@@ -77,7 +77,8 @@ with P() as p:
     # training is apart
     g.click('#go-training'); ok('training: everything open, other team',E("CREW.every(mayHero)&&save.realm")=='free'); pic('training'); g.click('#homebtn'); ok('and back',E("save.realm")=='plan' and see('#map')); g.click('#go-versus'); ok('versus',see('#duel')); g.click('#duelback'); ok('back from versus',see('#map'))
     # copying
-    s=E('packSave()'); x=E('JSON.stringify(P)'); E("()=>{save.plan=freshPlan();save.realm='free';delete save.other;store()}"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('empty again',see('#newgame')); ok('nonsense is refused',E("unpackSave('abc')")is False and E("unpackSave(btoa('{}'))")is False); ok('taken in',E('s=>unpackSave(s)',s)); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('all as before',see('#map') and E('JSON.stringify(P)')==x)
+    s=E('packSave()'); x=E('JSON.stringify(P)'); E("()=>{save.plan=freshPlan();save.realm='free';delete save.other;store()}"); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('empty again',see('#newgame')); ok('nonsense is refused',E("unpackSave('abc')")is False and E("unpackSave(btoa('{}'))")is False); ok('taken in',E('s=>unpackSave(s)',s)); g.reload(); g.wait_for_function('ART.ready',timeout=60000); ok('the first page',see('#newgame')); g.click('#newgame'); ok('all as before',see('#map') and E('JSON.stringify(P)')==x)
+    E("document.fullscreenElement&&document.exitFullscreen()"); g.wait_for_timeout(400) # Play went to full screen, that window cannot be resized
     # Measure after the page and cards settle. Upright maps scroll sideways.
     for w,h in((844,390),(667,375),(1366,768),(390,844)):
         g.set_viewport_size({'width':w,'height':h}); over=[]

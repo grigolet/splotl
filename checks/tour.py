@@ -18,7 +18,7 @@ with P() as p:
             if w==844 or i in(0,2): g.screenshot(path=f'{O}/tour-{w}-{i+1}.png')
         ok(f'{w}x{h}: every sign is seen beside the words',not out,out); ok('no text is cut',g.evaluate("(()=>{ const b=document.querySelector('.tourbox').getBoundingClientRect(); return b.top>=0&&b.bottom<=innerHeight+1; })()"))
         g.click('#tourstay'); ok('it ends in the harbour',not g.is_visible('#tour') and g.is_visible('#go-expedition') and g.evaluate('P.tour')==1); g.reload(); g.wait_for_function('ART.ready'); g.wait_for_timeout(400); ok('only once',not g.query_selector('#tour'))
-        g.click('#help-harbour'); g.click('#helptour'); g.wait_for_selector('#tour'); g.keyboard.press('Escape'); ok('again from the question mark, Escape ends it',not g.query_selector('#tour')); g.click('#go-shop'); ok('the harbour works after it',g.is_visible('#shop'))
+        g.click('#newgame'); g.wait_for_timeout(300); ok('nor after Play',not g.query_selector('#tour')); g.click('#help-harbour'); g.click('#helptour'); g.wait_for_selector('#tour'); g.keyboard.press('Escape'); ok('again from the question mark, Escape ends it',not g.query_selector('#tour')); g.click('#go-shop'); ok('the harbour works after it',g.is_visible('#shop'))
     # the old address
     if PART!='tour':
         c=b.new_context(viewport={'width':844,'height':390}); g=c.new_page(); g.set_default_timeout(15000); g.on('pageerror',lambda e:errs.append(str(e))); old=f'http://old.trycloudflare.com:{PORT}/index.html'

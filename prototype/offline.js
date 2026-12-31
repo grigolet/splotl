@@ -4,7 +4,7 @@ const offMay=()=>'serviceWorker'in navigator&&'caches'in window&&window.isSecure
 const NOLINE='No internet. Online play needs a connection. The game against bots works without.';
 const noLine=()=>navigator.onLine===false;
 // Every film exists twice, for different browsers: only the kind this one plays is stored
-function offWants(f){ if(/(^|\/)lab|\.map$/.test(f))return false; const v=filmTag(); if(f.startsWith('film/'))return f.endsWith(v.canPlayType('video/webm; codecs="vp9"')?'.webm':'.mp4'); if(f.startsWith('demo/'))return f.endsWith(v.canPlayType('video/mp4')?'.mp4':'.webm'); return true; }
+function offWants(f){ if(/(^|\/)lab|\.map$/.test(f))return false; const v=filmTag(); if(f.startsWith('film/'))return f.endsWith(v.canPlayType('video/webm; codecs="vp9"')?'.webm':'.mp4'); if(f.startsWith('title/'))return f.startsWith('title/'+reelNow()+'.'); if(f.startsWith('demo/'))return f.endsWith(v.canPlayType('video/mp4')?'.mp4':'.webm'); return true; }
 async function offList(){ const r=await fetch('files.json',{cache:'no-store'}); if(!r.ok)throw Error('list'); const j=await r.json(); j.files=j.files.filter(f=>offWants(f[0])); return j; }
 async function offDone(){ for(const n of await caches.keys())if(n.startsWith(OFFBOX)){ const r=await(await caches.open(n)).match('/_done'); if(r)return{name:n,...await r.json()}; } return null; }
 async function offTake(quiet){ if(OFF.busy)return; OFF.busy=1; OFF.bad=''; OFF.quiet=quiet; offShow(); let stage='net';
