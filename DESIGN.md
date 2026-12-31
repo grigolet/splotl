@@ -552,3 +552,8 @@ See `ROADMAP.md`.
 - The menu music is silent while the first page is open (`trackNow`), and the film fades out when the page is left.
 - **Made with** `art-source/title40/sound.py` (music with a plan of five parts in the lengths of the film, single effects) and `mix.py` (moment of every hit, loudness, the music steps back under big hits). Run `mix.py` again after `cut.py`, which writes the film without sound. Sounds bought are in `art-source/title40/sound`.
 - Check: `checks/film.py`.
+
+## Round 42: film music in the style of the game
+
+- The first music (choir, orchestra) did not fit the game. The new one is drums, rolls and some electric guitar at 172 beats a minute, the speed of `fight`; the game's own `fight` was given to the music model as the style example (`music2.py`). `fit.py` moves it to the film: the beat drops in when the wings of the sword open (14.5 s), a drum roll leads there, the last hit falls on the whole team.
+- `gamecut.py` makes a second version out of the game's tracks `fight` and `rage`; `mix.py <folder> gamecut.wav` puts it under the film.
