@@ -538,3 +538,10 @@ See `ROADMAP.md`.
 
 - `prototype/`: the game. `data.js` holds all numbers and texts, `marks.js` marks and Bursts, `skills.js` skills and swapping, `game.js` the update step, `weapons.js` and `shots.js` firing and its effects, `starterfx.js` effects of the starters, `boss-*.js` one file per boss, `view.js` and `hud.js` drawing, `menu.js` pages and the balance bot, `cutout.js` heroes and weapons, `moves.js` weight, turning, hits and falls, `portraits.js` the living heroes of the menus, `sound.js`, `looks.js`, `art.js` helpers.
 - `art-source/`: original drawings, `build.py` that prepares them, and the code from before round 9.
+
+## Round 40: one film for the first page
+
+- The first page shows one film, `title/dawn.mp4` (about 29 s, 1280×548, no sound); the numbers to choose a film and the four films of round 39 are gone (they are in the git history).
+- Story: Tali runs over the sea and strikes with a wave, Vesna freezes a fist, Casimir cuts it, the Monolith fires its beam, Oren's glass takes the beam in the middle, cracks, holds and throws it back. Sia rises, forms the winged royal sword and drops it; the Monolith cracks, loses its fists and explodes. Sia comes down from the sky and the other four fly in round her.
+- How it is made (`art-source/title40`): `stills.py` draws the key moments first (sword, shield, fall, hit, team). `film.py` gives them to the film model as storyboard pictures together with the figures and a timed list of shots, in two halves. `end.py` makes the last shot between a first and a last picture. `cut.py` takes the best parts.
+- Models: Seedance 2.6 keeps faces and places best ($0.51 a second), its Flash version is cheaper but freezes on the storyboard pictures ($0.20). Kling 4.5 has the liveliest hits (draft $0.07 a second, full quality $0.25) but drew the whole team wrong. The film uses all three.
