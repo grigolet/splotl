@@ -21,7 +21,7 @@ const ROOMS=[
  { id:'cores', name:'Cores', icon:'core', opens:[['cores']], rooms:[
   { id:'small', place:'causeway', floor:1, life:49, foes:'skid*4 piper*2|door*2 vane*2|door*2 piper*3 skid*3', team:[['rhea','day'],['nyra','tide'],['tali','reed']], pick:'core', picks:['banner','arsenal','siege'], wears:'rhea',
     rule(){ change('mag',v=>v*.25); change('load',v=>v*.4); oneFights('rhea',1,.1); } },
-  { id:'coats', place:'foundry', floor:1, life:64, foes:'skid*3 door*2|marshal piper*3|precentor marshal', team:[['rhea','day'],['oren','facet'],['tali','reed']], pick:'wear', main:'rhea', picks:['banner','siege','catalyst','tempo'], rule(){ oneFights('rhea',.5,.1); } },
+  { id:'coats', place:'foundry', floor:1, life:67, foes:'skid*3 door*2|marshal piper*3|precentor marshal', team:[['rhea','day'],['oren','facet'],['tali','reed']], pick:'wear', main:'rhea', picks:['banner','siege','catalyst','tempo'], rule(){ oneFights('rhea',.5,.1); } },
   { id:'choir', place:'quay', floor:2, life:80, foes:'skid*4 piper*2|door*2 vane*2|marshal*2 herald', team:[['ilvara','world'],['nyra','tide'],['lumi','lantern']], pick:'wear', main:'nyra', picks:['arsenal','baton','hunter','banner'], rule(){ oneFights('nyra',1,.02); } } ] },
  { id:'stats', name:'Stats', icon:'focus', opens:[['mythic']], rooms:[
   { id:'mile', main:'rhea', place:'causeway', floor:1, life:9, foes:'skid*4 piper*2|door vane*2 skid*2|marshal piper*3', team:[['rhea','day']], pick:'build', picks:[['cinder','facet','day'],['tempo','deadeye','siege'],['volley','dice','duet']], enh:0,

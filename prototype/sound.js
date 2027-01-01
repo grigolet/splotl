@@ -54,6 +54,8 @@ function sfx(name,arg){ if(!ac||sim)return; let rate=1, o=SFX[name]||{}; if(PICK
   const now=ac.currentTime; if(now-(AU.last[name]??-9)<(o.gap||.03))return; const at=hearAt(); if(at[0]<=0)return; const same=AU.live.filter(q=>q.name===name); if(same.length>=(o.max||3))hush(same[0]); if(AU.live.length>30)hush(AU.live[0]);
   AU.last[name]=now; let i=Math.random()*L.length|0; if(L.length>1&&i===AU.turn[name])i=(i+1)%L.length; AU.turn[name]=i; const w=o.vary??.04; playClip('fx',L[i],{name,at,v:o.v,rate:rate*(1+(Math.random()*2-1)*w)});
   if(name.startsWith('ult_')&&at[0]===1)duck(.4,1.7); else if(o.duck&&at[0]===1)duck(...o.duck); if(name==='win'||name.startsWith('rock_'))AU.sting=now+L[i][1]-.4; } // the menu music waits for the end of it
+// A long sound steps back for a word that is spoken over it
+function underVoice(name,len){ if(!ac)return; const t=ac.currentTime; for(const q of AU.live)if(q.name.startsWith(name)){ const a=q.n.gain,v=a.value; a.setTargetAtTime(v*.5,t,.06); a.setTargetAtTime(v,t+len,.25); } }
 function duck(to,len){ const a=AU.duck.gain,t=ac.currentTime; a.cancelScheduledValues(t); a.setTargetAtTime(to,t,.05); a.setTargetAtTime(1,t+len,.35); }
 // The Prism beam: a start, a loop that lasts as long as the beam, an end. music() switches it; other code may do so too.
 let beamOn=null; function beamSound(on){ if(!ac||!AU.buf.fx||!AU.ix.beam||!!on===!!beamOn)return; if(!on){ hush(beamOn,.09); beamOn=null; if(state==='play')sfx('beam_off'); return; }

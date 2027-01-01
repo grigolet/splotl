@@ -641,3 +641,10 @@ See `ROADMAP.md`.
 - **Borrowed computer** (`server/farm.js`, `server/work.html`, `checks/simrun.js`, `checks/simbox.js`): test fights run without a page. Whoever opens the private helper page lends the cores of their computer; without one the fights run on two cores of the server. Only there with `FARM_KEY` and `FARM_ADMIN`. Check: `checks/farm.py`.
 - **The robot** was set against a recording of a real player. It now keeps the main hero in front and changes support after 1.5 s: 41.5 s for a stage where the player needed 41.
 - **Difficulty**: `checks/tune.js` replaces `tuneexp.py`. A half hour of fights now takes about three minutes. Assumed gear: chapter 4 one enhancement, chapter 5 one Mythic weapon and two enhancements, chapter 6 everything. Chapters 1 and 2 are unchanged.
+
+## Round 53: chapters for a strong player
+
+- **What the recording showed**: chapter 4, stage 14 in 37 s with Mythic weapons, enhancements and two complete families. The robot with the same gear and cards needs 35 s, so it plays as well as this player. Only its gear and its cards were too weak in the tuning.
+- **Tuning** (`checks/tune.js`): chapter 3 expects one Mythic weapon, chapter 4 one and all enhancements, chapters 5 and 6 everything. The robot now goes for whole families and spends the New cards (`runDeck`, pick 2), and the goals are lower: 62% at the start of chapter 4, 15% at its boss, 5% at the last boss. Enemies hit harder (`HURT`). Chapter 3 then got 10% less, as a step between newcomers and owners of Mythic weapons. Stages 11 to 19 of chapter 4 got 8% more, because the cards of the recording still won almost always. Chapters 1 and 2 are unchanged.
+- **Economy**: `PART` is about four times as high, because three chapters paid less than one Mythic weapon. Mythic opens at 2000 XP (was 4750), enhancements at 1700, 3050 and 3900 (were 3350, 6500, 7000).
+- **Ending**: the guitar starts with the pose and the word, the voice speaks above it (`underVoice`), and the results wait until it has rung out (`ROCKLEN`).

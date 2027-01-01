@@ -1,9 +1,11 @@
 // The fights that the tuning asks for (tune.js). They run without a page, see simbox.js. doJob({k,...}) -> numbers
 const PALS5=['mara','anselm','odile','tobias','wren'];
 // The cards of a run as the game offers them: a partner, three cards after every stage. pick 1: somebody who collects families and looks at the next bonus. 0: takes anything
-function runDeck(team,pal,seed,len,pick){ const have=[]; let r=seed*48271%2147483647; const rnd=()=>(r=r*48271%2147483647)/2147483647;
-  const worth=k=>{ const n=cardCount(have),q=CARD_BY_ID[k]; let v=0; for(const f of[q.craft,q.move]){ const S=stepsFor(f,pal),x=n[f]+1,next=S.find(z=>z>=x); if(next)v+=1+.45*x+(next===x?1.6:0)+(S.at(-1)-x<2&&x>2?.6:0); } return v+(FAMILIES[q.craft].hero?.8:0)+rnd()*.9; };
-  for(let i=0;i<len;i++){ const o=drawCards(have,team,3,seed+97*i,pal); have.push(pick?o.map(k=>[worth(k),k]).sort((a,b)=>b[0]-a[0])[0][1]:o[rnd()*o.length|0]); } return have; }
+// 2: like the best player we know (round 53): goes for whole families, the one of the partner and one way of playing, gets 4 cards after a hard stage and spends the New cards
+function runDeck(team,pal,seed,len,pick){ const have=[]; let r=seed*48271%2147483647,left=pick>1?5:0; const rnd=()=>(r=r*48271%2147483647)/2147483647, MOVES=['skill','ult','swap','dash'];
+  const worth=k=>{ const n=cardCount(have),q=CARD_BY_ID[k],lead=MOVES.reduce((a,m)=>(n[m]||0)>(n[a]||0)?m:a); let v=0; for(const f of[q.craft,q.move]){ const S=stepsFor(f,pal),x=n[f]+1,next=S.find(z=>z>=x),end=S.at(-1); if(next)v+=1+.45*x+(next===x?1.6:0)+(end-x<2&&x>2?.6:0); if(pick>1&&x<=end){ if(f===PARTNERS[pal]?.family||f===lead&&n[f]>1)v+=1.4; if(x===end)v+=3; } } return v+(FAMILIES[q.craft].hero?.8:0)+rnd()*.9; };
+  const best=o=>o.map(k=>[worth(k),k]).sort((a,b)=>b[0]-a[0])[0];
+  for(let i=0;i<len;i++){ const many=pick>1&&(i===7||i===14)?4:3, o=drawCards(have,team,many,seed+97*i,pal); if(!pick){ have.push(o[rnd()*o.length|0]); continue; } let b=best(o); if(left&&i>1&&b[0]<4.6){ left--; const c=best(drawCards(have,team,many,seed+97*i+50021,pal,o)); b=c; } have.push(b[1]); } return have; }
 const dice=(seed,f)=>{ let r=seed; const old=Math.random; Math.random=()=>((r=Math.imul(1664525,r)+1013904223>>>0)/4294967296); try{ return f(); }finally{ Math.random=old; } };
 const JOBS={ ping:()=>CHAPTERS.length,
   // One stage of the Expedition. squad: ['rhea oren tali',family,move], gear -2..2, f: factor for the health, brain [care, fire, knows the rules], myth: how many of the team carry a Mythic weapon, enh: enhancements of each, cards: instead of a deck of its own, pro: other numbers for the robot

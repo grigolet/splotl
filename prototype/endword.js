@@ -1,4 +1,4 @@
-// The end of a fight (round 52): with the last hit the field goes dark, only the hero stands in the light and strikes a pose, and the word flies in letter by letter. Then the voice says it, then the guitar plays. The times are set in startOutro (game.js).
+// The end of a fight (round 52): with the last hit the field goes dark, only the hero stands in the light and strikes a pose, and the word flies in letter by letter. The guitar starts with the pose, the voice speaks above it. The times are set in startOutro (game.js).
 // Gold for a win; after a defeat the letters drop like iron. Everything is a function of the time since the start, so nothing has to be remembered.
 const ENDWORD={time:'TIME!',victory:'VICTORY!',clear:'STAGE CLEAR!',defeated:'DEFEATED',late:'TIME IS UP',chal:'CHALLENGE COMPLETE!'}, LETTERT=.07, LETTERFLY=.2;
 const endBad=()=>!!g.outro&&(g.outro.kind==='defeated'||!!g.timeup), endKey=()=>g.timeup?'late':chalWon()?'chal':g.outro.kind, endLetters=()=>ENDWORD[endKey()].replace(/ /g,'').length;

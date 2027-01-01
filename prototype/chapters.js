@@ -43,10 +43,10 @@ const CHAPTERS=(()=>{
   const LIFE=[
     [12.8,16.1,13.8,12.9,15.2,25.5,17.5,16.9,23,23.2],
     [41.6,40.9,55.4,58.6,56.4,62.1,85.2,60.9,87.5,96.5,94.2,116.8,132.4,150.3,169.6,177.7,158.7,181.7,180.4,267.9],
-    [94.8,89.1,123.2,99.7,135.5,126.1,163.8,129.2,139.9,209.4,196.2,227.3,259,285.2,329.7,391.5,358.2,356.1,339.2,419.2],
-    [84.9,93.4,92.8,118.5,117.2,160,183,134,165.5,220,208.3,267.8,256.2,335.5,328.3,308.9,322.7,392.4,378.9,425.7],
-    [166,143.5,150.4,133.2,175.7,236.2,254.6,249.4,244.1,282,294.2,292,365,491,427,420.9,442.2,481.2,534.9,658.1],
-    [170.6,203.7,227.4,178.6,206.5,206.2,308.1,318.2,324.5,341,355.5,366,389.8,463.7,477.1,582.6,571.6,580.4,717,756.1]];
+    [129.3,129.5,164.1,139.9,175.6,166.4,217.7,170.6,196,279.5,255.8,305.1,353.7,381.1,429.6,500.6,484.6,478.6,454.5,552.4],
+    [147.5,163.8,164.4,215.3,207.3,289.2,315.1,245.6,293.8,432.8,408.7,503.1,484.9,568.7,630.7,585.5,597.5,733.1,691.6,761.2],
+    [230.7,188.8,196.1,181.1,230.9,321.5,338,335.8,352.5,381.1,395,390.6,494.9,636,572.6,572.6,581.1,644.4,691.8,895.8],
+    [182.2,216.9,243.4,190.6,212.3,220.8,337.8,354.8,369.6,366.3,377.5,404.3,425.7,528.3,555.9,637.4,662.2,664.8,767,907.2]];
   return ['The Harbour','Lantern Road','The Foundry','The Ramparts','Flood Tide','The Citadel'].map((name,c)=>{
     const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10;
     const stages=Array.from({length:n},(_,i)=>{
@@ -72,5 +72,5 @@ const CHAPTERS=(()=>{
 // Threat (round 34): the difficulty is the same for everybody. Whoever has finished a chapter may play it again with a Threat of their choice, fixed for the whole run. Per level: one more enemy (a boss gets health instead), more DEF, harder hits, more coins
 const THREAT={max:10,def:15,hurt:.04,boss:.07,coins:.2};
 // How much harder everything hits, chapter by chapter
-const HURT=[1,1.1,1.3,1.5,1.75,2];
+const HURT=[1,1.1,1.45,1.8,2.1,2.4];
 const growth=(c,q,threat=0)=>()=>{ const t=q.grow??1, X=(q.armour??0)+threat*THREAT.def; if(threat)change('hurt',v=>v*(1+THREAT.hurt*threat)); if(X)change('foe',e=>{ e.def=Math.max(e.def,Math.min(550,e.def+X)); return e; }); change('hurt',v=>v*HURT[c]*(c?1+.1*t:.9+.1*t)); };

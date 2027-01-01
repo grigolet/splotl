@@ -541,3 +541,9 @@ body #map>header button:not(.round){border-image:var(--town-plain,var(--fr)) 80 
 @media(max-height:480px){.evorow{font-size:16px;padding:1px 9px}.evorow.main{font-size:18px;padding:4px 9px}.evostrike{font-size:15.5px;padding:4px 9px}.evostrike b{font-size:18px}.evoside.was{width:36%}.evoword{font-size:15px}.evoarrow.big{width:22px;height:20px}.evopage{gap:12px}.evobuy{margin-top:3px}}
 @media(orientation:portrait) and (max-width:760px){.evopage{grid-template-columns:1fr;align-content:start}}
 @media(min-height:760px) and (min-width:1100px){.evorow{font-size:25px;padding:7px 14px}.evorow.main{font-size:30px;padding:12px 14px}.evostrike{font-size:23px;padding:12px 14px}.evostrike b{font-size:30px}.evopage{gap:34px}.evoword{font-size:24px}.evoside.now .evoword{font-size:30px}}
+
+/* the cores of a locked hero */
+.coresay{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 12px;align-items:center}.coresay>b{display:contents}.coresay canvas.coreset{width:58px;height:58px;grid-area:1/1/4/2;align-self:start}
+/* four cards side by side: the steps give way, never the name */
+.fam>canvas,.fam>span:not(.pips),.fam>.famdot{flex:none}.fam>.pips{flex:0 1 auto;min-width:0;gap:min(3px,.35vw)}.fam>.pips i{flex:0 1 10px;min-width:2px}@media(max-width:800px) and (orientation:landscape){.fam{gap:4px}}
+@media(max-width:760px) and (orientation:portrait){#edith{font-size:clamp(20px,6.6vw,30px);flex-basis:100%}}

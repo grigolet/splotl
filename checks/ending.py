@@ -1,4 +1,4 @@
-"""The red dots of the shop and the end of a stage (round 52): dots stand where something is new and go after a visit; letters, then the voice, then the guitar. PORT: running server"""
+"""The red dots of the shop and the end of a stage (round 52): dots stand where something is new and go after a visit; the guitar starts with the pose, letters fly in, then the voice, and nothing is cut short. PORT: running server"""
 import os,re,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -16,6 +16,6 @@ with sync_playwright() as p:
         J("""how=>{ g.ready=0; g.stage.intro=null; g.cut=null; for(let i=0;i<60;i++)update(DT); if(how==='defeated'){ for(const m of g.team){ m.hp=0; m.dead=true; } g.over=1.6; } startOutro(how); const T=window.T={},t=()=>+g.outro.t.toFixed(2);
           (function look(){ const o=g.outro; if(!o||state!=='play'){ T.done=1; return; } if(o.n>(T.n||0)){ T.n=o.n; T.letters=t(); } if(o.said)T.voice??=t(); if(o.rocked)T.guitar??=t(); T.end=t(); requestAnimationFrame(look); })(); }""",how)
         g.wait_for_function('T.done',timeout=20000); q=J('T')
-        ok(how+': letters, voice, guitar, end',q.get('n',0)>6 and q['letters']<=q.get('voice',99)<q.get('guitar',0)<=q['end']<6,q)
+        long={'clear':4.5,'defeated':2.4}[how]; ok(how+': guitar at once, letters, voice, the guitar rings out',q.get('n',0)>6 and q.get('guitar',9)<.45 and q['letters']<=q.get('voice',99)<q['end'] and long<=q['end']-q['guitar']<6,q)
     b.close()
 print('ok' if not bad else 'FAILED %s'%bad); sys.exit(bool(bad))

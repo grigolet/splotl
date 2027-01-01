@@ -1,11 +1,12 @@
 // The countdown before a fight, and the moment after it. COUNT: seconds per number. cry: the announcer (sound.js)
 const COUNT=.82, cry=w=>{ if(!sim&&typeof announce==='function')announce(w); };
 // kind: time (60 seconds are over), victory, clear (stage), defeated. The fight stands still, the picture goes on for a moment, then the results come.
-// pose: when the heroes strike their pose (triumph.js). word: when the first letter flies in and the field is dark (endword.js). say: the voice. rock: the guitar. end: the results. A boss without health falls here, the others already did (lastBlow)
-function startOutro(kind){ const bad=kind==='defeated'; g.outro={t:0,kind,word:kind==='clear'?.32:kind==='victory'?LASTLEN.boss:kind==='time'?1.1:.35,pose:kind==='clear'?.1:kind==='victory'?LASTLEN.boss-.25:null,n:0}; const q=g.outro; q.say=q.word+(sim?0:endLetters()*LETTERT)+.3; q.rock=q.say+(bad||g.timeup?.7:chalWon()?1.75:1.25); q.end=q.rock+(bad||g.timeup?1.5:2.3); if(bad){ g.over=Math.max(g.over,q.end); return; } release(); g.foes=[]; g.shots=[]; if(kind==='victory')lastBlow(g.b,'boss'); else if(kind==='time'){ hitstop=.35; duck(.05,1.6); sfx('toll'); shake(10); const m=bossMid(); if(g.b.id!=='none')ring(m.x,m.y,260,'#fff0b8',.6); } }
-// The guitar comes after the voice. The Challenge has its own finale and its own caller
+// pose: when the heroes strike their pose (triumph.js). word: when the first letter flies in and the field is dark (endword.js). rock: the guitar, together with the pose. say: the voice. end: the results. A boss without health falls here, the others already did (lastBlow)
+function startOutro(kind){ const bad=kind==='defeated'; g.outro={t:0,kind,word:kind==='clear'?.32:kind==='victory'?LASTLEN.boss:kind==='time'?1.1:.35,pose:kind==='clear'?.1:kind==='victory'?LASTLEN.boss-.25:null,n:0}; const q=g.outro; q.say=q.word+(sim?0:endLetters()*LETTERT)+.3; q.rock=q.pose??q.word; q.end=q.rock+ROCKLEN[bad||g.timeup?'rock_lose':endRock()]; if(bad){ g.over=Math.max(g.over,q.end); return; } release(); g.foes=[]; g.shots=[]; if(kind==='victory')lastBlow(g.b,'boss'); else if(kind==='time'){ hitstop=.35; duck(.05,1.6); sfx('toll'); shake(10); const m=bossMid(); if(g.b.id!=='none')ring(m.x,m.y,260,'#fff0b8',.6); } }
+// The guitar starts with the pose and the first letter and may ring out: ROCKLEN, seconds until the results (round 53). The voice speaks above it. The Challenge has its own finale and its own caller
+const ROCKLEN={rock_clear:4.7,rock_win:3.9,rock_chal:4.8,rock_lose:2.9};
 const chalWon=()=>g.run==='chal'&&g.over===null, endRock=()=>chalWon()?'rock_chal':g.outro&&g.outro.kind==='clear'&&!(g.stage&&g.stage.L.boss)?'rock_clear':'rock_win';
-function sayEnd(){ const q=g.outro; q.said=1; cry(g.timeup?'time':chalWon()?'challenge':q.kind); if(!endBad())shake(6); }
+function sayEnd(){ const q=g.outro; q.said=1; if(!sim)underVoice('rock_',1.5); cry(g.timeup?'time':chalWon()?'challenge':q.kind); if(!endBad())shake(6); }
 function endCues(q){ while(q.n<endLetters()&&q.t>=q.word+q.n*LETTERT+LETTERFLY){ q.n++; sfx('letter'); shake(endBad()?4:2.5); } if(!q.said&&q.t>=q.say)sayEnd(); if(!q.rocked&&q.t>=q.rock)rockEnd(); }
 function rockEnd(){ g.outro.rocked=1; sfx(endBad()?'rock_lose':endRock()); }
 /* ---------- the last blow ---------- */
