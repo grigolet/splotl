@@ -36,19 +36,8 @@ function harbourFigs(){
       G.globalAlpha=1;
     }
   });
-  const tower=scene(1220,340,t=>{
-    // Hold the wings closed between sweeps. The still map uses the raised pose.
-    const beat=t%5;
-    const f=still?2:beat<2?cycle(beat,8,[0,1,2,2,2,3,4,5,5,5,4,3,2,2,1,0]):0;
-    shade(0,-5,74);
-    G.drawImage(atlas.i,f%3*320,392+208*Math.floor(f/3),320,208,-120,-148.5,240,156);
-    // Keep the visor luminous even when the map is sampled down to phone size.
-    G.beginPath(); G.moveTo(-8,-75); G.lineTo(0,-71); G.lineTo(8,-75);
-    G.globalAlpha=.54+.22*Math.cos(t*2.5);
-    G.strokeStyle='#00deff'; G.lineWidth=7; G.stroke();
-    G.globalAlpha=1;
-    G.strokeStyle='#ceffff'; G.lineWidth=3; G.stroke();
-  });
+  // The boss at the Challenge is the Monolith of the game, drawn small: it breathes and looks from side to side
+  const mono=figFoe('monolith'), tower=scene(1220,340,t=>{ shade(0,-3,58); if(!ART.ready)return; G.translate(0,24+(still?0:Math.sin(t*1.5)*4)); G.scale(.44,.44); mono(still?0:t); });
   const market=scene(618,625,t=>{
     gesture(0,t,-8,-27,52);
     // Fruit and counter in front of the merchant.

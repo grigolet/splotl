@@ -58,7 +58,7 @@ def checks(page):
       let checks=0,errors=[];
       const eq=(name,v,w)=>{ checks++; if(!(Math.abs(v-w)<1e-6))errors.push(name+' got '+v+' expected '+w); };
       const MAIN=CARDS.slice(0,MAINCARDS),count=cardCount(MAIN.map(q=>q.id));
-      eq('cards',MAIN.length,48); eq('more cards',CARDS.length,61); eq('ids',new Set(CARDS.map(q=>q.id)).size,61); eq('names',new Set(CARDS.map(q=>q.name)).size,61);
+      eq('cards',MAIN.length,48); eq('more cards',CARDS.length,89); eq('ids',new Set(CARDS.map(q=>q.id)).size,89); eq('names',new Set(CARDS.map(q=>q.name)).size,89);
       for(const [k,F]of Object.entries(FAMILIES))if(!BONDS.includes(k))eq(k,count[k],F.craft?8:12);
       for(const q of MAIN){
         eq(q.id,/bell/i.test(q.name+q.text),false);

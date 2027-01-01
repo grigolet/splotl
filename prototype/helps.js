@@ -25,8 +25,8 @@ const HELPS={
   ['elite','Threat',`A chapter you have finished can be played again with Threat 1 to ${THREAT.max}. Each level: 1 more enemy, +${THREAT.def} DEF, ${pc(THREAT.hurt)} harder hits and ${pc(THREAT.coins)} more coins. Bosses get ${pc(THREAT.boss)} more HP instead of more enemies. It stays the same for the whole chapter.`],
   ['again','Redraw','The round arrow deals new cards, 3 times per chapter.'],
   ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone, and redraws you have used stay used.'],
-  ['heroes','Team','You can change heroes, weapons and cores between two stages. Every win is saved.'],
-  ['tug','Partner',`A partner stays with you for a whole chapter and brings cards of their own. With 4 of them you get a third skill button${touch.on?'':' (R)'}.`],
+  ['heroes','Team','You choose 3 heroes and a partner before a chapter. They stay until the chapter ends. Reset gives the chapter up, with all its cards, and lets you choose again. Weapons and cores can change between two stages.'],
+  ['tug','Partner',`One of ${Object.keys(PARTNERS).length} partners comes along and brings 7 cards of their own. With 4 of them you get a third skill button${touch.on?'':' (R)'}.`],
   ['gift','Pay',`A stage pays 16 XP and ${PART[0]} to ${PART[5]} coins. Hard stages pay 3 times as much, bosses 6 times.`]]],
  cards:()=>['Cards',[
   ['cards','Pick one','It works at once and stays until the chapter ends.'],
@@ -37,7 +37,7 @@ const HELPS={
   ['coin','Chances','A chance that is thrown hit after hit has a limit to bad luck: 10% comes at the latest with the 10th hit.'],
   ['deck','Your deck','The pile shows your cards, and all families. A tap on the name of a family explains it.'],
   ['again','Redraw','The round arrow deals new cards. The number shows how often you still can.'],
-  ['heroes','Your team','Tap the faces to change weapons and cores before the fight.']]],
+  ['heroes','Your team','Tap the faces to change weapons and cores before the fight. The heroes stay the same for the whole chapter.']]],
  challenge:()=>['Challenge',[
   ['clock','One clock','You have 3 min 30 s for four fights. The clock stops while you run between them.'],
   ['boss','Four bosses','Beat a boss to meet the next one. Each one you beat also opens new penalties and one more pact, up to three.'],

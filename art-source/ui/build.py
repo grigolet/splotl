@@ -24,7 +24,7 @@ UIICONS = [
     'rof', 'dmg', 'time', 'noheal', 'reload', 'slowskill', 'noenergy', 'swapslow', 'elite', 'ember',
     'res', 'nomark', 'air', 'stand', 'drain', 'glass', 'relaychoir', 'powder', 'brass', 'salt',
     'wick', 'shard', 'hearth', 'skill', 'ult', 'swap', 'dash', 'bag', 'gift', 'rank',
-    'crown', 'tug', 'dress',
+    'crown', 'tug', 'dress', 'beacon', 'pawn', 'cogs', 'post',
 ]
 
 COLS = 10

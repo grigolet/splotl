@@ -20,7 +20,7 @@ function stepHawks(dt,rate){ const m=mate('vesna'); if(!m)return; if(m.dead){ if
   for(const q of L){ if(q.st==='hold'){ q.t-=dt; const e=q.e; if(e.gone||!g.mobs.includes(e)){ q.e=null; if(knows('vesna',1)){ q.st='free'; for(const z of g.team)charge1(z,N.hawk.en); } else Object.assign(q,{st:'back',t:N.hawk.home,all:N.hawk.home}); } else if(q.t<=0){ Object.assign(q,{st:'back',e:null,t:N.hawk.home,all:N.hawk.home}); if(knows('vesna',3)){ e.leash=g.t+N.hawk.leash; e.leashV=gripped(e).length?N.hawk.both:N.hawk.vul; } } }
     else if(q.st==='back'&&(q.t-=dt*rate+(saved>dt*rate*1.5?saved:0))<=0)q.st='free'; }
   m.cd=freeHawk()||gripped().length?0:Math.max(0,Math.min(...L.map(q=>q.t))); g.hawkCd=m.cd; }
-const hawkBot=()=>{ if(freeHawk())return someone()?'tap':null; const L=gripped(); return L.length&&(L.length===2||hawkers().every(q=>q.st!=='back'||q.t>3))&&L.every(q=>q.t<1.2)?'hold':null; };
+const hawkBot=()=>{ if(freeHawk())return someone()?'tap':null; const L=gripped(); return L.length&&(L.length===2||hawkers().every(q=>q.st!=='back'||q.t>3))&&L.every(q=>q.t<Math.max(1.2,q.all-N.hawk.dur+1.2))?'hold':null; };
 
 /* ---------- drawing ---------- */
 const FLAP=t=>Math.sin(t)>0?'hawkup':'hawkdown';

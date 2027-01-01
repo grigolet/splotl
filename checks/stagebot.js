@@ -15,7 +15,7 @@ const DODGE2={ away(p,c,R){ let s=Math.sign(p.x-c)||1; if(c+s*R<g.lo+30||c+s*R>g
 const PRO={stay:1.6,dwell:2.5,goal:5,fresh:2,load:.2,help:1,sick:.36,pace:.12};
 function proBot(q=PRO){ let wait=0; return(since,none)=>{ if((wait-=DT)>0)return since; wait=q.pace*(.6+.8*Math.random()); const T=g.team,m=me(),go=i=>{ if(i<0||i===g.a||g.swapT>0||T[i].dead||!onTime(.2)&&m.hp>m.max*.3)return since; input.swap=i; return 0; };
   const dps=T.findIndex(x=>!x.dead&&HEROES[x.id].role==='DPS'),lead=dps<0?T.findIndex(x=>!x.dead):dps, lone=T.filter(x=>!x.dead).length<2, helps=Object.keys(EFF).filter(k=>EFF[k].by&&!EFF[k].self&&g[k]>2).length, want=x=>({wound:q.goal,haunt:q.goal,crystal:1})[x.w.mark]||0, marked=x=>{ const k=x.w.mark,M=g.mk[k]; return !want(x)||!!M&&M.n>=want(x)&&M.t>q.fresh; };
-  if(palReady()&&!none)input.pal=true; if(none)return g.a===lead?since:go(lead);
+  if(palReady()&&palWise()&&!none)input.pal=true; if(none)return g.a===lead?since:go(lead);
   const ready=(x,i)=>i!==lead&&!x.dead&&(x.en>=ENERGY||x.id!=='ilvara'&&x.cd<=0), hurt_=weakest(), low=m.hp<m.max*q.sick;
   // what this hero has to give
   if(m.en>=ENERGY&&onTime(.2)&&(g.a!==lead||lone||helps>=q.help||!T.some((x,i)=>ready(x,i)))){ input.ult=true; return since; }
@@ -33,12 +33,13 @@ function simStage(o={}){ const keep=g,st=state,keepCheck=stageCheck,keepRun=type
     for(const e of L){ if(e.state!=='tele'&&e.state!=='slide'&&e.state!=='shove'&&e.state!=='drop'||!e.next||!BOSS[e.id].shape)continue; const k=BOSS[e.id].shape[e.next],D=p.x-e.x,front=D*e.f>0; if(!ok(e,e.wind)||DODGE2[e.id])continue;
       if(k==='col'){ const c=e.lock??e.x+e.f*140,R=e.lock!==undefined?95:e.id==='door'?170:215; if(Math.abs(p.x-c)<R&&(e.t<sec(.75)||e.state!=='tele')){ x=Math.sign(p.x-c)||1; if(c+x*R<g.lo+30||c+x*R>g.hi-30)x=-x; } }
       if(k==='low'&&front&&e.id==='skid'&&Math.abs(D)<430&&p.ground&&(e.state==='slide'?e.t>.2&&Math.abs(D)<150:e.t<sec(.06)))input.jump=true; }
+    { const G=none||S.crossing||(b.id==='door'||b.id==='precentor')&&b.guard!==0?null:palGoal(); if(G!==null&&Math.abs(G-p.x)>30)x=Math.sign(G-p.x); }
     x=DODGE2.foes(p,x,ok); for(const e of L)if(DODGE2[e.id]&&ok(e,e.wind))x=DODGE2[e.id](e,p,x);
     if(b.id==='bell'&&(b.state==='tele'||b.state==='high'||b.state==='low')&&ok(b,b.wind)){ const was=input.x; input.x=x; BOSS.bell.bot(b,p); x=input.x; input.x=was; }
     for(const f of g.foes){ if(f.k==='fire'||f.k==='shell'||f.k==='coal')continue; const T=(p.x-f.x)/((f.vx*.88)-p.vx||1); if(T<-.12||T>1)continue; const good=ok(f,1); if(f.k==='mdart'&&good&&T<.4){ input.down=true; } if(f.k==='wave'&&good&&T<.17&&p.ground)input.jump=true; if(f.k!=='mdart'&&f.k!=='wave'&&T<.3&&p.ground&&Math.random()<.1)input.jump=true; }
     if(b.id==='crab'||b.id==='bell'){ if(BOSS[b.id].body.includes(b.state)&&Math.abs(d)<240&&Math.random()<.08&&p.ground)input.jump=true; if(b.state==='charge'&&p.ground&&Math.abs(d)<300&&Math.random()<.1)input.jump=true; }
     if(input.down&&input.jump)input.jump=false; input.x=S.crossing?1:x;
-    if(o.brain){ if(p.ko<=0&&!S.crossing)since=o.brain(since,none); } else { if(p.ko<=0&&!none&&me().id==='ilvara'&&Math.random()<.04&&crownBot())input.buddy=true; if(palReady()&&Math.random()<.02)input.pal=true;
+    if(o.brain){ if(p.ko<=0&&!S.crossing)since=o.brain(since,none); } else { if(p.ko<=0&&!none&&me().id==='ilvara'&&Math.random()<.04&&crownBot())input.buddy=true; if(palReady()&&palWise()&&Math.random()<.02)input.pal=true;
     if(p.ko<=0&&!none&&Math.random()<.02){ const m=me(),any=g.mk.wound||g.mk.haunt||g.mk.crystal; if(m.en>=ENERGY)input.ult=true; else if(m.id!=='ilvara'&&wiseSkill(m)&&(any||HEROES[m.id].role==='Support'))wiseHold(m)?input.recall=true:input.buddy=true; else if(since>3.5||me().hp<me().max*.3){ const L=g.team.map((q,i)=>i).filter(i=>i!==g.a&&!g.team[i].dead); if(L.length){ input.swap=L.sort((a,c)=>g.team[c].hp/g.team[c].max-g.team[a].hp/g.team[a].max)[0]; since=0; } } } }
     const at=[S.i,S.locked],hb=g.hits,cx0=S.cam.x; end=update(DT); const T=time(), N=g.mobs.filter(e=>!e.gone); if(g.hits>hb){ const q=N.filter(e=>e.hit&&e.state!=='tele').map(e=>e.id)[0]||'shot'; R.by[q]=(R.by[q]||0)+1; }
     if(S.i!==at[0]||end)R.arenas.push(+(T-mark).toFixed(1)),mark=T; R.most=Math.max(R.most,N.filter(e=>e.id!=='orb').length); R.tele=Math.max(R.tele,N.filter(e=>e.state==='tele').length); const v=(S.cam.x-cx0)/DT; R.maxCam=Math.max(R.maxCam,Math.abs(v)); R.jerk=Math.max(R.jerk,Math.abs(v-camV)/DT); camV=v;

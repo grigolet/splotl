@@ -4,7 +4,7 @@ function here(key,re){ const i=PAGES.findIndex(q=>q.key===key),up=ABOVE[key]; if
 const reopen=q=>{ if(!q)return goHome(); if(!PLANLESS)enterRealm(q.realm); q.re(); };
 function goBack(){ PAGES.pop(); reopen(PAGES.pop()); }
 // Out of a fight: to the page where it was started
-function leaveFight(){ if(match)leaveMatch(); while(PAGES.length&&['cards','done'].includes(PAGES[PAGES.length-1].key))PAGES.pop(); reopen(PAGES.pop()); }
+function leaveFight(){ if(match)leaveMatch(); while(PAGES.length&&['cards','done','partner'].includes(PAGES[PAGES.length-1].key))PAGES.pop(); reopen(PAGES.pop()); }
 // Every page has exactly one of these buttons on it. checks/ways.py opens all pages and looks for them
 const WAYBACK='#backbtn,#heroback,#optback,#guideback,#duelback,#editdone,#opengo,#change,#dleave,#homebtn';
 // The Back key of the phone and of the browser does the same as the arrow on the page. In a fight it opens the pause

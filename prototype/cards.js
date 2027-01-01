@@ -18,7 +18,8 @@ const FAMILIES=(()=>{
     // Cards made for one hero: only offered while that hero is in the team
     crown:{name:'Crown',craft:1,hero:'ilvara',steps:{2:'Crown points gain +120% [DMG], both ways.',4:"7 points instead of 5, ready 3 s sooner. The [DMG] Sia gains from points that come back counts for the whole team."}},
     // Cards of a partner: only offered in a chapter with that partner
-    tug:{name:'Tugboat',craft:1,pal:'mara',steps:{2:'The team gains +10% [DMG].',4:`A third skill button: the tugboat shoots for ${PAL().time} s, ${PAL().rate} times per second for ${pc(PAL().pow)} of [ATK]. Cooldown ${PAL().cd} s.`,6:`The tugboat shoots for ${PAL().long} s and ends with a broadside: ${pc(PAL().side)} of [ATK] to each enemy within ${mt(PAL().sideR)} of the target.`}}
+    tug:{name:'Tugboat',craft:1,pal:'mara',steps:{2:'The team gains +10% [DMG].',4:`A third skill button: the tugboat shoots for ${PAL().time} s, ${PAL().rate} times per second for ${pc(PAL().pow)} of [ATK]. Cooldown ${PAL().cd} s.`,6:`The tugboat shoots for ${PAL().long} s and ends with a broadside: ${pc(PAL().side)} of [ATK] to each enemy within ${mt(PAL().sideR)} of the target.`}},
+    ...PALFAMS()
   };
 })();
 const BONDS=Object.keys(FAMILIES).filter(k=>FAMILIES[k].hero||FAMILIES[k].pal), stepsOf=k=>Object.keys(FAMILIES[k].steps).map(Number), topOf=k=>Math.max(...stepsOf(k)), upTo=k=>Array.from({length:topOf(k)},(_,i)=>i+1);
@@ -86,7 +87,7 @@ for(const[id,craft,move,name,text]of[
   ['flare','tug','ult','Signal Flare',`A tugboat shot has a ${oddsOf(CHANCE.flare)} to apply 1 of each mark your team can apply.`],
   ['coal','tug','ult','Good Coal','Each tugboat shot that hits gives the team +2% [DMG] for 5 s, up to 8 times.'],
   ['rope','tug','swap','Tow Rope',`Each switch calls 2 tugboat shots for ${pc(PAL().small)} of [ATK] each. Switch bonuses trigger once per 4 s.`],
-  ['wake','tug','dash','Low Pass',`Each stride calls 1 tugboat shot for ${pc(PAL().small)} of [ATK]. `+STRIDETEXT] ])CARDS.push({id,name,text,craft,move});
+  ['wake','tug','dash','Low Pass',`Each stride calls 1 tugboat shot for ${pc(PAL().small)} of [ATK]. `+STRIDETEXT], ...PALCARDS() ])CARDS.push({id,name,text,craft,move});
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }
 function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of stepsOf(family))if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
@@ -134,6 +135,7 @@ function cardMods(ids){
     if(n.crown>=4){ g.prideall=1; change('points',v=>v+2); change('cd',(v,m)=>m&&m.id==='ilvara'?v-3:v); }
     if(has.again)change('pointagain',()=>CHANCE.again);
     if(has.gems)change('pointburst',v=>v+(lucky('gems',CHANCE.gems)?1:0));
+    const more=PALRULE.find(k=>n[PARTNERS[k].family]), Q=more?palRules(more,n[PARTNERS[more].family],has,{now,wait,active,on,energy,around,mark,refill,marks}):null;
     const tugs=(k,t=.12)=>{ for(let i=0;i<k;i++)palShot(PAL().small,i*t); };
     if(n.powder>=7)change('burstneed',()=>3);
     if(n.brass>=3)change('mag',v=>v*1.3);
@@ -176,7 +178,8 @@ function cardMods(ids){
       if(m.cardBowl>now())d+=.2;
       if(m.cardOpen>now()&&m.hp>.8*m.max)d+=.14;
       if(active('stride5'))d+=.2;
-      return[['dmg',Math.min(1.5,d)],['vul',n.salt>=7?.03*w:0],['cr',(n.brass>=7?.15:0)+.02*meals],['cd',(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
+      if(Q)d+=Q.dmg(m,o); const[qc,qd,qv]=Q&&Q.crit?Q.crit(m,o):[0,0,0],[ql,qn,qa]=Q&&Q.more?Q.more(m,o):[0,0,0];
+      return[['dmg',Math.min(1.5,d)],['long',ql],['close',qn],['atk',qa],['vul',(n.salt>=7?.03*w:0)+qv],['cr',(n.brass>=7?.15:0)+.02*meals+qc],['cd',qd+(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
     });
     on('skill',m=>{
       if(n.skill>=5)wait('skill',6);
@@ -203,7 +206,7 @@ function cardMods(ids){
     });
     on('swap',(old,m,forced)=>{
       if(has.gate&&old.id==='ilvara'&&!old.dead)callPoints(old,1,1);
-      if(forced||active('swap'))return; wait('swap',4);
+      if(Q&&Q.enter&&!forced)Q.enter(old,m); if(forced||active('swap'))return; wait('swap',4); if(Q&&Q.swap)Q.swap(old,m);
       if(has.rope)tugs(2);
       if(n.swap>=3)m.cardSwap=now()+5;
       if(n.swap>=5&&someone())cardDamage(1.2,old);
@@ -245,7 +248,7 @@ function cardMods(ids){
     });
     on('airjump',()=>{ if(has.splinter&&someone()&&!active('splinter')){ wait('splinter',7); mark('crystal'); stunFoe(g.b,1); } });
     // Only what the player runs counts: not a push, not the way to the next room
-    if(n.dash>=3||has.running||has.quick||has.shadow||has.open||has.cut||has.low||has.bowl||has.quay||has.wake)when('step',dt=>{
+    if(n.dash>=3||has.running||has.quick||has.shadow||has.open||has.cut||has.low||has.bowl||has.quay||has.wake||has.oiled)when('step',dt=>{
       if(g.stage&&g.stage.crossing){ ran=low=0; return; }
       if(has.bowl&&!g.cardBusy){ g.cardBusy=1; try{ for(const m of g.team)if(m!==me()&&m.hp<m.max)heal(m,2*dt); }finally{ g.cardBusy=0; } }
       low=p.low?low+dt:0; if(has.low&&low>=.4&&!active('low')){ wait('low',5); me().cardLow=now()+3; }

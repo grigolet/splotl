@@ -8,7 +8,7 @@ const freshPlan=()=>({v:1,kept:[],r29:1,titles:{},worn:'',dress:{},skins:[],paid
 function keepOld(q){ if(q.tour===undefined)q.tour=q.step>=5?1:0; if(q.r29)return q; const x=q.xp, k=q.kept=[]; if(x>=200)for(const r of RANKS)if(r[1]==='gun')k.push('gun'+r[2]); if(x>=300)k.push('cores'); if(x>=800)k.push('enh1'); if(x>=1800)k.push('mythic','enh2'); if(x>=4000)k.push('enh3'); q.r29=1; q.titles={}; q.worn=''; q.paid={}; return q; }
 if(!save.plan||save.plan.v!==1)save.plan=freshPlan(); const P=keepOld(save.plan), inPlan=()=>save.realm==='plan', PLANLESS=location.search==='?menu'; // ?menu: the page the checks use, without progress
 P.skins=P.skins||[]; if(P.worn&&typeof P.worn==='object'){ P.dress=P.worn; P.worn=''; } P.worn=P.worn||''; P.dress=P.dress||{}; // worn: the title (titles.js), dress: the outfits (skins.js)
-if(P.pal===undefined)P.pal='mara'; // the partner for the next chapter, '' for nobody
+if(!P.pal)P.pal='mara'; // the partner for the next chapter. A run that began without one keeps ''
 if(PLANLESS||!save.realm)save.realm='free';
 function enterRealm(r){ if(save.realm===r)return; const keep={team:save.team,guns:save.guns,cores:save.cores,view:save.view}, to=save.other||(r==='plan'?{team:[...P.heroes].slice(0,3),guns:{},cores:{},view:P.heroes[0]}:{team:[...STARTERS],guns:{},cores:{},view:'rhea'}); Object.assign(save,{realm:r,other:keep,team:to.team,guns:to.guns,cores:to.cores,view:to.view}); if(inPlan())armUp(); store(); }
 // What is open: by XP, or kept from before. One line of RANKS: [XP, kind, which]

@@ -19,7 +19,7 @@ const TUNES=['bhp','bdef','bres','fhp','fdef'], tunesOf=(sel,s=save)=>Object.fro
 function tune(k,v){ save[k]=v; if(!g||g.pvp)return; const was=g[k]; g[k]=v; if(k.slice(1)!=='hp'||v===was)return; for(const e of g.mobs)if(e.hp!==null&&!e.gone&&foeTimes(e.id,'hp',{fhp:0,bhp:0,[k]:2})===2){ e.hp*=v/was; e.max*=v/was; } }
 const knows=(id,n)=>{ const m=g&&g.team&&g.team.find(q=>q.id===id); return!m||m.enh===undefined||m.enh>=n; }; // has this hero enhancement n (1 to 3)? Between players everyone has all three (enh is not set)
 const mate=id=>g.team.find(q=>q.id===id), giver=(m,id)=>m.id===id?'':'h:'+id;
-const lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
+const asleep=()=>g.sleep>0||g.halt>0, lasts=k=>g[k]>0, stacks=k=>lasts(k)?EFF[k].stack?g.st[k]||1:1:0;
 function give(k,t=EFF[k].max,n=1){ const E=EFF[k]; if(E.stack)g.st[k]=Math.min(E.stack,(g[k]>0&&g.st[k]||0)+n); g.mx[k]=g[k]=Math.max(t,g[k]||0); }
 // Everything hero m brings to a hit at this moment, before looking at the enemy. bare: for the menu, without a fight
 function kit(m,bare){ const w=m.w,L=[], add=(o,who='',n=1)=>{ for(const k in o)L.push([k,o[k]*n,who]); };

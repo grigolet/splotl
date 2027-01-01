@@ -91,9 +91,9 @@ function openGate(){ const S=g.stage,L=S.L; freeCamera(); S.i++; g.hi=L.scenes[S
 function stageHealth(){ const S=g.stage; g.team.forEach((m,i)=>{ const q=S.seen[i]; if(m.hp<q[0]-.01)g.taken+=q[0]-m.hp; if(m.dead&&!q[1])g.falls++; q[0]=m.hp; q[1]=m.dead; }); }
 function updateStage(dt){ if(g.stage.L.school)return updateSchool(dt); const S=g.stage,L=S.L,p=g.p,A=L.scenes[S.i]; glideCam(dt);
   stageHealth();
-  if(g.sleep>0){ for(const e of g.mobs)if(e.gone){ e.t+=dt; e.left-=dt; } g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } // what is beaten falls apart even while the rest sleeps
+  if(asleep()){ for(const e of g.mobs)if(e.gone){ e.t+=dt; e.left-=dt; } g.mobs=g.mobs.filter(e=>!e.gone||e.left>0); } // what is beaten falls apart even while the rest sleeps
   if(g.ready>0||g.over!==null){ if(unseen())seat(); return; } if(S.used!==undefined&&!S.crossing&&S.at===undefined)S.used=g.t-(S.walked||0); S.t+=dt; S.wait-=dt; const n=g.mobs.filter(e=>!e.gone).length;
-  if(S.queue.length&&S.wait<=0&&g.sleep<=0&&n<MOSTMOBS){ const q=S.queue.shift(); S.wait=.38; q[0]==='boss'?callBoss():callMob(q); }
+  if(S.queue.length&&S.wait<=0&&!asleep()&&n<MOSTMOBS){ const q=S.queue.shift(); S.wait=.38; q[0]==='boss'?callBoss():callMob(q); }
   if(S.phase==='walk'){ while(S.way<A.way.length&&p.x>A.way[S.way][0])S.queue.push(A.way[S.way++].slice(1));
     if(p.x>(heals(L)[S.healed]??1e9)){ S.healed++; mendAll(); } if(p.x>A.lo+150)lockArena(); }
   else if(S.phase==='glide'){ if(S.t>(L.exp?.35:GLIDE*.85)){ S.phase='fight'; S.t=0; S.wait=0; } }

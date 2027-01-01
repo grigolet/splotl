@@ -607,3 +607,12 @@ See `ROADMAP.md`.
 - **Versions** (`version.js`): add a row to `CHANGES` with every release; `deploy.sh` writes the commit as build. Options shows it on top, with the way to the start screen; the start screen shows the number too.
 - **No pixels** in the banner of skills and ultimates (drawn after the pixel copy in `drawHud`) and in the living portraits and entrance films of the hero pages.
 - Check: `checks/ground.py`.
+
+## Round 50: four more partners, a locked team
+
+- **Partners** (`PARTNERS` in `pal.js`, rules in `pals.js`, art in `art-source/partners50`): Mara, Anselm (Lighthouse), Odile (Pawnshop), Tobias (Clockwork), Wren (Air Mail). Each has 7 cards with steps 2/4/6 and a third skill button from 4 cards on. All start open.
+- **What they do**: Anselm's light lies on the floor and moves. Odile collects Tokens by time and by hits, and sells them. Tobias works with skills and stops the time (`g.halt`). Wren drops a parcel after a switch.
+- **Hidden matches**: every partner has one or two cards that fit the way one hero works much better than the others. The game says this nowhere, on purpose, and `checks/pals.py` looks for hero names in the texts. The matches are measured, not guessed: `checks/partners.py` lets the robot fight with and without the cards.
+- **Lock**: `P.run.team` and `P.run.pal` are set at the start (`startExpedition`, `runTeam`). Only a finished or reset chapter frees them. Weapons and cores can change between stages. Runs that were open before this version take the team of that moment.
+- **Harbour**: the Boss tower draws the Monolith of the game in small. **Tour**: `maraFits` moves the paper down when it is at the top.
+- `checks/pals.py`, `checks/partners.py` (by hand), `checks/team.py`, `checks/tour.py` (also 800x360).
