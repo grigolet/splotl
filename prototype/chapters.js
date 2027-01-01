@@ -37,16 +37,16 @@ const CHAPTERS=(()=>{
   const light={quay:'#ffb060',causeway:'#ff9a5a',foundry:'#ff5a30',ramparts:'#4a6ad0',flood:'#44bda4',citadel:'#965ac6'};
   const known=PALS.day.map(q=>hex(q)); for(const[c,k]of DAYS.quay.flatMap(([c,k])=>[[c,k],[c,k+.07]]))if(k>.1)for(const q of new Set(PALS.day.slice(0,DAYPIX))){ const v=hexMix(q,c,k),a=hex(v); if(!known.some(b=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2<90)){ known.push(a); PALS.day.push(v); } }
   let trial=0;
-  // One difficulty for everybody (round 34). LIFE: thousands of HP of every stage. Nobody guessed these numbers: checks/tuneexp.py lets a robot that knows the rules play every stage with the teams, cards and gear of a player at that point, until it wins as often at the first try as the goals there say (last boss: 7 times in 100).
-  // After a change of heroes, weapons or cards: tuneexp.py solve. X: DEF that the enemies have gained by the end. CROWD: enemies added to the waves, at the first and at the last stage
+  // One difficulty for everybody (round 34). LIFE: thousands of HP of every stage. Nobody guessed these numbers: checks/tune.js lets a robot that knows the rules play every stage with the teams, cards and gear of a player at that point, until it wins as often at the first try as the goals there say (last boss: 7 times in 100).
+  // After a change of heroes, weapons or cards: tune.js solve. X: DEF that the enemies have gained by the end. CROWD: enemies added to the waves, at the first and at the last stage
   const X=[0,75,50,65,55,50], CROWD=[[0,1],[1,3],[2,4],[3,5],[3,6],[4,7]];
   const LIFE=[
     [12.8,16.1,13.8,12.9,15.2,25.5,17.5,16.9,23,23.2],
     [41.6,40.9,55.4,58.6,56.4,62.1,85.2,60.9,87.5,96.5,94.2,116.8,132.4,150.3,169.6,177.7,158.7,181.7,180.4,267.9],
-    [91.1,84.5,117,98.5,134.8,114.2,151.3,120.2,133.3,189.2,180.3,214.2,273,275.6,316.6,361.7,347.8,337.8,330,392],
-    [85.4,96.3,92.6,124.2,116.9,177.8,183.8,132.6,158.9,241.6,220.4,284,268.1,327.7,328.9,320.1,352,415.9,397.9,456.3],
-    [143.8,124.8,122.9,118.9,154,198.3,219.7,221.9,218.2,244.7,259.5,267.4,349.7,414.7,384.5,387.6,417.1,443.9,465.8,695.7],
-    [150.2,189.6,208.6,160.8,196.3,197.4,294.8,304.3,304.5,305.8,326.8,346.8,368.2,467.9,442.9,578.1,573.2,551.5,661.5,805.7]];
+    [94.8,89.1,123.2,99.7,135.5,126.1,163.8,129.2,139.9,209.4,196.2,227.3,259,285.2,329.7,391.5,358.2,356.1,339.2,419.2],
+    [84.9,93.4,92.8,118.5,117.2,160,183,134,165.5,220,208.3,267.8,256.2,335.5,328.3,308.9,322.7,392.4,378.9,425.7],
+    [166,143.5,150.4,133.2,175.7,236.2,254.6,249.4,244.1,282,294.2,292,365,491,427,420.9,442.2,481.2,534.9,658.1],
+    [170.6,203.7,227.4,178.6,206.5,206.2,308.1,318.2,324.5,341,355.5,366,389.8,463.7,477.1,582.6,571.6,580.4,717,756.1]];
   return ['The Harbour','Lantern Road','The Foundry','The Ramparts','Flood Tide','The Citadel'].map((name,c)=>{
     const boss=bosses[c],place=['quay','causeway','foundry','ramparts','flood','citadel'][c],hard=c>>1,n=c?20:10;
     const stages=Array.from({length:n},(_,i)=>{

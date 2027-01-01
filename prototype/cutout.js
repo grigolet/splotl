@@ -1,6 +1,6 @@
 // Drawn cut-out heroes on one skeleton.
 // Numbers are positions in the original hero sheet (2560 x 1440). build.py moves column c right by 60*c; SHIFT adds the same here.
-const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali','casimir','aurel','vesna'], KS={casts:1,moves:1,arsenal:.4,arsenal3:.4,icons2:.375,icons3:.375,icons4:.375,cores:.375,fx36:.5,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
+const ART={ready:false}, CAST=['ilvara','nyra','lumi','rhea','oren','tali','casimir','aurel','vesna'], KS={mythic:.6,casts:1,moves:1,arsenal:.4,arsenal3:.4,icons2:.375,icons3:.375,icons4:.375,cores:.375,fx36:.5,crab:.6,gulp:.6,monolith:.6,bell:.6,mobs:.45,mobs2:.6,skillfx:.75,school:.5,stage:.5,icons:.375,ui:.25,'bg-sky':1,'bg-far':1,'bg-mid':1,'bg-near':1}, FILES=[...CAST,...Object.keys(KS)].map(n=>'anime-'+n);
 // A picture that is drawn once and kept. Phones and computers reset their graphics chip now and then (memory, sleep, another app); a canvas on the chip is empty afterwards.
 // 'willReadFrequently' keeps it in ordinary memory, where it survives. What is drawn anew from these pictures (tiles, layers) watches CHIP.n, see graphicsLost in view.js.
 function keep(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d',{willReadFrequently:true}); return c; }
@@ -83,11 +83,23 @@ const ARMS={ tide:{s:.053,art:[pad(122,136,1258,650),285,545,692,545,1256,403]},
   pistol:{sheet:'school',s:.05,art:[[106,240,658,590],196,452,372,492,640,328]},
   cinder:{sheet:'arsenal3',s:.05,art:[[20,10,1180,790],179,570,597,600,1040,390],ember:[1010,395]}, gale:{sheet:'arsenal3',s:.05,art:[[1295,50,2470,740],1436,554,1817,593,2330,374]},
   loom:{sheet:'arsenal3',s:.05,art:[[12,2407,1228,2913],125,2812,612,2795,1217,2687]}, smoke:{sheet:'arsenal3',s:.05,art:[[1292,2407,2412,3125],1412,2912,1730,2950,2385,2712],ember:[2350,2700]},
-  world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]} };
+  world:{s:.053,art:[pad(114,870,1258,1378),285,1264,706,1274,1256,1128],core:[648,1128,88]},
+  // The Mythic forms, packed and measured by art-source/mythic52/sheet.py
+  'day*':{sheet:'mythic',s:.05,art:[[0,0,1262,535],168,353,510,437,1167,262]},
+  'world*':{sheet:'mythic',s:.05,art:[[1275,0,2533,623],1487,449,1931,491,2516,333]},
+  'tide*':{sheet:'mythic',s:.05,art:[[0,637,1235,1370],192,1158,596,1165,1221,1021]},
+  'lantern*':{sheet:'mythic',s:.05,art:[[1248,637,2533,1205],1477,1067,1893,1099,2517,935]},
+  'prism*':{sheet:'mythic',s:.05,art:[[0,1383,1320,2062],270,1837,684,1872,1308,1713]},
+  'cinder*':{sheet:'mythic',s:.05,art:[[1333,1383,2408,2080],1469,1877,1866,1922,2330,1728]},
+  'gale*':{sheet:'mythic',s:.05,art:[[0,2093,1297,2867],176,2638,560,2730,1070,2475]},
+  'facet*':{sheet:'mythic',s:.05,art:[[1310,2093,2562,2905],1559,2610,1951,2610,2546,2472]},
+  'reed*':{sheet:'mythic',s:.05,art:[[0,2918,1222,3772],241,3481,607,3523,1200,3262]},
+  'loom*':{sheet:'mythic',s:.05,art:[[1235,2918,2507,3665],1392,3431,1890,3444,2484,3314]},
+  'smoke*':{sheet:'mythic',s:.05,art:[[0,3785,1155,4578],167,4344,473,4425,1140,4155]} };
 // How far in front of the body the grip is held. The back of the weapon lies under and behind the near arm (round 22). LIFT: how much higher than the line of the shots
 const HOLDX={tide:-1,lantern:-1,prism:-1,world:-1,day:0,facet:0,reed:0,cinder:-2,gale:-1,loom:0,smoke:-2,pistol:3}, LIFT=-4, LOWER={tide:1.5,smoke:1.5}; // LOWER: a tall weapon is carried lower, so that it leaves the mouth free
 const muzzle=id=>{ const r=ARMS[id]; return((r.art[5]-r.art[1])*(r.s||RS)-3+(HOLDX[id]||0))*HZ*1.12; };
-function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
+function weaponArt(id,s=.0425){ const r=ARMS[id],b=r.art[0],x=(b[0]+b[2])/2,y=(b[1]+b[3])/2; if(!ART.ready)return; if(id.endsWith('*')){ const C=MYTHC[id.slice(0,-1)].c,p=still?.5:.5+.5*Math.sin(performance.now()/420); fxGlow(C[2],0,(r.art[6]-y)*s,(b[2]-b[0])*s*.56,(b[3]-b[1])*s*(.44+.05*p),.45+.2*p); } part(r.sheet||'arsenal',b,x,y,s); if(r.ember)emberFx((r.ember[0]-x)*s,(r.ember[1]-y)*s,s*150,still?0:performance.now()/1000,0); }
 // The dawn in the muzzle of Daybreak: a light that breathes, a gleam that runs round the golden cap, and motes that drift off. k: just fired
 function emberFx(x,y,r,t,k){ const p=.5+.5*Math.sin(t*3.1); fxGlow('#ffb02e',x+r*.25,y,r*(1.5+.35*p+k),r*(1.15+.3*p+.7*k),.55+.25*p); fxGlow('#fff6d0',x+r*.2,y,r*(.62+.14*p+.4*k),r*(.62+.14*p+.4*k),.75); const q=(t*.55)%1; if(q<.45)alpha(Math.sin(q/.45*Math.PI),()=>line1(()=>G.arc(x-r*.12,y,r*.36,-1.4+q*4.4,-.7+q*4.4),r*.13,'#ffffff'));
   for(let i=0;i<4;i++){ const u=(t*.6+i*.27)%1,a=Math.sin(i*2.4+Math.floor(t*.6+i*.27)*1.7)*.9; alpha(Math.min(1,u*5)*(1-u),()=>paint1(i%2?'#fff0b8':'#ffc12e',oval(x+r*(.4+u*1.1),y+r*(a*.6-u*.5),r*.1*(1.3-u)))); } }
@@ -107,6 +119,7 @@ const STANCE={ rhea:{H:5,lean:.22,f:12,b:-13.5,g:22,br:[1.7,2.4]}, oren:{H:4.8,l
   vesna:{H:4.8,lean:.1,f:13,b:-12,g:22,br:[2.3,2.2]}, casimir:{H:4.4,lean:.08,f:14,b:-13,g:22,br:[1.5,3.1]}, aurel:{H:5.6,lean:.13,f:13,b:-12,g:22,br:[2.1,2]},
   ilvara:{H:5.4,lean:.12,f:14,b:-13.5,g:23,br:[1.6,3.2]}, nyra:{H:5,lean:.17,f:14,b:-12.5,g:23,br:[1.7,2.8]}, lumi:{H:5.2,lean:.11,f:12,b:-11.5,g:22,br:[1.8,2.5]} };
 const RECOIL={loom:.4,smoke:1.4,reed:.75,prism:.45,tide:.85,lantern:.75,world:1.7,cinder:1.9,gale:.5,pistol:.5,day:.9,facet:1.15}; // how hard a weapon pushes back
+for(const k in ARMS)if(k.endsWith('*'))for(const T of[HOLDX,LOWER,RECOIL]){ const o=k.slice(0,-1); if(T[o]!==undefined)T[k]=T[o]; }
 // Standing still she breathes: chest, head and weapon rise and sink. While she fires, hardly
 function stand(id,P,s,L,t){ const S=STANCE[id]; if(!S)return P; const b=Math.sin(t*TAU/S.br[1])*S.br[0]*(1-.75*(s.shoot||0));
   return{...P,br:b,hip:-L+S.H+b*.3+Math.max(0,s.squash)*24,lean:S.lean-b*.012,x:1.5,feet:[[S.f,0,0],[S.b,0,0]],head:S.lean*.35+b*.012,gx:0,gy:S.g-22,ga:0}; }
@@ -155,7 +168,7 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
   G.save(); { const e=Math.exp(stretch(s)); G.scale(s.face*z/Math.sqrt(e),z*e); } { const f=flipNow(s); if(f){ G.translate(0,-33); G.rotate(f); G.translate(0,33); } }
   if(c){ const u=Math.cos(c.turn), e=Math.exp(c.sq); G.translate(0,-c.fly*pl); castAround(h,C,X,P.hip,0); G.save(); if(c.rot){ G.translate(0,-30); G.rotate(c.rot); G.translate(0,30); } G.scale(Math.sign(u||1)*(.5+.5*Math.abs(u))/Math.sqrt(e),e); }
   const loose=(o,a,y,b=0,sy=1)=>at(o[4],o[5]+y,()=>bendPart(h.sheet,o[0],o[1],o[2],o[3],b),a+(o[6]||0),1,sy);
-  const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ part(sh,w[0],w[1],w[2],gs); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); if(ry.ember&&!s.flat)emberFx((ry.ember[0]-w[1])*gs,(ry.ember[1]-w[2])*gs,150*gs,t,s.kick||0); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
+  const weapon=()=>gz>.09&&upper(()=>at(gx,gy,()=>{ const my=s.weapon.endsWith('*')&&!s.flat&&s.weapon.slice(0,-1); if(my)mythHeld(my,w,gs,t,s.kick||0,0); part(sh,w[0],w[1],w[2],gs); if(my)mythHeld(my,w,gs,t,s.kick||0,1); if(ry.core)coreFx((ry.core[0]-w[1])*gs,(ry.core[1]-w[2])*gs,ry.core[2]*gs,t); if(ry.ember&&!s.flat)emberFx((ry.ember[0]-w[1])*gs,(ry.ember[1]-w[2])*gs,150*gs,t,s.kick||0); },ga,gz)), behind=c&&!(s.shoot>.5)?c.gb:0;
   // a hand is on the weapon, or where the cast puts it
   const hand=(grip,from,a,r,q)=>{ if(!c||q<=0)return grip; r=Math.min(r,1.08); const x=from[0]+Math.cos(-a-P.lean)*r*A,y=from[1]+Math.sin(-a-P.lean)*r*A; return[grip[0]+(x-grip[0])*q,grip[1]+(y-grip[1])*q]; };
   let reach=1; const held=()=>R((w[3]-w[1])*gs*reach,(w[4]-w[2])*gs-.8); while(!c&&reach>.4&&Math.hypot(held()[0]-fs[0],held()[1]-fs[1])>A*1.04)reach-=.04; // too far away: the hand slides back along the weapon
@@ -177,4 +190,4 @@ function drawCutout(h,s,t){ if(s.mv&&drawMoved(h,s,t))return; const z=HZ, P=draw
 // Remembers how high the hero reaches on the screen, so that the health bar never covers a face (heroBar in view.js)
 function headTop(s,x0,y0,x1){ if(s.flat||!s.mv||s.mv!==vis().mv)return; const m=G.getTransform(); vis().top=Math.min(m.b*x0+m.d*y0,m.b*x1+m.d*y0)+m.f; }
 function drawHero(s,t){ if(ART.ready)drawCutout(pick(DRAWN,s.hero),s,t); else paint1('rgba(255,255,255,.25)',oval(0,-38,16,36)); }
-const restPose=hero=>({hero,vx:0,face:1,ground:true,squash:0,phase:0,talk:0,kick:0,aim:-.12,mood:0,dash:false,weapon:gunOf(hero)});
+const restPose=hero=>({hero,vx:0,face:1,ground:true,squash:0,phase:0,talk:0,kick:0,aim:-.12,mood:0,dash:false,weapon:handOf(hero)});

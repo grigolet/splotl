@@ -49,9 +49,9 @@ function newGame(sel){ const team=sel.team.map(([id,w,cs,myth,enh])=>({id,w:gunF
   g.tw={}; g.on={}; g.kits=[]; g.foes2=[]; if(sel.mods){ for(const f of sel.mods)f(g); for(const m of team){ m.hp=m.max=Math.round(maxHp(m)*tw('maxhp',1)); m.ammo=magOf(m); } }
   if(fullStart(sel))for(const m of team)m.en=ENERGY;
   slow=hitstop=0; input.jump=input.dash=input.buddy=input.recall=input.pal=input.ult=false; input.swap=input.combo=-1; }
-function bit(x,y,vx,vy,c,r,life){ if(!sim&&g.bits.length<260)g.bits.push({x,y,vx,vy,c,r,life,max:life}); }
+function bit(x,y,vx,vy,c,r,life){ if(!sim&&g.bits.length<260)g.bits.push({x,y,vx,vy,c:HUE?HUE.f(c):c,r,life,max:life}); }
 const burst=(x,y,c,n,s)=>{ if(!sim)for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(s,s*.3);bit(x,y,Math.cos(a)*v,Math.sin(a)*v-60,c,rnd(9,3),rnd(.6,.3));} };
 const ring=(x,y,r,c,life=.3,kind='ring')=>{ if(!sim)g.rings.push({x,y,r,c,life,max:life,kind}); };
-const fx=(w,k,x,y,s,life=.3)=>{ if(!sim&&g.rings.length<40)g.rings.push({kind:'spr',w,k,x,y,s,a:rnd(.5,-.5),life,max:life}); };
+const fx=(w,k,x,y,s,life=.3)=>{ if(!sim&&g.rings.length<40)g.rings.push({kind:'spr',w,k,x,y,s,a:rnd(.5,-.5),life,max:life,m:HUE?HUE.id:0}); };
 const nova=(x,y,r,n,life,kind)=>{ if(!sim)g.rings.push({x,y,r,n,life,max:life,kind}); };
 const shake=n=>{ if(!still)g.shake=Math.max(g.shake,n); };

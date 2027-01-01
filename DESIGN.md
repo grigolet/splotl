@@ -630,3 +630,14 @@ See `ROADMAP.md`.
 - **Arrival of a hero** (`chest.js`, `HERO_T`): star, beam, figure of light, white, then the entrance film, whose last picture is the painting that breathes.
 - **Winning pose**: `WINSIZE` in `triumph.js` makes the heads of both pictures equally large.
 - **Recordings** (`server/inbox.js`, `server/send.html`): a private page that takes big files in parts of 4 MB. It is only there when the server has `INBOX` and `INBOX_KEY`. Nothing can be read through it. Check: `checks/inbox.js`.
+
+## Round 52: Mythic weapons, the word at the end, a borrowed computer
+
+- **Mythic weapons** (`mythic.js`, pictures from `art-source/mythic52` in `img/anime-mythic.webp`): each weapon has a second form with its own picture, glow and other colours. `asMyth` turns the hue of everything a weapon draws, so shots, muzzle and hits change together. Rules: +30% on every shot (`MYTHSHOT`), higher stats, and after a number of hits an effect of its own (`MYTH`, `mythHit`, `mythStep`): Sunfall, Collapse, Great Wave, Procession, Full Spectrum, Rose Splinters, River Dragon, Blue Eruption, Thunderstorm, Golden Knot, Lotus. Together 1.5 to 1.9 times the damage of the Legendary (`checks/mythic.py`).
+- **In matches** Mythic is a look: `gunFor(id, 2)` has the picture and the colours with the numbers of the Legendary. Others see it, nobody wins by it.
+- **Evolution** (`evolve.js`): a page with all numbers before and after, then a film of about four seconds. Reached from the shop, the hero page and the armoury.
+- **The end of a stage** (`endword.js`, `startOutro`): gold letters fly in one by one (red after a defeat), the background and everything except the hero go dark, the hero takes the winning pose. Order: letters, voice, guitar, never at the same time. A win takes 4.9 s, a defeat 3.4 s; a tap skips once the voice is over. Check: `checks/ending.py`.
+- **Dots** (`newBadge`, `shopFresh`): a flat red dot for something that can be bought and was never seen. It stands on the harbour sign, on the tab and on the goods. Visiting the tab puts it out (`P.shopseen`).
+- **Borrowed computer** (`server/farm.js`, `server/work.html`, `checks/simrun.js`, `checks/simbox.js`): test fights run without a page. Whoever opens the private helper page lends the cores of their computer; without one the fights run on two cores of the server. Only there with `FARM_KEY` and `FARM_ADMIN`. Check: `checks/farm.py`.
+- **The robot** was set against a recording of a real player. It now keeps the main hero in front and changes support after 1.5 s: 41.5 s for a stage where the player needed 41.
+- **Difficulty**: `checks/tune.js` replaces `tuneexp.py`. A half hour of fights now takes about three minutes. Assumed gear: chapter 4 one enhancement, chapter 5 one Mythic weapon and two enhancements, chapter 6 everything. Chapters 1 and 2 are unchanged.

@@ -23,7 +23,7 @@ function updateAmmo(dt){ if(tw('noload',0))return; for(const m of g.team){ if(m.
 // Share of the time in which a weapon shoots, and does not reload
 const duty=(w,rate=1,mag=w.mag)=>{ const t=mag/(w.rate*rate); return t/(t+w.load); };
 // Is the next shot the charged one?
-const lookOf=w=>w.look||w.id; // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
+const lookOf=w=>w.look||(w.myth?w.id+'*':w.id); // the cadet pistol of the prologue behaves like a poor Daybreak but looks different
 const countsUp=w=>w.id!=='reed'&&w.id!=='loom'&&!w.look; // Reed has nothing to charge
 const vortexIn=m=>Math.max(0,(m.vortex??-99)+m.w.vortex.wait-g.t);
 const charge=m=>m.w.beam?Math.min(1,((m.halo||0)+1)/m.w.every,1-Math.max(0,(m.haloT??-99)+m.w.wait-g.t)/m.w.wait):m.w.every?Math.min(1,(m.n+1)/m.w.every):m.w.hits?((m.cut||0)+1)/hitsFor(m):!countsUp(m.w)?0:Math.min(g.mk.haunt?g.mk.haunt.n/maxOf('haunt'):0,1-vortexIn(m)/m.w.vortex.wait);
@@ -31,21 +31,21 @@ const hitsFor=m=>m.w.hits;
 const loaded=m=>m.w.beam?false:m.w.every?m.n+1>=m.w.every:m.w.id==='lantern'&&!!g.mk.haunt&&g.mk.haunt.n>=maxOf('haunt')&&vortexIn(m)<=0;
 // The beam: from the barrel to the first thing it touches. Platforms do not stop light.
 function beamLine(){ const p=g.p,a=p.aim,cx=Math.cos(a),sy=Math.sin(a),x0=p.x,y0=p.y-gunH(p),ps=targets(); for(let d=20;d<g.w.beam;d+=7){ const x=x0+cx*d,y=y0+sy*d, h=ps.find(q=>dist(q.x,q.y,x,y)<q.r); if(h)return{x,y,len:d+14,hit:h,cry:h.cry}; if((g.pvp&&g.pvp.bases?baseWall(x,y):y>FLOOR)||x<0||x>W||at1(solid,x,y)===3)return{x,y,len:d,floor:1}; } return{len:g.w.beam}; }
-function beamTick(m,w,S){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>{ { const p=g.p,via=panesUp().filter(q=>paneCross(q,p.x,p.y-gunH(p),L.x,L.y,8)),gl=via.length,s={w,own:m.id,S,part:L.hit.k,cry:L.cry,x:L.x,y:L.y,glass:gl}; if(gl){ for(const q of via)q.lit=1; glassHits(L.x,L.y); } damage(w.dmg*(via.some(q=>q.big)?N.rose.n*N.rose.each:1),L.x+rnd(8,-8),L.y-14,'weapon',s); gain(s); if(g.p.n%3===0)hitSound(L.hit.k); sim||g.p.n%2||hitSparks(L.x,L.y,g.p.aim,w.id);
+function beamTick(m,w,S){ const L=beamLine(); if(L.hit)onto(L.hit.e,()=>{ { const p=g.p,via=panesUp().filter(q=>paneCross(q,p.x,p.y-gunH(p),L.x,L.y,8)),gl=via.length,s={w,own:m.id,S,part:L.hit.k,cry:L.cry,x:L.x,y:L.y,glass:gl}; if(gl){ for(const q of via)q.lit=1; glassHits(L.x,L.y); } damage(w.dmg*(via.some(q=>q.big)?N.rose.n*N.rose.each:1),L.x+rnd(8,-8),L.y-14,'weapon',s); gain(s); if(g.p.n%3===0)hitSound(L.hit.k); if(!sim&&g.p.n%2===0){ const f=()=>hitSparks(L.x,L.y,g.p.aim,w.id); w.myth?asMyth(w.id,f):f(); } if(w.myth===1)mythHit(m,s,w);
     m.halo=(m.halo||0)+1; if(m.halo>=w.every&&(m.haloT??-99)+w.wait<=g.t){ m.halo=0; m.haloT=g.t; shoot(m,w,w.ch,g.p.aim,S); g.p.big=true; sfx('big_prism'); } } }); }
 function shoot(m,w,C,a,S,i=0,count=1){ const p=g.p, an=a+(count>1&&w.home?(i-.5)*w.spread:count>1&&w.fan?(i/(count-1)-.5)*w.fan+rnd(w.spread,-w.spread):rnd(w.spread,-w.spread)), sp=w.speed*(C&&C.speed||1);
   g.shots.push({x:p.x+Math.cos(a)*34,y:p.y-gunH(p)+Math.sin(a)*34,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:(C&&C.r||w.r),dmg:w.dmg*(C&&C.dmg||1),src:'weapon',S,age:0,life:C&&C.life||w.life,home:C&&C.home||w.home||0,thru:C&&C.thru!==undefined?C.thru:w.thru||0,ret:C&&C.ret||0,ch:!!C,hitT:0,w,own:m.id,pass:0,ox:p.x,oy:p.y-gunH(p)}); if(w.lob)lobShot(g.shots[g.shots.length-1],w,a); }
 function fire(){ const p=g.p,w=g.w,m=me(),a=p.aim; p.n++; m.rest=0; if(!w.free&&!tw('noammo',0))m.ammo=Math.max(0,m.ammo-1); if(teamWears('volley')&&++g.vol%CORE.volley.shots===0)give('volley'); const C=loaded(m)?w.ch:null; m.n=C?0:m.n+1; const S=kit(m); S.x=p.x; if(C&&w.vortex)m.vortex=g.t; if(C&&w.id==='day'&&m.id==='rhea')S.L.push(['wdmg',N.first.sun,'']);
   if(w.beam){ p.big=false; beamTick(m,w,S); p.kick=p.big?1:Math.max(p.kick,.12+rnd(.1)); p.vx-=Math.cos(a)*w.kick*.5; if(p.n%2)sfx('prism'); return; } const count=C&&C.n||w.n;
   for(let i=0;i<count;i++)shoot(m,w,C,a,S,i,count);
-  p.kick=1; const k=w.kick*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+lookOf(w)); if(C||w.kick>100)shake(C?5:3); }
+  p.kick=1; const k=w.kick*(C?1.8:1); p.vx-=Math.cos(a)*k*(p.ground?.5:.8); if(!p.ground)p.vy-=Math.sin(a)*k*.8; p.big=!!C; sfx((C?'big_':'')+(w.look||w.id)); if(w.myth&&(C||p.n%3===0))sfx('mythshot'); if(C||w.kick>100)shake(C?5:3); }
 // Moves a shot. Returns what it meets: ground, platform or cover. Shots that leave the arena are simply gone.
 // Shots pass thin platforms (1) and stop at the ground (2) and at thick ones (3). The same for the shots of enemies (bosses.js)
 const stopAt=(x,y)=>{ const v=at1(solid,x,y); return v>1?v:0; };
 function moveShot(s,dt){ s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.x<-70||s.x>W+70)s.dead=1; const y=s.y+s.r*.4; return y>=FLOOR&&g.pvp&&g.pvp.bases?(baseWall(s.x,y)?3:0):stopAt(s.x,y); }
 // What a hit looks like, and what it leaves on the enemy
-function impact(s,w){ const id=w.id,R=w.aoe?(s.ch&&w.ch.aoe||w.aoe):0; if(s.glass)glassHits(s.x,s.y); if(R)blast(s,w,R,g.b); fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.24:.36); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),id,s.ch||id==='world'); if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt'); else if(R)sfx(s.ch?'boom_big':'boom');
-  if(g.b.gone)return; const m=mate(s.own); if(!m)return; const k=1, every=(f,n,mark)=>{ m[f]=(m[f]||0)+k; while(m[f]>=n){ m[f]-=n; addMark(mark,s.own,s.x,s.y,1,s.S); } };
+function impact(s,w){ if(w.myth&&!sim&&!HUE)return asMyth(w.id,()=>impact(s,w)); const id=w.id,R=w.aoe?(s.ch&&w.ch.aoe||w.aoe):0; if(s.glass)glassHits(s.x,s.y); if(R)blast(s,w,R,g.b); fx(id,s.ch?'big':'hit',s.x,s.y,R||(s.ch?HIT[id]*2.2:HIT[id]),R?.55:s.ch?.5:id==='tide'?.24:.36); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),id,s.ch||id==='world'); if(id==='world'){ burst(s.x,s.y,PLASMA[4],10,420); shake(s.ch?10:5); hitstop=Math.max(hitstop,.03); } else burst(s.x,s.y,w.lite,s.ch?14:3,s.ch?420:200); if(id==='lantern')sfx('haunt'); else if(R)sfx(s.ch?'boom_big':'boom');
+  const m=mate(s.own); if(m&&w.myth===1)mythHit(m,s,w); if(g.b.gone)return; if(!m)return; const k=1, every=(f,n,mark)=>{ m[f]=(m[f]||0)+k; while(m[f]>=n){ m[f]-=n; addMark(mark,s.own,s.x,s.y,1,s.S); } };
   if(id==='world')addMark('burst',s.own,s.x,s.y,k,s.S);
   if(id==='day'){ m.hot=(m.hot||0)+1; if(m.hot>=w.focus&&m===me())give('focus'); every('drip',w.per,'burst'); }
   if(w.fan||w.spool)every('drip',w.per,'burst');
@@ -60,7 +60,7 @@ const spent=s=>dist(s.x,s.y,s.ox,s.oy)>=s.w.range;
 // Can the weapon in the hand hit this enemy from here?
 const inReach=(e,w=g.w)=>{ const p=g.p,y=p.y-gunH(p); return parts(e).some(q=>dist(q.x,q.y,p.x,y)-q.r<w.range+(w.aoe||0)*.5); }, anyReach=()=>g.pvp?pvpAim(1)!==null:g.mobs.some(e=>!e.gone&&!shut(e)&&inReach(e));
 // The end of a shot that hit no one: plasma explodes, the rest just splashes
-function burstOpen(s,w){ if(w.aoe){ const R=s.ch&&w.ch.aoe||w.aoe; if(w.lob&&s.ch)addCloud(s.x,s.y,s.own); blast(s,w,R); fx(w.id,s.ch?'big':'hit',s.x,s.y,R,.55); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),w.id,1,1); shake(5); sfx(s.ch?'boom_big':'boom'); } else fx(w.id,'hit',s.x,s.y,HIT[w.id]*.6,.2); s.dead=1; }
+function burstOpen(s,w){ if(w.myth&&!sim&&!HUE)return asMyth(w.id,()=>burstOpen(s,w)); if(w.myth===1&&MYTH[w.id].here){ const m=mate(s.own); if(m)mythHit(m,s,w); } if(w.aoe){ const R=s.ch&&w.ch.aoe||w.aoe; if(w.lob&&s.ch)addCloud(s.x,s.y,s.own); blast(s,w,R); fx(w.id,s.ch?'big':'hit',s.x,s.y,R,.55); sim||hitSparks(s.x,s.y,Math.atan2(s.vy,s.vx),w.id,1,1); shake(5); sfx(s.ch?'boom_big':'boom'); } else fx(w.id,'hit',s.x,s.y,HIT[w.id]*.6,.2); s.dead=1; }
 function hitSound(part){ if(part==='armor'&&!sim&&!g.tip&&++g.blocked>12){ g.tip=1; g.msg={t:2,s:BOSS[g.b.id].tip}; } if(part==='weak')sfx('weak'); else sfx(part==='armor'?'clink':'hit'); }
 const HIT={tide:38,lantern:40,prism:52,day:34,facet:44,reed:28,cinder:36,gale:26,loom:26,smoke:60}; // how large a hit looks
 function updateShots(dt){ const ps=targets(),mid=bossMid(),cr=crystal(); if(!sim){ const on=g.w.beam&&input.fire&&!reloading(me())&&g.p.ko<=0&&g.ready<=0&&g.over===null; g.bw=(g.bw||0)+((on?1:0)-(g.bw||0))*Math.min(1,dt*(on?16:22)); if(on)g.beam={...beamLine(),w:10}; else if(g.bw<.03||!g.w.beam)g.beam=null; } for(const s of g.shots){ const w=s.w; s.age+=dt; if(s.age<0)continue; s.hitT-=dt; if(!sim){ s.tr=s.tr||[]; s.tt=(s.tt||0)-dt; if(s.tt<=0){ s.tt=.016; s.tr.push(s.x,s.y); if(s.tr.length>TRAIL[w.id]*2)s.tr.splice(0,2); } }

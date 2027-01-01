@@ -15,7 +15,7 @@ function enterRealm(r){ if(save.realm===r)return; const keep={team:save.team,gun
 const isOpen=(k,v)=>k==='hero'?P.heroes.includes(v):P.kept.includes(k+(v??''))||P.xp>=gateXp(k,v), gateXp=(k,v)=>{ const r=RANKS.find(r=>r[1]===k&&r[2]===v); return r?r[0]:0; }, nextRank=()=>RANKS.find(r=>!isOpen(r[1],r[2]));
 const owns=(kind,id)=>kind==='gun'?P.guns.includes(id):kind==='myth'?P.myth.includes(id):kind==='core'?P.cores.includes(id):(P.enh[id]||0);
 // What somebody may use now: everything outside the plan
-const mayHero=id=>!inPlan()||P.heroes.includes(id), mayGun=id=>!inPlan()||P.guns.includes(id), mayCore=id=>!inPlan()||P.cores.includes(id), mythOf=id=>inPlan()?P.myth.includes(id)?1:0:save.tmyth?1:0, enhOf=id=>inPlan()?P.enh[id]||0:save.tfull?3:undefined;
+const mayHero=id=>!inPlan()||P.heroes.includes(id), mayGun=id=>!inPlan()||P.guns.includes(id), mayCore=id=>!inPlan()||P.cores.includes(id), mythOf=id=>P.myth.includes(id)||!inPlan()&&save.tmyth?1:0, enhOf=id=>inPlan()?P.enh[id]||0:save.tfull?3:undefined;
 // The shop: [kind, id, price, XP it still waits for (0: open), owned]
 const waitXp=(k,v)=>isOpen(k,v)?0:gateXp(k,v), GUNROW=()=>RANKS.filter(r=>r[1]==='gun').map(r=>r[2]);
 function shopList(kind){ if(kind==='skin')return skinList(); if(kind==='gun')return ['day',...GUNROW()].map(w=>owns('gun',w)?['myth',w,COST.myth,waitXp('mythic'),owns('myth',w)]:['gun',w,gunCost(w),waitXp('gun',w),false]); if(kind==='core')return CORES.map(c=>['core',c.id,COST.core,waitXp('cores'),owns('core',c.id)]); return P.heroes.map(h=>{ const n=owns('enh',h),i=Math.min(2,n); return['enh',h,COST.enh[i],waitXp('enh',i+1),n>=3]; }); }

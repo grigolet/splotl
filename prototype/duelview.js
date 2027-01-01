@@ -2,8 +2,8 @@
 // Everything here can fail without breaking the fights against bosses.
 
 /* ---------- drawing ---------- */
-function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)fromGun(s,()=>drawTrail(s)); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
-  for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; shotNo=s.no??=(SHOTS.n=(SHOTS.n+1)%512); fromGun(s,()=>at(s.x,s.y,()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0),a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1))); } }
+function drawShots(t){ const p=g.p; for(const s of g.shots)if(s.age>=0)fromGun(s,()=>s.w.myth?asMyth(s.w.id,()=>drawTrail(s)):drawTrail(s)); const far=muzzle(lookOf(g.w))-6; // a shot shows once it has left the barrel
+  for(const s of g.shots)if(s.age>.12||s.age>=0&&dist(s.x,s.y,p.x,p.y-gunH(p))>far){ const a=Math.atan2(s.vy,s.vx),fl=Math.cos(a)<0; shotNo=s.no??=(SHOTS.n=(SHOTS.n+1)%512); fromGun(s,()=>at(s.x,s.y,()=>{ const draw=()=>drawShot(s.w.id,s.ch,t+s.age,0,s.w.id==='world'||s.ch?s.r:0); if(s.w.myth){ mythAura(s,t); asMyth(s.w.id,draw); } else draw(); },a,s.big&&s.w.id!=='world'?1.35:1,(fl?-1:1)*(s.big&&s.w.id!=='world'?1.35:1))); } }
 // A shot leaves the barrel where the barrel is drawn, and slides onto its real line within a sixth of a second
 function fromGun(s,fn){ const o=s.off??=gunOut(Math.atan2(s.vy,s.vx),s.w&&s.w.id,gunUp(g.p)),k=still?0:1-s.age/.17; if(k<=0||!o[0]&&!o[1])return fn(); G.save(); G.translate(o[0]*k,o[1]*k); fn(); G.restore(); }
 const TEAMC=['#6fd0ff','#ff8a7a'], BRAWLC=['#6fd0ff','#ff8a7a','#8fe36a','#ffcf4a','#c9a0ff','#ff9ad8'], sideC=v=>v.pvp.brawl?BRAWLC[v.c%6]:v.side===g.side?TEAMC[0]:TEAMC[1]; // friends are always blue, rivals always red; in a brawl everyone has a colour of their own
@@ -28,7 +28,7 @@ function brawlHud(t){ const m=g.pvp,left=Math.max(0,Math.ceil(BRAWL.time-m.t)),L
 const netWords=m=>{ if(m.net&&m.net.lost)text('Connection lost. Trying again...',hw/2,220,32,'#ff8a7a'); if(m.ready>0)text(Math.ceil(m.ready),hw/2,262,66,'#ffd23f'); };
 
 /* ---------- playing ---------- */
-const myTeam=()=>loadout().team.map(q=>q.slice(0,2)); // cores do not count between players
+const myTeam=()=>loadout().team.map(q=>[q[0],q[1],P.myth.includes(q[1])?1:0]); // cores do not count between players; a Mythic weapon shows, but hits like any other
 let duelSet={bot:1,mode:'1v1'}; // what "Again" starts
 function beginMatch(m){ match=m; match.done=0; camF=clamp(g.p.x-vw/2,0,Math.max(0,W-vw)); release(); beat=0; state='play'; CREW.forEach(bannerOf); show(null); watchBar(); document.activeElement&&document.activeElement.blur(); last=performance.now(); acc=0; }
 const playAlone=mode=>mode==='brawl'?brawlBot():mode==='3v3'?basesBot():duelBot();

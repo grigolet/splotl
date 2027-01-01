@@ -32,11 +32,13 @@ USE={
  'loom':('n0 n1 n3',-24,.25), 'smoke':('n1 n3 n0',-23,.28), 'big_smoke':('n1 n2',-19,.5), 'skill_casimir':('n1',-19,.8), 'ult_casimir':('n0',-15,2.0), 'skill_aurel':('n0',-20,.9), 'ult_aurel':('n0',-15,2.3),
  # round 36
  'pin':('n1 n0',-23,.3), 'sunray':('n1 n0',-17,.8), 'moongrow':('n0 n2',-24,.6), 'moonbeam':('n2',-23,.45), 'bowlfull':('n0 n2',-22,.7), 'flood':('n1 n2',-16,1.6), 'riverbreak':('n1 n0',-17,1.1), 'hawkgrip':('n2 n1',-21,.3), 'hawkdive':('n1 n0',-19,.65), 'peck':('n1 n0',-27,.3), 'hawkcall':('n1 n2',-20,.75), 'duet':('n1 n0',-23,.5), 'sand':('n1 n2',-23,.6), 'skill_vesna':('n0 n1',-19,1.1), 'ult_vesna':('n0',-15,2.6),
+ # round 52
+ 'myth':('n0 n3 n2',-20,.8), 'mythup':('n0',-14.5,4.6), 'letter':('n3 n0',-19,.4),
  'unload':('n0 n1',-26,.25), 'reload':('n2 n1',-23,.55),
  'pistol':('n6 n7 n9',-23.5,.22), 'pickup':('n0',-21,.6), 'whistle':('n2',-19,.9), 'learn':('n3',-21,1.1), 'toll':('n2',-14.5,4.5), 'chain_snap':('n3',-15,2.0),
 }
 LASTS={'rock_clear':2.0} # how long the end fades, where .35 s is not enough
-FAST='pin peck hawkgrip moonbeam duet loom smoke big_smoke beat beat_hit coin coin_win debt pane_break skill_oren cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
+FAST='letter pin peck hawkgrip moonbeam duet loom smoke big_smoke beat beat_hit coin coin_win debt pane_break skill_oren cinder big_cinder gale big_gale pistol mob_orb big_day count gohit world tide lantern day facet reed hit hit_tide weak clink jump land dash shard click lamp mob_shot haunt'.split() # these speak at once
 def kfilter(x): # K weighting (ITU BS.1770) for 44.1 kHz
     from scipy.signal import lfilter
     y=lfilter([1.53084123,-2.65097999,1.16907559],[1,-1.66363794,.71259543],x); return lfilter([1,-2,1],[1,-1.98916967,.98919160],y)

@@ -3,7 +3,7 @@
 // Leave the middle empty so a face or a projectile can still be read through it.
 function fxRim(x,y,w,h,c,a=.62){
   if(w<1||h<1||a<=0)return;
-  const key='rim'+c, s=FXS[key]||fxPic(key,192,192,k=>{
+  const key='rim'+c, s=!HUE&&FXS[key]||fxPic(key,192,192,k=>{
     const d=k.createRadialGradient(96,96,0,96,96,96);
     for(const [p,o] of [[0,0],[.5,0],[.72,.14],[.81,.42],[.85,.78],[.89,.32],[1,0]])d.addColorStop(p,rgba(c,o));
     k.fillStyle=d; k.fillRect(0,0,192,192);
@@ -68,7 +68,7 @@ function fxRay(l,w,c,light,t){
 // Moonlight breaks into facets, water curls back under itself. Painted once.
 function fxShell(moonlit){
   const key=moonlit?'moonShell':'jadeShell';
-  return FXS[key]||fxPic(key,148,192,k=>{
+  return !HUE&&FXS[key]||fxPic(key,148,192,k=>{
     k.translate(74,96);
     for(const d of [-1,1]){
       k.save(); k.scale(d,1);

@@ -57,7 +57,7 @@ const HELPS={
   ['trophy','Three stars','One for finishing, one if no hero falls, one for beating the time. They can come from different tries.']]],
  shop:()=>['Shop',[
   ['gun','Weapons',`Any hero can use any weapon. Most leave a mark of their own. One weapon belongs to one hero at a time. Some heroes can do more with certain weapons: win with the two together, and it is written on the page of the hero.`],
-  ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: same shots, higher stats.`],
+  ['mythic','Mythic weapons',`Turn a weapon you own Mythic for ${num(COST.myth)} coins: higher stats, +${pc(MYTHSHOT)} [DMG] on every shot, and a strike of its own. Between players it only looks different.`],
   ['core','Cores',`${COST.core} coins a set. Every hero wears two: the first gives both bonuses, the second only the small one.`],
   ['upgrade','Enhancements',`Three for every hero, ${andList(COST.enh)} coins, one after the other. They stay for ever.`],
   ['dress','Outfits','They change how a hero looks, nothing else.'],

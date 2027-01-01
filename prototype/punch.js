@@ -13,7 +13,7 @@ function shotFlare(id,n,kick,big){ const P=PUNCH[id],c=P.c,s=fxr(n*7),z=(big?1.6
 
 /* ---------- sparks ---------- */
 const SPARKS=[], KICK={x:0,y:0}, SPARKMAX=48; let sparksOf=null;
-const fleck=(x,y,a,v,c,w=3,max=.22)=>{ if(SPARKS.length>=SPARKMAX)SPARKS.shift(); SPARKS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,w,t:0,max}); };
+const fleck=(x,y,a,v,c,w=3,max=.22)=>{ if(SPARKS.length>=SPARKMAX)SPARKS.shift(); SPARKS.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:HUE?HUE.f(c):c,w,t:0,max}); };
 // Something was hit by a shot that flew in the direction a: sparks fly back the way it came, the ground throws chips
 function hitSparks(x,y,a,id,big,miss){ const P=PUNCH[id]; if(!P)return; for(let i=0,n=P.n*(big?2:1);i<n;i++)fleck(x,y,a+Math.PI+(Math.random()-.5)*(big?3.4:2.1),rnd(big?900:640,230),i%3?P.c[2+i%2]:'#ffffff',big?4.4:3,rnd(big?.36:.26,.12));
   if(y>FLOOR-64)for(let i=0;i<(big?7:3);i++)fleck(x+rnd(14,-14),FLOOR-4,-Math.PI/2+rnd(.7,-.7),rnd(big?620:400,180),i%2?'#c4ab71':'#fff0d2',big?5:3.6,rnd(.42,.2)); const b=g.b; if(b&&!miss&&!g.pvp){ b.jar=1; b.jarA=a; } }

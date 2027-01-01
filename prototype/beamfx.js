@@ -7,14 +7,14 @@ const FXR=(()=>{ const r=seeded(77113),a=new Float32Array(512); for(let i=0;i<51
 const fxn=x=>{ const i=Math.floor(x),k=x-i,q=k*k*(3-2*k); return FXR[i&511]*(1-q)+FXR[i+1&511]*q; }; // soft noise, 0 to 1
 const fxT=t=>still?0:t;
 // Something short that looks after itself. fn(k 0..1, age in seconds). It lies behind the heroes, with the rings (drawRing).
-const eff=(life,fn)=>{ if(sim)return; const L=g.rings; if(L.length>=34){ const i=L.findIndex(q=>q.fn&&q.fn!==fxRipple); if(i<0)return; L.splice(i,1); } L.push({fn,x:0,y:0,r:0,life,max:life}); }; // at 40 the hits of the guns would stay away (fx in core.js), so the oldest makes room
+const eff=(life,fn)=>{ if(sim)return; const L=g.rings; if(L.length>=34){ const i=L.findIndex(q=>q.fn&&q.fn!==fxRipple); if(i<0)return; L.splice(i,1); } L.push({fn,x:0,y:0,r:0,life,max:life,m:HUE?HUE.id:0}); }; // at 40 the hits of the guns would stay away (fx in core.js), so the oldest makes room
 
 /* ---------- small pictures, painted once ---------- */
-const FXS={}, fxPic=(id,w,h,fn)=>{ let c=FXS[id]; if(!c){ c=FXS[id]=keep(w,h); fn(c.getContext('2d'),w,h); } return c; };
-function fxGlow(c,x,y,rx,ry=rx,a=1){ if(a<=.02||rx<1)return; const s=FXS['g'+c]||fxPic('g'+c,128,128,k=>{ const l=k.createRadialGradient(64,64,0,64,64,64); [[0,1],[.25,.8],[.55,.34],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,128,128); }); const o=G.globalAlpha; G.globalAlpha=o*Math.min(1,a); G.drawImage(s,x-rx,y-ry,rx*2,ry*2); G.globalAlpha=o; }
+const FXS={}, fxPic=(id,w,h,fn)=>{ if(HUE)id+=HUE.k; let c=FXS[id]; if(!c){ c=FXS[id]=keep(w,h); fn(c.getContext('2d'),w,h); } return c; };
+function fxGlow(c,x,y,rx,ry=rx,a=1){ if(a<=.02||rx<1)return; const s=!HUE&&FXS['g'+c]||fxPic('g'+c,128,128,k=>{ const l=k.createRadialGradient(64,64,0,64,64,64); [[0,1],[.25,.8],[.55,.34],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,128,128); }); const o=G.globalAlpha; G.globalAlpha=o*Math.min(1,a); G.drawImage(s,x-rx,y-ry,rx*2,ry*2); G.globalAlpha=o; }
 // A soft band along x, and the stream inside a beam: long flakes of light that repeat after 256
-const fxBand=c=>FXS['b'+c]||fxPic('b'+c,2,64,k=>{ const l=k.createLinearGradient(0,0,0,64); [[0,0],[.22,.22],[.38,.6],[.62,.6],[.78,.22],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,2,64); });
-const fxFlow=(c,n)=>FXS['f'+c+n]||fxPic('f'+c+n,256,48,k=>{ k.fillStyle=c; for(let i=0;i<n;i++){ const x=fxr(i*3)*256,y=4+fxr(i*3+1)*40,l=16+fxr(i*3+2)*56,h=1+fxr(i*5)*2.4; for(const o of[0,-256]){ k.beginPath(); k.moveTo(x+o,y); k.lineTo(x+o+l*.7,y-h); k.lineTo(x+o+l,y); k.lineTo(x+o+l*.7,y+h); k.fill(); } } });
+const fxBand=c=>!HUE&&FXS['b'+c]||fxPic('b'+c,2,64,k=>{ const l=k.createLinearGradient(0,0,0,64); [[0,0],[.22,.22],[.38,.6],[.62,.6],[.78,.22],[1,0]].forEach(([p,o])=>l.addColorStop(p,rgba(c,o))); k.fillStyle=l; k.fillRect(0,0,2,64); });
+const fxFlow=(c,n)=>!HUE&&FXS['f'+c+n]||fxPic('f'+c+n,256,48,k=>{ k.fillStyle=c; for(let i=0;i<n;i++){ const x=fxr(i*3)*256,y=4+fxr(i*3+1)*40,l=16+fxr(i*3+2)*56,h=1+fxr(i*5)*2.4; for(const o of[0,-256]){ k.beginPath(); k.moveTo(x+o,y); k.lineTo(x+o+l*.7,y-h); k.lineTo(x+o+l,y); k.lineTo(x+o+l*.7,y+h); k.fill(); } } });
 function fxStream(s,L,h,off){ const o=((off%256)+256)%256; for(let x=-o;x<L;x+=256){ const a=Math.max(0,x),b=Math.min(L,x+256); if(b>a)G.drawImage(s,a-x,0,b-a,48,a,-h,b-a,h*2); } }
 
 /* ---------- the beam. Runs along +x from 0 to L; its hard edge is exactly w away from the middle ---------- */

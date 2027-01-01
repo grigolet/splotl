@@ -35,7 +35,7 @@ const rivalOf=v=>({...enemy('rival'),v,f:1,x:v.p.x,y:v.p.y-44});
 
 // me: the view that is shown; you: the view that is played here, -1 for someone who only watches
 function newMatch(sels,opt={}){ const level=opt.brawl?'ring':opt.bases?'bases':'breakwater', L=LEVELS[level], m={me:opt.me||0,you:opt.you??(opt.me||0),brawl:!!opt.brawl,t:0,ready:opt.ready??3,over:null,server:!!opt.server,remote:!!opt.remote,views:[],ins:[],tick:0,walls:[0,L.w]};
-  sels.forEach((s,i)=>{ newGame({team:s.team.map(q=>q.slice(0,2)),boss:'rival',level,hard:0}); g.pvp=m; g.i=i; g.kos=0; g.c=s.c??i; g.side=opt.brawl?i:i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=opt.brawl?brawlStart(i,sels.length):L.start[g.side]; g.p.face=g.p.x>L.w/2?-1:1; m.views.push(g); m.ins.push(freshInput()); });
+  sels.forEach((s,i)=>{ newGame({team:s.team.map(q=>[q[0],q[1],[],q[2]?2:0]),boss:'rival',level,hard:0}); g.pvp=m; g.i=i; g.kos=0; g.c=s.c??i; g.side=opt.brawl?i:i%2; g.name=s.name||''; g.bot=g.cpu=!!s.bot; g.ready=m.ready; g.p.x=opt.brawl?brawlStart(i,sels.length):L.start[g.side]; g.p.face=g.p.x>L.w/2?-1:1; m.views.push(g); m.ins.push(freshInput()); });
   for(const v of m.views){ for(const q of v.team)q.hp=q.max=Math.round(maxHp(q)*(opt.bases?PVP.bases:1)*(v.team.some(o=>o.id==='tali')?1+PVP.hp:1)); v.mobs=m.views.filter(q=>q.side!==v.side).map(rivalOf); v.b=v.mobs[0]; } if(opt.bases)startBases(m); m.world=[W,CW,solid.slice()]; g=m.views[opt.me||0]; return m; }
 
 // Damage from one player to another. One hit, with everything it sets off, can take at most PVP.hit; an ultimate PVP.ult.

@@ -369,3 +369,10 @@ NEW.update({
 
 # Round 37: the end of a stage rings 1.7 s longer and fades, so that the win is felt before the word comes
 STYLE.update({'rock_clear2':1}); NEW.update({'rock_clear2':['Triumphant heavy metal ending: short fast snare and tom fill, two huge distorted electric guitar power chords with crash cymbals, then the last chord keeps ringing with a soaring sustained lead guitar note and slowly fades out to silence',5.5,5]})
+
+# Round 52: the strike of a Mythic weapon, the moment a weapon becomes Mythic, and the letters of STAGE CLEAR
+NEW.update({
+ 'myth':['Magical energy strike charging very briefly and bursting, bright crystalline impact with a punchy low hit and a short shimmering tail, one single event',1.1,4],
+ 'mythup':['Magical weapon transformation: rising powerful energy swell with humming light and quickening crystal chimes for three seconds, then one huge triumphant bright explosion with a golden shimmering choir tail',5.5,3],
+ 'letter':['One short punchy heavy metal plate slam with a bright golden ring, tight arcade title letter hitting the screen, single hit',.5,4],
+})

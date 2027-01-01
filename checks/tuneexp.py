@@ -1,4 +1,4 @@
-"""How often does a very good robot win each stage of the Expedition at the first try? PORT: running server.
+"""Older way, in a browser page; tune.js is faster and is the one to use. How often does a very good robot win each stage of the Expedition at the first try? PORT: running server.
 tuneexp.py <seconds> <part 0|1> [chapter-stage,...] [hp factor] measures; tuneexp.py solve <part 0|1> [chapters, like 456] [fights per round] looks for the health of every stage, about six minutes for a half; tuneexp.py write puts both halves into chapters.js. Teams 2 to 7 with fitting cards, the gear a player has by then. Prints wins, the time without a limit and the factor for the health that would give the target"""
 import sys,re,json,time,os
 from pathlib import Path

@@ -7,7 +7,7 @@ Object.assign(RAMP,{day:['#ffffff','#fff0b8','#ffc12e','#e79a2b','#8a5a10'],face
 // The corona turns around a stationary hot centre.
 function sunDisc(r,a=0,open=1,n=12){
   if(r<1)return;
-  const disc=FXS.sun||fxPic('sun',128,128,k=>{
+  const disc=!HUE&&FXS.sun||fxPic('sun',128,128,k=>{
     const d=k.createRadialGradient(57,55,7,64,64,64);
     for(const [p,c] of [[0,'#ffffff'],[.46,'#fff5b0'],[.62,'#ffc12e'],[.69,'#e57524'],[.76,'#ffc12e9c'],[1,'#ffc12e00']])d.addColorStop(p,c);
     k.fillStyle=d; k.fillRect(0,0,128,128);

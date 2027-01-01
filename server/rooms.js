@@ -9,7 +9,7 @@ module.exports=(server,R,book=null)=>{ const rooms=new Map(), wss=new WebSocketS
   const send=(ws,o)=>{ if(ws&&ws.readyState===1&&ws.bufferedAmount<1e5)ws.send(typeof o==='string'?o:JSON.stringify(o)); }, no=(ws,why)=>{ send(ws,{t:'no',why}); ws.close(); };
   const newCode=()=>{ let c; do c=Array.from({length:4},()=>ABC[crypto.randomInt(ABC.length)]).join(''); while(rooms.has(c)); return c; };
   // Only heroes and weapons that exist, no hero twice, a short plain name
-  const teamOf=(t,n)=>{ if(!Array.isArray(t)||t.length!==n)return null; const seen=new Set(), T=[]; for(const q of t){ if(!Array.isArray(q))return null; const[h,w]=q; if(typeof h!=='string'||!Object.hasOwn(R.HEROES,h)||seen.has(h)||!R.WEAPONS.some(o=>o.id===w))return null; seen.add(h); T.push([h,w]); } return T; };
+  const teamOf=(t,n)=>{ if(!Array.isArray(t)||t.length!==n)return null; const seen=new Set(), T=[]; for(const q of t){ if(!Array.isArray(q))return null; const[h,w]=q; if(typeof h!=='string'||!Object.hasOwn(R.HEROES,h)||seen.has(h)||!R.WEAPONS.some(o=>o.id===w))return null; seen.add(h); T.push(q[2]===1?[h,w,1]:[h,w]); } return T; };
   const nameOf=s=>typeof s==='string'?s.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12):'';
   const titleId=s=>typeof s==='string'&&/^[a-z]{1,12}$/.test(s)?s:''; // which title somebody wears; the browsers know the names
   function hello(ws){ open++; ws.alive=true; let count=0,since=Date.now(); ws.on('pong',()=>ws.alive=true); ws.on('error',()=>{}); const late=setTimeout(()=>ws.room||ws.close(),8000);

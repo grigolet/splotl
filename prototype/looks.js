@@ -4,6 +4,7 @@ const hex=c=>{ if(c.length===4)c='#'+[...c.slice(1)].map(x=>x+x).join(''); retur
 const css3=a=>'rgb('+a.map(v=>v|0).join(',')+')', mix=(c,d,k)=>{ const a=hex(c),b=hex(d); return css3(a.map((v,i)=>v+(b[i]-v)*k)); };
 const memo=f=>{ const m=new Map(); return c=>{ let v=m.get(c); if(v===undefined){v=f(c);m.set(c,v);} return v; }; };
 const isHex=c=>typeof c==='string'&&c[0]==='#';
+let HUE=null; // the turned colours of a Mythic weapon while it is drawn (mythic.js)
 const paint1=(fill,path)=>{ G.beginPath(); path(); G.fillStyle=fill; G.fill(); };
 const line1=(path,lw,c)=>{ G.beginPath(); path(); G.lineWidth=lw; G.strokeStyle=c; G.lineJoin=G.lineCap='round'; G.stroke(); };
 // Strokes a shifted copy inside the shape. Shifting up-left leaves a band on the lower right (shadow), and the reverse gives a highlight.

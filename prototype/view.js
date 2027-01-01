@@ -54,19 +54,19 @@ function draw(time){ const main=cx,t=time/1000,p=g.p,b=g.b; let c=cx,k=scale; if
   for(const e of g.mobs)if(BOSS[e.id].over)onto(e,()=>BOSS[e.id].over(e,t)); if(!g.pvp)stunSigns(t);
   drawSkillBack(t); for(const q of g.rings)drawRing(q);
   if(g.pvp)drawOthers(t);
-  drawFighter(p,t);
+  drawEndDark(t); drawFighter(p,t);
   if(bases)baseHealing(t);
-  if(state!=='menu'&&!g.win&&!(g.stage&&(g.stage.intro||g.stage.open)))heroBar(p);
+  if(state!=='menu'&&!g.win&&!g.outro&&!(g.stage&&(g.stage.intro||g.stage.open)))heroBar(p);
   drawShots(t);
   drawMuzzle(p,t); drawSkillFront(t); drawSparks();
   for(const q of g.bits){ c.globalAlpha=clamp(q.life/q.max*1.6,0,1); drawBit(q); } c.globalAlpha=1; // what we throw around lies under what can hurt us
   drawLast();
-  for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
-  for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
+  if(endDark()<.5)for(const f of g.foes)at(f.x,f.y,()=>drawFoe(f,t),0,f.k==='wave'?Math.sign(f.vx):1,1);
+  if(endDark()<.5)for(const e of g.mobs)if(!e.gone&&BOSS[e.id].alert)onto(e,()=>BOSS[e.id].alert(e,t));
   if(px){ const f=slowPix>90||crossing?null:getSnapper(),img=f?f(low,palNow()):low; main.imageSmoothingEnabled=false; main.setTransform(1,0,0,1,0,0); const ox=Z?(Z.x-cam+sx)*scale*(1-z):0,oz=Z?(Z.y+oy+sy)*scale*(1-z):0,n=Math.round(px*scale); main.drawImage(img,0,0,low.width*n,low.height*n); /* closer or not, a pixel stays a pixel */ c=main; G=main; c.setTransform(scale*z,0,0,scale*z,(sx-cam)*scale*z+ox,(sy+oy)*scale*z+oz); }
   if(state==='play')preview();
-  for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
-  for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
+  if(endDark()<.5)for(const w of g.words){ const k=w.age/.9,z=Math.min(1,.5+w.age*7)*(1+Math.max(0,.12-w.age)*3); at(w.x,w.y-k*26,()=>{ G.transform(1,0,-.2,1,0,0); G.globalAlpha=k>.7?(1-k)*3.3:1; text(w.s,0,14,w.z,w.c); G.globalAlpha=1; },-.05,z); }
+  if(endDark()<.5)for(const n of g.nums.slice(-14)){ const k=n.age/.8, s=(n.big?40:n.part==='weak'?27:n.part==='armor'?17:22)*(n.age<.08?1.4-n.age*5:1); c.globalAlpha=k>.6?(1-k)*2.5:1; text(Math.round(n.v),n.x,n.y-k*54,s,n.k==='core'?'#ffb52e':n.k==='help'?'#a5ec4d':n.k==='mark'?'#ff9df0':n.part==='armor'?'#c9ced8':n.part==='weak'?'#ffe04a':'#fff'); } c.globalAlpha=1;
   // One translucent fill over the finished field, below every HUD layer.
   if(bases&&g.team[0].dead&&!watching()){
     c.setTransform(1,0,0,1,0,0); c.fillStyle='rgba(102,102,102,.68)'; c.fillRect(0,0,cv.width,cv.height);
