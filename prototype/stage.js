@@ -107,7 +107,7 @@ function updateStage(dt){ if(g.stage.L.school)return updateSchool(dt); const S=g
 const ARENA_PAD=32, arenaBox=(lo,hi)=>{ const a=lo-ARENA_PAD,b=hi+ARENA_PAD-vw; return a<b?[a,b]:[(a+b)/2,(a+b)/2]; };
 const damp=(c,to,T,dt,cap)=>{ const o=2/T,x=o*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=clamp(c.x-to,-cap*T,cap*T),q=(c.v+o*d)*dt,goal=c.x-d; c.v=(c.v-o*q)*e; c.x=goal+(d+q)*e; };
 function glideCam(dt){ const S=g.stage,c=S.cam,p=g.p,A=S.L.scenes[S.i];
-  c.soft+=(CAMT-c.soft)*Math.min(1,dt*1.1); const[a,b]=S.locked?arenaBox(A.lo,A.hi):camBox(0,W);
+  c.soft+=(CAMT-c.soft)*Math.min(1,dt*1.1); let[a,b]=S.locked?arenaBox(A.lo,A.hi):camBox(0,W); if(!S.locked&&S.stop!==undefined){ b=Math.min(b,S.stop); a=Math.min(b,Math.max(a,g.lo-ARENA_PAD)); }
   c.frame=clamp((c.frame||0)+(S.locked?1:-1)*dt*(S.locked?1.6:3),0,1); const glide=S.phase==='glide'; damp(c,clamp(p.x-vw/2,a,b),glide?S.L.exp?.32:.9:c.soft,dt,glide&&S.L.exp?2200:680); }
 const stageCam=()=>g.stage.cam.x;
 

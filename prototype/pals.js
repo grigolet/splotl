@@ -39,7 +39,7 @@ const PALCARDS=()=>{ const A=PARTNERS.anselm.num,O=PARTNERS.odile.num,T=PARTNERS
 
 /* ---------- the rules ---------- */
 // Called by cardMods once a stage begins. n: cards of this partner. Returns what the hits of the team gain: dmg and [Crit Rate, Crit DMG, Vulnerable]
-function palRules(id,n,has,o){ const{now,wait,active,on,energy,mark,refill,marks}=o,D=PARTNERS[id].num, step=n>=6?2:n>=4?1:0; bringPal({id,act:step}); const b=g.pal, off=(m,s)=>{ m.cd=Math.max(0,m.cd-s); if(m.id==='vesna')for(const q of hawkers())if(q.st==='back')q.t-=s; };
+function palRules(id,n,has,o,guest){ const{now,wait,active,on,energy,mark,refill,marks}=o,D=PARTNERS[id].num, step=n>=6?2:n>=4?1:0; const b=bringPal({id,act:step},guest), off=(m,s)=>{ m.cd=Math.max(0,m.cd-s); if(m.id==='vesna')for(const q of hawkers())if(q.st==='back')q.t-=s; };
   if(id==='anselm'){ Object.assign(b,{lights:[],turn:0,spot:-1,inside:0,was:0,every:has.restless?D.fast:D.every,two:n>=6,far:!!has.farlight}); let steps=[];
     b.enter=()=>{ if(has.restless){ steps=steps.filter(t=>t>now()); if(steps.length>=D.steps)steps.shift(); steps.push(now()+D.stepT); } if(has.stepin){ energy(D.en); off(me(),D.cut); } if(has.signals&&someone())for(const k of['wound','haunt','crystal'])mark(k); };
     b.tick=dt=>{ if(has.warm&&b.inside&&(b.heal=(b.heal||0)+dt)>=.5){ b.heal-=.5; heal(me(),D.heal/2); } };
@@ -74,38 +74,38 @@ function palRules(id,n,has,o){ const{now,wait,active,on,energy,mark,refill,marks
     swap(old){ b.drop(g.p.x+g.p.face*180,old); },
     dmg:(m,o)=>(m.cardMail>now()||all>now()?D.dmg:0)+(m.cardExpress>now()?D.ex:0)+(active('round')?D.rdmg:0) }; }
 // The third button
-function usePal2(b){ const D=palNum(),p=g.p;
+function usePal2(b){ const D=palNum(b),p=g.p;
   if(b.id==='anselm'){ b.on=D.time; b.next=.5; sfx('whistle'); }
   else if(b.id==='odile'){ const k=b.tokens; b.tokens=0; b.kick=1; for(const e of g.mobs.slice())if(!e.gone&&!shut(e)&&parts(e).some(z=>dist(z.x,z.y,p.x,p.y-50)<z.r+D.r))cardDamage(D.sell*k,me(),e); if(!sim){ sfx('settle'); shake(5+k); coinRain(p.x,p.y-50,D.r,k); } }
   else if(b.id==='tobias'){ b.on=g.halt=D.stop; b.sum=new Map(); if(!sim){ sfx('slam'); ring(p.x,p.y-50,900,'#ffd9b0',.6); } }
   else { for(const d of[-330,-170,170,330])b.drop(p.x+d,g.team[g.prev]||me()); } }
 const haltTakes=(e,d)=>{ const b=g.pal; if(b&&b.sum)b.sum.set(e,(b.sum.get(e)||0)+d); };
-function timeGoesOn(b){ const L=[...b.sum]; b.sum=new Map(); if(!b.again)return; let any=0; for(const[e,d]of L)if(!e.gone&&g.mobs.includes(e)){ any=1; onto(e,()=>{ const c=bossMid(); damage(0,c.x,c.y-40,'help',null,me().id,{flat:d*palNum().again,S:kit(me()),as:'run'}); if(!sim)cogFx(c); }); } if(any&&!sim){ sfx('boom'); shake(9); } }
+function timeGoesOn(b){ const L=[...b.sum]; b.sum=new Map(); if(!b.again)return; let any=0; for(const[e,d]of L)if(!e.gone&&g.mobs.includes(e)){ any=1; onto(e,()=>{ const c=bossMid(); damage(0,c.x,c.y-40,'help',null,me().id,{flat:d*palNum(b).again,S:kit(me()),as:'run'}); if(!sim)cogFx(c); }); } if(any&&!sim){ sfx('boom'); shake(9); } }
 // Would a sensible player press now? And where would they like to stand? For the players of the computer
 const palWise=()=>g.pal.id==='odile'?g.pal.tokens>=g.pal.max-1:g.pal.id==='tobias'?g.team.some(m=>m.cd>4):true;
-function palGoal(){ if(!g.pal||!someone())return null; const b=g.pal,p=g.p,X=g.b.x,D=palNum(),reach=(g.w.range||900)-80,fine=x=>Math.abs(x-X)<reach&&Math.abs(x-X)>110&&Math.abs(x-p.x)<560,best=L=>{ const Q=L.filter(fine); return Q.length?Q.reduce((a,x)=>Math.abs(x-p.x)<Math.abs(a-p.x)?x:a):null; };
+function palGoal(){ if(!someone())return null; const b=crewOf().find(q=>q.lights||q.parcels); if(!b)return null; const p=g.p,X=g.b.x,D=palNum(b),reach=(g.w.range||900)-80,fine=x=>Math.abs(x-X)<reach&&Math.abs(x-X)>110&&Math.abs(x-p.x)<560,best=L=>{ const Q=L.filter(fine); return Q.length?Q.reduce((a,x)=>Math.abs(x-p.x)<Math.abs(a-p.x)?x:a):null; };
   if(b.lights){ const far=b.far&&reach>D.far+60, ok=x=>!far||Math.abs(x-X)>D.far+15; if(b.on>0||b.inside&&ok(p.x))return null; const S=b.lights.flatMap(q=>[-.75,-.4,0,.4,.75].map(k=>q.x+k*D.r)); return best(S.filter(ok))??(b.inside?null:best(S)); }
   return b.parcels&&b.parcels.length?best(b.parcels.map(q=>q.x)):null; }
-const lightAt=(x,b)=>{ const R=palNum().r; return b.on>0&&Math.abs(x-g.p.x)<R*palNum().wide||b.lights.some(q=>Math.abs(x-q.x)<R); };
-function stepPal2(b,dt){ const p=g.p,D=palNum(),walk=!!(g.stage&&g.stage.crossing),fly=(x,y,k=3.2)=>{ b.x+=(x-b.x)*Math.min(1,dt*k); b.y+=(y-b.y)*Math.min(1,dt*k); }; b.kick=Math.max(0,b.kick-dt*3); b.cd=Math.max(0,b.cd-dt); let tx=p.x-p.face*120,ty=p.y-235+Math.sin(g.t*2)*8; b.f=p.face;
+const lightAt=(x,b)=>{ const R=palNum(b).r; return b.on>0&&Math.abs(x-g.p.x)<R*palNum(b).wide||b.lights.some(q=>Math.abs(x-q.x)<R); };
+function stepPal2(b,dt){ const p=g.p,D=palNum(b),walk=!!(g.stage&&g.stage.crossing),fly=(x,y,k=3.2)=>{ b.x+=(x-b.x)*Math.min(1,dt*k); b.y+=(y-b.y)*Math.min(1,dt*k); }; b.kick=Math.max(0,b.kick-dt*3); b.cd=Math.max(0,b.cd-dt); let tx=p.x-p.face*(120+70*b.guest),ty=p.y-235-26*b.guest+Math.sin(g.t*2+b.guest)*8; b.f=p.face;
   if(b.id==='anselm'){ const spots=SPOTS;
     if(walk){ b.lights=[]; b.turn=0; b.inside=0; } else if(g.ready<=0){ b.turn-=dt; if(b.turn<=0){ b.turn+=b.every; b.spot++; b.lights.push({x:g.lo+(g.hi-g.lo)*spots[b.spot%spots.length],at:g.t,id:b.spot}); while(b.lights.length>(b.two?2:1))b.lights.shift(); if(!sim)sfx('shard'); }
       if(b.on>0){ b.on-=dt; if((b.next-=dt)<=0){ b.next+=1; for(const e of g.mobs.slice())if(!e.gone&&!shut(e)&&Math.abs(e.x-p.x)<D.r*D.wide)cardDamage(D.burn,me(),e); } }
       const q=b.lights.find(q=>Math.abs(p.x-q.x)<D.r); b.inside=p.ko<=0&&(q||b.on>0)?1:0; const own=b.on>0&&!q?'own'+g.casts:q&&q.id; if(q&&!q.met&&p.ko<=0){ q.met=1; b.enter(); if(!sim){ sfx('chime'); fxWave&&eff(.5,k=>fxWave(q.x,FLOOR+3,60+130*k,16,'#ffe08a',k,6*(1-k)+.5)); } } b.tick(dt); }
     const L=b.lights[b.lights.length-1]; if(L&&b.on<=0){ tx=L.x-90; ty=FLOOR-385+Math.sin(g.t*2)*8; b.f=1; } else ty-=60; }
   else if(b.id==='odile'){ if(!walk&&g.ready<=0)b.tick(dt); }
-  else if(b.id==='tobias'){ if(g.halt>0){ g.halt-=dt; b.on=Math.max(0,g.halt); if(g.halt<=0){ g.halt=0; timeGoesOn(b); } } }
+  else if(b.id==='tobias'){ if(!b.guest&&g.halt>0){ g.halt-=dt; b.on=Math.max(0,g.halt); if(g.halt<=0){ g.halt=0; timeGoesOn(b); } } }
   else { if(walk)b.parcels=[]; for(const q of b.parcels){ const y=under(q.x,q.y); if(q.y<y){ q.vy=Math.min(620,q.vy+1500*dt); q.y=Math.min(y,q.y+q.vy*dt); } q.t-=dt; if(p.ko<=0&&Math.abs(p.x-q.x)<48&&Math.abs(p.y-q.y)<96){ q.gone=1; b.open(q); } else if(q.t<=0){ q.gone=1; b.lost(q); } } b.parcels=b.parcels.filter(q=>!q.gone); }
   fly(tx,ty); }
 
 /* ---------- drawing ---------- */
-function drawPal2(b,t){ const v=vis(),im=palImg(b.id),z=b.on>0?1.1:.8,D=palNum();
+function drawPal2(b,t){ const v=vis(),im=palImg(b.id),z=b.on>0?1.1:b.guest?.6:.8,D=palNum(b);
   if(b.lights){ const F=FLOOR,P=(x,r,a,own)=>{ alpha(a*.5,()=>paint1('#ffe27a',()=>{ G.moveTo(b.x-12,b.y-4); G.lineTo(x-r,F); G.lineTo(x+r,F); G.lineTo(b.x+12,b.y-4); G.closePath(); })); fxPool(x,F+4,r*1.05,'#ffd95a',a*1.6); alpha(Math.min(1,a*4),()=>line1(()=>G.ellipse(x,F+5,r,15,0,0,TAU),own?5:4,'#fff3c0')); };
     for(const q of b.lights){ const k=still?1:Math.min(1,(g.t-q.at)*3),old=q!==b.lights[b.lights.length-1]; P(q.x,D.r*k,(b.inside&&Math.abs(g.p.x-q.x)<D.r?.34:.24)*(old?.8:1)); }
     if(!b.two&&b.lights.length&&b.turn<1.5&&!(g.stage&&g.stage.crossing)){ const x=g.lo+(g.hi-g.lo)*SPOTS[(b.spot+1)%SPOTS.length]; alpha(.35+.3*Math.sin(t*9),()=>{ G.save(); G.setLineDash([14,10]); line1(()=>G.ellipse(x,FLOOR+5,D.r,15,0,0,TAU),4,'#fff3c0'); G.restore(); }); }
     if(b.on>0)P(g.p.x,D.r*D.wide,.24*Math.min(1,b.on*2),1); }
   if(b.parcels)for(const q of b.parcels){ const blink=q.t<2?.55+.45*Math.sin(t*12):1; alpha(blink,()=>{ if(q.y<under(q.x,q.y)-2)alpha(.8,()=>paint1('#ffffff',()=>{ G.arc(q.x,q.y-64,28,Math.PI,TAU); G.closePath(); })); fxGlow('#8fd0ff',q.x,q.y-18,34,30,.5+.2*Math.sin(t*4)); at(q.x,q.y-20+(still?0:Math.sin(t*4+q.x)*2),()=>parcel(1.25,q.mark)); }); }
-  if(g.halt>0){ const k=Math.min(1,g.halt*3,(D.stop-g.halt)*4); alpha(.2*k,()=>paint1('#ffb878',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); for(const e of g.mobs)if(!e.gone){ const c=onto(e,bossMid); at(c.x,c.y-96,()=>clockFace(20,1-g.halt/D.stop)); } }
+  if(b.id==='tobias'&&g.halt>0){ const k=Math.min(1,g.halt*3,(D.stop-g.halt)*4); alpha(.2*k,()=>paint1('#ffb878',()=>G.rect(cam-60,-SKY-60,vw+120,H+SKY+400))); for(const e of g.mobs)if(!e.gone){ const c=onto(e,bossMid); at(c.x,c.y-96,()=>clockFace(20,1-g.halt/D.stop)); } }
   at(b.x,b.y-b.kick*10,()=>{ if(!im)return; const pop=b.pop!==undefined?Math.max(0,1-(g.t-b.pop)*3):0,w=112*z*(1+.12*pop),h=w*im.naturalHeight/im.naturalWidth; if(b.lights)fxGlow('#ffe27a',0,0,46,46,.5+.15*Math.sin(t*5)); G.save(); G.scale(b.f*(b.id==='anselm'?-1:1),1); G.imageSmoothingQuality='high'; G.drawImage(im,-w/2,-h/2,w,h); G.restore(); },Math.sin(t*2.3)*.05);
   if(b.id==='odile'){ const n=b.tokens; for(let i=0;i<n;i++){ const k=i-(n-1)/2; at(b.x+k*13,b.y+44+Math.abs(k)*1.5,()=>{ shape('#ffc12e',oval(0,0,7),3); paint1('#fff0b8',oval(-1.5,-1.5,2.6)); }); } } }
 function parcel(z=1,mark_){ at(0,0,()=>{ shape('#b98a4a',()=>G.rect(-19,-15,38,30),4.4); paint1('#8f6630',()=>G.rect(-17,7,34,6)); line1(()=>{ G.moveTo(0,-14); G.lineTo(0,14); G.moveTo(-18,-2); G.lineTo(18,-2); },4,'#fff1cf'); shape('#fff1cf',()=>{ G.ellipse(-7,-19,7,4,.5,0,TAU); },2.4); shape('#fff1cf',()=>{ G.ellipse(7,-19,7,4,-.5,0,TAU); },2.4); if(mark_)at(11,7,()=>icon(mark_,17)); },0,z,z); }

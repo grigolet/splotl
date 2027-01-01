@@ -22,6 +22,10 @@ const FAMILIES=(()=>{
     ...PALFAMS()
   };
 })();
+// Whoever plans a deck gets more out of it than somebody who takes anything (round 51): every complete family, which means its last bonus, gives the whole team more [DMG]. For Crown that is a bonus of its own
+const COMPLETE=.3; { const t=`Family complete: the team gains +${pc(COMPLETE)} [DMG].`; for(const F of Object.values(FAMILIES))if(F.hero)F.steps[6]=t; else F.steps[Math.max(...Object.keys(F.steps))]+=' '+t; }
+// A partner who only comes along with single cards gives the first bonus, not the others (round 51)
+const stepsFor=(k,pal)=>FAMILIES[k].pal&&pal!==undefined&&FAMILIES[k].pal!==pal?stepsOf(k).slice(0,1):stepsOf(k);
 const BONDS=Object.keys(FAMILIES).filter(k=>FAMILIES[k].hero||FAMILIES[k].pal), stepsOf=k=>Object.keys(FAMILIES[k].steps).map(Number), topOf=k=>Math.max(...stepsOf(k)), upTo=k=>Array.from({length:topOf(k)},(_,i)=>i+1);
 const CHANCE={again:.5,gems:.5,cargo:.3,anchor:.05,flare:.1,more:.2}, oddsOf=p=>`${pc(p)} chance`; // every chance is written on the card. A chance of 10% comes at the latest with the 10th try in a row (lucky in crown.js)
 const CARDS=[
@@ -90,26 +94,32 @@ for(const[id,craft,move,name,text]of[
   ['wake','tug','dash','Low Pass',`Each stride calls 1 tugboat shot for ${pc(PAL().small)} of [ATK]. `+STRIDETEXT], ...PALCARDS() ])CARDS.push({id,name,text,craft,move});
 const CARD_BY_ID=Object.fromEntries(CARDS.map(q=>[q.id,q]));
 function cardCount(ids){ const n=Object.fromEntries(Object.keys(FAMILIES).map(k=>[k,0])); for(const id of ids){ const q=CARD_BY_ID[id]; if(q){ n[q.craft]++; n[q.move]++; } } return n; }
-function cardSteps(ids){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of stepsOf(family))if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
+function cardSteps(ids,pal){ const n=cardCount(ids),out=[]; for(const family in n)for(const step of stepsFor(family,pal))if(n[family]>=step)out.push({family,step,text:FAMILIES[family].steps[step]}); return out; }
 function cardMarks(team){ const marks=new Set(); for(const[id,w]of team){ const k=anyGun(w||HEROES[id].sig).mark; if(k)marks.add(k); if(id==='rhea'||id==='ilvara')marks.add('burst'); if(id==='oren')marks.add('crystal'); if(id==='lumi')marks.add('haunt'); } return marks; }
-function cardPool(team,pal){ const marks=cardMarks(team); return CARDS.filter(q=>FAMILIES[q.craft].hero?team.some(m=>m[0]===FAMILIES[q.craft].hero):FAMILIES[q.craft].pal?FAMILIES[q.craft].pal===pal:q.craft==='brass'||q.craft==='hearth'||marks.has(FAMILIES[q.craft].name.toLowerCase())); }
-// One card of every offer belongs to the partner, and cards for a hero of the team come a little more often
-function drawCards(have,team,n,seed,pal){
-  const pool=cardPool(team,pal).filter(q=>!have.includes(q.id)),counts=cardCount(have),out=[];
+// pal: the partner of the chapter. undefined: no partners at all. Cards of the others that do nothing on their own (ALONE) wait for a card that makes them work
+const ALONE={coal:['whistle','rope','wake'],flare:['whistle','rope','wake'],stamp:['pledge','auction','umbrella','toss'],pledge:['auction','umbrella','interest','half']};
+function cardPool(team,pal,have=[]){ const marks=cardMarks(team); return CARDS.filter(q=>{ const F=FAMILIES[q.craft]; return F.hero?team.some(m=>m[0]===F.hero):F.pal?pal!==undefined&&(F.pal===pal||!ALONE[q.id]||ALONE[q.id].some(id=>have.includes(id))):q.craft==='brass'||q.craft==='hearth'||marks.has(F.name.toLowerCase()); }); }
+// The first offer of a chapter: only cards of the partner. After that each place in an offer belongs to the partner with the chance OWN, as long as there are cards left; the cards of the other partners come a little less often than common ones.
+// RARE: cards that turned out stronger than the rest (checks/cardpower.py) come less often, weak ones more often. The game does not say so
+const OWN=.27, GUEST=.5, RARE={grand:.5,tail:.7,spring:.75,salute:.8,luck:.8,edge:.85,mirror:.85,oil:.85};
+function drawCards(have,team,n,seed,pal,no=[]){
+  const all=cardPool(team,pal,have).filter(q=>!have.includes(q.id)),ownCard=q=>!!pal&&FAMILIES[q.craft].pal===pal,first=!!pal&&!have.length,counts=cardCount(have),out=[];
+  let pool=first?all.filter(ownCard):all; const fresh=pool.filter(q=>!no.includes(q.id)); if(fresh.length>=n)pool=fresh;
   let r=2166136261; for(const ch of String(seed))r=Math.imul(r^ch.charCodeAt(0),16777619);
-  const weights=pool.map(q=>(FAMILIES[q.craft].hero?2.2:1)+.08*Math.min(6,counts[q.craft])+.05*Math.min(6,counts[q.move]));
+  const weights=pool.map(q=>{ const F=FAMILIES[q.craft]; return (RARE[q.id]??1)*(F.hero?2.2:F.pal&&!ownCard(q)?GUEST:1)*(1+.08*Math.min(6,counts[q.craft])+.05*Math.min(6,counts[q.move])); });
   while(pool.length&&out.length<n){
-    const only=pal&&out.length===n-1&&!out.some(id=>FAMILIES[CARD_BY_ID[id].craft].pal)&&pool.some(q=>FAMILIES[q.craft].pal); if(only)for(let i=pool.length;i--;)if(!FAMILIES[pool[i].craft].pal){ pool.splice(i,1); weights.splice(i,1); }
+    let mine=0,rest=0; pool.forEach((q,i)=>ownCard(q)?mine+=weights[i]:rest+=weights[i]); const lift=mine&&rest?rest*OWN/(1-OWN)/mine:1, W=weights.map((w,i)=>ownCard(pool[i])?w*lift:w);
     r^=r<<13; r^=r>>>17; r^=r<<5;
-    let v=(r>>>0)/4294967296*weights.reduce((a,b)=>a+b,0),i=0;
-    while(i<weights.length-1&&(v-=weights[i])>=0)i++;
+    let v=(r>>>0)/4294967296*W.reduce((a,b)=>a+b,0),i=0;
+    while(i<W.length-1&&(v-=W[i])>=0)i++;
     out.push(pool.splice(i,1)[0].id); weights.splice(i,1);
   }
   return out;
 }
 // Direct hits use the normal damage calculation and appear under the run in results.
 function cardDamage(pow,m,e=g.b){ if(!e.gone)onto(e,()=>{ const c=bossMid(); damage(pow,c.x,c.y,'help',null,m.id,{S:kit(m),as:'run'}); }); }
-function cardMods(ids){
+// pal: whose button it is. Without it: the partner with the most cards
+function cardMods(ids,pal){
   const n=cardCount(ids),has=Object.fromEntries(ids.map(id=>[id,1]));
   return g=>{
     if(!ids.length)return;
@@ -129,13 +139,14 @@ function cardMods(ids){
     const mark=(k,v=1,by=me().id)=>{ if(someone()){ const c=bossMid(); addMark(k,by,c.x,c.y,v); } };
     const overflow=[];
     change('skipburst',(v,e)=>v||!spend(e.cardBursts??=[],1,2));
-    if(n.tug)bringPal({act:n.tug>=6?2:n.tug>=4?1:0});
+    const crew=Object.keys(PARTNERS).filter(k=>n[PARTNERS[k].family]),main=pal!==undefined?pal:crew.slice().sort((a,b)=>n[PARTNERS[b].family]-n[PARTNERS[a].family])[0], whole=Object.keys(FAMILIES).filter(k=>n[k]>=topOf(k)&&(!FAMILIES[k].pal||FAMILIES[k].pal===main)).length;
+    if(n.tug)bringPal({act:n.tug>=6?2:n.tug>=4?1:0},main!=='mara');
     if(has.luck)change('luck',v=>v+CHANCE.more);
     if(n.crown>=2)change('pointdmg',v=>v+1.2);
     if(n.crown>=4){ g.prideall=1; change('points',v=>v+2); change('cd',(v,m)=>m&&m.id==='ilvara'?v-3:v); }
     if(has.again)change('pointagain',()=>CHANCE.again);
     if(has.gems)change('pointburst',v=>v+(lucky('gems',CHANCE.gems)?1:0));
-    const more=PALRULE.find(k=>n[PARTNERS[k].family]), Q=more?palRules(more,n[PARTNERS[more].family],has,{now,wait,active,on,energy,around,mark,refill,marks}):null;
+    const Q=crew.filter(k=>k!=='mara').map(k=>palRules(k,k===main?n[PARTNERS[k].family]:Math.min(3,n[PARTNERS[k].family]),has,{now,wait,active,on,energy,around,mark,refill,marks},k!==main));
     const tugs=(k,t=.12)=>{ for(let i=0;i<k;i++)palShot(PAL().small,i*t); };
     if(n.powder>=7)change('burstneed',()=>3);
     if(n.brass>=3)change('mag',v=>v*1.3);
@@ -178,8 +189,8 @@ function cardMods(ids){
       if(m.cardBowl>now())d+=.2;
       if(m.cardOpen>now()&&m.hp>.8*m.max)d+=.14;
       if(active('stride5'))d+=.2;
-      if(Q)d+=Q.dmg(m,o); const[qc,qd,qv]=Q&&Q.crit?Q.crit(m,o):[0,0,0],[ql,qn,qa]=Q&&Q.more?Q.more(m,o):[0,0,0];
-      return[['dmg',Math.min(1.5,d)],['long',ql],['close',qn],['atk',qa],['vul',(n.salt>=7?.03*w:0)+qv],['cr',(n.brass>=7?.15:0)+.02*meals+qc],['cd',qd+(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
+      let qc=0,qd=0,qv=0,ql=0,qn=0,qa=0; for(const q of Q){ d+=q.dmg(m,o); if(q.crit){ const v=q.crit(m,o); qc+=v[0]; qd+=v[1]; qv+=v[2]; } if(q.more){ const v=q.more(m,o); ql+=v[0]; qn+=v[1]; qa+=v[2]; } }
+      return[['dmg',Math.min(1.5,d)+COMPLETE*whole],['long',ql],['close',qn],['atk',qa],['vul',(n.salt>=7?.03*w:0)+qv],['cr',(n.brass>=7?.15:0)+.02*meals+qc],['cd',qd+(n.brass>=7?.9:0)+.1*meals+(n.shard>=7&&g.mk.crystal?.75:0)]];
     });
     on('skill',m=>{
       if(n.skill>=5)wait('skill',6);
@@ -206,7 +217,7 @@ function cardMods(ids){
     });
     on('swap',(old,m,forced)=>{
       if(has.gate&&old.id==='ilvara'&&!old.dead)callPoints(old,1,1);
-      if(Q&&Q.enter&&!forced)Q.enter(old,m); if(forced||active('swap'))return; wait('swap',4); if(Q&&Q.swap)Q.swap(old,m);
+      if(!forced)for(const q of Q)if(q.enter)q.enter(old,m); if(forced||active('swap'))return; wait('swap',4); for(const q of Q)if(q.swap)q.swap(old,m);
       if(has.rope)tugs(2);
       if(n.swap>=3)m.cardSwap=now()+5;
       if(n.swap>=5&&someone())cardDamage(1.2,old);

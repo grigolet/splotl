@@ -616,3 +616,17 @@ See `ROADMAP.md`.
 - **Lock**: `P.run.team` and `P.run.pal` are set at the start (`startExpedition`, `runTeam`). Only a finished or reset chapter frees them. Weapons and cores can change between stages. Runs that were open before this version take the team of that moment.
 - **Harbour**: the Boss tower draws the Monolith of the game in small. **Tour**: `maraFits` moves the paper down when it is at the top.
 - `checks/pals.py`, `checks/partners.py` (by hand), `checks/team.py`, `checks/tour.py` (also 800x360).
+
+## Round 51: cards that decide, a steeper Expedition, a way in without waiting
+
+- **Offers** (`drawCards` in `cards.js`): the first offer of a chapter is three cards of the chosen partner. After that every place belongs to the partner with the chance `OWN` (27%); the cards of the other partners come half as often as common ones (`GUEST`). Cards that do nothing alone wait for a card that makes them work (`ALONE`). `RARE` makes the strongest cards come less often. The numbers come from `checks/cardpower.py`: a regression over 7300 fights with random decks. The game does not say this.
+- **Several partners** (`pal.js`): the chosen one has the button and all bonuses, the others fly along smaller (`g.guests`) and give only their first bonus.
+- **Complete families**: the last bonus of a family also gives the whole team +30% DMG (`COMPLETE`). Before, well chosen cards won 2 to 4 seconds over cards taken at random, so the choice hardly mattered.
+- **Lock**: weapons and cores stay until the chapter ends too (`P.run.gear`). A pistol may still give way to a weapon, an empty place to cores. Mythic and enhancements count from the next stage.
+- **New cards** (`DRAWS`): 3 per chapter 1, 5 per other chapter. One is spent for a new offer, or for giving the last card back after a defeat (`swapLast`).
+- **Difficulty**: `checks/tuneexp.py` now plays with a partner and real offers, and picks like somebody with a plan. Before, it had no partner cards at all. The goals fall faster inside a chapter and between chapters. `checks/measure.py` compares chosen with random cards.
+- **Way in** (`school.js`, `glideCam`): no invisible walls. Where the scene ends, the picture stops and the edge of the screen is the wall. The next part is free 0.12 s after the flag. The rooms of the lessons are as wide as the screen.
+- **Harbour** (`motion.js`): boards and frames are drawn in the pixels and the tone of the map (`signBoard`, `townTone`), new things carry a red seal (`newBadge`).
+- **Arrival of a hero** (`chest.js`, `HERO_T`): star, beam, figure of light, white, then the entrance film, whose last picture is the painting that breathes.
+- **Winning pose**: `WINSIZE` in `triumph.js` makes the heads of both pictures equally large.
+- **Recordings** (`server/inbox.js`, `server/send.html`): a private page that takes big files in parts of 4 MB. It is only there when the server has `INBOX` and `INBOX_KEY`. Nothing can be read through it. Check: `checks/inbox.js`.

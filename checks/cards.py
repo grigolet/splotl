@@ -72,7 +72,7 @@ def checks(page):
       house(4); g.b.x=g.p.x+501; eq('distance',total(against(me(),g.w,{}),'dmg'),-.25);
       house(5); eq('mark time',tw('marktime',10,'wound'),8);
       eq('starter pool',cardPool(lineup(1)).length,40);
-      eq('no crown without Sia',cardPool(lineup(1),'mara').some(q=>q.craft==='crown'),false); eq('crown with Sia',cardPool([['ilvara','world']]).filter(q=>q.craft==='crown').length,6); for(let i=0;i<30;i++)eq('one card of the partner',drawCards([],lineup(1),3,i,'mara').some(id=>CARD_BY_ID[id].craft==='tug'),true); eq('none without a partner',cardPool(lineup(1)).some(q=>q.craft==='tug'),false);
+      eq('no crown without Sia',cardPool(lineup(1),'mara').some(q=>q.craft==='crown'),false); eq('crown with Sia',cardPool([['ilvara','world']]).filter(q=>q.craft==='crown').length,6); for(let i=0;i<30;i++)eq('the first offer is all from the partner',drawCards([],lineup(1),3,i,'mara').every(id=>CARD_BY_ID[id].craft==='tug'),true); eq('none without a partner',cardPool(lineup(1)).some(q=>q.craft==='tug'),false);
       eq('replay',drawCards([],lineup(1),4,99).join()===drawCards([],lineup(1),4,99).join(),true);
       eq('chapters',CHAPTERS.length,6);
       for(const [c,C]of CHAPTERS.entries()){
@@ -181,7 +181,7 @@ def checks(page):
       sia('luck');eq('luck',chanceOf(.25),.45);eq('luck cr',amount('cr'),.12);
       sia('gems','ripe');eq('crown 2',tw('pointdmg',0),1.2);sia('gems','ripe','gate','quay');eq('crown 4',crownAll(),7);eq('crown 4 cd',tw('cd',8,me()),5);g.pride=5;g.st.pride=4;g.a=1;eq('pride for all',dmg(),.2);
       sia('again');{ let n=0,worst=0,row=0; const R=Math.random; Math.random=()=>.99; for(let i=0;i<20;i++){ if(lucky('x',.25)){ worst=Math.max(worst,row); row=0; n++; } else row++; } Math.random=R; eq('bad luck ends',worst,3); }
-      init();eq('nobody',g.pal===null||g.pal===undefined,true);init('whistle');eq('no third button',g.pal.act,0);init('whistle','cargo','anchor','flare');eq('third button',g.pal.act,1);init('whistle','cargo','anchor','flare','coal','rope');eq('broadside',g.pal.act,2);eq('tug 2',dmg(),.1);
+      init();eq('nobody',g.pal===null||g.pal===undefined,true);init('whistle');eq('no third button',g.pal.act,0);init('whistle','cargo','anchor','flare');eq('third button',g.pal.act,1);init('whistle','cargo','anchor','flare','coal','rope');eq('broadside',g.pal.act,2);eq('tug 2 and the whole family',dmg(),.1+COMPLETE);
       init('whistle','cargo','anchor','flare');g.b.hp=g.b.max=1e6;usePal();eq('pal on',g.pal.on>0,true);eq('pal waits',palReady(),false);
       m=init('cargo');m.hp=1;m.ammo=0;{ const R=Math.random; Math.random=()=>0; hook('fall',{...g.b,big:0}); Math.random=R; }eq('cargo',m.hp,11);eq('cargo ammo',m.ammo,magOf(m));
       init('coal');for(let i=0;i<10;i++)hook('palhit',g.b);eq('coal',dmg(),.16);
@@ -192,7 +192,7 @@ def checks(page):
       family('powder',7);addMark('burst','rhea',0,0,3);eq('burst 7',g.bursts,1);
       m=family('brass',3);eq('ammo 3',magOf(m),Math.round(m.w.mag*1.3));
       family('brass',5);event('reload');eq('ammo 5',dmg(),.55);
-      m=family('brass',7);m.ammo=1;eq('ammo 7',dmg({shot:1}),.6);eq('ammo crit',amount('cd'),.9);eq('ammo rate',amount('cr'),.15);
+      m=family('brass',7);m.ammo=1;eq('ammo 7',dmg({shot:1}),.6+COMPLETE);eq('ammo crit',amount('cd'),.9);eq('ammo rate',amount('cr'),.15);
       family('salt',3);eq('wound 3',maxOf('wound'),8);
       family('salt',5);wound(8);wound(6);eq('wound 5',power(),.85*3);
       family('salt',7);wound(8);eq('wound 7',amount('vul'),.24);const dest=other();hook('fall',g.b);eq('pass wounds',dest.mk.wound.n,8);
@@ -204,7 +204,7 @@ def checks(page):
       family('shard',7);addMark('crystal','oren',0,0);eq('crystal 7',amount('cd',{cry:1}),.75);
       m=family('hearth',3);heal(m,80);eq('heal 3',m.guard,30);eq('barrier',m.guardT,8);
       m=family('hearth',5);heal(m,1);eq('heal 5',dmg(),.55);
-      m=family('hearth',7);heal(m,25);m.guard=0;eq('heal 7',dmg(),.08);eq('heal crit',amount('cd'),.1);eq('heal rate',amount('cr'),.02);heal(m,400);m.guard=0;eq('heal cap',dmg(),.64);eq('crit cap',amount('cd'),.8);
+      m=family('hearth',7);heal(m,25);m.guard=0;eq('heal 7',dmg(),.08+COMPLETE);eq('heal crit',amount('cd'),.1);eq('heal rate',amount('cr'),.02);heal(m,400);m.guard=0;eq('heal cap',dmg(),.64+COMPLETE);eq('crit cap',amount('cd'),.8);
       family('skill',3);eq('skill 3',tw('cdrate',1),1.2);
       family('skill',5);event('skill');eq('skill 5',dmg(),.2);
       m=family('skill',7);for(let i=0;i<6;i++){m.cd=10;event('skill');eq('skill 7',m.cd,i===2?0:10);}
@@ -217,7 +217,7 @@ def checks(page):
       family('dash',3);g.p.ground=true;g.p.vx=332;input.x=1;hook('step',.5);eq('no stride yet',rof(),0);hook('step',.2);eq('dash 3',rof(),.12);input.x=0;
       family('dash',5);event('stride');eq('dash 5',dmg(),.2);
       init('spark','running','quick','low','slip','wisp','shadow');dash();hit();eq('every 2nd',!!g.mk.crystal,false);dash();hit();eq('dash 7',g.mk.crystal.n+g.mk.wound.n+g.mk.burst.n,3);g.b.mk.wound=g.b.mk.crystal=null;eq('dash power',power(),1.5);
-      init(...CARDS.map(c=>c.id));event('skill');event('stride');event('land');swap();eq('burn cap',tw('burn',1),2.5);eq('damage cap',burst(),1.5);
+      init(...CARDS.map(c=>c.id));event('skill');event('stride');event('land');swap();eq('burn cap',tw('burn',1),2.5);eq('damage cap',burst(),1.5+COMPLETE*12);
       init('echo');for(let i=0;i<4;i++)setOff('rhea',4);eq('burst cap',g.bursts,2);
       Math.random=old;g=keep;sim=false;buildTerrain(placeOf(g.sel));
       if(errors.length)throw Error(errors.join(', '));

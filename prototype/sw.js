@@ -15,4 +15,4 @@ async function page(e){ const id=e.resultingClientId; try{ const r=await late(e.
   const r=await stored(e.request); if(r){ if(boxed.size>20)boxed.clear(); boxed.add(id); return r; } return fetch(e.request); }
 async function file(e){ if(boxed.has(e.clientId)){ const r=await stored(e.request); if(r)return r; }
   try{ const r=await(self.navigator.onLine===false?late(e.request,800):fetch(e.request)); if(r.ok||r.status===304)return r; const s=await stored(e.request); return s||r; }catch(x){ const s=await stored(e.request); if(s)return s; throw x; } }
-self.addEventListener('fetch',e=>{ const q=e.request,u=new URL(q.url); if(q.method!=='GET'||u.origin!==location.origin||/^\/(play|health|files\.json|sw\.js|me|api)\b/.test(u.pathname)||q.headers.has('X-Fresh'))return; e.respondWith(q.mode==='navigate'?page(e):file(e)); });
+self.addEventListener('fetch',e=>{ const q=e.request,u=new URL(q.url); if(q.method!=='GET'||u.origin!==location.origin||/^\/(play|health|files\.json|sw\.js|me|api|send)\b/.test(u.pathname)||q.headers.has('X-Fresh'))return; e.respondWith(q.mode==='navigate'?page(e):file(e)); });

@@ -5,18 +5,23 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 R=Path(__file__).resolve().parent; SETUP=re.search(r'SETUP="""(.*?)"""',(R/'cards.py').read_text(),re.S)[1]
 GEAR=[-2,-1,0,0,1,2]  # -2: no cores, two pistols. -1: no cores. 0: cores. 1: fifth talents. 2: all enhancements too
-GOAL=[(.97,.92,.9),(.95,.88,.78),(.9,.75,.6),(.84,.62,.42),(.75,.48,.22),(.62,.32,.07)] # wins at the first try: first stage, last stage before the boss, boss. Hard stages: a tenth less
+GOAL=[(.96,.88,.84),(.93,.7,.62),(.85,.52,.42),(.76,.38,.28),(.66,.27,.18),(.56,.18,.08)] # wins at the first try with well chosen cards: first stage, last stage before the boss, boss. Hard stages: a fifth less. Round 51: a real player was clearly faster than the robot in chapters 3 and 4
 def goal(c,i):
-    n=10 if c==0 else 20; a,b,z=GOAL[c]; return z if i==n-1 else (a+(b-a)*(i/(n-2))**1.3)*(.88 if i in ((5,) if c==0 else (6,13)) else 1)
+    n=10 if c==0 else 20; a,b,z=GOAL[c]; return z if i==n-1 else (a+(b-a)*(i/(n-2))**1.1)*(.8 if i in ((5,) if c==0 else (6,13)) else 1)
 # How the robot plays: in the first chapter like a newcomer, from the fourth on it always shoots and hardly misses a warning. [care, fire, does it know the rules]
 SKILL=[(.6,.6,0),(.85,.8,1),(.92,.92,1),(.95,1,1),(.95,1,1),(.95,1,1)]
 # Who the player can have by then: in the first two chapters the first three heroes, later one more after the other
 EARLY=[['rhea oren tali','brass','dash'],['rhea oren tali','powder','swap'],['rhea oren tali','shard','skill']]
 SQUADS=[EARLY,EARLY,EARLY+[['ilvara oren tali','powder','skill'],['rhea ilvara oren','salt','dash'],['ilvara tali oren','crown','skill']]]
-RUN="""([c,i,j,s,buy,f,brain])=>{ builds=LISTS[c]; j=1+j%(builds.length-1); const team=lineup(j,Math.max(-1,buy)),cards=deck(j,10513+s*7919,i+1),C=CHAPTERS[c],mods=[cardMods(cards)]; if(buy<-1)for(const q of team)if(HEROES[q[0]].role!=='DPS')q[1]='pistol'; if(C.rule)mods.push(C.rule.mod); mods.push(growth(c,C.stages[i],0)); mods.push(g=>{ g.limit=170; }); let r=s*77+j*1009+13; const old=Math.random; Math.random=()=>((r=Math.imul(1664525,r)+1013904223>>>0)/4294967296);
+# The cards of a run as the game offers them: a partner, three cards after every stage, five after a boss. pick 1: somebody who collects families and looks at the next bonus. 0: takes anything. 2: like 1 and uses the new offers of the run
+PALS=['mara','anselm','odile','tobias','wren']
+PICK="""()=>{ window.runDeck=(team,pal,seed,len,pick)=>{ const have=[]; let r=seed*48271%2147483647, left=pick>1?3:0; const rnd=()=>(r=r*48271%2147483647)/2147483647;
+  const worth=k=>{ const n=cardCount(have),q=CARD_BY_ID[k]; let v=0; for(const f of[q.craft,q.move]){ const S=stepsFor(f,pal),x=n[f]+1,next=S.find(z=>z>=x); if(next)v+=1+.45*x+(next===x?1.6:0)+(S.at(-1)-x<2&&x>2?.6:0); } return v+(FAMILIES[q.craft].hero?.8:0)+rnd()*.9; };
+  for(let i=0;i<len;i++){ let o=drawCards(have,team,3,seed+97*i,pal); if(!pick){ have.push(o[rnd()*o.length|0]); continue; } let best=o.map(k=>[worth(k),k]).sort((a,b)=>b[0]-a[0])[0]; if(left&&best[0]<3.4&&i>2){ left--; o=drawCards(have,team,3,seed+97*i+50021,pal,o); const q=o.map(k=>[worth(k),k]).sort((a,b)=>b[0]-a[0])[0]; best=q; } have.push(best[1]); } return have; }; }"""
+RUN="""([c,i,j,s,buy,f,brain,pick=1])=>{ builds=LISTS[c]; j=1+j%(builds.length-1); const pal=PAL5[(s*3+j)%5],team=lineup(j,Math.max(-1,buy)),C=CHAPTERS[c],cards=runDeck(team,pal,10513+s*7919,i+1,pick),mods=[cardMods(cards,pal)]; if(buy<-1)for(const q of team)if(HEROES[q[0]].role!=='DPS')q[1]='pistol'; if(C.rule)mods.push(C.rule.mod); mods.push(growth(c,C.stages[i],0)); mods.push(g=>{ g.limit=170; }); let r=s*77+j*1009+13; const old=Math.random; Math.random=()=>((r=Math.imul(1664525,r)+1013904223>>>0)/4294967296);
   const L=LEVELS[chapterStage(c,i)],keep=[L.tough,L.hp]; if(L.tough)L.tough*=f; if(L.hp)L.hp*=f; try{ const q=simStage({level:chapterStage(c,i),care:brain[0],fire:brain[1],max:170,brain:brain[2]?proBot():null,sel:{team,mods,hard:C.hard}}); return [q.done,q.time,q.taken]; }finally{ Math.random=old; [L.tough,L.hp]=keep; } }"""
 def page(p):
-    b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390}); g.goto('http://127.0.0.1:%s/?menu'%os.environ.get('PORT','8931')); g.wait_for_function('ART.ready'); g.add_script_tag(path=str(R/'stagebot.js')); g.evaluate(SETUP); g.evaluate('L=>window.LISTS=[...L,...[0,0,0].map(()=>builds.slice(2))].map(q=>[0,...q])',SQUADS); return g
+    b=p.chromium.launch(); g=b.new_page(viewport={'width':844,'height':390}); g.goto('http://127.0.0.1:%s/?menu'%os.environ.get('PORT','8931')); g.wait_for_function('ART.ready'); g.add_script_tag(path=str(R/'stagebot.js')); g.evaluate(SETUP); g.evaluate(PICK); g.evaluate('p=>{window.PAL5=p}',PALS); g.evaluate('L=>window.LISTS=[...L,...[0,0,0].map(()=>builds.slice(2))].map(q=>[0,...q])',SQUADS); return g
 WALK=8 # seconds of a stage that do not depend on the health: the way in, the crossing
 def solve(g,c,i,n,part,rounds=3):
     f=1; S=[]; w=goal(c,i)
