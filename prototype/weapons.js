@@ -1,6 +1,6 @@
 // Damage and the four weapons: firing, flying, hitting. Drawing is in shots.js.
 // kind: weapon | core | help (skills) | mark. s: the shot. by: the hero, for everything that is not a shot. o: see reckon in combat.js, and ult: counts as an ultimate
-function damage(pow,x,y,kind,s,by,o={}){ const own=s?s.own:by,m=mate(own)||me(); let S=o.S||s&&s.S||kit(m), spot=1,cry=0,weak=0;
+function damage(pow,x,y,kind,s,by,o={}){ if(g.timeup)return 0; const own=s?s.own:by,m=mate(own)||me(); let S=o.S||s&&s.S||kit(m), spot=1,cry=0,weak=0;
   if(s){ const k=s.part,B=BOSS[g.b.id],gd=B.guard,left=gd?gd(g.b,s):0; if(s.cry){ spot=tw('crystal',SPOT.crystal+focusN(mate('oren'))*FOCUS.oren.each); cry=1; } else if(left)spot=left; else if(k==='weak'){ spot=SPOT.weak; weak=1; } else if(g.b.state==='dizzy')spot=SPOT.dizzy; else if(k==='armor'&&!gd&&!s.sharp)spot=SPOT.armor; }
   if(g.stage&&!g.pvp)spot*=wardCut(g.b); // a Herald's banner (mobs2.js)
   if(s&&s.w.near&&!s.area&&Math.hypot(s.x-g.p.x,s.y-g.p.y+40)<s.w.near)o={...o,dmg:[...(o.dmg||[]),['dmg',s.w.pas[1].dmg,'']]};

@@ -4,15 +4,17 @@
 const evoItem=id=>shopList('gun').find(q=>q[1]===id&&q[0]==='myth'), evoHero=id=>holder(id)||save.team.find(h=>HEROES[h].role===weapon(id).kind)||save.team[0];
 // Damage per second of steady fire on the practice target, with everything the hero wears: [Legendary, Mythic]
 function evoDps(id){ const h=evoHero(id),at=m=>{ const q={id:h,w:gunFor(id,m),cs:coresOf(h),enh:enhOf(h)}; return fireSheet(q).dps; }; return[h,at(0),at(1)]; }
-const evoRow=(ic,name,a,b,up,cls='')=>el('div','evorow '+cls,el('span','evoname',ic,name),el('span','evowas',a),el('i','evoarrow'),el('b','evonow',b),el('span','evoup',up));
-function evolvePage(id){ state='menu'; here('evolve',()=>evolvePage(id)); const a=gunFor(id,0),b=gunFor(id,1),it=evoItem(id),why=it?mayBuy(it):'gun',own=owns('myth',id),M=MYTH[id],[h,d0,d1]=evoDps(id);
-  const keys=[...new Set([...Object.keys(a.add),...Object.keys(a.more)])].sort((x,y)=>(a.more[y]?1:0)-(a.more[x]?1:0)), rows=keys.filter(k=>a.more[k]).map(k=>evoRow('',STATS[k][0],valueOf(k,a.add[k]||0),valueOf(k,b.add[k]||0),'+'+valueOf(k,a.more[k])));
-  const go=btn('evogo','','',()=>{ const q=evoItem(id); if(buy(q)){ evoFilm(id); } },'big evogo'); go.replaceChildren(...own?[ico('check'),'Mythic']:['Evolve',ico('coin',28),num(COST.myth)]); go.disabled=own||!!why;
-  const miss=own?'':why==='coins'?num(COST.myth-P.coins)+' coins to go':why==='rank'?num(it[3]-P.xp)+' XP to go':why==='gun'?'You do not own this weapon yet':'';
-  const side=(pic_,cls,ic,word)=>el('div','evoside '+cls,el('span','evoword',ico(ic,26),word),pic_); const s=fill('training',headOf('mythic',a.name,goBack,purse()),el('div','evopage',
-    el('div','evoshow',side(armPic(id+'!',220,92),'was','legendary','Legendary'),el('i','evoarrow big'),side(armPic(id+'*',360,165,1),'now','mythic','Mythic')),
-    el('div','evonums',evoRow(faceOf(h,30),'Damage per second',num(Math.round(d0)),num(Math.round(d1)),'+'+Math.round((d1/d0-1)*100)+'%','main'),...rows,evoRow('','Every shot','','+'+pc(MYTHSHOT),'DMG'),el('div','evostrike',el('b','',ico('burst',26),M.name),el('p','',...rich(M.text))),
-      el('div','evobuy',go,miss?el('span','miss',miss):'')))); s.style.setProperty('--m',MYTHC[id].col); requestAnimationFrame(paintPics); }
+const evoArrow=cls=>{ const c=ico('back',26); c.classList.add('evoarrow',...cls?[cls]:[]); return c; }; // the painted arrow of the back button, turned round
+const evoRow=(ic,name,a,b,up,cls='')=>el('div','evorow '+cls,el('span','evoname',ic,name),el('span','evowas',a),evoArrow(),el('b','evonow',b),el('span','evoup',up));
+// What changes, in rows: used by the page and by the sheet in the shop
+function evoRows(id){ const a=gunFor(id,0),b=gunFor(id,1),[h,d0,d1]=evoDps(id); return[evoRow(faceOf(h,30),'Damage per second',num(Math.round(d0)),num(Math.round(d1)),'+'+Math.round((d1/d0-1)*100)+'%','main'),evoRow('','Every shot','100%',pc(1+MYTHSHOT),'+'+pc(MYTHSHOT)),...Object.keys(a.more).map(k=>evoRow('',STATS[k][0],valueOf(k,a.add[k]||0),valueOf(k,b.add[k]||0),'+'+valueOf(k,a.more[k])))]; }
+const evoStrike=id=>el('div','evostrike',el('b','',ico('burst',28),MYTH[id].name,el('i','evonew','New')),el('p','',...rich(MYTH[id].text)));
+const evoMiss=(it,why)=>why==='coins'?num(it[2]-P.coins)+' coins to go':why==='rank'?num(it[3]-P.xp)+' XP to go':why==='gun'?'You do not own this weapon yet':'';
+function evolvePage(id){ state='menu'; here('evolve',()=>evolvePage(id)); const it=evoItem(id),why=it?mayBuy(it):'gun',own=owns('myth',id);
+  const go=btn('evogo','','',()=>{ const q=evoItem(id); if(buy(q)){ evoFilm(id); } },'big evogo'); go.replaceChildren(...own?[ico('check'),'Mythic']:['Evolve',ico('coin',28),num(COST.myth)]); go.disabled=own||!!why; const miss=own?'':evoMiss(it,why);
+  const side=(pic_,cls,ic,word)=>el('div','evoside '+cls,el('span','evoword',ico(ic,26),word),pic_); const s=fill('training',headOf('mythic',gunFor(id,0).name,goBack,purse()),el('div','evopage',
+    el('div','evoshow',side(armPic(id+'!',220,92),'was','legendary','Legendary'),evoArrow('down'),side(armPic(id+'*',340,176,2),'now','mythic','Mythic')),
+    el('div','evoside_',el('div','evonums',...evoRows(id),evoStrike(id)),el('div','evobuy',miss?el('span','miss',miss):'',own?el('span','evoword',ico('check',26),'You own this form'):go)))); s.style.setProperty('--m',MYTHC[id].col); requestAnimationFrame(paintPics); }
 
 /* ---------- the film ---------- */
 const EV_T={rise:.25,crack:.9,open:2.05,up:2.5,words:3.3};

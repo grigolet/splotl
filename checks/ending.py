@@ -17,5 +17,9 @@ with sync_playwright() as p:
           (function look(){ const o=g.outro; if(!o||state!=='play'){ T.done=1; return; } if(o.n>(T.n||0)){ T.n=o.n; T.letters=t(); } if(o.said)T.voice??=t(); if(o.rocked)T.guitar??=t(); T.end=t(); requestAnimationFrame(look); })(); }""",how)
         g.wait_for_function('T.done',timeout=20000); q=J('T')
         long={'clear':4.5,'defeated':2.4}[how]; ok(how+': guitar at once, letters, voice, the guitar rings out',q.get('n',0)>6 and q.get('guitar',9)<.45 and q['letters']<=q.get('voice',99)<q['end'] and long<=q['end']-q['guitar']<6,q)
+    # Time runs out in the middle of a jump (round 54): the hero lands, nothing is hurt any more
+    J("()=>{ P.chapter=3; startExpedition(3); P.run.i=13; P.run.cards=CARDS.slice(0,14).map(c=>c.id); P.run.offer=null; playStage(1); g.ready=0; g.cut=null; }"); g.wait_for_timeout(700)
+    J("()=>{ g.p.ko=0; g.p.inv=9; g.p.y=FLOOR-150; g.p.vy=-300; g.p.ground=false; g.t=59.97; }"); g.wait_for_function('g.timeup',timeout=9000); was=J('[g.p.ground,g.mobs.reduce((s,e)=>s+e.hp,0),g.score,me().hp]'); g.wait_for_timeout(1000); q=J('[g.p.ground,g.mobs.reduce((s,e)=>s+e.hp,0),g.score,me().hp]')
+    ok('time is up in the air: the hero lands, no damage',not was[0] and q[0] and q[1:]==was[1:],[was,q]); g.wait_for_function("state==='done'",timeout=15000)
     b.close()
 print('ok' if not bad else 'FAILED %s'%bad); sys.exit(bool(bad))

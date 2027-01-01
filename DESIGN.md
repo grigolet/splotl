@@ -648,3 +648,10 @@ See `ROADMAP.md`.
 - **Tuning** (`checks/tune.js`): chapter 3 expects one Mythic weapon, chapter 4 one and all enhancements, chapters 5 and 6 everything. The robot now goes for whole families and spends the New cards (`runDeck`, pick 2), and the goals are lower: 62% at the start of chapter 4, 15% at its boss, 5% at the last boss. Enemies hit harder (`HURT`). Chapter 3 then got 10% less, as a step between newcomers and owners of Mythic weapons. Stages 11 to 19 of chapter 4 got 8% more, because the cards of the recording still won almost always. Chapters 1 and 2 are unchanged.
 - **Economy**: `PART` is about four times as high, because three chapters paid less than one Mythic weapon. Mythic opens at 2000 XP (was 4750), enhancements at 1700, 3050 and 3900 (were 3350, 6500, 7000).
 - **Ending**: the guitar starts with the pose and the word, the voice speaks above it (`underVoice`), and the results wait until it has rung out (`ROCKLEN`).
+
+## Round 54: a new deck, the way to a Mythic weapon, the end of a move
+
+- **New deck** (`newDeck`, `NEWDECKS` in `run.js`): all cards go back; `r.redeal` stays on until there are `i + 1` cards again, so `takeCard` makes the next offer at once. The offers are new each time (new `seed`), the redraws are full again, an offer after a hard stage still has 4 cards. Ten times per chapter. Buttons: on the map and after a defeat.
+- **Mythic in the shop** (`mythWare`, `CLOSER.myth`, `evoRows`, `evoStrike`): gain and strike stand on the goods; the picture, the small i and "What changes" open a sheet with everything before and after. Before, they showed the Legendary weapon only.
+- **Weapon pictures** (`armFit` in `showcase.js`): every weapon is fitted into its box together with its light. `armPic(..., 2)` is the stand without the dark box.
+- **Time is up** (`runOut` in `game.js`): the fight goes on without input and without damage until the results, so the hero lands and throws end. Not in the robot's fights (`sim`).

@@ -28,6 +28,8 @@ function updateFight(dt){
   if(g.on.step&&g.ready<=0)hook('step',dt); updatePlayer(dt); updateShots(dt); mythStep(dt); if(!asleep())updateFoes(dt*.88); updateSkills(dt); updateMarks(dt);
   // A last hit, even a burn, counts on the step that runs out of time.
   if(g.stage&&g.stage.L.rush&&g.ready<=0&&g.over===null)rushClock(); }
-function update(dt){ if(!g.timeup)updateFight(dt);
+// Time is up (round 54): nobody can do anything more and nothing does damage (damage, hurt), but the hero lands, the throw ends, and what flies arrives. Without a picture it stops at once
+function runOut(dt){ const held={...input}; Object.assign(input,freshInput(),{pal:false}); g.p.inv=0; input.jumpHeld=held.jumpHeld; g.p.buf=0; updateFight(dt); Object.assign(input,held,{jump:false,dash:false,buddy:false,recall:false,ult:false,pal:false,swap:-1,combo:-1}); }
+function update(dt){ if(!g.timeup)updateFight(dt); else if(!sim)runOut(dt);
   g.shake*=1-dt*9; if(g.msg&&(g.msg.t-=dt)<=0)g.msg=null; for(const b of g.bits){b.life-=dt;b.vy+=900*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;} g.bits=g.bits.filter(b=>b.life>0); for(const q of g.rings)q.life-=dt; g.rings=g.rings.filter(q=>q.life>0); for(const q of g.words)q.age+=dt; g.words=g.words.filter(q=>q.age<.9); for(const n of g.nums)n.age+=dt; g.nums=g.nums.filter(n=>n.age<.8);
   if(g.over!==null&&(g.over-=dt)<=0)return true; return g.timed?g.t>=DUR:!!g.done; }
