@@ -655,3 +655,9 @@ See `ROADMAP.md`.
 - **Mythic in the shop** (`mythWare`, `CLOSER.myth`, `evoRows`, `evoStrike`): gain and strike stand on the goods; the picture, the small i and "What changes" open a sheet with everything before and after. Before, they showed the Legendary weapon only.
 - **Weapon pictures** (`armFit` in `showcase.js`): every weapon is fitted into its box together with its light. `armPic(..., 2)` is the stand without the dark box.
 - **Time is up** (`runOut` in `game.js`): the fight goes on without input and without damage until the results, so the hero lands and throws end. Not in the robot's fights (`sim`).
+
+## Round 55: one clean start, own keys, settings in sections
+
+- **Start**: the recording showed the old training page with the keys until all scripts were there, then the start page twice, first without icons. Now a cover (`#load`, in `index.html`, needs no other file) lies over everything. Its bar counts scripts (30%), pictures (45%) and the rest (25%: frames, signs, harbour, font, first picture of the film). `LOAD.done` takes it away when the page below is painted; only then the film starts. A file that does not come, or 25 s without progress, shows a button to load again. `LOAD.all` is the number of scripts, `checks/loads.py` compares it.
+- **Keys** (`keys.js`): one table of actions with up to three keys each, kept by the place on the keyboard (`e.code`) in `save.keys`, only on this device. One key does one thing: a new owner takes it from the old one, and the page says so. Mouse buttons 2 to 5 can be used too, so every mouse button counts for itself now. Escape always pauses, the left click always fires. Signs in the fight and the texts of lessons ask `keyTag` and `keyFor`. The hidden T for the look is gone, it also hit T for the 60 s in Practice.
+- **Settings** (`SETTINGS` in `menu.js`): seven sections at the side, above on upright phones. Keyboard only where there is a mouse or keyboard.

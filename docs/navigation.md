@@ -2,7 +2,7 @@
 
 This is the map of all pages, how one gets from one to the other, and the rules that keep it tidy. The check `checks/ways.py` opens every page, taps everything that can be explained and goes back again, so a new page that breaks a rule is found.
 
-Every start begins with the first page (film, Play, Options); Play leads to the harbour.
+Every start begins with the first page (film, Play, Settings); Play leads to the harbour.
 
 ## The map
 
@@ -18,7 +18,7 @@ Harbour (home)
 ├── Shop ────────── Weapons │ Cores │ Enhancements │ Outfits
 ├── Versus ──────── name ─ game ─ team ─ room ─ fight ─ result
 ├── Practice ────── any hero, weapon, stage or boss ─ marks and Bursts
-└── on top: Way of XP │ Collection │ Options
+└── on top: Way of XP │ Collection │ Settings (sections: General, Controls, Keyboard, Sound, Picture, Account, Progress)
                      └── Armoury │ Cards │ Enemies │ Titles │ Marks
 ```
 

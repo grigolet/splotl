@@ -27,7 +27,7 @@ const HELPS={
   ['heal','Team down?','Try again with full health and the same deck, as often as you like. Or tap a stage you have won to go back to it; the cards you took since then are gone, and redraws you have used stay used.'],
   ['deck','New deck',`Gives all your cards back. You choose again, one card for each stage up to where you are, and get all your redraws back. ${NEWDECKS} times per chapter. Stage, team and partner stay.`],
   ['heroes','Team','You choose 3 heroes and a partner before a chapter. They stay until the chapter ends. Reset gives the chapter up, with all its cards, and lets you choose again. Weapons and cores stay the same, too. Only an empty place can still be filled: a pistol, or no cores. Enhancements and Mythic weapons count from the next stage on.'],
-  ['tug','Partner',`One of ${Object.keys(PARTNERS).length} partners comes along and brings 7 cards of their own. With 4 of them you get a third skill button${touch.on?'':' (R)'}.`],
+  ['tug','Partner',`One of ${Object.keys(PARTNERS).length} partners comes along and brings 7 cards of their own. With 4 of them you get a third skill button${touch.on?'':` (${keyFor('pal')})`}.`],
   ['gift','Pay',`A stage pays 16 XP and ${PART[0]} to ${PART[5]} coins. Hard stages pay 3 times as much, bosses 6 times.`]]],
  cards:()=>['Cards',[
   ['cards','Pick one','It works at once and stays until the chapter ends.'],

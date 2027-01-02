@@ -12,7 +12,7 @@ PAGES=[('harbour','home()',0),('shop','shopPage("gun")',1),('shop cores','shopPa
  ('practice page','practicePage()',0),('records','recordsPage()',0),('picture','featPage({k:"chal",id:"crab",at:1798740000,pts:3,t:120,d:90,s:[1,2,3,4],picks:{hp:3},team:[["rhea","day",[],0,0]],p:[[50,20,10]],o:[0,0,0,0],n:[1,1,1,1,1,1,1,1]})',0),('team weapon','openTeam("plan");TE.part="gun";teamPage()',0),('team cores','openTeam("plan");TE.part="core";teamPage()',1),('practice','enterRealm("free");menu()',0),('practice marks','enterRealm("free");menu();guide()',0),('versus','enterRealm("free");duelPage(true)',0)]
 WHERE="()=>[...document.querySelectorAll('section')].filter(e=>!e.hidden&&e.offsetWidth).map(e=>e.id).join()+(document.querySelector('.famview')?'+cards':'')"
 with P() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1000,is_mobile=w<1000,device_scale_factor=2 if w<1000 else 1); g=c.new_page(); errs=[]; g.set_default_timeout(8000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto(U); g.wait_for_function('ART.ready')
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1000,is_mobile=w<1000,device_scale_factor=2 if w<1000 else 1); g=c.new_page(); errs=[]; g.set_default_timeout(8000); g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300])); g.goto(U); g.wait_for_function('!LOAD.on')
     def say(ok,t):
         global n; n+=1
         if not ok: bad.append(t); print('FAIL',t)

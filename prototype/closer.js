@@ -28,6 +28,7 @@ const talentLines=(id,w)=>{ const K=HEROES[id]; return[...foundBox(id),...K.tale
 const gearChips=id=>{ const w=gunOf(id),cs=coresOf(id); return el('div','lookgear',seen(el('span','gearchip',armPic(w,96,38),el('b','',w==='pistol'?'Pistol':weapon(w).name)),'gun',w),...cs.map((c,i)=>seen(el('span','gearchip',coreSet(c,40,'ic'),el('b','',`${i?2:4} ${setOf(c).name}`)),'core',c))); };
 const heroHome=(id,tab)=>()=>{ save.view=id; save.tab=tab; store(); hero(); }, calm=()=>state!=='pause'&&state!=='play'&&!inRoom()&&!match;
 const CLOSER={
+ keys:()=>({ic:'',name:'Keyboard',body:[keysBox()]}),
   hero:id=>{ const K=HEROES[id],mine=mayHero(id),w=gunFor(gunOf(id),mythOf(gunOf(id))); return{ic:faceOf(id,52),name:K.name,sub:[el('span','role '+K.role,ROLE[K.role]),` ${K.title}`],
     body:[mine&&save.team.includes(id)?gearChips(id):'',...heroLines(id),el('h2','','Talents'),...talentLines(id,w),el('p','lead',el('b','',K.job+'. '),K.story)], acts:mine&&calm()?[['heroes','Hero page',heroHome(id,'hero')]]:[]}; },
   gun:id=>{ const w=id==='pistol'?PISTOL:gunFor(id,mythOf(id)),own=mayGun(id)||id==='pistol',by=inPlan()&&own?holder(id):null, it=!own&&shopList('gun').find(q=>q[1]===id);
