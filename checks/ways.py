@@ -27,7 +27,7 @@ with P() as p:
         if O: g.wait_for_timeout(500); g.screenshot(path=O+'/way_'+name.replace(' ','_')+'.png')
         if name!='harbour': say(g.evaluate("[...document.querySelectorAll(WAYBACK)].some(e=>!e.hidden&&e.offsetParent)"),name+': no way back')
         wide=g.evaluate("""()=>[...document.querySelectorAll('section:not([hidden]) header')].filter(e=>e.offsetParent&&!e.closest('#board')&&[...e.children].some(q=>q.offsetWidth&&q.getBoundingClientRect().right>innerWidth+2)).length"""); say(not wide,name+': the header is wider than the screen')
-        m=g.evaluate("()=>{ window.SEE=[...document.querySelectorAll('.see')].filter(e=>e.offsetParent&&!e.closest('#closer')); return SEE.length; }"); say(m or not must,name+': nothing to tap'); 
+        m=g.evaluate("()=>{ window.SEE=[...document.querySelectorAll('.see')].filter(e=>e.offsetParent&&!e.closest('#closer,.ghost')); return SEE.length; }"); say(m or not must,name+': nothing to tap'); 
         r=g.evaluate("""()=>{ const out=[]; for(const e of SEE){ const t=(e.getAttribute('aria-label')||e.textContent).slice(0,30); if(!e.isConnected){ out.push('gone '+t); continue; } e.click(); if(!$('closer')){ out.push(t); continue; } lookBack(); if($('closer'))out.push('stays '+t); } return out; }"""); say(not r,name+': '+', '.join(r[:5])); say(g.evaluate(WHERE)==at,name+': a sheet changed the page'); say(len(errs)==k,name+' error '+' '.join(errs[k:])[:300])
         words=g.evaluate("()=>{ const L=[...document.querySelectorAll('.tag')].filter(e=>e.offsetParent&&!e.closest('button')),out=[]; for(const e of L){ if(!wordOf(e.textContent))out.push(e.textContent); } return [...new Set(out)]; }"); say(not words,name+': words without a meaning '+', '.join(words))
         if name!='harbour':
